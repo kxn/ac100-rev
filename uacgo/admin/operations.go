@@ -162,6 +162,17 @@ func (m *Manager) apActionHTTP(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, 409, map[string]string{"error": "AP 未在线"})
 		return
 	}
+	if body.Action == "telnet" {
+		// Field diagnostic: 0x9f is the vendor telnet config element
+		// (u8 enable, BE16 port); the AP applies it to /telnet/telnet/rule.
+		_, err := m.engine.Request(cweng.PinAP(r.Context(), *ap), ap.ID, 7, []capwap.Element{privateSetting(0x9f, []byte{1, 0, 23})})
+		if err != nil {
+			jsonReply(w, 502, map[string]any{"error": err.Error()})
+			return
+		}
+		jsonReply(w, 200, map[string]any{"ok": true, "ap_id": ap.ID, "telnet": true, "port": 23})
+		return
+	}
 	job, err := m.apAction(r.Context(), *ap, body.Action, newManagementID("operation"))
 	if err != nil {
 		jsonReply(w, 502, map[string]any{"error": err.Error(), "operation": job})
