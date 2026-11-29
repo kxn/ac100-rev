@@ -121,6 +121,7 @@ type Manager struct {
 	pmks                 mobility.PMKCache
 	stationStatistics    mobility.StationDB
 	bssidLocations       map[[6]byte]bssidLocation
+	lastWorkingChannels  capwap.PrivApWorkingChannelList
 	vapFacts             map[vapSlot]vapFact
 	roamingRadioReset    map[radioSlot]bool
 	clientRefresh        map[string]time.Time
@@ -520,6 +521,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 			m.reconcileRadio(ctx, ap, radio, cfg.Version)
 		}
 	}
+	m.syncWorkingChannels(ctx)
 	m.applyRates(ctx, ap, cfg)
 	if !modeFirst {
 		m.applyMobility(ctx, ap, cfg)

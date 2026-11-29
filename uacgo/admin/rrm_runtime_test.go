@@ -110,3 +110,25 @@ func TestTPCOnlyUsesPriorAlgorithmResultForSecondRound(t *testing.T) {
 		t.Fatal(changed, err)
 	}
 }
+
+func TestNDPChannelSelectionMatchesFirmware(t *testing.T) {
+	// rrm_ops_get_ndp_channel @51f59c only checks the band domain; it returns
+	// the first listed channel that falls inside it, not the lowest channel.
+	cases := []struct {
+		list []int
+		band int
+		want int
+	}{
+		{[]int{40, 6, 149, 36}, 1, 6},
+		{[]int{40, 36, 149}, 2, 40},
+		{[]int{40, 36, 149}, 3, 149},
+		{[]int{1, 6, 11}, 2, -1},
+		{[]int{36, 40, 149}, 1, -1},
+		{[]int{165, 149}, 3, 165},
+	}
+	for _, c := range cases {
+		if got := ndpChannel(c.list, c.band); got != c.want {
+			t.Fatalf("ndpChannel(%v,%d)=%d want %d", c.list, c.band, got, c.want)
+		}
+	}
+}

@@ -49,6 +49,31 @@ func newRRMRun(nodes []rrmNode) *rrmRun {
 	}
 	return r
 }
+
+// ndpChannel mirrors rrm_ops_get_ndp_channel @51f59c: the collection entry
+// walks the configured channel list and returns the first channel valid for
+// the requested band (1=2.4G, 2=5G 36-64, 3=5G 149-165). Returns -1 for
+// the firmware's 0xff "no channel" sentinel.
+func ndpChannel(channels []int, band int) int {
+	for _, ch := range channels {
+		switch band {
+		case 1:
+			if ch >= 1 && ch <= 14 {
+				return ch
+			}
+		case 2:
+			if ch >= 36 && ch <= 64 {
+				return ch
+			}
+		case 3:
+			if ch >= 149 && ch <= 165 {
+				return ch
+			}
+		}
+	}
+	return -1
+}
+
 func (r *rrmRun) beginPass(rule RRMRule, now time.Time) {
 	if r.v4 != nil {
 		r.beginV4Pass(rule, now)
@@ -62,19 +87,12 @@ func (r *rrmRun) beginPass(rule RRMRule, now time.Time) {
 		}
 	}
 	r.deadline = now.Add(rrmCollectionTimeout)
-	channel2, channel5 := 0, 0
-	for _, ch := range rule.Band2G.Channels {
-		if ch >= 1 && ch <= 14 {
-			channel2 = ch
-			break
-		}
+	channel2 := ndpChannel(rule.Band2G.Channels, 1)
+	band5 := 2
+	if r.pass != 0 {
+		band5 = 3
 	}
-	for _, ch := range rule.Band5G.Channels {
-		if r.pass == 0 && ch >= 36 && ch <= 64 || r.pass == 1 && ch >= 149 && ch <= 165 {
-			channel5 = ch
-			break
-		}
-	}
+	channel5 := ndpChannel(rule.Band5G.Channels, band5)
 	for i, n := range r.nodes {
 		ch := channel5
 		if n.BandID == 0 {
@@ -83,7 +101,7 @@ func (r *rrmRun) beginPass(rule RRMRule, now time.Time) {
 			}
 			ch = channel2
 		}
-		if ch != 0 && hasInt(rrmAllowed(n.Cap, n.Band), ch) {
+		if ch > 0 && hasInt(rrmAllowed(n.Cap, n.Band), ch) {
 			r.requests[i] = &rrmMeasurement{channel: ch}
 		}
 	}

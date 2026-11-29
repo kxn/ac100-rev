@@ -59,6 +59,8 @@ Go 使用会话 epoch 防止旧 AP 断开/迟到快照覆盖新关联，这是�
 
 AP 接收 `0x57` 的 11k/v/r、2G/5G RSSI/速率触发、可选踢除、检查间隔、差值、限制回连等参数。由 AP 上报 `0x58` 才进入本次计算，AC 不用一个自行发明的定时器遍历所有客户端后踢人。
 
+AC 还在 `0x57` 之前向每个 AP 发送 vendor `0x66` 工作信道位图（`rdmngr_working_channel_set_update@0x73dc94` 按已启用 RD 的引用计数维护 0x18 字节、192 位位图；`rdmngr_working_channel_send_by_ap_id@0x73e5c0` 组 6×BE32 发送；`_wsta_intelligent_roam_ctl_pkt_send_cb@0x4e90e8` 在漫游控制前调用）。AP 侧 `CWVendorInfo_working_channel_list` 解析出 6×u32 后由 set 回调 `FUN_00099154` 发布为本地事件 `0x2c/subtype 5/flag 1`；`mapdCapwapRegister@0x15177c` 用 `evtSubScrInetd(0x2c, mapdCapwapMsgCallBk@0x153404)` 订阅，`mapdCapwapMsgCallBk` 的 case 5/subtype 1 调 `wss_channel_list_notify@0x18bf2c`，把 6×u32 转成 `mdCreateEvent(6,0,...)`，进入 AP steering 的信道/候选配置。2026-11-29 部署验证：发送 0x66 后 30/30 条 `station_report` 都含另一台 AP 的 BSSID，16/16 次决策 `candidate_count>0`，3 次选中并下发，客户端 `00:93:37:6e:8d:d1`、`00:fa:de:11:84:63` 均出现 `client.transition=roamed`。因此 0x66 是把另一台 AP 的信道带进 AP 11k request 的必要输入，不是可选优化。`uacgo/admin/mobility.go` 已按原顺序发送；`working_channel.go` 按已配置射频信道维护位图，AP 离线时保留其信道（与原厂引用计数一致）。注意原厂对“主能力 25、子能力 0”（`local_165 & 1`）的 AP 会跳过 `0x66` 改发 per-SSID 的 `0xc0`；当前 3007 的 `sub_capabilities` 只有 `44`，没有该位，故走 `0x66`。
+
 本地必须已有位置匹配的客户端。邻居 BSSID 要能通过原 `0xbd/0x54` 数据流建立的索引解析成受管 AP、射频、WLAN，并具备需要的有效射频统计；不从页面遥测的SSID猜槽位。整份邻居报告统一判断 RCPI/有符号 RSSI，不能逐个邻居任选一种解释：明确 RCPI 值 `<128`，明确有符号 RSSI 编码 `>=220`，中间区结合奇偶和 RSNI；不一致的模糊报告不当作有效邻居。
 
 RCPI 按 `value/2-110` 换算。估速使用未减 10 的换算 RSSI；排序和过滤使用 `max(-95, RSSI-10)`。仅当第 0 个邻居匹配当前 AP/射频/WLAN 时，它提供当前 BSS 的估算率和修正信号；否则保留报告的当前信号，当前估算率初值为 0。当前 BSS 估算结果若为 -1，保留该值，选择器按原 uint16 截断处理，不能变成零基线。

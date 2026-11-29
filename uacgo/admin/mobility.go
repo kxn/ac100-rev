@@ -287,6 +287,19 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 		return false
 	}
 	if ap.HasCapability(25) {
+		// The original AC sends the working-channel bitmap (0x66) before
+		// the roaming control (0x57) in the same callback
+		// (_wsta_intelligent_roam_ctl_pkt_send_cb @0x4e90e8). The bitmap
+		// lets the AP include other APs' channels in its 11k beacon request.
+		m.mu.Lock()
+		aps := make([]cweng.APStatus, 0, len(m.known))
+		for _, known := range m.known {
+			aps = append(aps, known)
+		}
+		m.mu.Unlock()
+		if channels := workingChannelValue(aps); channels != (capwap.PrivApWorkingChannelList{}) {
+			m.applyPolicy(ctx, ap, "working-channels", channels, []capwap.Element{privateSetting(0x66, channels.AssembleValue())})
+		}
 		parameters := roamingParametersFor(ap.ID, cfg)
 		m.applyPolicy(ctx, ap, "roaming", parameters, []capwap.Element{privateSetting(0x57, parameters.wire())})
 	}
