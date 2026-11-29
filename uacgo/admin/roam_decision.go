@@ -315,7 +315,10 @@ func (m *Manager) calculateRoamingLocked(ap cweng.APStatus, report capwap.PrivRo
 						}
 						continue
 					}
-					if n.Rate == -1 {
+					// V4's _roaming_nbr_select keeps -1 candidates and orders
+					// them by RSSI (legacy_select.compare); only V6's
+					// roam_nbr_select@0x4e5638 rejects unknown rates.
+					if n.Rate == -1 && roamingPolicy(m.config) == mobility.V6Policy {
 						continue
 					}
 					neighbors = append(neighbors, n)
