@@ -302,7 +302,11 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 			return
 		}
 		channels := workingChannelValue(aps, cfg)
-		m.applyPolicy(ctx, ap, "working-channels", channels, []capwap.Element{privateSetting(0x66, channels.AssembleValue())})
+		item, els := workingChannelElements(ap, cfg, channels)
+		if item == "" || len(els) == 0 {
+			return
+		}
+		m.applyPolicy(ctx, ap, item, channels, els)
 	}
 	sendWorkingChannels()
 	if !applyMode() {

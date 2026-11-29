@@ -270,16 +270,22 @@ func (m *Manager) calculateRoamingLocked(ap cweng.APStatus, report capwap.PrivRo
 		return len(out.APs) - 1
 	}
 	// V6 builds the non-BSTM list first, then appends the BSTM list.
+	// V4 iterates the report's station array in place
+	// (_wsta_roam_pkt_roaming_trigger_request @0x48847c), so keep the
+	// received order on the V4 path.
 	stations := append([]capwap.RoamTriggerStation{}, report.Stations...)
-	ordered := make([]capwap.RoamTriggerStation, 0, len(stations))
-	for _, s := range stations {
-		if len(s.Neighbors) == 0 {
-			ordered = append(ordered, s)
+	ordered := stations
+	if roamingPolicy(m.config) == mobility.V6Policy {
+		ordered = make([]capwap.RoamTriggerStation, 0, len(stations))
+		for _, s := range stations {
+			if len(s.Neighbors) == 0 {
+				ordered = append(ordered, s)
+			}
 		}
-	}
-	for _, s := range stations {
-		if len(s.Neighbors) > 0 {
-			ordered = append(ordered, s)
+		for _, s := range stations {
+			if len(s.Neighbors) > 0 {
+				ordered = append(ordered, s)
+			}
 		}
 	}
 	for _, sta := range ordered {

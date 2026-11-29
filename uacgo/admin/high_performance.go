@@ -219,6 +219,21 @@ func (m *Manager) observeHighPerformanceRadio(ap string, connection time.Time, r
 	if !ok || !known.Online || known.ConnectedAt != connection {
 		return
 	}
+	// 0x25 is the AP's live channel/power observation. Keep it in the
+	// known status so the working-channel bitmap follows ACS/channel
+	// changes without waiting for the next lifecycle poll.
+	updated := false
+	for i := range known.RadioStatus {
+		if known.RadioStatus[i].Radio == row.Radio {
+			known.RadioStatus[i] = row
+			updated = true
+			break
+		}
+	}
+	if !updated {
+		known.RadioStatus = append(known.RadioStatus, row)
+	}
+	m.known[ap] = known
 	m.seedHighPerformanceRadioLocked(known, row)
 }
 

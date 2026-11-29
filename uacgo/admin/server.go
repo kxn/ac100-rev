@@ -449,6 +449,10 @@ func (m *Manager) Run(ctx context.Context) {
 			m.tickHighPerformance(time.Now())
 			m.captureDiagnostics()
 			cfg := m.snapshot()
+			// The original updates the working-channel bitmap from RD
+			// channel/disable/WTP-leave callbacks; poll the derived set so
+			// ACS and offline transitions propagate without a config write.
+			m.syncWorkingChannels(ctx, cfg)
 			m.mu.Lock()
 			if time.Since(lastSave) > 30*time.Second {
 				_ = atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known)
