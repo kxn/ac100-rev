@@ -196,3 +196,16 @@ func TestRoamingSignalConversionUsesWholeReport(t *testing.T) {
 		}
 	}
 }
+
+func TestMobilityRejectsZeroSilenceCount(t *testing.T) {
+	p := defaultMobility()
+	p.Silence = &RoamSilence{Count: 0, Seconds: 30}
+	if err := p.validate(Config{}); err == nil {
+		t.Fatal("zero silence count must be rejected; the AP parser fails count==0")
+	}
+	p.Silence = nil
+	p.HighPerformanceSilence = &RoamSilence{Count: 0, Seconds: 30}
+	if err := p.validate(Config{}); err == nil {
+		t.Fatal("zero high-performance silence count must be rejected")
+	}
+}

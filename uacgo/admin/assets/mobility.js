@@ -143,9 +143,9 @@ function renderMobility(view) {
   return `<form id="roaming-default-form" data-inline="1" novalidate>${roamSettingsFields(p.default_roaming)}
     <details class="advanced-section"><summary>控制器策略与调试</summary><div class="form-grid">
       ${select("mode_source", "漫游与客户端调度策略", { "tl-ac100-v4-1.4.3": "V4 · 1.4.3", "tl-ac100-v6-1.0.3": "V6 · 1.0.3" }, p.mode_source)}
-      ${field("silence_count", "漫游次数门限", p.silence?.count ?? 3, "number", 'min="0" max="255" required', "次")}
+      ${field("silence_count", "漫游次数门限", p.silence?.count ?? 3, "number", 'min="1" max="255" required', "次")}
       ${field("silence_seconds", "静默时间", p.silence?.seconds ?? 30, "number", 'min="0" max="65535" required', "秒")}
-      ${field("high_silence_count", "高性能漫游次数门限", p.high_performance_silence?.count ?? 3, "number", 'min="0" max="255" required', "次")}
+      ${field("high_silence_count", "高性能漫游次数门限", p.high_performance_silence?.count ?? 3, "number", 'min="1" max="255" required', "次")}
       ${field("high_silence_seconds", "高性能静默时间", p.high_performance_silence?.seconds ?? 30, "number", 'min="0" max="65535" required', "秒")}
       </div><p class="help">V6调度仅支持兼容模式；切换至V6时，无线网络模式将同步设为兼容模式。</p></details>
     ${formEnd("保存")}</form>${mobilityRuleTable("roaming", p.roaming || [])}${renderSyncDetails(["roaming", "roaming-mode", "roaming-result"])}`;
@@ -312,9 +312,9 @@ document.addEventListener("click", async (event) => {
             ? `<fieldset>
                 <legend>AP 漫游静默控制</legend>
                 <div class="form-grid">
-                  ${field("silence_count", "漫游次数门限", p.silence?.count ?? 3, "number", 'min="0" max="255" required', "次")}
+                  ${field("silence_count", "漫游次数门限", p.silence?.count ?? 3, "number", 'min="1" max="255" required', "次")}
                   ${field("silence_seconds", "静默时间", p.silence?.seconds ?? 30, "number", 'min="0" max="65535" required', "秒")}
-                  ${field("high_silence_count", "高性能模式漫游次数门限", p.high_performance_silence?.count ?? 3, "number", 'min="0" max="255" required', "次")}
+                  ${field("high_silence_count", "高性能模式漫游次数门限", p.high_performance_silence?.count ?? 3, "number", 'min="1" max="255" required', "次")}
                   ${field("high_silence_seconds", "高性能模式静默时间", p.high_performance_silence?.seconds ?? 30, "number", 'min="0" max="65535" required', "秒")}
                   ${field("acs_timeout", "共同信道扫描等待（0 为默认 5 秒）", p.acs_timeout ?? 0, "number", 'min="0" max="255" required', "秒")}
                 </div>

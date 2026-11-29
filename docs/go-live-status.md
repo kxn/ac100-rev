@@ -6,7 +6,7 @@
 
 这次补齐的是原厂在 0x57 之前下发的 vendor **0x66 工作信道位图**：`rdmngr_working_channel_set_update@0x73dc94` 按已启用 RD 的引用计数维护 24 字节/192 位图，`rdmngr_working_channel_send_by_ap_id@0x73e5c0` 组 6×BE32 发送，`_wsta_intelligent_roam_ctl_pkt_send_cb@0x4e90e8` 在漫游控制前调用。AP 侧解析后发布本地事件 `0x2c/subtype 5`，经 inetd 到 `mapdCapwapMsgCallBk@0x153404` case 5 → `wss_channel_list_notify@0x18bf2c` → `mdCreateEvent(6,0,…)`，进入 steering 的信道/候选配置。缺这个输入时，AP 的 11k beacon request 只覆盖自己的 BSS，0x58 邻居表就只剩来源 AP。
 
-实测（03:34–12:08）：138 条 `station_report` 中 131 条含另一台 AP 的 BSSID，7 条仍只有自身；138 次决策中 136 次候选非空；3 次选中并下发，`00:93:37:6e:8d:d1`、`00:fa:de:11:84:63` 均 `client.transition=roamed`。修复前 1500 次决策中有 97 次候选只有来源 AP，其中 94 次 AP 原始 0x58 就只有自己。7 条残留仍是 AP 原始报文未带另一台 AP，AC 无补邻居手段。
+实测（03:34–12:08）：138 条 `station_report` 中 131 条含另一台 AP 的 BSSID，7 条仍只有自身；138 次决策中 136 次候选非空；3 次选中，2 个客户端实际 `client.transition=roamed`（`00:93:37:6e:8d:d1` 两次选中一次落地，`00:fa:de:11:84:63` 一次落地）。修复前 1500 次决策中有 97 次候选只有来源 AP，其中 94 次 AP 原始 0x58 就只有自己。7 条残留仍是 AP 原始报文未带另一台 AP，AC 无补邻居手段。
 
 注意：重启时用 SIGKILL 会跳过 DTLS close_notify，AP 会继续用旧会话发加密数据约 2–3 分钟；这是部署方式导致，不是 0x66 回归。代码改动、测试与详细证据见 `docs/client-roaming-paths.md` 和 `uacgo/admin/working_channel.go`。
 

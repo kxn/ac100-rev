@@ -170,6 +170,11 @@ func (p MobilityConfig) validate(cfg Config) error {
 			}
 		}
 	}
+	for name, s := range map[string]*RoamSilence{"silence": p.Silence, "high_performance_silence": p.HighPerformanceSilence} {
+		if s != nil && s.Count == 0 {
+			return fmt.Errorf("%s 的漫游次数门限必须大于 0（原厂 count==0 报文会被 AP 拒绝）", name)
+		}
+	}
 	return nil
 }
 func (r RoamSettings) validate() error {
@@ -261,6 +266,9 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	m.applyPolicy(ctx, ap, "balance", r, els)
 	mode := m.effectiveMobilityMode(cfg)
 	applyMode := func() bool {
+		if !ap.HasCapability(72) {
+			return true
+		}
 		m.mu.Lock()
 		required := m.modeBlockRequiredLocked(ap, cfg)
 		m.mu.Unlock()
@@ -277,28 +285,34 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 		m.mu.Unlock()
 		return !failed
 	}
-	// V4 transition/join sends capability72 silence before capability25
-	// parameters. The two capability checks remain independent.
+	// V4 transition/join and V6 both send the working-channel bitmap (0x66)
+	// before the roaming control (0x57). V4 inserts the capability72
+	// silence (0x9d) between them; V6 sends 0x9d after 0x57. The original
+	// callback is _wsta_intelligent_roam_ctl_pkt_send_cb @0x4e90e8.
 	m.mu.Lock()
 	epoch, participant := m.highPerformance.ModeTargets[ap.ID]
+	aps := make([]cweng.APStatus, 0, len(m.known))
+	for _, known := range m.known {
+		aps = append(aps, known)
+	}
 	m.mu.Unlock()
 	v4Order := usesV4Modes(cfg) || participant && epoch == ap.ConnectedAt
+	sendWorkingChannels := func() {
+		if !ap.HasCapability(25) {
+			return
+		}
+		channels := workingChannelValue(aps, cfg)
+		m.applyPolicy(ctx, ap, "working-channels", channels, []capwap.Element{privateSetting(0x66, channels.AssembleValue())})
+	}
+	if v4Order {
+		sendWorkingChannels()
+	}
 	if v4Order && !applyMode() {
 		return false
 	}
 	if ap.HasCapability(25) {
-		// The original AC sends the working-channel bitmap (0x66) before
-		// the roaming control (0x57) in the same callback
-		// (_wsta_intelligent_roam_ctl_pkt_send_cb @0x4e90e8). The bitmap
-		// lets the AP include other APs' channels in its 11k beacon request.
-		m.mu.Lock()
-		aps := make([]cweng.APStatus, 0, len(m.known))
-		for _, known := range m.known {
-			aps = append(aps, known)
-		}
-		m.mu.Unlock()
-		if channels := workingChannelValue(aps); channels != (capwap.PrivApWorkingChannelList{}) {
-			m.applyPolicy(ctx, ap, "working-channels", channels, []capwap.Element{privateSetting(0x66, channels.AssembleValue())})
+		if !v4Order {
+			sendWorkingChannels()
 		}
 		parameters := roamingParametersFor(ap.ID, cfg)
 		m.applyPolicy(ctx, ap, "roaming", parameters, []capwap.Element{privateSetting(0x57, parameters.wire())})
