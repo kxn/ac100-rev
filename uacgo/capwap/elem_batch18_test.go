@@ -27,7 +27,12 @@ func TestBatch18Roundtrips(t *testing.T) {
 	if v, err := ParsePrivStaPMKReq(w); err != nil || v.Radio != 2 || v.Pairwise != 42 || v.PMKR0[0] != 4 {
 		t.Fatalf("PMK parse: %v", err)
 	}
-	for _, bad := range [][]byte{w[:100], append(append([]byte{}, w...), 0), w[:8]} {
+	// The field parser is length-tolerant like cw_priv_sta_pmk_req_parse;
+	// trailing bytes are ignored, short structs are not.
+	if v, err := ParsePrivStaPMKReq(append(append([]byte{}, w...), 0)); err != nil || v.Radio != 2 {
+		t.Fatalf("trailing byte rejected: %v", err)
+	}
+	for _, bad := range [][]byte{w[:100], w[:8]} {
 		if _, err := ParsePrivStaPMKReq(bad); err == nil {
 			t.Fatal("truncated PMK accepted")
 		}

@@ -1,6 +1,7 @@
 package cweng
 
 import (
+	"encoding/binary"
 	"encoding/hex"
 	"net"
 	"testing"
@@ -169,5 +170,31 @@ func TestUnknownStationStatisticsCannotInventAssociation(t *testing.T) {
 	table.StationEvent(ClientEvent{Kind: "statistics", APID: "ap", MAC: mac, RadioID: 2, WLANID: 1, Statistics: &ClientStatistics{NegotiatedMbps: 1201}})
 	if len(table.All()) != 0 {
 		t.Fatal("statistics/IP created wireless membership")
+	}
+}
+
+func TestPrivateElementsToleratesOversizedPMKLength(t *testing.T) {
+	pm := capwap.PrivStaPMKReq{Operation: 0, Result: 0, Radio: 2, WLAN: 2}
+	pm.MAC = [6]byte{0xfc, 0xab, 0xd0, 0xb3, 0xc5, 0xb3}
+	data := pm.AssembleValue()
+	if len(data) != 101 {
+		t.Fatalf("PMK size %d", len(data))
+	}
+	v := capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x49, Value: data}})
+	// 3007 V4 advertises 108 while carrying the 101-byte V4 struct.
+	binary.BigEndian.PutUint16(v[8:], 108)
+	p := &capwap.ParsedPacket{Elements: []capwap.Element{{Type: 0x25, Value: v}}}
+	var got []byte
+	privateElements(p, func(typ uint16, b []byte) {
+		if typ == 0x49 {
+			got = b
+		}
+	})
+	if len(got) != 101 {
+		t.Fatalf("0x49 data len %d, want 101", len(got))
+	}
+	parsed, err := capwap.ParsePrivStaPMKReq(got)
+	if err != nil || parsed.Radio != 2 || parsed.MAC != pm.MAC {
+		t.Fatalf("parsed %+v err %v", parsed, err)
 	}
 }

@@ -41,11 +41,20 @@ func privateElements(p *capwap.ParsedPacket, visit func(uint16, []byte)) {
 			continue
 		}
 		for b := el.Value[6:]; len(b) >= 4; {
+			typ := binary.BigEndian.Uint16(b)
 			n := int(binary.BigEndian.Uint16(b[2:]))
 			if n > len(b)-4 {
-				break
+				// 3007 V4 firmware advertises private 0x49 as 108 bytes but
+				// sends the 101-byte V4 struct. cw_priv_sta_pmk_req_parse
+				// @0x5c7288 ignores the TLV length and reads 101 fields; keep
+				// that wire tolerance instead of dropping the PMK request.
+				if typ == 0x49 && len(b)-4 >= 101 {
+					n = len(b) - 4
+				} else {
+					break
+				}
 			}
-			visit(binary.BigEndian.Uint16(b), b[4:4+n])
+			visit(typ, b[4:4+n])
 			b = b[4+n:]
 		}
 	}

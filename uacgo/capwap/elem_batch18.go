@@ -52,7 +52,9 @@ func ParsePrivArpDefend(v []byte) (*PrivArpDefend, error) {
 	return &PrivArpDefend{Enable: v[0], Count: v[1], W1: Uint32BE(v[2:]), Tail: append([]byte{}, v[6:]...)}, nil
 }
 
-// PrivStaPMKReq is private0x49, exactly101 bytes in V6 (6b14d8/6b1350).
+// PrivStaPMKReq is private 0x49: 101 bytes. Some V4 firmware advertises a
+// longer private length while sending the same 101-byte struct; the original
+// cw_priv_sta_pmk_req_parse @0x5c7288 ignores the TLV length.
 // The first two bytes are operation/result, not radio/WLAN.
 type PrivStaPMKReq struct {
 	Operation, Result, Radio, WLAN uint8
@@ -75,7 +77,7 @@ func (p PrivStaPMKReq) AssembleValue() []byte {
 	return append(b, p.PMKR0Name[:]...)
 }
 func ParsePrivStaPMKReq(v []byte) (*PrivStaPMKReq, error) {
-	if len(v) != 101 || v[2] >= 32 || v[3] >= 17 {
+	if len(v) < 101 || v[2] >= 32 || v[3] >= 17 {
 		return nil, ErrShortPacket
 	}
 	p := &PrivStaPMKReq{Operation: v[0], Result: v[1], Radio: v[2], WLAN: v[3], Pairwise: Uint32BE(v[4:])}
