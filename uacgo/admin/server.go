@@ -896,22 +896,6 @@ func (m *Manager) HandlerWithOptions(options HTTPOptions) http.Handler {
 		jsonReply(w, 200, b)
 	})
 	mux.HandleFunc("GET /api/aps/{id}/reports", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, 200, m.engine.Reports(r.PathValue("id"))) })
-	mux.HandleFunc("POST /api/aps/{id}/json", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
-		defer cancel()
-		body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-		if err != nil {
-			jsonReply(w, 400, map[string]string{"error": err.Error()})
-			return
-		}
-		raw, err := m.engine.RequestJSON(ctx, r.PathValue("id"), json.RawMessage(body))
-		if err != nil {
-			jsonReply(w, 502, map[string]string{"error": err.Error()})
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write(raw)
-	})
 	mux.HandleFunc("POST /api/band-navigation", m.bandNavigationHTTP)
 	mux.HandleFunc("GET /api/aps/{id}/band-navigation", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
