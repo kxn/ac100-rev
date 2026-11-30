@@ -12,58 +12,95 @@ type ImageConfirm func(ap string, connection time.Time, identifier []byte) (capw
 
 type ImageAction func(ap string, connection time.Time, action capwap.PrivSubFirmwareAction) (*capwap.PrivSubFirmwareAction, error)
 
-// RegisterImageActions mirrors apupd_capwap_callback_image_request_listen
-// (msg15), apupd_capwap_callback_config_update_response_listen (msg8) and
-// apupd_capwap_callback_image_response_listen (msg16).  All three accept the
-// same private 0xb1 sub-image action; only a request gets a reply.
-func (e *Engine) RegisterImageActions(action ImageAction) {
-	handle := func(ctx *Ctx, req *capwap.ParsedPacket, replyTo *capwap.ParsedPacket) {
-		privateElements(req, func(typ uint16, b []byte) {
-			if typ != 0xb1 {
-				return
-			}
-			p, err := capwap.ParsePrivSubFirmwareAction(b)
-			if err != nil || action == nil {
-				if replyTo != nil {
-					appendResultCode(replyTo, 0x10)
-				}
-				return
-			}
-			reply, err := action(sessionID(ctx.Session), ctx.Session.Created, *p)
-			if err != nil {
-				if replyTo != nil {
-					appendResultCode(replyTo, 0x10)
-				}
-				return
-			}
-			if replyTo == nil {
-				return
-			}
-			appendResultCode(replyTo, 0)
-			if reply != nil {
-				replyTo.Elements = append(replyTo.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1, []capwap.PrivElementValue{{Type: 0xb1, Value: reply.AssembleValue()}})})
-			}
-		})
+// ImageInfoConfirm reports the AP's 0xaf/0xb0 acknowledgement. The original
+// compares it against the pending transfer; a mismatch aborts without reset.
+type ImageInfoConfirm func(ap string, connection time.Time, info capwap.PrivLargeFirmwareInfo) error
+type ImageSubInfoConfirm func(ap string, connection time.Time, info capwap.PrivSubFirmwareInfo) error
+
+// ImageResult reports the public 0x21 SKU result and private 0x1c image
+// update result from msg16. Non-zero values make the original send Reset
+// Request (msg17); callers must not call back into the engine here.
+type ImageResult func(ap string, connection time.Time, result, code uint32)
+
+// ImageHooks groups the V4 apupd response callbacks. Nil hooks are ignored.
+type ImageHooks struct {
+	Action       ImageAction
+	LargeInfo    ImageInfoConfirm
+	SubImageInfo ImageSubInfoConfirm
+	Result       ImageResult
+}
+
+func (e *Engine) RegisterImageActions(h ImageHooks) {
+	handleAction := func(ctx *Ctx, req *capwap.ParsedPacket, reply *capwap.ParsedPacket) bool {
+		b, ok := firstPrivateElement(req, 0xb1)
+		if !ok {
+			return false
+		}
+		p, err := capwap.ParsePrivSubFirmwareAction(b)
+		if err != nil || h.Action == nil {
+			return true // The original sends no result code on this path.
+		}
+		out, err := h.Action(sessionID(ctx.Session), ctx.Session.Created, *p)
+		if err != nil || reply == nil || out == nil {
+			return true
+		}
+		reply.Elements = append(reply.Elements, capwap.Element{Type: 0x25,
+			Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1,
+				[]capwap.PrivElementValue{{Type: 0xb1, Value: out.AssembleValue()}})})
+		return true
 	}
-	e.Register(capwap.MsgImageDataRequest, 2, "apupd_sub_image_action", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		handle(ctx, req, rsp)
-		return true
-	})
+
 	e.Register(capwap.MsgConfigurationUpdateResponse, 100, "apupd_config_update_response", func(ctx *Ctx, req, _ *capwap.ParsedPacket) bool {
-		handle(ctx, req, nil)
+		// 0xaf is a metadata acknowledgement; the original also falls through
+		// to a 0xb1 action carried in the same packet.
+		if b, ok := firstPrivateElement(req, 0xaf); ok && h.LargeInfo != nil {
+			if info, err := capwap.ParsePrivLargeFirmwareInfo(b); err == nil {
+				if err = h.LargeInfo(sessionID(ctx.Session), ctx.Session.Created, *info); err != nil {
+					return true
+				}
+			}
+		}
+		handleAction(ctx, req, nil)
 		return true
 	})
+
 	e.Register(capwap.MsgImageDataResponse, 1, "apupd_image_response", func(ctx *Ctx, req, _ *capwap.ParsedPacket) bool {
-		handle(ctx, req, nil)
+		// Strict original order: 0xb0, then 0xb1, then 0x1c + 0x21.
+		if b, ok := firstPrivateElement(req, 0xb0); ok {
+			if h.SubImageInfo != nil && len(b) > 0 {
+				if info, err := capwap.ParsePrivSubFirmwareInfo(b); err == nil {
+					if err = h.SubImageInfo(sessionID(ctx.Session), ctx.Session.Created, *info); err != nil {
+						return true
+					}
+				}
+			}
+			return true
+		}
+		if handleAction(ctx, req, nil) {
+			return true
+		}
+		resultEl, hasResult := firstPrivateElement(req, 0x1c)
+		codeEl, hasCode := elementOf(req, 0x21)
+		if !hasResult || !hasCode || len(resultEl) < 4 || len(codeEl.Value) < 4 {
+			return true
+		}
+		if h.Result != nil {
+			h.Result(sessionID(ctx.Session), ctx.Session.Created,
+				uint32(resultEl[0])<<24|uint32(resultEl[1])<<16|uint32(resultEl[2])<<8|uint32(resultEl[3]),
+				uint32(codeEl.Value[0])<<24|uint32(codeEl.Value[1])<<16|uint32(codeEl.Value[2])<<8|uint32(codeEl.Value[3]))
+		}
+		return true
+	})
+
+	e.Register(capwap.MsgImageDataRequest, 2, "apupd_sub_image_action", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		handleAction(ctx, req, rsp)
 		return true
 	})
 }
 
 func (e *Engine) RegisterUpdHandlers(confirm ImageConfirm) {
 	e.Register(capwap.MsgImageDataRequest, 1, "apupd_image_request", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		hasAction := false
-		privateElements(req, func(typ uint16, _ []byte) { hasAction = hasAction || typ == 0xb1 })
-		if hasAction {
+		if _, hasAction := firstPrivateElement(req, 0xb1); hasAction {
 			return true
 		}
 		id, identified := elementOf(req, 0x19)

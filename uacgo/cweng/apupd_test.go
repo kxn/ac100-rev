@@ -87,10 +87,10 @@ func TestImageActionsAcceptConfigAndImageResponses(t *testing.T) {
 	e, _ := NewEngine(0)
 	defer e.Close()
 	calls := 0
-	e.RegisterImageActions(func(ap string, connection time.Time, a capwap.PrivSubFirmwareAction) (*capwap.PrivSubFirmwareAction, error) {
+	e.RegisterImageActions(ImageHooks{Action: func(ap string, connection time.Time, a capwap.PrivSubFirmwareAction) (*capwap.PrivSubFirmwareAction, error) {
 		calls++
 		return nil, nil
-	})
+	}})
 	action := capwap.PrivSubFirmwareAction{Type: 1, SubType: 0, Action: 0}
 	req := &capwap.ParsedPacket{Elements: []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1, []capwap.PrivElementValue{{Type: 0xb1, Value: action.AssembleValue()}})}}}
 	ctx := &Ctx{Session: &Session{}}
@@ -98,5 +98,62 @@ func TestImageActionsAcceptConfigAndImageResponses(t *testing.T) {
 	e.reg.handleMsg(ctx, capwap.MsgImageDataResponse, req, nil)
 	if calls != 2 {
 		t.Fatalf("image actions handled %d times, want 2", calls)
+	}
+}
+
+func TestImageResponseDispatchOrderAndNoResultCode(t *testing.T) {
+	e, _ := NewEngine(0)
+	defer e.Close()
+	var large, sub, actions int
+	var gotResult, gotCode uint32
+	e.RegisterImageActions(ImageHooks{
+		Action: func(string, time.Time, capwap.PrivSubFirmwareAction) (*capwap.PrivSubFirmwareAction, error) {
+			actions++
+			return nil, nil
+		},
+		LargeInfo: func(_ string, _ time.Time, i capwap.PrivLargeFirmwareInfo) error {
+			large++
+			if i.TotalSize != 4096 || i.SubImages != 1 {
+				t.Fatalf("large info %+v", i)
+			}
+			return nil
+		},
+		SubImageInfo: func(_ string, _ time.Time, i capwap.PrivSubFirmwareInfo) error {
+			sub++
+			if i.SubType != 2 || i.TotalSize != 1024 {
+				t.Fatalf("sub info %+v", i)
+			}
+			return nil
+		},
+		Result: func(_ string, _ time.Time, result, code uint32) { gotResult, gotCode = result, code },
+	})
+	ctx := &Ctx{Session: &Session{}}
+	action := capwap.PrivSubFirmwareAction{Type: 3, SubType: 255, Action: 0}
+	largeInfo := capwap.PrivLargeFirmwareInfo{Type: 0, TotalSize: 4096, SubImages: 1}
+	subInfo := capwap.PrivSubFirmwareInfo{Type: 0, SubType: 2, TotalSize: 1024}
+	wrap := func(t uint16, v []byte) capwap.Element {
+		return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, t, []capwap.PrivElementValue{{Type: t, Value: v}})}
+	}
+	msg8 := &capwap.ParsedPacket{Elements: []capwap.Element{wrap(0xaf, largeInfo.AssembleValue()), wrap(0xb1, action.AssembleValue())}}
+	e.reg.handleMsg(ctx, capwap.MsgConfigurationUpdateResponse, msg8, nil)
+	if large != 1 || actions != 1 {
+		t.Fatalf("msg8 large=%d actions=%d", large, actions)
+	}
+	msg16sub := &capwap.ParsedPacket{Elements: []capwap.Element{wrap(0xb0, subInfo.AssembleValue()), wrap(0xb1, action.AssembleValue())}}
+	e.reg.handleMsg(ctx, capwap.MsgImageDataResponse, msg16sub, nil)
+	if sub != 1 || actions != 1 {
+		t.Fatalf("msg16 sub=%d actions=%d", sub, actions)
+	}
+	msg16result := &capwap.ParsedPacket{Elements: []capwap.Element{wrap(0x1c, []byte{0, 0, 0, 7}), {Type: 0x21, Value: []byte{0, 0, 0, 0}}}}
+	e.reg.handleMsg(ctx, capwap.MsgImageDataResponse, msg16result, nil)
+	if gotResult != 7 || gotCode != 0 {
+		t.Fatalf("result %d code %d", gotResult, gotCode)
+	}
+	rsp := &capwap.ParsedPacket{}
+	e.reg.handleMsg(ctx, capwap.MsgImageDataRequest, &capwap.ParsedPacket{Elements: []capwap.Element{wrap(0xb1, action.AssembleValue())}}, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type == 0x21 {
+			t.Fatal("0xb1 action path must not add a result code")
+		}
 	}
 }

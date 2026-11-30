@@ -256,7 +256,12 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	clients.OnRelease = m.queueStationRelease
 	clients.OnDeviceName = m.observeClientName
 	engine.RegisterUpdHandlers(m.confirmImage)
-	engine.RegisterImageActions(m.confirmImageAction)
+	engine.RegisterImageActions(cweng.ImageHooks{
+		Action:       m.confirmImageAction,
+		LargeInfo:    m.confirmLargeInfo,
+		SubImageInfo: m.confirmSubInfo,
+		Result:       m.confirmImageResult,
+	})
 	engine.AdmitStation = m.admitStation
 	engine.ObserveAssociation = m.observeAssociation
 	engine.CheckAssociation = m.checkAssociation

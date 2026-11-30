@@ -272,7 +272,7 @@ func TestUpgradeRejectsWrongSessionSequenceAndFailedFinalChecksum(t *testing.T) 
 	m.upgrades.Jobs[j.ID] = j
 	rt := &upgradeRuntime{Job: j.ID, Connection: connection, Expected: 255, Await: "final", Actions: make(chan capwap.PrivSubFirmwareAction, 8)}
 	m.upgradeActive[ap] = rt
-	for _, a := range []capwap.PrivSubFirmwareAction{{Type: 3, SubType: 1}, {Type: 1, SubType: 255}, {Type: 2, SubType: 255}} {
+	for _, a := range []capwap.PrivSubFirmwareAction{{Type: 1, SubType: 255}, {Type: 2, SubType: 255}} {
 		if _, err := m.confirmImageAction(ap, connection, a); err == nil {
 			t.Fatal("out-of-order flash authorization", a)
 		}
@@ -284,7 +284,7 @@ func TestUpgradeRejectsWrongSessionSequenceAndFailedFinalChecksum(t *testing.T) 
 	if err != nil || reply != nil || m.upgrades.Jobs[j.ID].State != "verifying" {
 		t.Fatal("failed checksum authorized flashing", reply, err)
 	}
-	if err = waitImageAction(context.Background(), rt, 3, 255); err == nil {
+	if err = waitImageAction(context.Background(), rt, 3, 255, time.Second); err == nil {
 		t.Fatal("worker ignored AP checksum failure")
 	}
 	if reply, err = m.confirmImageAction(ap, connection, capwap.PrivSubFirmwareAction{Type: 3, SubType: 255}); err != nil || reply == nil || reply.Type != 2 || m.upgrades.Jobs[j.ID].State != "waiting_reconnect" {

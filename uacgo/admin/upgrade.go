@@ -243,7 +243,7 @@ func (m *Manager) confirmImageAction(ap string, conn time.Time, a capwap.PrivSub
 	if a.Type == 5 {
 		return nil, nil
 	}
-	if a.SubType != rt.Expected || a.Type == 1 && rt.Await != "sub" || a.Type == 3 && rt.Await != "final" {
+	if a.Type == 1 && (a.SubType != rt.Expected || rt.Await != "sub") || a.Type == 3 && rt.Await != "final" {
 		return nil, fmt.Errorf("升级校验顺序或分块不符")
 	}
 	if a.Type == 3 && a.Action == 0 {
@@ -450,7 +450,7 @@ func (m *Manager) transferImage(ctx context.Context, ap cweng.APStatus, j Upgrad
 			if err = request(15, privateSetting(0xb1, (capwap.PrivSubFirmwareAction{Type: 0, SubType: index}).AssembleValue())); err != nil {
 				return err
 			}
-			if err = waitImageAction(ctx, rt, 1, index); err != nil {
+			if err = waitImageAction(ctx, rt, 1, index, 30*time.Second); err != nil {
 				return err
 			}
 		}
@@ -468,7 +468,7 @@ func (m *Manager) transferImage(ctx context.Context, ap cweng.APStatus, j Upgrad
 		if err = request(15, capwap.Element{Type: 0x18, Value: []byte{2, 0, 0, 0, 0}}); err != nil {
 			return err
 		}
-		if err = waitImageAction(ctx, rt, 3, 255); err != nil {
+		if err = waitImageAction(ctx, rt, 3, 255, 420*time.Second); err != nil {
 			return err
 		}
 		return nil // Flash permission was returned in response to the AP's final MD5 result.
@@ -479,8 +479,8 @@ func (m *Manager) transferImage(ctx context.Context, ap cweng.APStatus, j Upgrad
 	}
 	return request(17, capwap.Element{Type: 0x19, Value: rt.Identifier}, privateSetting(0x23, []byte{0, 0, 0, 1}))
 }
-func waitImageAction(ctx context.Context, rt *upgradeRuntime, typ, index byte) error {
-	timer := time.NewTimer(90 * time.Second)
+func waitImageAction(ctx context.Context, rt *upgradeRuntime, typ, index byte, timeout time.Duration) error {
+	timer := time.NewTimer(timeout)
 	defer timer.Stop()
 	for {
 		select {
@@ -687,4 +687,114 @@ func (m *Manager) upgradeTurnLocked(job UpgradeJob) bool {
 		}
 	}
 	return true
+}
+
+// confirmLargeInfo mirrors apupd_db_update_wtp_large_image_info_request_confirm:
+// the AP echoes type 0 + total size + piece count + MD5. A mismatch aborts the
+// transfer (no reset) in the original.
+func (m *Manager) confirmLargeInfo(ap string, conn time.Time, info capwap.PrivLargeFirmwareInfo) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	rt := m.upgradeActive[ap]
+	if rt == nil || !rt.Connection.Equal(conn) || rt.Info.FileInfo == 0 {
+		return fmt.Errorf("没有此会话的大镜像任务")
+	}
+	wantPieces := (rt.Info.FileInfo + (16 << 20) - 1) / (16 << 20)
+	if info.Type != 0 || info.TotalSize != rt.Info.FileInfo || info.SubImages != wantPieces || info.MD5 != rt.Info.Info {
+		m.failUpgradeLocked(rt.Job, "AP 大镜像元数据与原厂下发不一致")
+		return fmt.Errorf("大镜像元数据不匹配")
+	}
+	return nil
+}
+
+// confirmSubInfo mirrors apupd_db_update_wtp_sub_image_info_request_confirm.
+func (m *Manager) confirmSubInfo(ap string, conn time.Time, info capwap.PrivSubFirmwareInfo) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	rt := m.upgradeActive[ap]
+	if rt == nil || !rt.Connection.Equal(conn) {
+		return fmt.Errorf("没有此会话的子镜像任务")
+	}
+	j := m.upgrades.Jobs[rt.Job]
+	im := m.upgrades.Images[j.Image]
+	if info.Type != 0 || info.SubType != rt.Expected || uint32(info.TotalSize) != subImageSize(im.Size, int(rt.Expected)) {
+		m.failUpgradeLocked(rt.Job, "AP 子镜像元数据与原厂下发不一致")
+		return fmt.Errorf("子镜像元数据不匹配")
+	}
+	hash, err := subImageMD5(m.imagePath(im.ID), im.Size, int(rt.Expected))
+	if err == nil && hash != info.MD5 {
+		m.failUpgradeLocked(rt.Job, "AP 子镜像 MD5 与原厂下发不一致")
+		return fmt.Errorf("子镜像 MD5 不匹配")
+	}
+	return nil
+}
+
+// confirmImageResult mirrors the msg16 0x1c + 0x21 branch: any non-zero value
+// makes the original send Reset Request (msg17). The callback runs under the
+// session lock, so the reset is sent asynchronously through the engine gate.
+func (m *Manager) confirmImageResult(ap string, conn time.Time, result, code uint32) {
+	if result == 0 && code == 0 {
+		return
+	}
+	m.mu.Lock()
+	rt := m.upgradeActive[ap]
+	if rt == nil || !rt.Connection.Equal(conn) {
+		m.mu.Unlock()
+		return
+	}
+	id := append([]byte{}, rt.Identifier...)
+	m.failUpgradeLocked(rt.Job, fmt.Sprintf("AP 镜像结果失败 (0x1c=%d, 0x21=%d)", result, code))
+	m.mu.Unlock()
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_ = m.engine.Send(ctx, ap, 17, []capwap.Element{
+			{Type: 0x19, Value: id},
+			privateSetting(0x23, []byte{0, 0, 0, 1}),
+		})
+	}()
+}
+
+func (m *Manager) failUpgradeLocked(job, why string) {
+	j := m.upgrades.Jobs[job]
+	if j.ID == "" {
+		return
+	}
+	j.State = "failed"
+	j.Error = why
+	j.Updated = time.Now()
+	m.upgrades.Jobs[job] = j
+	_ = m.saveUpgrades()
+}
+
+func subImageSize(total int, index int) uint32 {
+	off := index * (16 << 20)
+	if off >= total {
+		return 0
+	}
+	end := off + 16<<20
+	if end > total {
+		end = total
+	}
+	return uint32(end - off)
+}
+
+func subImageMD5(path string, total, index int) ([16]byte, error) {
+	var out [16]byte
+	off := index * (16 << 20)
+	size := int(subImageSize(total, index))
+	if size <= 0 {
+		return out, fmt.Errorf("子镜像超出范围")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return out, err
+	}
+	defer f.Close()
+	h := md5.New()
+	if _, err = io.CopyN(h, io.NewSectionReader(f, int64(off), int64(size)), int64(size)); err != nil {
+		return out, err
+	}
+	copy(out[:], h.Sum(nil))
+	return out, nil
 }
