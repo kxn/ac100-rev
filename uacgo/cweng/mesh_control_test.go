@@ -61,12 +61,12 @@ func TestMeshConfigStatusAddsWTPName(t *testing.T) {
 	rsp, _ := capwap.NewParsedPacket(6)
 	e.reg.handleMsg(&Ctx{Session: s}, 5, req, rsp)
 	for _, el := range rsp.Elements {
-		if el.Type != 0x000a {
+		if el.Type != 0x0005 {
 			continue
 		}
 		want := []byte{0, 'T', 'L', '-', 'A', 'C', '1', '0', '0', 0}
 		if string(el.Value) != string(want) {
-			t.Fatalf("AC name = %x, want %x", el.Value, want)
+			t.Fatalf("WTP name = %x, want %x", el.Value, want)
 		}
 		return
 	}
@@ -81,10 +81,10 @@ func TestMeshJoinAddsWTPName(t *testing.T) {
 	rsp, _ := capwap.NewParsedPacket(4)
 	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp)
 	for _, el := range rsp.Elements {
-		if el.Type == 0x000a {
+		if el.Type == 0x0005 {
 			want := []byte{0, 'T', 'L', '-', 'A', 'C', '1', '0', '0', 0}
 			if string(el.Value) != string(want) {
-				t.Fatalf("join AC name = %x, want %x", el.Value, want)
+				t.Fatalf("join WTP name = %x, want %x", el.Value, want)
 			}
 			return
 		}
