@@ -15,7 +15,7 @@ func TestWirelessServiceSelectsLegacy9New63AndEnable94(t *testing.T) {
 		typ    uint16
 		header string
 	}{
-		{0, 9, "010200002710030001"},
+		{0, 9, "010200012710030001"},
 		{1, 0x63, "010200000064030001"},
 		{1 << 31, 0x94, "010200000064030000000101"},
 	} {
@@ -154,8 +154,7 @@ func TestGBKEncodingByteLength(t *testing.T) {
 }
 
 func TestV4LegacyOpenWLANMatchesFixture(t *testing.T) {
-	s := Service{WLAN: 2, SSID: "00_YXJ_", Security: "open", Enabled: true, Radios: []uint8{1},
-		Options: &WirelessOptions{VLAN: 1}}
+	s := Service{WLAN: 2, SSID: "00_YXJ_", Security: "open", Enabled: true, Radios: []uint8{1}}
 	ap := cweng.APStatus{}
 	e := advancedWLANElements(s, 1, ap)
 	if len(e) != 2 || e[0].Type != 0x400 {

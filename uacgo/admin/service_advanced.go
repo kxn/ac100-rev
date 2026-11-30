@@ -208,8 +208,13 @@ func advancedWLANElements(s Service, radio uint8, ap cweng.APStatus) []capwap.El
 		// V6 0x63 value which uses 100.
 		o := serviceOptions(s)
 		mode, tail := serviceSecurity(s)
+		vlan := uint16(o.VLAN)
+		if vlan == 0 {
+			// The V4 open-network fixture uses VLAN 1 for the untagged LAN.
+			vlan = 1
+		}
 		value := []byte{radio, s.WLAN}
-		value = binary.BigEndian.AppendUint16(value, uint16(o.VLAN))
+		value = binary.BigEndian.AppendUint16(value, vlan)
 		value = binary.BigEndian.AppendUint16(value, 10000)
 		value = append(value, 3, boolean(o.Isolate), mode)
 		value = append(value, tail...)
