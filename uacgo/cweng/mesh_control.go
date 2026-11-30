@@ -105,12 +105,10 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 					return
 				}
 				if ctx.Session != nil {
-					ctx.Session.mu.Lock()
 					if ctx.Session.meshChildren == nil {
 						ctx.Session.meshChildren = map[string]struct{}{}
 					}
 					ctx.Session.meshChildren[net.HardwareAddr(child[:]).String()] = struct{}{}
-					ctx.Session.mu.Unlock()
 				}
 				return
 			}
@@ -134,11 +132,9 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 					continue
 				}
 				on := r.Value[0] != 0
-				ctx.Session.mu.Lock()
 				changed := !ctx.Session.meshEnabledSet || ctx.Session.meshEnabled != on
 				ctx.Session.meshEnabled = on
 				ctx.Session.meshEnabledSet = true
-				ctx.Session.mu.Unlock()
 				if changed && e.OnMeshEnable != nil {
 					e.OnMeshEnable(sessionID(ctx.Session), on)
 				}
@@ -169,10 +165,8 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 				mask := binary.BigEndian.Uint32(r.Value[0:4])
 				policy := binary.BigEndian.Uint32(r.Value[4:8])
 				if ctx.Session != nil {
-					ctx.Session.mu.Lock()
 					ctx.Session.meshPolicyMask = mask
 					ctx.Session.meshPolicy = policy
-					ctx.Session.mu.Unlock()
 				}
 				if e.OnMeshPolicy != nil {
 					e.OnMeshPolicy(sessionID(ctx.Session), mask, policy)

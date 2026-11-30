@@ -388,3 +388,40 @@ func TestMultiLinkResultHookAddsStatusEnvelope(t *testing.T) {
 	}
 	t.Fatalf("missing multi-link 0x40 result: %+v", rsp.Elements)
 }
+
+func TestMultiLinkDefaultStatusReply(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterObservationHandlers()
+	s := newSession(&net.UDPAddr{}, e.acData)
+	handle := func(link uint32) uint32 {
+		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
+		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
+			[]capwap.PrivElementValue{{Type: 0x40, Value: []byte{0, 0, 0, byte(link)}}})}}
+		rsp, _ := capwap.NewParsedPacket(10)
+		e.reg.handleMsg(&Ctx{Session: s}, capwap.MsgWTPEvent, req, rsp)
+		for _, el := range rsp.Elements {
+			if el.Type == 0x0025 && len(el.Value) == 14 && el.Value[4] == 0 && el.Value[5] == 0x40 &&
+				el.Value[6] == 0 && el.Value[7] == 0x40 {
+				return uint32(el.Value[10])<<24 | uint32(el.Value[11])<<16 | uint32(el.Value[12])<<8 | uint32(el.Value[13])
+			}
+		}
+		t.Fatalf("missing 0x40 reply for link %d: %+v", link, rsp.Elements)
+		return 0
+	}
+	if got := handle(0); got != 2 {
+		t.Fatalf("initial standby = %d, want 2", got)
+	}
+	if got := handle(1); got != 3 {
+		t.Fatalf("switch to master = %d, want 3", got)
+	}
+	if got := handle(1); got != 2 {
+		t.Fatalf("unchanged master = %d, want 2", got)
+	}
+	if got := handle(0); got != 2 {
+		t.Fatalf("switch back to standby = %d, want 2", got)
+	}
+}

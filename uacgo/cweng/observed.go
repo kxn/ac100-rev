@@ -227,28 +227,20 @@ func (e *Engine) RegisterObservationHandlers() {
 				}
 			}
 		})
-		if link != nil || sum != nil {
-			ctx.Session.mu.Lock()
-			if link != nil {
-				ctx.Session.multiLink = *link
-				ctx.Session.multiLinkSet = true
-			}
-			if sum != nil {
-				ctx.Session.multiChecksum = *sum
-				ctx.Session.multiSumSet = true
-			}
-			ctx.Session.mu.Unlock()
-		}
+		code, haveCode := ctx.Session.evalMultiLink(link, sum)
 		if (link != nil || sum != nil) && e.OnMultiLink != nil {
 			e.OnMultiLink(sessionID(ctx.Session), ctx.Session.Created, link, sum)
 		}
-		if (link != nil || sum != nil) && e.MultiLinkResult != nil {
-			if code, ok := e.MultiLinkResult(sessionID(ctx.Session), link, sum); ok {
-				v := []byte{byte(code >> 24), byte(code >> 16), byte(code >> 8), byte(code)}
-				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
-					Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
-						[]capwap.PrivElementValue{{Type: 0x40, Value: v}})})
+		if e.MultiLinkResult != nil {
+			if c, ok := e.MultiLinkResult(sessionID(ctx.Session), link, sum); ok {
+				code, haveCode = c, true
 			}
+		}
+		if haveCode {
+			v := []byte{byte(code >> 24), byte(code >> 16), byte(code >> 8), byte(code)}
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
+				Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
+					[]capwap.PrivElementValue{{Type: 0x40, Value: v}})})
 		}
 		return true
 	})
@@ -358,4 +350,45 @@ func stationEventPacket(p *capwap.ParsedPacket) *capwap.ParsedPacket {
 	out := *p
 	out.Elements = nil
 	return &out
+}
+
+// evalMultiLink mirrors the reply part of
+// _multi_link_pkt_wtp_evt_req_listen@0x664354 for the common 0x40 case:
+// unchanged -> 2, switch to master -> 3, switch to standby -> 2, and a
+// changed 0x41 checksum while staying on the same link -> 4.
+func (s *Session) evalMultiLink(link *uint32, sum *[16]byte) (uint32, bool) {
+	// Caller (handleSessionPacket) holds s.mu for the whole dispatch.
+	if link == nil {
+		if sum != nil {
+			s.multiChecksum = *sum
+			s.multiSumSet = true
+		}
+		return 0, false
+	}
+	desired := *link
+	if !s.multiLinkSet {
+		s.multiLink, s.multiLinkSet = desired, true
+		if sum != nil {
+			s.multiChecksum, s.multiSumSet = *sum, true
+		}
+		return 2, true
+	}
+	if desired != s.multiLink {
+		s.multiLink = desired
+		if sum != nil {
+			s.multiChecksum, s.multiSumSet = *sum, true
+		}
+		if desired == 1 {
+			return 3, true
+		}
+		return 2, true
+	}
+	if sum != nil {
+		changed := !s.multiSumSet || *sum != s.multiChecksum
+		s.multiChecksum, s.multiSumSet = *sum, true
+		if changed {
+			return 4, true
+		}
+	}
+	return 2, true
 }
