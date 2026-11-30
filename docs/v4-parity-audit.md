@@ -62,3 +62,14 @@ station event paths are not injected into Join or Config Status; the V4 join
 fixture therefore contains no WLAN-configuration private element. The current
 `uacgo` split (attach responses vs. admin config updates vs. observed events)
 matches this ownership.
+
+
+## Firmware image transport
+
+For images over 16 MiB the controller uses the vendor large-image extension:
+`0xaf` metadata (type 1, total size, sub-image count, total MD5), one `0xb0`
+per 16 MiB sub-image, `0xb1` sub-image actions, and a final `0x18` image-data
+record with `type=2` and an empty body.  The AP replies with `0xb1` action
+results; the final action 3/255 returns flash permission.  Sub-image chunks
+are sent as `0x18` records with `type=1`; the non-large path uses `type=2` on
+the last chunk plus `0x1a` image information.
