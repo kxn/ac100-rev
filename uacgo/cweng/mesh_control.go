@@ -1,6 +1,7 @@
 package cweng
 
 import (
+	"context"
 	"encoding/binary"
 	"net"
 	"strings"
@@ -141,6 +142,9 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 				if changed && e.OnMeshEnable != nil {
 					e.OnMeshEnable(sessionID(ctx.Session), on)
 				}
+				if changed && on {
+					e.sendMeshEnableRequest(ctx)
+				}
 				return
 			}
 		})
@@ -259,4 +263,20 @@ func (s *Session) reserveMeshTemporarySequence() (uint8, bool) {
 	}
 	s.OutSeq = root.OutSeq
 	return s.OutSeq, true
+}
+
+// sendMeshEnableRequest mirrors mesh_pkt_enable_request_send@0x4c2278:
+// msg 7, 0x25/0x76/0x15, one-byte desired switch.  The original uses
+// serv_packet_send(...,1); we use the unacknowledged Send path.
+func (e *Engine) sendMeshEnableRequest(ctx *Ctx) {
+	if ctx == nil || ctx.Session == nil {
+		return
+	}
+	if ap := ctx.Session.apEntry; ap == nil || !ap.HasCapability(44) {
+		return
+	}
+	value := capwap.VendorEnvelopeValue(0x12345678, 0x76,
+		[]capwap.PrivElementValue{{Type: 0x15, Value: []byte{1}}})
+	_ = e.Send(context.Background(), sessionID(ctx.Session), 7,
+		[]capwap.Element{{Type: 0x0025, Value: value}})
 }

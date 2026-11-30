@@ -1,6 +1,7 @@
 package cweng
 
 import (
+	"bytes"
 	"encoding/binary"
 	"testing"
 	"time"
@@ -173,7 +174,8 @@ func TestMeshChildJoinWithoutRunningAPIsRefused(t *testing.T) {
 }
 
 func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
-	e, s, _ := requestTestSession(t)
+	e, s, sent := requestTestSession(t)
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0, 1 << 12}}
 	e.RegisterMeshControl(nil, nil)
 	var got bool
 	e.OnMeshEnable = func(ap string, enabled bool) { got = enabled }
@@ -183,5 +185,20 @@ func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
 	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
 	if !got || !s.meshEnabledSet || !s.meshEnabled {
 		t.Fatalf("mesh enable not dispatched: got=%v set=%v enabled=%v", got, s.meshEnabledSet, s.meshEnabled)
+	}
+	want := capwap.VendorEnvelopeValue(0x12345678, 0x76, []capwap.PrivElementValue{{Type: 0x15, Value: []byte{1}}})
+	select {
+	case p := <-sent:
+		if p.Control.MsgType != 7 {
+			t.Fatalf("mesh enable request type = %d", p.Control.MsgType)
+		}
+		for _, el := range p.Elements {
+			if el.Type == 0x0025 && bytes.Equal(el.Value, want) {
+				return
+			}
+		}
+		t.Fatalf("mesh enable request payload = %+v", p.Elements)
+	case <-time.After(time.Second):
+		t.Fatal("mesh enable request not sent")
 	}
 }
