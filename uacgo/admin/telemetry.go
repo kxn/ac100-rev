@@ -72,6 +72,6 @@ func (m *Manager) checkpoint(ctx context.Context, id string, v any) error {
 	sum := md5.Sum(b)
 	c, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
-	_, err = m.engine.Request(c, id, 7, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x41, Value: sum[:]}})}})
+	_, err = m.engine.Request(c, id, 7, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41, []capwap.PrivElementValue{{Type: 0x41, Value: sum[:]}})}})
 	return err
 }

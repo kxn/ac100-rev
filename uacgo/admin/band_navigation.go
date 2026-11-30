@@ -28,7 +28,7 @@ func (b BandNavigation) validate() error {
 	return nil
 }
 func (b BandNavigation) element() capwap.Element {
-	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x3a, Value: []byte{boolean(b.Enabled), byte(b.Threshold5G), byte(b.Difference), byte(b.MaxFailures)}}})}
+	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x3a, []capwap.PrivElementValue{{Type: 0x3a, Value: []byte{boolean(b.Enabled), byte(b.Threshold5G), byte(b.Difference), byte(b.MaxFailures)}}})}
 }
 func (m *Manager) readBandNavigation(ctx context.Context, id string) (json.RawMessage, error) {
 	return m.engine.RequestJSON(ctx, id, json.RawMessage(`{"method":"get","apmng_band_navigation":{"name":"settings"}}`))
