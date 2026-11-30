@@ -7,12 +7,12 @@ import "uacgo/capwap"
 // controller; these envelopes are part of every V4 Join and Config Status
 // response.  They are kept separate from the V6 profile, which must never be
 // mixed into a V4 session.
-func v4JoinEnvelopes() [][]byte {
+func v4JoinEnvelopes(mac [6]byte) [][]byte {
 	return [][]byte{
 		capwap.VendorEnvelopeValue(0x12345678, 0,
 			[]capwap.PrivElementValue{{Type: 0, Value: []byte{0, 1, 0, 1}}}),
 		capwap.VendorEnvelopeValue(0x12345678, 0x1b,
-			[]capwap.PrivElementValue{{Type: 0x1b, Value: []byte{0x08, 0x57, 0x00, 0xc2, 0x1f, 0xa0}}}),
+			[]capwap.PrivElementValue{{Type: 0x1b, Value: []byte{mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]}}}),
 		capwap.VendorEnvelopeValue(0x12345678, 0x12,
 			[]capwap.PrivElementValue{{Type: 0x12, Value: []byte{
 				0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04,

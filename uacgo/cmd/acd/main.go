@@ -272,6 +272,22 @@ func (f fileIdentity) ACDescriptor() capwap.ACDescriptor {
 
 func (f fileIdentity) ACName() string { return f.id.ACName }
 
+// ACMAC is the private 0x1b AC identity (6 bytes). The vendor sends the AC's
+// own wired MAC; the previous hard-coded fixture value was the original
+// TL-AC1000 unit, not this controller.
+func (f fileIdentity) ACMAC() [6]byte {
+	if f.engine != nil {
+		if name := f.engine.BoundInterface(); name != "" {
+			if nic, err := net.InterfaceByName(name); err == nil && len(nic.HardwareAddr) >= 6 {
+				var mac [6]byte
+				copy(mac[:], nic.HardwareAddr)
+				return mac
+			}
+		}
+	}
+	return [6]byte{0x08, 0x57, 0x00, 0xc2, 0x1f, 0xa0}
+}
+
 func (f fileIdentity) ControlAddress() ([4]byte, uint16) {
 	ip := cweng.ParseIPv4(f.id.ControlIP)
 	if listenAddr != "" {

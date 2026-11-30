@@ -23,6 +23,7 @@ import (
 type IdentityProvider interface {
 	ACDescriptor() capwap.ACDescriptor
 	ACName() string
+	ACMAC() [6]byte
 	ControlAddress() ([4]byte, uint16)
 	LocalAddress() [4]byte
 	Radios() [][2]uint8 // {radio_id, type-mask}
@@ -95,7 +96,7 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		local := id.LocalAddress()
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x001e,
 			Value: []byte{local[0], local[1], local[2], local[3]}})
-		for _, v := range v4JoinEnvelopes() {
+		for _, v := range v4JoinEnvelopes(id.ACMAC()) {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
 		}
 		return true

@@ -24,6 +24,7 @@ func (fixtureIdentity) ACDescriptor() capwap.ACDescriptor {
 	}
 }
 func (fixtureIdentity) ACName() string                    { return "TL-AC1000" }
+func (fixtureIdentity) ACMAC() [6]byte                    { return [6]byte{0x08, 0x57, 0x00, 0xc2, 0x1f, 0xa0} }
 func (fixtureIdentity) ControlAddress() ([4]byte, uint16) { return [4]byte{192, 168, 1, 253}, 0 }
 func (fixtureIdentity) LocalAddress() [4]byte             { return [4]byte{192, 168, 1, 253} }
 func (fixtureIdentity) Radios() [][2]uint8                { return [][2]uint8{{1, 0}, {2, 0}} }
