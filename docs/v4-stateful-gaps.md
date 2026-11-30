@@ -68,3 +68,16 @@ for rows whose stored state differs.  It is not a query: it can start mesh
 re-operation.  uacgo does not implement it because the mesh DB row layout and
 the re-operation request are still missing; replying with a fixed value would
 change AP state.
+
+## Join 0x8f and 0x32
+
+`_apmngr_pkt_join_req_listen@0x555d80` adds public `0x32` unconditionally
+after `apmngr_support_capacity_get`.  The 3007 fixture has no `0x32` in its
+Join response, so the implementation currently gates `0x32` on the AP sending
+it; the live 7AP capture does send it.  This is a fixture-vs-decomp conflict,
+not a settled behavior.
+
+The private `0x8f` envelope is added only when AP capability bit 26
+(`0x04000000`) is set.  Its value comes from
+`apmngr_support_sub_capacity_get`, which fills a 0xc0-byte table; uacgo has no
+equivalent sub-capability registry, so it does not send `0x8f`.
