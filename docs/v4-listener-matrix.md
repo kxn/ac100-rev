@@ -9,7 +9,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 |---:|---:|---|---|
 | 1 | 200 | `acpdt_capwap_callback_discovery_reqeust_listen` | `attach.go` acpdt discovery + fixture envelopes |
 | 1 | 100 | `_mesh_pkt_discover_req_listen` | missing |
-| 1 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` WTP name 0x05 |
+| 1 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` AC name 0x05 |
 | 1 | 255 | `_apmngr_pkt_discover_req_listen` | envelope 255 only |
 | 1 | 256 | `_apdb_pkt_discover_req_listen` | 0x51 parsed in `apelem.go`; sink not wired |
 | 3 | 50 | `_sensor_pkt_join_req_listen` | missing |
@@ -18,7 +18,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 3 | 120 | `_mesh_pkt_join_req_policy_listen` | missing |
 | 3 | 120 | `_apmngr_pkt_join_req_listen` | `engine.go` placeholder only |
 | 3 | 121 | `_mesh_pkt_join_req_listen` | missing |
-| 3 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` WTP name 0x05 |
+| 3 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` AC name 0x05 |
 | 3 | 200 | `acpdt_capwap_callback_join_reqeust_listen` | `attach.go` join |
 | 3 | 256 | `_apdb_pkt_join_req_listen` | 0x51 parsed in `apelem.go`; sink not wired |
 | 5 | 50 | `balance_capwap_callback_cfg_status_request_listen` | inline bit in `attach.go`, not a listener |
