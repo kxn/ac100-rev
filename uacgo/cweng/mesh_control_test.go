@@ -72,3 +72,22 @@ func TestMeshConfigStatusAddsWTPName(t *testing.T) {
 	}
 	t.Fatal("Config Status missing public WTP Name 0x05")
 }
+
+func TestMeshJoinAddsWTPName(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.ACName = "TL-AC100"
+	e.RegisterMeshControl(nil, nil)
+	req, _ := capwap.NewParsedPacket(3)
+	rsp, _ := capwap.NewParsedPacket(4)
+	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type == 0x0005 {
+			want := []byte{0, 'T', 'L', '-', 'A', 'C', '1', '0', '0', 0}
+			if string(el.Value) != string(want) {
+				t.Fatalf("join WTP name = %x, want %x", el.Value, want)
+			}
+			return
+		}
+	}
+	t.Fatal("Join response missing public WTP Name 0x05")
+}

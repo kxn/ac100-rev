@@ -11,10 +11,10 @@ import (
 // explicitly permit the candidate; a discovery or a transport ACK is no grant.
 func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, authorize func(string, time.Time, string, uint8) bool) {
 	e.meshChildAuthorize = authorize
-	e.Register(5, 100, "mesh_configuration", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		// _mesh_pkt_config_status_req_listen @0x4c0628 always adds public
-		// WTP Name (0x05): priority byte + AC name + NUL.  The live V4 Join
-		// response carries 00 54 4c 2d 41 43 31 30 30 00 ("TL-AC100").
+	// _multi_link_pkt_discover_or_join_req_listen @0x463500 runs for msg1/3
+	// at priority 100 and adds the same public WTP Name (0x05) as Config
+	// Status.  The live V4 Join response carries it.
+	addName := func(rsp *capwap.ParsedPacket) {
 		name := e.ACName
 		if name == "" {
 			name = "TL-AC100"
@@ -22,6 +22,18 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		v := append([]byte{0}, []byte(name)...)
 		v = append(v, 0)
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0005, Value: v})
+	}
+	for _, mt := range []uint32{1, 3} {
+		e.Register(mt, 100, "mesh_wtp_name", func(_ *Ctx, _, rsp *capwap.ParsedPacket) bool {
+			addName(rsp)
+			return true
+		})
+	}
+	e.Register(5, 100, "mesh_configuration", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		// _mesh_pkt_config_status_req_listen @0x4c0628 always adds public
+		// WTP Name (0x05): priority byte + AC name + NUL.  The live V4 Join
+		// response carries 00 54 4c 2d 41 43 31 30 30 00 ("TL-AC100").
+		addName(rsp)
 		if configure != nil && ctx.Session.apEntry != nil && ctx.Session.apEntry.HasCapability(44) {
 			rsp.Elements = append(rsp.Elements, configure(APStatus{ID: sessionID(ctx.Session), Model: ctx.Session.apEntry.Model, HardwareVersion: ctx.Session.apEntry.HardwareVersion, GeneralCapabilities: ctx.Session.apEntry.GeneralCapabilities, SubCapabilities: ctx.Session.apEntry.SubCapabilities})...)
 		}
