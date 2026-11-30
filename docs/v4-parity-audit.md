@@ -84,3 +84,13 @@ The V4 listener `_uac_wsta_pkt_wtp_event_listener@0x6360ec` dispatches
 For `0x21` the listener reads count at `+4` and 7-byte entries at `+8`;
 `ParseStaRSSIReport` now decodes that form and the WTP-event path emits the
 same `rssi` client events.
+
+## Open V4 station-association detail
+
+`cw_priv_sta_assoc_req_parse@0x5c17ec` decides whether the optional RSSI word
+is present from the AP capability bit `0x40` in its per-station context, not
+from the sign of the following word. `ParseLegacyAssociation` currently
+infers presence from a negative word, which is equivalent for the observed
+3007 traffic but not yet proven for an AP that sends a non-negative value.
+The capability source in the AC station context still needs to be identified
+before changing this parser.
