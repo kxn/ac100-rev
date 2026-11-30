@@ -286,3 +286,5 @@ being worked through:
   fixture's legacy unconditional form.
 - Config Status `0x3d` (64-byte AP name) is now sent when `APDisplayName` is
   set; the fixture path leaves it out because the fixture has no AP entry.
+
+- V4 private 0x0e frame statistics: `cw_priv_frame_stat_parse@0x5b1c68`, fixed 124 bytes (`radio + 3 reserved + 30 BE32`); `capwap.ParsePrivFrameStat` added, no event entry point wired yet.
