@@ -307,6 +307,7 @@ func TestV4AuditMultiLinkAndTimeDriftHandlers(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{}
 	env := func(typ uint16, v []byte) []capwap.Element {
 		return []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: typ, Value: v}})}}
 	}
@@ -372,6 +373,7 @@ func TestMultiLinkResultHookAddsStatusEnvelope(t *testing.T) {
 		return 3, true
 	}
 	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{}
 	req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 	req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
 		[]capwap.PrivElementValue{{Type: 0x40, Value: []byte{0, 0, 0, 1}}})}}
@@ -397,6 +399,7 @@ func TestMultiLinkDefaultStatusReply(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{}
 	handle := func(link uint32) uint32 {
 		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
@@ -434,6 +437,7 @@ func TestMultiLinkChecksumReportsChange(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{}
 	handle := func(sum byte) byte {
 		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41,

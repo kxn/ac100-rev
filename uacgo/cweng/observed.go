@@ -213,6 +213,12 @@ func (e *Engine) RegisterObservationHandlers() {
 	// response code depends on the multi-link state machine, which uacgo does
 	// not mirror yet; expose the parsed request without inventing a reply.
 	e.Register(9, 100, "multi_link_request", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		if ctx.Session.apEntry == nil {
+			// The original listener rejects multi-link events for an AP that is
+			// not in apmngr_db; a CAPWAP session without an AP entry is the same
+			// condition.
+			return true
+		}
 		var link *uint32
 		var sum *[16]byte
 		privateElements(privatePacketForTypes(req, []uint16{0x40, 0x41}), func(typ uint16, b []byte) {
