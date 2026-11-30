@@ -102,3 +102,16 @@ func bytesEq(a, b []byte) bool {
 	}
 	return true
 }
+
+func TestEngineApdbInfoStoredOnSession(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	s := newSession(&net.UDPAddr{}, &AcDataCounters{})
+	e.ApdbInfo(s, capwap.PrivApdbInfo{0xde, 0xad, 0xbe, 0xef})
+	if !bytesEq(s.apdbInfo, []byte{0xde, 0xad, 0xbe, 0xef}) {
+		t.Fatalf("apdbInfo = %x", s.apdbInfo)
+	}
+}

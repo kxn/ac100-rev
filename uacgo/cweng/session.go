@@ -59,6 +59,7 @@ type Session struct {
 	meshChildren   map[string]struct{}
 	meshEnabled    bool
 	meshEnabledSet bool
+	apdbInfo       []byte
 	multiLink      uint32
 	multiLinkSet   bool
 	multiChecksum  [16]byte

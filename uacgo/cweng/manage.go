@@ -69,6 +69,7 @@ type APStatus struct {
 	MultiLinkSet        bool                     `json:"multi_link_set,omitempty"`
 	MultiLinkChecksum   string                   `json:"multi_link_checksum,omitempty"`
 	MeshEnabled         bool                     `json:"mesh_enabled,omitempty"`
+	APDBInfo            []byte                   `json:"apdb_info,omitempty"`
 	MeshEnabledSet      bool                     `json:"mesh_enabled_set,omitempty"`
 }
 
@@ -392,6 +393,7 @@ func (s *Session) statusLocked() APStatus {
 		}
 		sort.Strings(v.MeshChildren)
 	}
+	v.APDBInfo = append([]byte(nil), s.apdbInfo...)
 	v.MultiLink = s.multiLink
 	v.MultiLinkSet = s.multiLinkSet
 	v.MeshEnabled = s.meshEnabled

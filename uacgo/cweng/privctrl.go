@@ -14,6 +14,15 @@ type ApdbSink interface {
 	ApdbInfo(session *Session, info capwap.PrivApdbInfo)
 }
 
+// ApdbInfo stores the AP's private 0x51 capability blob on the session. The
+// listener runs under handleSessionPacket, which already holds Session.mu.
+func (e *Engine) ApdbInfo(s *Session, info capwap.PrivApdbInfo) {
+	if s == nil {
+		return
+	}
+	s.apdbInfo = append([]byte(nil), info...)
+}
+
 // RegisterApdbHandlers wires the msg 1 and msg 3 listeners that pull 0x51
 // out of discovery/join requests. Runs last (priority 256) like the vendor.
 func (e *Engine) RegisterApdbHandlers(sink ApdbSink) {
