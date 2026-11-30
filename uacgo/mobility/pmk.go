@@ -6,6 +6,7 @@ import "time"
 // Layout/operations: _wsta_roam_pkt_pmk_request@4e46c0 and DB4df034/4df244.
 type PMK struct {
 	Service string
+	AP      string
 	Key     [32]byte
 	Name    [16]byte
 }
@@ -51,11 +52,21 @@ func (c *PMKCache) Disconnect(mac MAC, now time.Time) {
 		c.entries[mac] = e
 	}
 }
-func (c *PMKCache) Associate(mac MAC, service string) {
-	if e, ok := c.entries[mac]; ok && e.Service == service {
-		e.expires = time.Time{}
-		c.entries[mac] = e
+
+// Associate mirrors wsta_roam_sta_assoc_callback @0x47f130: when the
+// station remains on the PMK's AP, expiretime is cleared; when it moves to
+// another AP, wsta_roam_db_pmk_start_del_timer @0x4821f4 arms +60s.
+func (c *PMKCache) Associate(mac MAC, service, ap string, now time.Time) {
+	e, ok := c.entries[mac]
+	if !ok || e.Service != service {
+		return
 	}
+	if ap != "" && e.AP != "" && e.AP != ap {
+		e.expires = now.Add(time.Minute)
+	} else {
+		e.expires = time.Time{}
+	}
+	c.entries[mac] = e
 }
 
 // Firmware order matters: a missing key returns1 even if the requested slot

@@ -23,7 +23,7 @@ func (m *Manager) observePMKTransition(ev cweng.ClientTransition) {
 		m.pmks.Disconnect(mobility.MAC(ev.MAC), ev.At)
 		m.stationStatistics.Disconnect(mobility.MAC(ev.MAC), ev.At)
 	} else {
-		m.pmks.Associate(mobility.MAC(ev.MAC), ev.ServiceID)
+		m.pmks.Associate(mobility.MAC(ev.MAC), ev.ServiceID, ev.AP, ev.At)
 		m.automaticStationAssociatedLocked(ev.AP, ev.At)
 		m.stationStatistics.AssociateAt(mobility.MAC(ev.MAC), ev.AP, ev.At)
 	}
@@ -52,7 +52,7 @@ func (m *Manager) handlePMK(ap string, connection time.Time, special bool, reque
 		if service == "" {
 			return nil
 		}
-		m.pmks.Inform(mac, mobility.PMK{Service: service, Key: request.PMKR0, Name: request.PMKR0Name}, now)
+		m.pmks.Inform(mac, mobility.PMK{Service: service, AP: ap, Key: request.PMKR0, Name: request.PMKR0Name}, now)
 		return nil
 	}
 	key, result := m.pmks.Lookup(mac, service, now)
