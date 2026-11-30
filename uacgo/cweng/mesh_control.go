@@ -12,6 +12,16 @@ import (
 func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, authorize func(string, time.Time, string, uint8) bool) {
 	e.meshChildAuthorize = authorize
 	e.Register(5, 100, "mesh_configuration", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		// _mesh_pkt_config_status_req_listen @0x4c0628 always adds public
+		// WTP Name (0x05): priority byte + AC name + NUL.  The live V4 Join
+		// response carries 00 54 4c 2d 41 43 31 30 30 00 ("TL-AC100").
+		name := e.ACName
+		if name == "" {
+			name = "TL-AC100"
+		}
+		v := append([]byte{0}, []byte(name)...)
+		v = append(v, 0)
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0005, Value: v})
 		if configure != nil && ctx.Session.apEntry != nil && ctx.Session.apEntry.HasCapability(44) {
 			rsp.Elements = append(rsp.Elements, configure(APStatus{ID: sessionID(ctx.Session), Model: ctx.Session.apEntry.Model, HardwareVersion: ctx.Session.apEntry.HardwareVersion, GeneralCapabilities: ctx.Session.apEntry.GeneralCapabilities, SubCapabilities: ctx.Session.apEntry.SubCapabilities})...)
 		}

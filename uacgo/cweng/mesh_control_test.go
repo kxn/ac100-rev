@@ -52,3 +52,23 @@ func TestMeshPairTemporaryAdmissionPrecedesPermission(t *testing.T) {
 	}
 	delete(s.pending, 1)
 }
+
+func TestMeshConfigStatusAddsWTPName(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.ACName = "TL-AC100"
+	e.RegisterMeshControl(nil, nil)
+	req, _ := capwap.NewParsedPacket(5)
+	rsp, _ := capwap.NewParsedPacket(6)
+	e.reg.handleMsg(&Ctx{Session: s}, 5, req, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type != 0x0005 {
+			continue
+		}
+		want := []byte{0, 'T', 'L', '-', 'A', 'C', '1', '0', '0', 0}
+		if string(el.Value) != string(want) {
+			t.Fatalf("WTP name = %x, want %x", el.Value, want)
+		}
+		return
+	}
+	t.Fatal("Config Status missing public WTP Name 0x05")
+}
