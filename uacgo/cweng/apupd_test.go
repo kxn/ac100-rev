@@ -82,3 +82,21 @@ func TestUpdImageHandshakeAndACPushMatchesV6(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestImageActionsAcceptConfigAndImageResponses(t *testing.T) {
+	e, _ := NewEngine(0)
+	defer e.Close()
+	calls := 0
+	e.RegisterImageActions(func(ap string, connection time.Time, a capwap.PrivSubFirmwareAction) (*capwap.PrivSubFirmwareAction, error) {
+		calls++
+		return nil, nil
+	})
+	action := capwap.PrivSubFirmwareAction{Type: 1, SubType: 0, Action: 0}
+	req := &capwap.ParsedPacket{Elements: []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1, []capwap.PrivElementValue{{Type: 0xb1, Value: action.AssembleValue()}})}}}
+	ctx := &Ctx{Session: &Session{}}
+	e.reg.handleMsg(ctx, capwap.MsgConfigurationUpdateResponse, req, nil)
+	e.reg.handleMsg(ctx, capwap.MsgImageDataResponse, req, nil)
+	if calls != 2 {
+		t.Fatalf("image actions handled %d times, want 2", calls)
+	}
+}

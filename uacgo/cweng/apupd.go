@@ -12,28 +12,49 @@ type ImageConfirm func(ap string, connection time.Time, identifier []byte) (capw
 
 type ImageAction func(ap string, connection time.Time, action capwap.PrivSubFirmwareAction) (*capwap.PrivSubFirmwareAction, error)
 
+// RegisterImageActions mirrors apupd_capwap_callback_image_request_listen
+// (msg15), apupd_capwap_callback_config_update_response_listen (msg8) and
+// apupd_capwap_callback_image_response_listen (msg16).  All three accept the
+// same private 0xb1 sub-image action; only a request gets a reply.
 func (e *Engine) RegisterImageActions(action ImageAction) {
-	e.Register(capwap.MsgImageDataRequest, 2, "apupd_sub_image_action", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-
+	handle := func(ctx *Ctx, req *capwap.ParsedPacket, replyTo *capwap.ParsedPacket) {
 		privateElements(req, func(typ uint16, b []byte) {
 			if typ != 0xb1 {
 				return
 			}
 			p, err := capwap.ParsePrivSubFirmwareAction(b)
 			if err != nil || action == nil {
-				appendResultCode(rsp, 0x10)
+				if replyTo != nil {
+					appendResultCode(replyTo, 0x10)
+				}
 				return
 			}
 			reply, err := action(sessionID(ctx.Session), ctx.Session.Created, *p)
 			if err != nil {
-				appendResultCode(rsp, 0x10)
+				if replyTo != nil {
+					appendResultCode(replyTo, 0x10)
+				}
 				return
 			}
-			appendResultCode(rsp, 0)
+			if replyTo == nil {
+				return
+			}
+			appendResultCode(replyTo, 0)
 			if reply != nil {
-				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1, []capwap.PrivElementValue{{Type: 0xb1, Value: reply.AssembleValue()}})})
+				replyTo.Elements = append(replyTo.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1, []capwap.PrivElementValue{{Type: 0xb1, Value: reply.AssembleValue()}})})
 			}
 		})
+	}
+	e.Register(capwap.MsgImageDataRequest, 2, "apupd_sub_image_action", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		handle(ctx, req, rsp)
+		return true
+	})
+	e.Register(capwap.MsgConfigurationUpdateResponse, 100, "apupd_config_update_response", func(ctx *Ctx, req, _ *capwap.ParsedPacket) bool {
+		handle(ctx, req, nil)
+		return true
+	})
+	e.Register(capwap.MsgImageDataResponse, 1, "apupd_image_response", func(ctx *Ctx, req, _ *capwap.ParsedPacket) bool {
+		handle(ctx, req, nil)
 		return true
 	})
 }
