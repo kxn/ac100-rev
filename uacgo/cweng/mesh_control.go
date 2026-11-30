@@ -11,7 +11,7 @@ import (
 // explicitly permit the candidate; a discovery or a transport ACK is no grant.
 func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, authorize func(string, time.Time, string, uint8) bool) {
 	e.meshChildAuthorize = authorize
-	e.Register(5, 130, "mesh_configuration", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	e.Register(5, 100, "mesh_configuration", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		if configure != nil && ctx.Session.apEntry != nil && ctx.Session.apEntry.HasCapability(44) {
 			rsp.Elements = append(rsp.Elements, configure(APStatus{ID: sessionID(ctx.Session), Model: ctx.Session.apEntry.Model, HardwareVersion: ctx.Session.apEntry.HardwareVersion, GeneralCapabilities: ctx.Session.apEntry.GeneralCapabilities, SubCapabilities: ctx.Session.apEntry.SubCapabilities})...)
 		}
