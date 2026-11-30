@@ -298,3 +298,51 @@ func TestMLOSuccessAddsServiceVLANSubelement(t *testing.T) {
 		t.Fatalf("mlo subelements %#v", v.Sub)
 	}
 }
+
+func TestV4AuditMultiLinkAndTimeDriftHandlers(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterObservationHandlers()
+	s := newSession(&net.UDPAddr{}, e.acData)
+	env := func(typ uint16, v []byte) []capwap.Element {
+		return []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: typ, Value: v}})}}
+	}
+	var gotSniff bool
+	e.OnSniffingStats = func(string, time.Time, capwap.PrvSniffingStatistics) { gotSniff = true }
+	row := make([]byte, 14)
+	row[1] = 36
+	sniff := append([]byte{0, 0, 0, 1}, row...)
+	req, _ := capwap.NewParsedPacket(9)
+	req.Elements = env(0x6e, sniff)
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, &capwap.ParsedPacket{})
+	if !gotSniff {
+		t.Fatal("0x6e did not reach OnSniffingStats")
+	}
+
+	var gotLink uint32
+	e.OnMultiLink = func(_ string, _ time.Time, link *uint32, _ *[16]byte) {
+		if link != nil {
+			gotLink = *link
+		}
+	}
+	req, _ = capwap.NewParsedPacket(9)
+	req.Elements = env(0x40, []byte{0, 0, 0, 1})
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, &capwap.ParsedPacket{})
+	if gotLink != 1 {
+		t.Fatalf("0x40 link = %d", gotLink)
+	}
+
+	var gotSkew uint32
+	e.OnAPTimeDrift = func(_ string, _ time.Time, _ capwap.PrivTimeSync, skew uint32) { gotSkew = skew }
+	apTime := uint32(time.Now().Unix() - 100)
+	b := []byte{byte(apTime >> 24), byte(apTime >> 16), byte(apTime >> 8), byte(apTime), 0, 0, 0, 10}
+	req, _ = capwap.NewParsedPacket(13)
+	req.Elements = env(0x8d, b)
+	e.reg.handleMsg(&Ctx{Session: s}, 13, req, &capwap.ParsedPacket{})
+	if gotSkew < 90 || gotSkew > 110 {
+		t.Fatalf("0x8d skew = %d", gotSkew)
+	}
+}
