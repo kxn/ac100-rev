@@ -89,3 +89,17 @@ func TestV4ConfigStatusOmitsWLANListWhenProviderEmpty(t *testing.T) {
 		t.Fatal("empty WLAN provider must omit the 0x1e list, not reuse the fixture SSID")
 	}
 }
+
+func TestV4JoinACInfoUsesSuppliedMAC(t *testing.T) {
+	mac := [6]byte{0x02, 0x11, 0x22, 0x33, 0x44, 0x55}
+	for _, env := range v4JoinEnvelopes(mac) {
+		if len(env) >= 6 && env[4] == 0x00 && env[5] == 0x1b {
+			got := env[len(env)-6:]
+			if !bytes.Equal(got, mac[:]) {
+				t.Fatalf("0x1b AC info = %x, want %x", got, mac)
+			}
+			return
+		}
+	}
+	t.Fatal("missing 0x1b AC info envelope")
+}
