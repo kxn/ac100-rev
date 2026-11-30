@@ -183,6 +183,8 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 							MAC: en.MAC, RadioID: l.RadioID, A: en.A, B: en.B,
 						})
 					}
+				} else {
+					setStationResult(rsp, 0x15)
 				}
 			}
 			if el.Type == 0x33 {
@@ -195,6 +197,8 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 						sink.StationEvent(ClientEvent{Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: time.Now(), MAC: mac, RadioID: l.RadioID, Kind: "rssi", RSSI: &rssi})
 						body = body[7:]
 					}
+				} else {
+					setStationResult(rsp, 0x15)
 				}
 			}
 		}
@@ -208,6 +212,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				}
 				a, err := capwap.ParseLegacyAssociation(b, rssiCap...)
 				if err != nil {
+					setStationResult(rsp, 0x15)
 					return
 				}
 				result := uint32(0)
@@ -238,6 +243,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 			case 0x8a:
 				a, err := capwap.ParseStaAssociationNew(b)
 				if err != nil {
+					setStationResult(rsp, 0x15)
 					return
 				}
 				response := capwap.StaAssociationNew{Radio: a.Radio, WLAN: a.WLAN, MAC: a.MAC, Phase: a.Phase}
