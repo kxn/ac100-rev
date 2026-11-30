@@ -156,5 +156,8 @@ being worked through:
   `0x9a`–`0x9c`, `0xa2`, `0xa5`, `0xa7`, `0xb5`, `0xc0`.
 - `0x8b` MLO success now adds result type 0 from the committed service
   binding (Admin `resolveServiceVLAN`); untagged/zero VLAN is valid.
+- Join `0x1b` (AC info) is gated on capability word 2 mask `0x400` in
+  `_apmngr_pkt_join_req_listen@0x555d80`; a request without `0x32` keeps the
+  fixture's legacy unconditional form.
 - Config Status `0x3d` (64-byte AP name) is now sent when `APDisplayName` is
   set; the fixture path leaves it out because the fixture has no AP entry.
