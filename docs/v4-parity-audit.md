@@ -134,6 +134,18 @@ every packet as a `0xb1` action:
 the msg 8/16 dispatch order, the missing-result behavior of `0xb1` and the
 failure reset.
 
+## 0x32 support-capacity bitmap
+
+`apmngr_support_capacity_get@0x52a7ec` copies the global `cap_supp` array
+(up to four words).  `apmngr_support_capacity_init@0x52a9a4` starts it with
+`0x20001900`, `0xc000c04`, `0xaa6e2` (plus per-module
+`apmngr_support_capacity_register(bit)` calls).  It is therefore a
+config/module-dependent bitmap, not a fixed AC100 constant.  The live Join
+response carries `0x32` = `ef67ffdfaf3a1e67980ebfee000000dc`, but copying
+that value into uacgo would claim features this controller does not
+implement.  The bitmap must be rebuilt from uacgo's actual capability
+registry before 0x32 is emitted.
+
 ## Live vendor oracle
 
 `.local/ac100/vendor-oracle/before-coldstart.pcap` frames 20/21 are a live
