@@ -363,7 +363,7 @@ func (m *Manager) mobilityRoutes(mux *http.ServeMux) {
 		defer m.mu.Unlock()
 		p := m.config.Mobility
 		if p == nil {
-			v := defaultMobility()
+			v := defaultV4Mobility()
 			p = &v
 		}
 		jsonReply(w, 200, p)
