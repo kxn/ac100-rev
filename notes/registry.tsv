@@ -4,6 +4,7 @@
 # ent register: (event_type 0..3, priority, handler) — session lifecycle events
 
 balance_init	msg	9,1,balance_capwap_callback_wtp_event_request_listen
+balance_init	msg	5,0x32,balance_capwap_callback_cfg_status_request_listen
 wsta_roam_pkt_init	msg	9,0x5a,_wsta_roam_pkt_wtp_event_listener
 uac_nms_report_init	ent	1,0x79,_uac_nms_report_pkt_enter_run_cb
 uac_lldp_pkt_init	msg	9,0x78,_uac_lldp_pkt_echo_req_listen
@@ -42,7 +43,9 @@ apupd_init	msg	3,100,apupd_capwap_callback_join_request_listen
 apupd_init	msg	0xf,1,apupd_capwap_callback_image_request_listen
 multi_link_init	ent	1,0x6e,_multi_link_enter_run_cb
 multi_link_init	msg	1,100,_multi_link_pkt_discover_or_join_req_listen
+multi_link_init	msg	3,100,_multi_link_pkt_discover_or_join_req_listen
 multi_link_init	msg	9,100,_multi_link_pkt_wtp_evt_req_listen
 acpdt_init	msg	1,200,acpdt_capwap_callback_discovery_reqeust_listen
 acpdt_init	msg	3,200,acpdt_capwap_callback_join_reqeust_listen
+acpdt_init	msg	5,200,acpdt_capwap_callback_configuration_status_reqeust_listen
 stats_pkt_init	msg	9,0x50,_stats_pkt_wtp_event_listener
