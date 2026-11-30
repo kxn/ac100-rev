@@ -169,6 +169,29 @@ func (e *Engine) RegisterObservationHandlers() {
 		})
 		return true
 	})
+	// _multi_link_pkt_wtp_evt_req_listen @0x664354, priority 100.  The
+	// response code depends on the multi-link state machine, which uacgo does
+	// not mirror yet; expose the parsed request without inventing a reply.
+	e.Register(9, 100, "multi_link_request", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		var link *uint32
+		var sum *[16]byte
+		privateElements(privatePacketForTypes(req, []uint16{0x40, 0x41}), func(typ uint16, b []byte) {
+			switch typ {
+			case 0x40:
+				if v, err := capwap.ParsePrivAPSwitchLink(b); err == nil {
+					link = &v
+				}
+			case 0x41:
+				if v, err := capwap.ParsePrivAPConfigChecksum(b); err == nil {
+					sum = &v
+				}
+			}
+		})
+		if (link != nil || sum != nil) && e.OnMultiLink != nil {
+			e.OnMultiLink(sessionID(ctx.Session), ctx.Session.Created, link, sum)
+		}
+		return true
+	})
 	// _audit_client_pkt_wtp_event_listener @0x50aab8, priority 80.
 	e.Register(9, 80, "audit_sniffing", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(privatePacketForTypes(req, []uint16{0x6e}), func(typ uint16, b []byte) {

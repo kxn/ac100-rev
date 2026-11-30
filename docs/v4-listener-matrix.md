@@ -40,7 +40,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 9 | 120 | `_apmngr_pkt_wtp_event_req_listen` | `observed.go` ap_log |
 | 9 | 120 | `_uac_lldp_pkt_echo_req_listen` | `observed.go` |
 | 9 | 100 | `_uac_wsta_pkt_wtp_event_listener` | `wsta.go` |
-| 9 | 100 | `_multi_link_pkt_wtp_evt_req_listen` | missing |
+| 9 | 100 | `_multi_link_pkt_wtp_evt_req_listen` | 0x40/0x41 parsed via `OnMultiLink`; state-machine reply missing |
 | 13 | 120 | `_apmngr_pkt_echo_req_listen` | `attach.go` |
 | 13 | 120 | `ac_sub_device_report_pkt_echo_req_listen` | missing (0x8d TDCP) |
 | 15 | 1 | `apupd_capwap_callback_image_request_listen` | `RegisterUpdHandlers` via admin |

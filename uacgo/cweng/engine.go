@@ -93,6 +93,7 @@ type Engine struct {
 	OnLLDP             func(ap string, connection time.Time, report capwap.PrivLLDPReport)
 	OnAPLog            func(ap string, connection time.Time, log capwap.PrivApLog)
 	OnSniffingStats    func(ap string, connection time.Time, stats capwap.PrvSniffingStatistics)
+	OnMultiLink        func(ap string, connection time.Time, link *uint32, checksum *[16]byte)
 	OnLEDStatus        func(ap string, connection time.Time, status uint32)
 	OnRadioObservation func(ap string, connection time.Time, row RadioStatus)
 	OnStationPMK       func(ap string, connection time.Time, special bool, request capwap.PrivStaPMKReq) *capwap.PrivStaPMKReq

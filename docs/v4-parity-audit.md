@@ -158,6 +158,16 @@ response uses `0x0a` for the six-byte control IPv4 address.  The 3007 fixture st
 the current code keeps that fixture-compatible fallback when a request has
 no `0x32`.
 
+## 0x40/0x41 multi-link requests
+
+`cw_priv_ap_switch_link_parse@0x5a89e0` is one BE32 (0 standby, 1 master);
+`cw_priv_ap_config_checksum_parse@0x5a4870` is 16 opaque bytes.
+`capwap/elem_multilink.go` parses both, and msg9 priority 100 exposes them
+through `OnMultiLink`.  The vendor replies with a 0x40 result code (2/3/4)
+only after consulting the multi-link state machine and config-checksum
+array; uacgo does not mirror that state machine, so it accepts the request
+but does not fabricate a status code.
+
 ## 0x6e sniffing statistics
 
 `cw_priv_sniffing_statistics_parse@0x5c0874` reads a BE32 count (must be
