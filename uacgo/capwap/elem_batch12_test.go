@@ -69,21 +69,3 @@ func TestBatch12Roundtrips(t *testing.T) {
 		t.Fatal("radio >= 0x20 must fail")
 	}
 }
-
-func TestParseStaRSSIReport0x21(t *testing.T) {
-	v := []byte{0xde, 0xad, 0xbe, 0xef, 0, 0, 0, 1}
-	v = append(v, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0xc0)
-	r, err := ParseStaRSSIReport(v)
-	if err != nil || len(r.Entries) != 1 {
-		t.Fatalf("parse: %v %#v", err, r)
-	}
-	if r.Entries[0].MAC != [6]byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff} || r.Entries[0].RSSI != -64 {
-		t.Fatalf("entry = %#v", r.Entries[0])
-	}
-	if _, err := ParseStaRSSIReport(v[:7]); err == nil {
-		t.Fatal("short accepted")
-	}
-	if _, err := ParseStaRSSIReport(append(v, 0)); err != nil {
-		t.Fatal("trailing byte should be ignored")
-	}
-}

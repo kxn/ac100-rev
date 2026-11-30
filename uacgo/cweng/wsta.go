@@ -185,14 +185,6 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 					}
 				}
 			}
-			if el.Type == 0x21 {
-				if r, err := capwap.ParseStaRSSIReport(el.Value); err == nil {
-					for _, e := range r.Entries {
-						rssi := e.RSSI
-						sink.StationEvent(ClientEvent{Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: time.Now(), MAC: e.MAC, Kind: "rssi", RSSI: &rssi})
-					}
-				}
-			}
 			if el.Type == 0x33 {
 				if l, err := capwap.ParseStaRSSI(el.Value); err == nil && uint64(l.Count)*7 == uint64(len(l.Body)) {
 					for b := l.Body; len(b) >= 7; b = b[7:] {

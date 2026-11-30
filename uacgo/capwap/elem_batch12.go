@@ -164,38 +164,9 @@ func (p StaRSSI) AssembleValue() []byte {
 	return append(b, p.Body...)
 }
 
-// StaRSSIReport is private element 0x21, the AP's per-station RSSI report.
-// The V4 listener reads the count at +4 and 7-byte entries at +8; the first
-// four bytes are an opaque sequence/header word.
-type StaRSSIReport struct {
-	Entries []StaRSSIEntry
-}
-
-// StaRSSIEntry is one {MAC6, RSSI} row.
-type StaRSSIEntry struct {
-	MAC  [6]byte
-	RSSI int8
-}
-
-// ParseStaRSSIReport decodes private 0x21.  The 3007 firmware builds the
-// entry array as 7-byte records after an 8-byte header.
-func ParseStaRSSIReport(v []byte) (*StaRSSIReport, error) {
-	if len(v) < 8 {
-		return nil, ErrShortPacket
-	}
-	count := Uint32BE(v[4:8])
-	if count > 1000 || uint64(count)*7+8 > uint64(len(v)) {
-		return nil, ErrShortPacket
-	}
-	r := &StaRSSIReport{Entries: make([]StaRSSIEntry, 0, count)}
-	for off := 8; off+7 <= len(v); off += 7 {
-		var e StaRSSIEntry
-		copy(e.MAC[:], v[off:off+6])
-		e.RSSI = int8(v[off+6])
-		r.Entries = append(r.Entries, e)
-	}
-	return r, nil
-}
+// Note: public element 0x21 is the CAPWAP result code.  The V4 WTP-event
+// listener does not parse it as an RSSI report; station RSSI reports use 0x33
+// (radio + count + 7-byte {MAC,RSSI} rows) and are decoded by ParseStaRSSI.
 
 // ParseStaRSSI decodes the header; body carried verbatim.
 func ParseStaRSSI(v []byte) (*StaRSSI, error) {

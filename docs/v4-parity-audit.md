@@ -76,14 +76,14 @@ the last chunk plus `0x1a` image information.
 
 ## Station-event dispatch
 
-The V4 listener `_uac_wsta_pkt_wtp_event_listener@0x6360ec` dispatches
-`0x21` to `_uac_wsta_pkt_rssi_report@0x635db0` and `0x33` to
-`_uac_wsta_pkt_sta_info_list@0x635f9c`.  The 3007 builder
+The V4 listener `_uac_wsta_pkt_wtp_event_listener@0x6360ec` treats public
+`0x21` only as the result code, then dispatches `0x33` to
+`_uac_wsta_pkt_rssi_report@0x635db0` and `0x34` to
+`_uac_wsta_pkt_sta_info_list@0x635f9c`; private elements are tried in the
+order `2`, `0x8a`, `3`, `0x4d`.  The 3007 builder
 `CWAssembleMsgStationStateReport@0x689f0` emits `0x33` as
 `u8 radio | BE32 count | count * (MAC6 + RSSI)`; `ParseStaRSSI` matches that.
-For `0x21` the listener reads count at `+4` and 7-byte entries at `+8`;
-`ParseStaRSSIReport` now decodes that form and the WTP-event path emits the
-same `rssi` client events.
+The controller does not parse `0x21` as an RSSI report.
 
 ## Open V4 station-association detail
 

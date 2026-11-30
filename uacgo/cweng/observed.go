@@ -211,23 +211,13 @@ func privatePacketForTypes(p *capwap.ParsedPacket, types []uint16) *capwap.Parse
 
 // _uac_wsta_pkt_wtp_event_listener @74a4b0 chooses a single lifecycle
 // element by type priority, independently of its position in the packet.
+// The V4 listener checks 0x33, then 0x34, then private 2/0x8a/3/0x4d.  Public
+// 0x21 is the result code, never an RSSI report.
 func stationEventPacket(p *capwap.ParsedPacket) *capwap.ParsedPacket {
-	for _, typ := range []uint16{0x21, 0x33, 0x34} {
+	for _, typ := range []uint16{0x33, 0x34} {
 		for _, el := range p.Elements {
 			if el.Type != typ {
 				continue
-			}
-			if typ == 0x21 {
-				// 0x21 is also the public Result Code element.  Only treat
-				// it as the RSSI report when the header and count fit; a
-				// 4-byte result code must fall through to 0x33/0x34.
-				if len(el.Value) < 8 {
-					continue
-				}
-				n := capwap.Uint32BE(el.Value[4:8])
-				if n > 1000 || uint64(n)*7+8 > uint64(len(el.Value)) {
-					continue
-				}
 			}
 			out := *p
 			out.Elements = []capwap.Element{el}
