@@ -73,9 +73,11 @@ change AP state.
 
 `_apmngr_pkt_join_req_listen@0x555d80` adds public `0x32` unconditionally
 after `apmngr_support_capacity_get`.  The 3007 fixture has no `0x32` in its
-Join response, so the implementation currently gates `0x32` on the AP sending
-it; the live 7AP capture does send it.  This is a fixture-vs-decomp conflict,
-not a settled behavior.
+Join response, so the implementation gates `0x32` on the AP sending it; the
+live 7AP capture does send it.  Making the add unconditional was tried and
+rejected by `cw_join_rsp_0074efe8.bin`, which is an original capture; the
+unconditional `cw_service_msg_add` in the decompiled snippet is therefore
+inside a condition not visible in that excerpt.  The gate stays.
 
 The private `0x8f` envelope is added only when AP capability bit 26
 (`0x04000000`) is set.  Its value comes from
