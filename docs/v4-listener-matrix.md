@@ -8,7 +8,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | msg | prio | original listener | Go status |
 |---:|---:|---|---|
 | 1 | 200 | `acpdt_capwap_callback_discovery_reqeust_listen` | `attach.go` acpdt discovery + fixture envelopes |
-| 1 | 100 | `_mesh_pkt_discover_req_listen` | missing |
+| 1 | 100 | `_mesh_pkt_discover_req_listen` | 0x76 sub0x11 ack in `mesh_control.go`; full mesh DB missing |
 | 1 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` AC name 0x05 |
 | 1 | 255 | `_apmngr_pkt_discover_req_listen` | envelope 255 only |
 | 1 | 256 | `_apdb_pkt_discover_req_listen` | 0x51 parsed in `apelem.go`; sink not wired |

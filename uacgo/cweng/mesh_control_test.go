@@ -91,3 +91,20 @@ func TestMeshJoinAddsWTPName(t *testing.T) {
 	}
 	t.Fatal("Join response missing public WTP Name 0x05")
 }
+
+func TestMeshDiscoveryAcknowledgesSubtype11(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.ACName = "TL-AC100"
+	e.RegisterMeshControl(nil, nil)
+	req, _ := capwap.NewParsedPacket(1)
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x11}})}
+	rsp, _ := capwap.NewParsedPacket(2)
+	e.reg.handleMsg(&Ctx{Session: s}, 1, req, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type != 0x0025 || len(el.Value) != 12 || binary.BigEndian.Uint16(el.Value[6:]) != 0x11 || binary.BigEndian.Uint16(el.Value[10:]) != 0 {
+			continue
+		}
+		return
+	}
+	t.Fatalf("discovery missing mesh 0x76 subtype 0x11 ack: %+v", rsp.Elements)
+}

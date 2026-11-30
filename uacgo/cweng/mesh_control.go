@@ -24,8 +24,31 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0005, Value: v})
 	}
 	for _, mt := range []uint32{1, 3} {
-		e.Register(mt, 100, "mesh_wtp_name", func(_ *Ctx, _, rsp *capwap.ParsedPacket) bool {
+		mt := mt
+		e.Register(mt, 100, "mesh_wtp_name", func(_ *Ctx, req, rsp *capwap.ParsedPacket) bool {
 			addName(rsp)
+			if mt != 1 {
+				return true
+			}
+			// _mesh_pkt_discover_req_listen@0x4c0914: when the request has
+			// private 0x76 subelement 0x11, answer with a two-byte zero.
+			privateElements(req, func(typ uint16, b []byte) {
+				if typ != 0x76 {
+					return
+				}
+				rows, err := capwap.ParseVendorList(b)
+				if err != nil {
+					return
+				}
+				for _, r := range rows {
+					if r.Type == 0x11 {
+						rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
+							Value: capwap.VendorEnvelopeValue(0x12345678, 0x76,
+								[]capwap.PrivElementValue{{Type: 0x11, Value: []byte{0, 0}}})})
+						return
+					}
+				}
+			})
 			return true
 		})
 	}

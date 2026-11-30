@@ -158,6 +158,13 @@ response uses `0x0a` for the six-byte control IPv4 address.  The 3007 fixture st
 the current code keeps that fixture-compatible fallback when a request has
 no `0x32`.
 
+## Mesh discovery 0x76/0x11
+
+`_mesh_pkt_discover_req_listen@0x4c0914` checks private 0x76 subelement
+0x11 and answers a `0x25` envelope with field 0x76, private subelement
+0x11, two zero bytes.  `mesh_control.go` now does that on discovery; the
+mesh join child-join branch and mesh database remain open.
+
 ## 0xa5 two-way passthrough
 
 `cw_priv_two_way_passthrough_general_info_request_parse@0x5ca370` reads
