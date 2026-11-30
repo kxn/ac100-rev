@@ -106,3 +106,50 @@ result subelement 2 as an empty marker whenever request subelement 1 is
 present.  The request subelement 1 payload itself is not echoed; an empty
 MLO marker is valid.  This matches `cw_priv_sta_assoc_rslt_new_assemble`
 (type 1 raw, type 2 empty) and the current `wsta` mapping.
+
+## AP image-response confirmations (msg 8 / 15 / 16)
+
+The three apupd listeners now follow the original dispatch instead of treating
+every packet as a `0xb1` action:
+
+- msg 8 (`0x643d3c`): parse private `0xaf` first and compare it with the
+  pending large-image transfer (type 0, total size, sub-image count, MD5);
+  a mismatch aborts without a reset.  A `0xb1` in the same packet is still
+  processed afterwards, matching the original fall-through.
+- msg 16 (`0x643ab0`): strict order `0xb0` → `0xb1` → `0x1c` + public `0x21`.
+  `0xb0` validates subtype, sub-image size and per-piece MD5.  A non-zero
+  `0x1c` or `0x21` marks the job failed and sends Reset Request (msg 17,
+  identifier + private `0x23` mask 1).  A packet with only `0x1c`/`0x21` and
+  no `0xb0`/`0xb1` also reaches this branch.
+- msg 15 (`0x643550`): a `0xb1` action takes precedence and returns without a
+  public `0x21`; without `0xb1`, the existing `0x19`/`0x1b` handshake runs.
+  The sub-image action confirmation is therefore `0xb1` only, as in
+  `apupd_db_update_wtp_sub_image_action_request_confirm@0x65ebb8`.
+- The final `0xb1` type 3 may use any subtype (the original does not check
+  it); only type 1 is tied to the expected sub-image index.  Final flash
+  permission waits up to 420 s, sub-image confirmation 30 s.
+
+`RegisterImageActions` now takes `ImageHooks`; `admin` supplies
+`confirmLargeInfo`, `confirmSubInfo` and `confirmImageResult`.  Tests cover
+the msg 8/16 dispatch order, the missing-result behavior of `0xb1` and the
+failure reset.
+
+## Remaining V4 listener gaps (not yet claimed complete)
+
+The full original registry has 32 listener registrations.  Current gaps still
+being worked through:
+
+- msg 1/3: mesh, multi-link, sensor, apupd, mesh-policy listeners are absent;
+  msg 3 missing AP-update/mesh branches.
+- msg 5: balance 5/50 and acpdt 5/200 ownership; mesh is registered at 130,
+  not the original 100.
+- msg 9: audit `0x6e`, LLDP `0x68`, AP log `0x5f`, passthrough `0xa5`,
+  multi-link `0x40/0x41` and the remaining mesh subtypes.
+- msg 13: LED status `0x38` and passthrough time-sync side effects.
+- private elements without Go parsers: `0x03`, `0x06`, `0x07`, `0x0e`,
+  `0x23`, `0x25`, `0x38`, `0x39`, `0x40`, `0x43`, `0x44`, `0x52`, `0x59`,
+  `0x5f`, `0x60`, `0x66`, `0x68`, `0x6e`, `0x70`–`0x74`, `0x7f`, `0x80`,
+  `0x83`, `0x86`, `0x8c`, `0x8d`, `0x8e`, `0x90`, `0x94`, `0x96`–`0x98`,
+  `0x9a`–`0x9c`, `0xa2`, `0xa5`, `0xa7`, `0xb5`, `0xc0`.
+- `0x8b` MLO success still does not synthesize result type 0 (service VLAN);
+  V4 3007 does not negotiate MLO.
