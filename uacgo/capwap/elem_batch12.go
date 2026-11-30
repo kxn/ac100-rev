@@ -173,7 +173,11 @@ func ParseStaRSSI(v []byte) (*StaRSSI, error) {
 	if len(v) < 5 || v[0] >= 0x20 {
 		return nil, ErrShortPacket
 	}
-	p := &StaRSSI{RadioID: v[0], Count: Uint32BE(v[1:])}
+	count := Uint32BE(v[1:])
+	if count > 1000 {
+		return nil, ErrShortPacket
+	}
+	p := &StaRSSI{RadioID: v[0], Count: count}
 	p.Body = append([]byte(nil), v[5:]...)
 	return p, nil
 }
