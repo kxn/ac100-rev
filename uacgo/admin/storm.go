@@ -66,7 +66,7 @@ func stormElements(s StormConfig, ap cweng.APStatus) ([]capwap.Element, error) {
 	caps := ap.SubCapabilities[14]
 	// _uac_bcast_storm_ctrl_pkt_send_to_wtp@4afdcc rejects this
 	// contradictory advertisement instead of encoding an empty proxy block.
-	if caps&4 != 0 && caps&1 == 0 {
+	if (s.ARP.Enabled || s.ND.Enabled) && caps&4 != 0 && caps&1 == 0 {
 		return nil, fmt.Errorf("AP reports proxy-to-unicast without ARP/ND proxy capability")
 	}
 	var mask uint16
@@ -96,7 +96,10 @@ func stormElements(s StormConfig, ap cweng.APStatus) ([]capwap.Element, error) {
 			mask |= 0x200
 		}
 	}
-	if caps&9 != 0 {
+	// The vendor AC only sends 0xcb when a proxy setting is present.  With
+	// apmng_bcast_storm_ctrl carrying just enable/rate/type, it sends 0x46
+	// alone and leaves the AP's built-in proxy defaults untouched.
+	if caps&9 != 0 && (s.ARP.Enabled || s.ND.Enabled || s.MDNS.Enabled) {
 		els = append(els, privateSetting(0xcb, binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(nil, mask), 0)))
 	}
 	if caps&2 != 0 {

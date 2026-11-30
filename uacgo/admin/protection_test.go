@@ -194,12 +194,16 @@ func TestAPMeshAndUSBOptions(t *testing.T) {
 }
 
 func TestStormRejectsContradictoryProxyCapabilities(t *testing.T) {
+	s := defaultStorm()
+	s.ARP.Enabled = true
 	ap := cweng.APStatus{GeneralCapabilities: []uint32{1 << 14}, SubCapabilities: map[uint16]uint32{14: 4}}
-	if els, err := stormElements(defaultStorm(), ap); err == nil || len(els) != 0 {
+	if els, err := stormElements(s, ap); err == nil || len(els) != 0 {
 		t.Fatal("orphan unicast bit encoded", els, err)
 	}
+	s = defaultStorm()
+	s.MDNS.Enabled = true
 	ap.SubCapabilities[14] = 8 // mDNS is independent of ARP/ND proxy.
-	if els, err := stormElements(defaultStorm(), ap); err != nil || len(els) != 2 {
+	if els, err := stormElements(s, ap); err != nil || len(els) != 2 {
 		t.Fatal(els, err)
 	}
 }
