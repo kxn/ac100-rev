@@ -156,3 +156,16 @@ func TestJoinACInfoRequiresCapability400(t *testing.T) {
 		t.Fatalf("0x1b missing with capability 0x400: %x", v4JoinEnvelopes(mac, []uint32{0, 0, 0x400}))
 	}
 }
+
+func TestConfigStatusBalanceBit(t *testing.T) {
+	env := capwap.VendorEnvelopeValue(0x12345678, 0x26,
+		[]capwap.PrivElementValue{{Type: 0x26, Value: []byte{0x3f, 0, 0, 0, 0, 0, 0, 0}}})
+	setV4BalanceBit(env, false)
+	if env[10]&1 != 0 {
+		t.Fatalf("balance bit not cleared: %x", env)
+	}
+	setV4BalanceBit(env, true)
+	if env[10]&1 == 0 {
+		t.Fatalf("balance bit not set: %x", env)
+	}
+}

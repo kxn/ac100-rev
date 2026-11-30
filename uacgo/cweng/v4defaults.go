@@ -69,3 +69,17 @@ func joinCapabilities(req *capwap.ParsedPacket) []uint32 {
 	}
 	return nil
 }
+
+// setV4BalanceBit toggles bit 0 of the first word in the 0x26 private
+// envelope, matching balance_capwap_callback_cfg_status_request_listen.
+func setV4BalanceBit(env []byte, on bool) {
+	if len(env) < 14 || capwap.Uint16BE(env[4:]) != 0x26 || capwap.Uint16BE(env[6:]) != 0x26 || capwap.Uint16BE(env[8:]) < 4 {
+		return
+	}
+	v := env[10:]
+	if on {
+		v[0] |= 1
+	} else {
+		v[0] &^= 1
+	}
+}

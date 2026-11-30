@@ -56,6 +56,9 @@ type Engine struct {
 	// APDisplayName supplies the 64-byte AP name for Config Status private
 	// 0x3d (apmngr entry name). Nil omits the element, as in the fixture.
 	APDisplayName func(ap string) string
+	// V4BalanceEnabled mirrors balance_db_config_get()[0]: bit 0 of the
+	// config-status 0x26 private value is set when AC load balancing is on.
+	V4BalanceEnabled func(ap string) bool
 
 	// sendToForTest overrides the raw send path in unit tests.
 	sendToForTest func(*net.UDPAddr, []byte) error

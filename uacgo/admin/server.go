@@ -244,6 +244,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	}
 	clients.ResolveService = m.resolveClientService
 	engine.APDisplayName = m.apDisplayName
+	engine.V4BalanceEnabled = m.balanceEnabled
 	clients.ResolveServiceVLAN = m.resolveServiceVLAN
 	m.rrmWake = make(chan struct{}, 1)
 	m.balance.Start(time.Now())

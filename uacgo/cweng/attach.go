@@ -143,6 +143,12 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 			}
 			envs = replaced
 		}
+		if e.V4BalanceEnabled != nil {
+			on := e.V4BalanceEnabled(sessionID(ctx.Session))
+			for _, v := range envs {
+				setV4BalanceBit(v, on)
+			}
+		}
 		for _, v := range envs {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
 		}

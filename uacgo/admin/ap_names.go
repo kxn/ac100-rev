@@ -157,3 +157,16 @@ func (m *Manager) apDisplayName(id string) string {
 	}
 	return ""
 }
+
+// balanceEnabled mirrors balance_db_config_get()[0]: AC load balancing is on
+// when at least one configured balance rule is enabled.
+func (m *Manager) balanceEnabled(string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, r := range m.config.Mobility.Balance {
+		if r.Enabled {
+			return true
+		}
+	}
+	return false
+}
