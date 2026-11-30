@@ -103,6 +103,7 @@ type APEntry struct {
 	LocalIP              [4]byte
 	RadioCount           int
 	MACType              uint8
+	LEDStatus            uint32
 }
 
 // ParseAPEntry extracts the identity fields from a parsed Join Request.

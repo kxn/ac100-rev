@@ -151,6 +151,16 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 	// ---- msg 11 change state event: no listeners (empty response) ----
 	// ---- msg 13 echo: apmngr(120) keep-alive, no elements ----
 	e.Register(13, 120, "apmngr_echo", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		if b, ok := firstPrivateElement(req, 0x38); ok {
+			if status, err := ParseLEDStatus(b); err == nil {
+				if ctx.Session.apEntry != nil {
+					ctx.Session.apEntry.LEDStatus = status
+				}
+				if e.OnLEDStatus != nil {
+					e.OnLEDStatus(sessionID(ctx.Session), ctx.Session.Created, status)
+				}
+			}
+		}
 		return true
 	})
 
