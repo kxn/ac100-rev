@@ -1,0 +1,51 @@
+# V4 CAPWAP parity audit (offline)
+
+Scope: TL-AC100 V4 control plane as used by TL-XAP3007GC. V6 compatibility is
+compiled out by default (`//go:build v6`) and is not registered by `acd`.
+
+## Verified byte-exact against vendor fixtures
+
+Fixtures live in `ghidra-export/data/`:
+
+| Request | Response | Result |
+| --- | --- | --- |
+| `cw_dis_req_0074f340.bin` | `cw_dis_rsp_0074f254.bin` | exact |
+| `cw_join_req_0074f150.bin` | `cw_join_rsp_0074efe8.bin` | exact |
+| `cw_cfg_req_0074ef5c.bin` | `cw_cfg_rsp_0074eeb4.bin` | exact |
+| `cw_cse_req_0074ee9c.bin` | `cw_cse_rsp_0074ee8c.bin` | exact |
+
+`uacgo/cweng/v4_fixture_test.go` drives the real Engine and compares every byte.
+Response headers are `Rid=0, Wbid=1, T=1`; the request Rid must not be copied.
+
+## V4-specific behaviour
+
+- Join/Config private envelopes use `vendor=0x12345678, field=type`.
+  `VendorEnvelopeValue` documents this; `CWParseVendorPayload@0x7cf10` in the
+  AP confirms field and private type are read separately.
+- Config Status `0x1e` is generated from `cfg.Services` (enabled SSIDs only),
+  one entry per radio, 32-byte SSID; it is always sent, with `B=0` when empty
+  so APs clear stale SSIDs.
+- AC identity `0x1b` uses the controller MAC from `--interface`; fixture
+  fallback is only for tests.
+- Open WLAN uses legacy private `0x09` (VLAN 1, D=10000); encrypted WLAN on a
+  capable 3007 uses `0x63` (D=100). `0x63` is not a V6 leftover.
+- Radio snapshot uses the V4 `0x416` byte (`0x08`), and a `0x406/0x416` pair is
+  sent in one msg 7 together with the rate element; they are not split into
+  separate requests.
+- Cross-AP, and same-AP radio, station moves send msg 7 private `0x5a` to the
+  old AP: `radio | 6 | MAC`, matching `_uac_wsta_implicit_del_cb@0x631d68`.
+- PMK entries expire 60 s after association on a different AP, matching
+  `wsta_roam_db_pmk_start_del_timer@0x4821f4`; same-AP association clears the
+  expiry.
+- Empty runtime config is filled with V4 mobility defaults (`ModeSource=v4`,
+  `NetworkMode=1`); new RRM rules default to V4 with at most four channels
+  per band.
+
+## Remaining audit
+
+- Messages 8/9/10/11 field-by-field against vendor callbacks.
+- Firmware Image Data 15/16 and sub-image flow for images larger than 16 MiB.
+- Any private element still built outside `VendorEnvelopeValue`.
+
+No deployment is performed from this audit; `ac100-go.service` stays inactive
+until the operator runs the acceptance test.
