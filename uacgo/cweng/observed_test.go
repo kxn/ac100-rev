@@ -377,6 +377,9 @@ func TestMultiLinkResultHookAddsStatusEnvelope(t *testing.T) {
 		[]capwap.PrivElementValue{{Type: 0x40, Value: []byte{0, 0, 0, 1}}})}}
 	rsp, _ := capwap.NewParsedPacket(10)
 	e.reg.handleMsg(&Ctx{Session: s}, capwap.MsgWTPEvent, req, rsp)
+	if !s.multiLinkSet || s.multiLink != 1 {
+		t.Fatalf("multi-link state not stored: set=%v link=%d", s.multiLinkSet, s.multiLink)
+	}
 	for _, el := range rsp.Elements {
 		if el.Type == 0x0025 && len(el.Value) == 14 && el.Value[4] == 0 && el.Value[5] == 0x40 &&
 			el.Value[6] == 0 && el.Value[7] == 0x40 && el.Value[10] == 0 && el.Value[13] == 3 {

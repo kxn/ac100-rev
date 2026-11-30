@@ -65,6 +65,9 @@ type APStatus struct {
 	MeshPolicyMask      uint32                   `json:"mesh_policy_mask,omitempty"`
 	MeshPolicy          uint32                   `json:"mesh_policy,omitempty"`
 	MeshChildren        []string                 `json:"mesh_children,omitempty"`
+	MultiLink           uint32                   `json:"multi_link,omitempty"`
+	MultiLinkSet        bool                     `json:"multi_link_set,omitempty"`
+	MultiLinkChecksum   string                   `json:"multi_link_checksum,omitempty"`
 }
 
 func sessionID(s *Session) string {
@@ -386,6 +389,11 @@ func (s *Session) statusLocked() APStatus {
 			v.MeshChildren = append(v.MeshChildren, mac)
 		}
 		sort.Strings(v.MeshChildren)
+	}
+	v.MultiLink = s.multiLink
+	v.MultiLinkSet = s.multiLinkSet
+	if s.multiSumSet {
+		v.MultiLinkChecksum = fmt.Sprintf("%x", s.multiChecksum[:])
 	}
 	if s.meshReport != nil {
 		b, _ := json.Marshal(s.meshReport)

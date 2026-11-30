@@ -57,6 +57,10 @@ type Session struct {
 	meshPolicyMask uint32
 	meshPolicy     uint32
 	meshChildren   map[string]struct{}
+	multiLink      uint32
+	multiLinkSet   bool
+	multiChecksum  [16]byte
+	multiSumSet    bool
 	fragmentID     uint16
 	channelScan    *ChannelScanReport
 	arpScan        *ARPScanReport

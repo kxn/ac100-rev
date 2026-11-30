@@ -227,6 +227,18 @@ func (e *Engine) RegisterObservationHandlers() {
 				}
 			}
 		})
+		if link != nil || sum != nil {
+			ctx.Session.mu.Lock()
+			if link != nil {
+				ctx.Session.multiLink = *link
+				ctx.Session.multiLinkSet = true
+			}
+			if sum != nil {
+				ctx.Session.multiChecksum = *sum
+				ctx.Session.multiSumSet = true
+			}
+			ctx.Session.mu.Unlock()
+		}
 		if (link != nil || sum != nil) && e.OnMultiLink != nil {
 			e.OnMultiLink(sessionID(ctx.Session), ctx.Session.Created, link, sum)
 		}
