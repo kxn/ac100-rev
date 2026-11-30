@@ -61,18 +61,23 @@ func (r *registry) RegisterEnt(ent uint, prio uint16, name string, h Handler) {
 	r.ents[ent] = list
 }
 
-// handleMsg mirrors serv_mngr_handle @0x599368: iterate the sorted handler
-// chain; Join requests require a response packet (add_rslt_code gate).
+// handleMsg mirrors serv_mngr_handle @0x599368: the vendor walks the whole
+// sorted listener chain and ignores each listener's return value.  Go keeps
+// the per-listener result only as an aggregate for the FSM, but must still
+// run the remaining listeners: returning early here would hide branches that
+// the binary always executes (for example a mesh listener rejecting a packet
+// before apmngr has added its control elements).
 func (r *registry) handleMsg(ctx *Ctx, msgType uint32, req, rsp *capwap.ParsedPacket) bool {
 	r.mu.RLock()
 	list := r.msgs[msgType]
 	r.mu.RUnlock()
+	ok := true
 	for _, reg := range list {
 		if !reg.handle(ctx, req, rsp) {
-			return false
+			ok = false
 		}
 	}
-	return true
+	return ok
 }
 
 // fireEnt runs the listeners for an ent lifecycle event.

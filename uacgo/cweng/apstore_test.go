@@ -123,33 +123,31 @@ func TestStoredIdentityPrecedesZeroModelNameFallback(t *testing.T) {
 	}
 }
 
-func TestJoinPrechecksRunBeforeRegistrationAndDuplicateDoesNotReinitialize(t *testing.T) {
-	for _, reject := range []bool{false, true} {
-		e, err := NewEngine(0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		inventory := &joinTestStore{}
-		e.UseStore(inventory)
-		e.RegisterAttachHandlers(fixtureIdentity{})
-		e.Register(3, 100, "upgrade-precheck", func(_ *Ctx, _, _ *capwap.ParsedPacket) bool { return !reject })
-		sends := 0
-		e.sendToForTest = func(_ *net.UDPAddr, _ []byte) error { sends++; return nil }
-		addr := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 15000}
-		req := withSeq(t, "cw_join_req_0074f150.bin", 2)
-		e.handlePlainDatagram(req, addr)
-		if reject {
-			if inventory.calls != 0 || sends != 0 {
-				t.Fatal("registration preceded precheck", inventory.calls, sends)
-			}
-		} else {
-			e.handlePlainDatagram(req, addr)
-			if inventory.calls != 1 || sends != 2 {
-				t.Fatal("duplicate Join initialized twice", inventory.calls, sends)
-			}
-		}
-		e.Close()
+func TestJoinContinuesPastFailedPrecheckAndDoesNotReinitialize(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
 	}
+	inventory := &joinTestStore{}
+	e.UseStore(inventory)
+	e.RegisterAttachHandlers(fixtureIdentity{})
+	// The vendor's serv_mngr_handle ignores each listener's return value and
+	// walks the whole chain; a rejected precheck must not suppress the later
+	// attach listener.  It only contributes a failed aggregate result.
+	e.Register(3, 100, "upgrade-precheck", func(_ *Ctx, _, _ *capwap.ParsedPacket) bool { return false })
+	sends := 0
+	e.sendToForTest = func(_ *net.UDPAddr, _ []byte) error { sends++; return nil }
+	addr := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 15000}
+	req := withSeq(t, "cw_join_req_0074f150.bin", 2)
+	e.handlePlainDatagram(req, addr)
+	if inventory.calls != 1 || sends != 1 {
+		t.Fatal("failed precheck suppressed the later join listener", inventory.calls, sends)
+	}
+	e.handlePlainDatagram(req, addr)
+	if inventory.calls != 1 || sends != 2 {
+		t.Fatal("duplicate Join initialized twice", inventory.calls, sends)
+	}
+	e.Close()
 }
 
 // The allowed sets are pinned to both versions' recv_pkt_check functions,
