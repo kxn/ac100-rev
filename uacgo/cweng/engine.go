@@ -490,10 +490,14 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 		if err != nil {
 			return
 		}
-		// responses copy rid/wbid/seq from the request
-		// (ac_parsed_packet_create @0x590d58)
-		rsp.Header.Rid = req.Header.Rid
-		rsp.Header.Wbid = req.Header.Wbid
+		// The vendor's V4 responses always carry Rid=0, WBID=1 and T=1.
+		// Verified byte-for-byte against
+		// ghidra-export/data/cw_{dis,join,cfg,cse}_rsp_*.bin, whose request
+		// fixtures all start with 0x00104300 but whose responses start with
+		// 0x00100300.
+		rsp.Header.Rid = 0
+		rsp.Header.Wbid = 1
+		rsp.Header.T = 1
 		rsp.Control.SeqNum = seq
 
 		ctx := &Ctx{Session: s}
@@ -507,7 +511,7 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 
 		out := rsp.Assemble()
 		if debugEngine || e.Debug {
-			log.Printf("[ENG] sending rsp len=%d elements=%d", len(out), len(rsp.Elements))
+			log.Printf("[ENG] sending rsp len=%d elements=%s", len(out), elementSummary(rsp.Elements))
 		}
 		if err := e.sendSession(s, out); err != nil {
 			e.Events.Event("capwap.response_failed", "ap_id", sessionID(s), "request_type", msgType, "sequence", seq, "error", err.Error())
@@ -542,8 +546,9 @@ func (e *Engine) handleDiscovery(raw []byte, addr *net.UDPAddr) {
 	if err != nil {
 		return
 	}
-	rsp.Header.Rid = req.Header.Rid
-	rsp.Header.Wbid = req.Header.Wbid
+	rsp.Header.Rid = 0
+	rsp.Header.Wbid = 1
+	rsp.Header.T = 1
 	rsp.Control.SeqNum = req.Control.SeqNum
 	e.reg.handleMsg(&Ctx{Session: nil}, capwap.MsgDiscoveryRequest, req, rsp)
 	out := rsp.Assemble()

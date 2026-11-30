@@ -51,13 +51,19 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 	// ---- msg 1 discovery, prio 200 (acpdt) ----
 	e.Register(1, 200, "acpdt_discovery", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		d := id.ACDescriptor()
+		// Discovery has no associated session yet; the vendor fixture
+		// cw_dis_rsp carries ActiveStas=0.  The join response below carries
+		// ActiveStas=1 (the joining AP).
+		d.ActiveStas = 0
 		rsp.Elements = append(rsp.Elements,
 			capwap.Element{Type: 0x0001, Value: d.AssembleValue()},
 			capwap.Element{Type: 0x0004, Value: []byte(id.ACName())},
 		)
-		ip, port := id.ControlAddress()
+		ip, _ := id.ControlAddress()
+		// cw_dis_rsp advertises port 0; the join response advertises the
+		// actual control port (fixture: 1).
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x000a,
-			Value: []byte{ip[0], ip[1], ip[2], ip[3], byte(port >> 8), byte(port)}})
+			Value: []byte{ip[0], ip[1], ip[2], ip[3], 0, 0}})
 		for _, r := range id.Radios() {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0418,
 				Value: []byte{r[0], 0, 0, 0, r[1]}})
@@ -70,6 +76,7 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 	// ---- msg 3 join, prio 200 (acpdt) ----
 	e.Register(3, 200, "acpdt_join", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		d := id.ACDescriptor()
+		d.ActiveStas = 1
 		rsp.Elements = append(rsp.Elements,
 			capwap.Element{Type: 0x0021, Value: []byte{0, 0, 0, 0}}, // result code 0
 			capwap.Element{Type: 0x0001, Value: d.AssembleValue()},
@@ -88,6 +95,9 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		local := id.LocalAddress()
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x001e,
 			Value: []byte{local[0], local[1], local[2], local[3]}})
+		for _, v := range v4JoinEnvelopes() {
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
+		}
 		return true
 	})
 	// ---- msg 5 config status, prio 80 (apmngr) ----
@@ -106,6 +116,9 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 			ips = append(ips, ip[0], ip[1], ip[2], ip[3])
 		}
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0002, Value: ips})
+		for _, v := range v4CfgStatusEnvelopes() {
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
+		}
 		return true
 	})
 	// ---- msg 11 change state event: no listeners (empty response) ----

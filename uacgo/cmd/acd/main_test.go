@@ -23,7 +23,7 @@ func TestIdentityAdvertisesSelectedControlPort(t *testing.T) {
 	}
 }
 
-func TestIdentityAdvertisesGoCapacityInsteadOfOriginalHardwareLimit(t *testing.T) {
+func TestIdentityAdvertisesV4StationLimit(t *testing.T) {
 	e, err := cweng.NewEngine(0)
 	if err != nil {
 		t.Fatal(err)
@@ -31,7 +31,7 @@ func TestIdentityAdvertisesGoCapacityInsteadOfOriginalHardwareLimit(t *testing.T
 	defer e.Close()
 	e.SetResourceLimits(2048, 1024)
 	f := fileIdentity{id: &cweng.Identity{}, engine: e}
-	if d := f.ACDescriptor(); d.ActiveLim != 2048 || d.StationLim != 65535 {
+	if d := f.ACDescriptor(); d.ActiveLim != 2048 || d.StationLim != 10000 {
 		t.Fatal(d)
 	}
 }

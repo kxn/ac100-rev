@@ -1,0 +1,55 @@
+package cweng
+
+import (
+	"bytes"
+	"net"
+	"testing"
+	"time"
+)
+
+type v4FixtureIdentity struct{ fixtureIdentity }
+
+func (v4FixtureIdentity) ControlAddress() ([4]byte, uint16) {
+	return [4]byte{192, 168, 1, 253}, 1
+}
+
+func TestV4FixtureResponses(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterAttachHandlers(v4FixtureIdentity{})
+	go e.Run()
+	c, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: e.LocalPort()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	read := func() []byte {
+		c.SetReadDeadline(time.Now().Add(2 * time.Second))
+		b := make([]byte, 65536)
+		n, err := c.Read(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b[:n]
+	}
+	cases := []struct {
+		name, req, rsp string
+		seq            byte
+	}{
+		{"discovery", "cw_dis_req_0074f340.bin", "cw_dis_rsp_0074f254.bin", 1},
+		{"join", "cw_join_req_0074f150.bin", "cw_join_rsp_0074efe8.bin", 2},
+		{"config", "cw_cfg_req_0074ef5c.bin", "cw_cfg_rsp_0074eeb4.bin", 3},
+		{"cse", "cw_cse_req_0074ee9c.bin", "cw_cse_rsp_0074ee8c.bin", 4},
+	}
+	for _, tc := range cases {
+		c.Write(withSeq(t, tc.req, tc.seq))
+		got := read()
+		want := mustFixture(t, tc.rsp)
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s mismatch\n got %d %x\nwant %d %x", tc.name, len(got), got, len(want), want)
+		}
+	}
+}
