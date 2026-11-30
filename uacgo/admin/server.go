@@ -277,6 +277,15 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.OnRSSIStatistics = m.observeRSSIStatistics
 	engine.StatisticsControl = m.statisticsControl
 	engine.OnAPStatistics = m.observeAPStatistics
+	engine.OnAPLog = func(ap string, _ time.Time, log capwap.PrivApLog) {
+		m.event("ap.log", "ap", ap, "log", log)
+	}
+	engine.OnLLDP = func(ap string, _ time.Time, report capwap.PrivLLDPReport) {
+		m.event("ap.lldp", "ap", ap, "report", report)
+	}
+	engine.OnSensorReport = func(ap string, _ time.Time, value uint32) {
+		m.event("ap.sensor", "ap", ap, "value", value)
+	}
 	engine.OnBSSIDLocations = m.observeBSSIDLocations
 	engine.OnRRMReport = m.observeRRMReport
 	engine.OnChannelScan = m.observeHighPerformanceScan
