@@ -166,6 +166,13 @@ dispatches a four-byte 0x83 through `Engine.OnSensorReport` and leaves the
 longer TDCP JSON form unchanged.  The sensor database/join admission path
 is still missing.
 
+## Private 0xc0 config extension
+
+`cw_priv_config_extension_parse@0x5bf8c4` reads `u8 version, BE32 length`
+followed by exactly `length` raw bytes; `cw_priv_config_extension_length@`
+returns `length+5`.  `capwap.ParsePrivConfigExtension` now enforces that
+framing.  No AC/AP handler consumes it yet.
+
 ## Multi-link result 0x40
 
 `_multi_link_pkt_wtp_evt_req_listen@0x664354` answers a switch-link or
