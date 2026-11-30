@@ -193,6 +193,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	e.V4WLANEntries = manager.V4WLANEntries
 	var dhcp *dhcpserver.Runtime
 	if *dhcpConfig != "off" {
 		dhcp, err = dhcpserver.NewRuntimeFrom(ctx, filepath.Join(*dataDir, "ap-dhcp.json"), *dhcpConfig, e.BoundInterface(), events)

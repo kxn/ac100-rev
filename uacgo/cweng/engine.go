@@ -50,6 +50,9 @@ type Engine struct {
 	ControlIP   [4]byte
 	ControlPort uint16
 	RadioTypes  [][2]uint8 // radio id + type flags for 0x418 elements
+	// V4WLANEntries supplies the live WLAN list for Config Status. Nil keeps
+	// the vendor fixture list (cw_cfg_rsp), used by conformance tests.
+	V4WLANEntries func() []capwap.PrivWlanEntry
 
 	// sendToForTest overrides the raw send path in unit tests.
 	sendToForTest func(*net.UDPAddr, []byte) error
