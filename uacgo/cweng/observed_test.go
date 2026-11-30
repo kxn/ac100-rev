@@ -257,3 +257,27 @@ func TestNewAssociationEchoesSubelementZeroAsTwoBytes(t *testing.T) {
 		}
 	}
 }
+
+func TestNewAssociationRejectsNonTwoByteSubelementZero(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterWstaHandlers(NewClientTable())
+	s := newSession(&net.UDPAddr{}, e.acData)
+	b, _ := hex.DecodeString("020102030405060700000001010000000700000003aabbcc")
+	req, _ := capwap.NewParsedPacket(9)
+	rsp, _ := capwap.NewParsedPacket(10)
+	req.Elements = []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x8a, []capwap.PrivElementValue{{Type: 0x8a, Value: b}})}}
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	var got []byte
+	privateElements(rsp, func(typ uint16, b []byte) {
+		if typ == 0x8b {
+			got = b
+		}
+	})
+	if len(got) < 13 || capwap.Uint32BE(got[8:]) != 0x25 {
+		t.Fatalf("expected result 0x25, got %x", got)
+	}
+}
