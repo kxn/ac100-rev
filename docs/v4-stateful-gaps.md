@@ -10,16 +10,17 @@ reproduced.
 `_mesh_pkt_wtp_event_req_listen@0x4c2520` treats subtype 0x15 as the
 desired mesh switch: zero is illegal, a changed value flips the AP mesh
 switch and sends the vendor enable request.  uacgo stores the value on the
-session, exposes it as `mesh_enabled`, and calls `Engine.OnMeshEnable`;
-the vendor enable request itself is still not sent.
+session, exposes it as `mesh_enabled`, calls `Engine.OnMeshEnable`, and sends
+msg 7 with 0x25/0x76/0x15=1 when enabling (gated on capability bit 44).
 
 ## Multi-link
 
 `_multi_link_pkt_wtp_evt_req_listen@0x664354` reads private 0x40 (switch
 link) and 0x41 (config checksum), then answers a `0x25` envelope with field
-0x40 and a four-byte status (2/3/4 depending on the multi-link state).  Go now
-has `Engine.MultiLinkResult` and the exact envelope, but the default is no
-reply because there is no multi-link state machine.
+0x40 and a four-byte status (2/3/4 depending on the multi-link state).  Go
+answers from the stored link: unchanged -> 2, switch to master -> 3, switch to
+standby -> 2, changed checksum on the same link -> 4.  It does not model the
+original's full config-changed array or send the 0x85 checksum reply.
 
 ## Mesh
 
