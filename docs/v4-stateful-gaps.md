@@ -19,8 +19,10 @@ msg 7 with 0x25/0x76/0x15=1 when enabling (gated on capability bit 44).
 link) and 0x41 (config checksum), then answers a `0x25` envelope with field
 0x40 and a four-byte status (2/3/4 depending on the multi-link state).  Go
 answers from the stored link: unchanged -> 2, switch to master -> 3, switch to
-standby -> 2, changed checksum on the same link -> 4.  It does not model the
-original's full config-changed array or send the 0x85 checksum reply.
+standby -> 2, changed checksum on the same link -> 4.  A checksum-only report
+(no 0x40 element) gets the original's `0x85` one-byte reply: 1 when the
+checksum changed, 0 when it matches.  Go does not model the original's full
+config-changed array.
 
 ## Mesh
 

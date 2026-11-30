@@ -425,3 +425,36 @@ func TestMultiLinkDefaultStatusReply(t *testing.T) {
 		t.Fatalf("switch back to standby = %d, want 2", got)
 	}
 }
+
+func TestMultiLinkChecksumReportsChange(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterObservationHandlers()
+	s := newSession(&net.UDPAddr{}, e.acData)
+	handle := func(sum byte) byte {
+		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
+		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41,
+			[]capwap.PrivElementValue{{Type: 0x41, Value: append([]byte{sum}, make([]byte, 15)...)}})}}
+		rsp, _ := capwap.NewParsedPacket(10)
+		e.reg.handleMsg(&Ctx{Session: s}, capwap.MsgWTPEvent, req, rsp)
+		for _, el := range rsp.Elements {
+			if el.Type == 0x0025 && len(el.Value) == 11 && el.Value[4] == 0 && el.Value[5] == 0x85 {
+				return el.Value[10]
+			}
+		}
+		t.Fatalf("missing 0x85 reply: %+v", rsp.Elements)
+		return 0
+	}
+	if got := handle(1); got != 1 {
+		t.Fatalf("first checksum changed = %d, want 1", got)
+	}
+	if got := handle(1); got != 0 {
+		t.Fatalf("same checksum changed = %d, want 0", got)
+	}
+	if got := handle(2); got != 1 {
+		t.Fatalf("new checksum changed = %d, want 1", got)
+	}
+}

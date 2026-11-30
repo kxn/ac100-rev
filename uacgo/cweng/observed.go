@@ -227,6 +227,11 @@ func (e *Engine) RegisterObservationHandlers() {
 				}
 			}
 		})
+		var checksumChanged *bool
+		if link == nil && sum != nil {
+			changed := ctx.Session.multiLinkChecksumChanged(*sum)
+			checksumChanged = &changed
+		}
 		code, haveCode := ctx.Session.evalMultiLink(link, sum)
 		if (link != nil || sum != nil) && e.OnMultiLink != nil {
 			e.OnMultiLink(sessionID(ctx.Session), ctx.Session.Created, link, sum)
@@ -241,6 +246,15 @@ func (e *Engine) RegisterObservationHandlers() {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
 				Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
 					[]capwap.PrivElementValue{{Type: 0x40, Value: v}})})
+		}
+		if checksumChanged != nil {
+			b := byte(0)
+			if *checksumChanged {
+				b = 1
+			}
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
+				Value: capwap.VendorEnvelopeValue(0x12345678, 0x85,
+					[]capwap.PrivElementValue{{Type: 0x85, Value: []byte{b}}})})
 		}
 		return true
 	})
@@ -350,6 +364,14 @@ func stationEventPacket(p *capwap.ParsedPacket) *capwap.ParsedPacket {
 	out := *p
 	out.Elements = nil
 	return &out
+}
+
+// multiLinkChecksumChanged updates and reports whether the 0x41 checksum
+// differs from the last one. Caller holds s.mu.
+func (s *Session) multiLinkChecksumChanged(sum [16]byte) bool {
+	changed := !s.multiSumSet || sum != s.multiChecksum
+	s.multiChecksum, s.multiSumSet = sum, true
+	return changed
 }
 
 // evalMultiLink mirrors the reply part of
