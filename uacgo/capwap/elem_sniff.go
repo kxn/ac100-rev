@@ -2,7 +2,7 @@ package capwap
 
 import "fmt"
 
-// SniffingStat is one 20-byte row of private 0x6e.  The vendor parser
+// SniffingStat is one wire row of private 0x6e.  The vendor parser
 // cw_priv_sniffing_statistics_parse @0x5c0874 reads u8, u8, six bytes,
 // u8, BE32, u8: 14 wire bytes.  The 0x14 stride is only the in-memory
 // struct layout, so the wire has no padding.
