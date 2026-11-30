@@ -104,6 +104,14 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 	// ---- msg 5 config status, prio 80 (apmngr) ----
 	e.Register(5, 80, "apmngr_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		c := id.CfgStatusFixed()
+		if e.APDisplayName != nil {
+			if name := e.APDisplayName(sessionID(ctx.Session)); name != "" {
+				v := make([]byte, 64)
+				copy(v, name)
+				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
+					Value: capwap.VendorEnvelopeValue(0x12345678, 0x3d, []capwap.PrivElementValue{{Type: 0x3d, Value: v}})})
+			}
+		}
 		rsp.Elements = append(rsp.Elements,
 			capwap.Element{Type: 0x000c, Value: []byte{c.DiscoveryTimer, c.EchoTimer}},
 			capwap.Element{Type: 0x0010, Value: c.DecryptPeriod[:]},

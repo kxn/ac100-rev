@@ -53,6 +53,9 @@ type Engine struct {
 	// V4WLANEntries supplies the live WLAN list for Config Status. Nil keeps
 	// the vendor fixture list (cw_cfg_rsp), used by conformance tests.
 	V4WLANEntries func() []capwap.PrivWlanEntry
+	// APDisplayName supplies the 64-byte AP name for Config Status private
+	// 0x3d (apmngr entry name). Nil omits the element, as in the fixture.
+	APDisplayName func(ap string) string
 
 	// sendToForTest overrides the raw send path in unit tests.
 	sendToForTest func(*net.UDPAddr, []byte) error

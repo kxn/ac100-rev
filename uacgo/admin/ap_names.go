@@ -145,3 +145,15 @@ func (m *Manager) importAPNamesHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	jsonReply(w, 200, map[string]any{"updated": changed, "skipped": skipped, "errors": errors})
 }
+
+// apDisplayName returns the configured 64-byte Config Status name for an AP.
+func (m *Manager) apDisplayName(id string) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, p := range m.config.APProfiles {
+		if p.AP == id && p.Name != "" {
+			return p.Name
+		}
+	}
+	return ""
+}

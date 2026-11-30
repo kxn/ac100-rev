@@ -111,3 +111,30 @@ func TestV4JoinACInfoUsesSuppliedMAC(t *testing.T) {
 	}
 	t.Fatal("missing 0x1b AC info envelope")
 }
+
+func TestConfigStatusAddsConfiguredAPName(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.APDisplayName = func(string) string { return "AP-1" }
+	e.RegisterAttachHandlers(fixtureIdentity{})
+	s := newSession(&net.UDPAddr{}, e.acData)
+	req, _ := capwap.NewParsedPacket(MsgConfigStatus)
+	rsp, _ := capwap.NewParsedPacket(6)
+	e.reg.handleMsg(&Ctx{Session: s}, MsgConfigStatus, req, rsp)
+	found := false
+	for _, el := range rsp.Elements {
+		if el.Type != 0x25 || len(el.Value) < 6 || el.Value[4] != 0 || el.Value[5] != 0x3d {
+			continue
+		}
+		if !bytes.Contains(el.Value, []byte("AP-1")) {
+			t.Fatalf("name missing: %x", el.Value)
+		}
+		found = true
+	}
+	if !found {
+		t.Fatal("0x3d AP name element missing")
+	}
+}
