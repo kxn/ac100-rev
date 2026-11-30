@@ -135,6 +135,9 @@ func TestMeshChildJoinRefusedGetsResultCodeOne(t *testing.T) {
 			t.Fatalf("permitted child join got refusal: %+v", rsp2.Elements)
 		}
 	}
+	if _, ok := s.meshChildren["02:01:02:03:04:05"]; !ok {
+		t.Fatalf("permitted child not recorded: %+v", s.meshChildren)
+	}
 }
 
 func TestMeshPolicyDispatchesSubtype1b(t *testing.T) {

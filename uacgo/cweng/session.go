@@ -56,6 +56,7 @@ type Session struct {
 	meshReport     *MeshReport
 	meshPolicyMask uint32
 	meshPolicy     uint32
+	meshChildren   map[string]struct{}
 	fragmentID     uint16
 	channelScan    *ChannelScanReport
 	arpScan        *ARPScanReport

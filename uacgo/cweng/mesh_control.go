@@ -101,6 +101,15 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 						}
 					}
 					rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0021, Value: []byte{0, 0, 0, 1}})
+					return
+				}
+				if ctx.Session != nil {
+					ctx.Session.mu.Lock()
+					if ctx.Session.meshChildren == nil {
+						ctx.Session.meshChildren = map[string]struct{}{}
+					}
+					ctx.Session.meshChildren[net.HardwareAddr(child[:]).String()] = struct{}{}
+					ctx.Session.mu.Unlock()
 				}
 				return
 			}

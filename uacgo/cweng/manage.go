@@ -64,6 +64,7 @@ type APStatus struct {
 	LastSeen            time.Time                `json:"last_seen"`
 	MeshPolicyMask      uint32                   `json:"mesh_policy_mask,omitempty"`
 	MeshPolicy          uint32                   `json:"mesh_policy,omitempty"`
+	MeshChildren        []string                 `json:"mesh_children,omitempty"`
 }
 
 func sessionID(s *Session) string {
@@ -379,6 +380,13 @@ func (s *Session) statusLocked() APStatus {
 	}
 	v.MeshPolicyMask = s.meshPolicyMask
 	v.MeshPolicy = s.meshPolicy
+	if len(s.meshChildren) > 0 {
+		v.MeshChildren = make([]string, 0, len(s.meshChildren))
+		for mac := range s.meshChildren {
+			v.MeshChildren = append(v.MeshChildren, mac)
+		}
+		sort.Strings(v.MeshChildren)
+	}
 	if s.meshReport != nil {
 		b, _ := json.Marshal(s.meshReport)
 		_ = json.Unmarshal(b, &v.Mesh)
