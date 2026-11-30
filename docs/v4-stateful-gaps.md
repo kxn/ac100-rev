@@ -58,3 +58,13 @@ sub-capability response is also not synthesized.
 LLDP, AP log, LED and sensor callbacks exist, but the admin layer does not
 persist them.  This is outside the CAPWAP wire, but it means the state is lost
 on restart.
+
+## 0x76/0x16 mesh re-operation
+
+`_mesh_pkt_wtp_event_req_listen@0x4c2520` treats `0x76/0x16` as a list of
+0x51-byte mesh DB rows (child MAC at +0, parent MAC at +8) and, for each row,
+looks up the AP/pap entries and issues `mesh_pkt_re_operation_request_send`
+for rows whose stored state differs.  It is not a query: it can start mesh
+re-operation.  uacgo does not implement it because the mesh DB row layout and
+the re-operation request are still missing; replying with a fixed value would
+change AP state.
