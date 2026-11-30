@@ -73,3 +73,13 @@ record with `type=2` and an empty body.  The AP replies with `0xb1` action
 results; the final action 3/255 returns flash permission.  Sub-image chunks
 are sent as `0x18` records with `type=1`; the non-large path uses `type=2` on
 the last chunk plus `0x1a` image information.
+
+## Open station-event mismatch (not changed)
+
+The V4 listener `_uac_wsta_pkt_wtp_event_listener@0x6360ec` dispatches private
+event type `0x21` to `_uac_wsta_pkt_rssi_report@0x635db0` (count at +4, 7-byte
+`mac+rssi` entries) and `0x33` to `_uac_wsta_pkt_sta_info_list@0x635f9c`
+(count at +8, 16-byte entries). The current `uacgo` `stationEventPacket`
+does not select `0x21` at all, and parses `0x33` with `ParseStaRSSI` (5-byte
+header). This is a real candidate mismatch, left unchanged until wire samples
+or a 3007-side cross-check pin the exact layouts.
