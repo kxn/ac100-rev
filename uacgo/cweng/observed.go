@@ -203,7 +203,7 @@ func privatePacketForTypes(p *capwap.ParsedPacket, types []uint16) *capwap.Parse
 	out.Elements = nil
 	for _, typ := range types {
 		if b, ok := firstPrivateElement(p, typ); ok {
-			out.Elements = append(out.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: typ, Value: b}})})
+			out.Elements = append(out.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, typ, []capwap.PrivElementValue{{Type: typ, Value: b}})})
 		}
 	}
 	return &out

@@ -156,5 +156,5 @@ func (e *Engine) sendMeshSession(s *Session, b []byte) error {
 	return e.sendSession(root, p.Assemble())
 }
 func meshControlPublicElement(b []byte) capwap.Element {
-	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0x75, Value: b}})}
+	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x75, []capwap.PrivElementValue{{Type: 0x75, Value: b}})}
 }
