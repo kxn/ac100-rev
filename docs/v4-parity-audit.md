@@ -94,10 +94,3 @@ infers presence from a negative word, which is equivalent for the observed
 3007 traffic but not yet proven for an AP that sends a non-negative value.
 The capability source in the AC station context still needs to be identified
 before changing this parser.
-
-`cw_priv_sta_assoc_rslt_new_assemble@0x5c3834` requires response subelement 0
-to be exactly two bytes and restores it as a BE16 value.  `wsta` now echoes a
-two-byte request subelement 0 as type 0, and returns result 0x25 when the
-request length is not two.  Response type 1 is raw variable data and type 2
-is empty per `cw_priv_sta_assoc_rslt_new_parse@0x5c43d4`; type 1 is still
-under investigation for the optional MLO path.
