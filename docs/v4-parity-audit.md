@@ -134,6 +134,16 @@ every packet as a `0xb1` action:
 the msg 8/16 dispatch order, the missing-result behavior of `0xb1` and the
 failure reset.
 
+## Live vendor oracle
+
+`.local/ac100/vendor-oracle/before-coldstart.pcap` frames 20/21 are a live
+7AP Join Request/Response from the original AC.  The response has no public
+`0x32`, no public `0x90`, and no `0x1b`; it carries private `0x90` inside a
+`0x25` envelope.  This is why the unconditional `0x32`/`0x90` adds in the
+decompiled `_apmngr_pkt_join_req_listen@0x555d80` are not copied blindly.
+The 3007 fixture still carries `0x1b`, so the current code keeps that
+fixture-compatible fallback when a request has no `0x32`.
+
 ## Remaining V4 listener gaps (not yet claimed complete)
 
 The full original registry has 32 listener registrations.  Current gaps still
