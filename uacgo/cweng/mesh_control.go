@@ -17,7 +17,7 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		}
 		return true
 	})
-	e.Register(9, 95, "mesh_pair_query", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	e.Register(9, 120, "mesh_pair_query", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		if ctx.Session.apEntry == nil || !ctx.Session.apEntry.HasCapability(44) {
 			return true
 		}

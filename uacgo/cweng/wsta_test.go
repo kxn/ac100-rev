@@ -69,3 +69,21 @@ func TestWstaClientTracking(t *testing.T) {
 		t.Fatalf("client events = %+v", evs)
 	}
 }
+
+func TestStationResultPreservesExistingNonZero(t *testing.T) {
+	p, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
+	p.Elements = append(p.Elements, capwap.Element{Type: 0x21, Value: capwap.AppendUint32BE(nil, 7)})
+	setStationResult(p, 0x15)
+	if got := capwap.Uint32BE(p.Elements[0].Value); got != 7 {
+		t.Fatalf("non-zero result overwritten: %d", got)
+	}
+}
+
+func TestStationResultWritesZeroSlot(t *testing.T) {
+	p, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
+	p.Elements = append(p.Elements, capwap.Element{Type: 0x21, Value: capwap.AppendUint32BE(nil, 0)})
+	setStationResult(p, 0x15)
+	if got := capwap.Uint32BE(p.Elements[0].Value); got != 0x15 {
+		t.Fatalf("zero result not updated: %#x", got)
+	}
+}

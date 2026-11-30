@@ -82,7 +82,7 @@ func decodeAPReport(b []byte) (APReport, error) {
 func normalizeDeviceMAC(s string) string { return strings.ToLower(strings.ReplaceAll(s, "-", ":")) }
 
 func (e *Engine) RegisterTelemetryHandlers() {
-	e.Register(9, 81, "wireless_telemetry", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	e.Register(9, 120, "wireless_telemetry", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(req, func(typ uint16, b []byte) {
 			if typ != 0x80 {
 				return

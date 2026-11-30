@@ -11,7 +11,7 @@ import (
 // RegisterRPCHandlers receives the AP's asynchronous TDCP JSON response. A
 // configuration ACK alone does not contain the requested model's values.
 func (e *Engine) RegisterRPCHandlers() {
-	e.Register(9, 85, "tdcp_json_reply", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	e.Register(9, 120, "tdcp_json_reply", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(req, func(typ uint16, b []byte) {
 			if typ != 0x83 || len(b) < 9 {
 				return

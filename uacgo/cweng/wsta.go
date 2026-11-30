@@ -186,12 +186,14 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				}
 			}
 			if el.Type == 0x33 {
-				if l, err := capwap.ParseStaRSSI(el.Value); err == nil && uint64(l.Count)*7 == uint64(len(l.Body)) {
-					for b := l.Body; len(b) >= 7; b = b[7:] {
+				if l, err := capwap.ParseStaRSSI(el.Value); err == nil && uint64(l.Count)*7 <= uint64(len(l.Body)) {
+					body := l.Body
+					for i := uint32(0); i < l.Count && len(body) >= 7; i++ {
 						var mac [6]byte
-						copy(mac[:], b[:6])
-						rssi := int8(b[6])
+						copy(mac[:], body[:6])
+						rssi := int8(body[6])
 						sink.StationEvent(ClientEvent{Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: time.Now(), MAC: mac, RadioID: l.RadioID, Kind: "rssi", RSSI: &rssi})
+						body = body[7:]
 					}
 				}
 			}
@@ -280,16 +282,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				}
 				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x8b, []capwap.PrivElementValue{{Type: 0x8b, Value: response.AssembleValue()}})})
 				if response.Word != 0 {
-					found := false
-					for i := range rsp.Elements {
-						if rsp.Elements[i].Type == 0x21 {
-							rsp.Elements[i].Value = []byte{0, 0, 0, 0x15}
-							found = true
-						}
-					}
-					if !found {
-						rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x21, Value: []byte{0, 0, 0, 0x15}})
-					}
+					setStationResult(rsp, 0x15)
 				}
 				if response.Word == 0 {
 					state := "connected"
@@ -588,6 +581,12 @@ func (e *Engine) associationCode(ap string, radio, wlan uint8, mac [6]byte, rssi
 func setStationResult(p *capwap.ParsedPacket, result uint32) {
 	for i := range p.Elements {
 		if p.Elements[i].Type == 0x21 {
+			// _uac_wsta_pkt_set_result_code @0x634484 only writes when the
+			// current result is zero; a non-zero value already in the
+			// response is left untouched.
+			if len(p.Elements[i].Value) == 4 && capwap.Uint32BE(p.Elements[i].Value) != 0 {
+				return
+			}
 			p.Elements[i].Value = capwap.AppendUint32BE(nil, result)
 			return
 		}

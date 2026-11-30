@@ -160,7 +160,7 @@ func (e *Engine) RegisterObservationHandlers() {
 	// V4's single roam listener processes PMK, trigger, then the first9c.
 	// An explicit priority keeps that policy order independent of which
 	// public registration helper an embedding controller calls first.
-	e.Register(9, 91, "high_performance_scan", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	e.Register(9, 90, "high_performance_scan", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		if b, ok := firstPrivateElement(req, 0x9c); ok && e.OnChannelScan != nil {
 			if rows, err := capwap.ParseChannelScanReport(b); err == nil {
 				e.OnChannelScan(sessionID(ctx.Session), ctx.Session.Created, rows)
