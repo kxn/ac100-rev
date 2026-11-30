@@ -167,6 +167,24 @@ func main() {
 	registry := ouidb.Default()
 	events.Event("terminal.registry_loaded", "assignments", registry.Count(), "sources", registry.Sources())
 	clients := cweng.NewClientTable()
+	// The vendor wsta_db_sta_assoc callback sends msg7/private 0x5a to the old
+	// AP when the same station associates elsewhere (wsta_db_sta_assoc @0x63c5e0,
+	// _uac_wsta_implicit_del_cb @0x631d68). Send it asynchronously: the station
+	// event path must not wait for the old AP's config ACK.
+	clients.OnImplicitLeave = func(tr cweng.ClientTransition) {
+		value := append([]byte{tr.FromRadio, 6}, tr.MAC[:]...)
+		el := capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x5a, []capwap.PrivElementValue{{Type: 0x5a, Value: value}})}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			_, err := e.Request(ctx, tr.FromAP, 7, []capwap.Element{el})
+			if err != nil {
+				events.Event("roaming.implicit_delete_failed", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC, "error", err.Error())
+				return
+			}
+			events.Event("roaming.implicit_delete", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC)
+		}()
+	}
 	e.RegisterWstaHandlers(clients)
 	e.RegisterObservationHandlers()
 	e.RegisterRPCHandlers()

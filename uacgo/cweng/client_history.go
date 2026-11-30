@@ -20,8 +20,9 @@ type ClientTransition struct {
 
 func (t *ClientTable) unlockAndNotify(after uint64, beforeNotify ...func()) {
 	callback := t.OnTransition
+	implicit := t.OnImplicitLeave
 	var pending []ClientTransition
-	if callback != nil {
+	if callback != nil || implicit != nil {
 		for i := len(t.transitions) - 1; i >= 0 && t.transitions[i].Sequence > after; i-- {
 			v := t.transitions[i]
 			if v.VLAN != nil {
@@ -36,7 +37,12 @@ func (t *ClientTable) unlockAndNotify(after uint64, beforeNotify ...func()) {
 		f()
 	}
 	for i := len(pending) - 1; i >= 0; i-- {
-		callback(pending[i])
+		if callback != nil {
+			callback(pending[i])
+		}
+		if implicit != nil && pending[i].Kind == "roamed" && pending[i].FromAP != "" && pending[i].FromAP != pending[i].AP {
+			implicit(pending[i])
+		}
 	}
 }
 

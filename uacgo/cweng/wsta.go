@@ -348,14 +348,15 @@ type ClientTable struct {
 	// Set before events start; resolution occurs outside the table lock.
 	ResolveService func(string, uint8, uint32) (string, string)
 	// Set before events start. Notifications run after releasing the table lock.
-	OnTransition   func(ClientTransition)
-	OnDeviceName   func(ClientEvent)
-	transitions    []ClientTransition
-	transitionSeq  uint64
-	mu             sync.Mutex
-	m              map[[6]byte]ClientEvent
-	observations   map[[6]byte]map[clientLocation]ClientEvent
-	observationsGC time.Time
+	OnTransition    func(ClientTransition)
+	OnImplicitLeave func(ClientTransition)
+	OnDeviceName    func(ClientEvent)
+	transitions     []ClientTransition
+	transitionSeq   uint64
+	mu              sync.Mutex
+	m               map[[6]byte]ClientEvent
+	observations    map[[6]byte]map[clientLocation]ClientEvent
+	observationsGC  time.Time
 }
 
 type clientLocation struct {
