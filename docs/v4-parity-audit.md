@@ -137,12 +137,13 @@ failure reset.
 ## Live vendor oracle
 
 `.local/ac100/vendor-oracle/before-coldstart.pcap` frames 20/21 are a live
-7AP Join Request/Response from the original AC.  The response has no public
-`0x32`, no public `0x90`, and no `0x1b`; it carries private `0x90` inside a
-`0x25` envelope.  This is why the unconditional `0x32`/`0x90` adds in the
-decompiled `_apmngr_pkt_join_req_listen@0x555d80` are not copied blindly.
-The 3007 fixture still carries `0x1b`, so the current code keeps that
-fixture-compatible fallback when a request has no `0x32`.
+7AP Join Request/Response from the original AC.  The response carries a
+public `0x32` (16 bytes), public `0x05` WTP Name, and private `0x90` inside
+a `0x25` envelope; it has no public `0x90` and no `0x1b`.  The decompiled
+`_apmngr_pkt_join_req_listen@0x555d80` adds `0x90` unconditionally, so that
+branch is not copied blindly.  The 3007 fixture still carries `0x1b`, so
+the current code keeps that fixture-compatible fallback when a request has
+no `0x32`.
 
 ## Remaining V4 listener gaps (not yet claimed complete)
 
