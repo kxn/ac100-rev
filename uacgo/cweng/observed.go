@@ -169,6 +169,20 @@ func (e *Engine) RegisterObservationHandlers() {
 		})
 		return true
 	})
+	// ac_sub_device_report_pkt_wtp_event_req_listen @0x50df74, msg9
+	// priority 120.  0xa5 is the two-way passthrough general-info request.
+	e.Register(9, 120, "sub_device_passthrough", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		privateElements(privatePacketForTypes(req, []uint16{0xa5}), func(typ uint16, b []byte) {
+			if typ != 0xa5 {
+				return
+			}
+			info, err := capwap.ParsePrivPassthrough(b)
+			if err == nil && e.OnPassthrough != nil {
+				e.OnPassthrough(sessionID(ctx.Session), ctx.Session.Created, info)
+			}
+		})
+		return true
+	})
 	// ac_sub_device_report_pkt_echo_req_listen @0x50ed78, msg13 priority
 	// 120.  The vendor compares the AP clock with its own and, past the
 	// threshold, sends a TDCP timestamp sync.  uacgo only surfaces the drift

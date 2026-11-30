@@ -345,4 +345,15 @@ func TestV4AuditMultiLinkAndTimeDriftHandlers(t *testing.T) {
 	if gotSkew < 90 || gotSkew > 110 {
 		t.Fatalf("0x8d skew = %d", gotSkew)
 	}
+
+	var gotPass string
+	e.OnPassthrough = func(_ string, _ time.Time, info capwap.PrivPassthrough) {
+		gotPass = string(info.Data)
+	}
+	req, _ = capwap.NewParsedPacket(9)
+	req.Elements = env(0xa5, []byte{0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 'a', 'b', 'c'})
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, &capwap.ParsedPacket{})
+	if gotPass != "abc" {
+		t.Fatalf("0xa5 data = %q", gotPass)
+	}
 }

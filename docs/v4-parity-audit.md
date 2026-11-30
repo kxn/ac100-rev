@@ -158,6 +158,13 @@ response uses `0x0a` for the six-byte control IPv4 address.  The 3007 fixture st
 the current code keeps that fixture-compatible fallback when a request has
 no `0x32`.
 
+## 0xa5 two-way passthrough
+
+`cw_priv_two_way_passthrough_general_info_request_parse@0x5ca370` reads
+four bytes, a BE32 value, a BE32 payload length, then that many raw bytes.
+`capwap/elem_passthrough.go` enforces the length; msg9 priority 120 exposes
+`OnPassthrough`.  The actual passthrough socket/route is not mirrored.
+
 ## 0x8d AP time drift
 
 `cw_priv_time_sync_parse@0x5c9840` reads two BE32 values: AP Unix time and
