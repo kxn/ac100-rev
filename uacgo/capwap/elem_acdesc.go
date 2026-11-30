@@ -81,6 +81,10 @@ type PrivElementValue struct {
 
 // VendorEnvelopeValue builds the 0x25 element VALUE (vendor + field + priv
 // TLVs) — callers wrap it with AppendElement(dst, 0x0025, val).
+// VendorEnvelopeValue builds element 0x25.  In the TL-AC100 V4 fixtures the
+// layout is vendor(4) | field(2) | private TLV(s); the AP's
+// CWParseVendorPayload reads the field at +4 and the private type at +6, and
+// every V4 fixture has field == type.  Callers must pass typ, not 0.
 func VendorEnvelopeValue(vendor uint32, field uint16, privs []PrivElementValue) []byte {
 	v := binary.BigEndian.AppendUint32(nil, vendor)
 	v = binary.BigEndian.AppendUint16(v, field)
