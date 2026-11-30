@@ -198,3 +198,29 @@ func TestPrivateElementsToleratesOversizedPMKLength(t *testing.T) {
 		t.Fatalf("parsed %+v err %v", parsed, err)
 	}
 }
+
+func TestStationEventPacketSkipsResultCode0x21(t *testing.T) {
+	mk := func(elems ...capwap.Element) *capwap.ParsedPacket {
+		p, _ := capwap.NewParsedPacket(9)
+		p.Elements = elems
+		return p
+	}
+	rssi := make([]byte, 15)
+	binary.BigEndian.PutUint32(rssi[4:8], 1)
+	copy(rssi[8:], []byte{1, 2, 3, 4, 5, 6, 0xc0})
+
+	p := mk(
+		capwap.Element{Type: 0x21, Value: []byte{0, 0, 0, 0}},
+		capwap.Element{Type: 0x33, Value: []byte{2, 0, 0, 0, 0}},
+	)
+	got := stationEventPacket(p)
+	if len(got.Elements) != 1 || got.Elements[0].Type != 0x33 {
+		t.Fatalf("result code 0x21 shadowed 0x33: %#v", got.Elements)
+	}
+
+	p = mk(capwap.Element{Type: 0x21, Value: rssi})
+	got = stationEventPacket(p)
+	if len(got.Elements) != 1 || got.Elements[0].Type != 0x21 {
+		t.Fatalf("valid RSSI report dropped: %#v", got.Elements)
+	}
+}
