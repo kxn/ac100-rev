@@ -158,6 +158,14 @@ response uses `0x0a` for the six-byte control IPv4 address.  The 3007 fixture st
 the current code keeps that fixture-compatible fallback when a request has
 no `0x32`.
 
+## 0x6e sniffing statistics
+
+`cw_priv_sniffing_statistics_parse@0x5c0874` reads a BE32 count (must be
+under 501, `0x1f5`), then 20-byte rows: `u8 kind, u8 channel, BSSID[6],
+u8 rssi, 3 pad, BE32 timestamp, u8 flag, 3 pad`.  `capwap/elem_sniff.go`
+implements that layout; `observed.go` registers it at msg9 priority 80 and
+exposes `OnSniffingStats`.  The audit database/server itself is not mirrored.
+
 ## Remaining V4 listener gaps (not yet claimed complete)
 
 The full original registry has 32 listener registrations.  Current gaps still

@@ -169,6 +169,19 @@ func (e *Engine) RegisterObservationHandlers() {
 		})
 		return true
 	})
+	// _audit_client_pkt_wtp_event_listener @0x50aab8, priority 80.
+	e.Register(9, 80, "audit_sniffing", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		privateElements(privatePacketForTypes(req, []uint16{0x6e}), func(typ uint16, b []byte) {
+			if typ != 0x6e {
+				return
+			}
+			stats, err := capwap.ParsePrivSniffingStatistics(b)
+			if err == nil && e.OnSniffingStats != nil {
+				e.OnSniffingStats(sessionID(ctx.Session), ctx.Session.Created, stats)
+			}
+		})
+		return true
+	})
 	e.Register(9, 120, "ap_log", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(req, func(typ uint16, b []byte) {
 			if typ != 0x5f {

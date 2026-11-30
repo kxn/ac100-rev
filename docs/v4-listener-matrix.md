@@ -30,7 +30,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 8 | 100 | `apupd_capwap_callback_config_update_response_listen` | `RegisterImageActions` via admin |
 | 9 | 1 | `balance_capwap_callback_wtp_event_request_listen` | `wsta.go` at 1 (0x0b) |
 | 9 | 65 | `_rrm_pkt_wtp_event_listener` | `observed.go` |
-| 9 | 80 | `_audit_client_pkt_wtp_event_listener` | missing |
+| 9 | 80 | `_audit_client_pkt_wtp_event_listener` | 0x6e parsed in `capwap/elem_sniff.go`, `OnSniffingStats`; audit DB missing |
 | 9 | 80 | `_stats_pkt_wtp_event_listener` | `registerWirelessStatistics` |
 | 9 | 90 | `_wsta_roam_pkt_wtp_event_listener` | `wsta.go` v6_roaming |
 | 9 | 90 | `rdmngr_capwap_callback_wtp_event_request_listen` | `observed.go` |
