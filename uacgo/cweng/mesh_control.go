@@ -64,7 +64,7 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 	})
 }
 func meshControlElement(rows []capwap.VendorRecord) capwap.Element {
-	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0x76, Value: capwap.AssembleVendorList(rows)}})}
+	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x76, []capwap.PrivElementValue{{Type: 0x76, Value: capwap.AssembleVendorList(rows)}})}
 }
 
 // Called with the logical AP locked; serialize temporary admissions against

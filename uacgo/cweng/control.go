@@ -75,7 +75,7 @@ func (e *Engine) sendACRequest(s *Session, msgType uint32, privs ...capwap.PrivE
 		if p.Raw {
 			v = append([]byte(nil), p.Value...)
 		} else {
-			v = capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: p.Type, Value: p.Value}})
+			v = capwap.VendorEnvelopeValue(0x12345678, p.Type, []capwap.PrivElementValue{{Type: p.Type, Value: p.Value}})
 		}
 		pkt.Elements = append(pkt.Elements, capwap.Element{Type: 0x0025, Value: v})
 	}

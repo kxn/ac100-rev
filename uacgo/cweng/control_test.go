@@ -31,7 +31,7 @@ func TestControlFlows(t *testing.T) {
 		t.Fatalf("LED seq = %d (want 1)", pkt.Control.SeqNum)
 	}
 	env := pkt.Elements[0]
-	val := capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0x39, Value: []byte{0, 0, 0, 1}}})
+	val := capwap.VendorEnvelopeValue(0x12345678, 0x39, []capwap.PrivElementValue{{Type: 0x39, Value: []byte{0, 0, 0, 1}}})
 	if string(string(env.Value)) != string(val) {
 		t.Fatalf("LED envelope = %x want %x", env.Value, val)
 	}
@@ -56,7 +56,7 @@ func TestControlFlows(t *testing.T) {
 			if len(pkt.Elements) != 1 || pkt.Elements[0].Type != 0x0025 {
 				t.Fatalf("reset mode %d: want one envelope", tc.mode)
 			}
-			want := capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0x23, Value: []byte{0, 0, 0, tc.val}}})
+			want := capwap.VendorEnvelopeValue(0x12345678, 0x23, []capwap.PrivElementValue{{Type: 0x23, Value: []byte{0, 0, 0, tc.val}}})
 			if string(pkt.Elements[0].Value) != string(want) {
 				t.Fatalf("reset mode %d envelope = %x want %x", tc.mode, pkt.Elements[0].Value, want)
 			}

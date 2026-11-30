@@ -27,7 +27,7 @@ func TestLEDModeFraming(t *testing.T) {
 		t.Fatalf("LED mode packet: %v", err)
 	}
 	env := pkt.Elements[0].Value
-	want := []byte{0, 0, 0, 0, 0, 0, 0x6f >> 8, 0x6f & 0xff, 0, 4, 0, 0, 0, 1}
+	want := []byte{0x12, 0x34, 0x56, 0x78, 0, 0x6f, 0, 0x6f, 0, 4, 0, 0, 0, 1}
 	if string(env) != string(want) {
 		t.Fatalf("mode-0 envelope = %x want %x", env, want)
 	}
@@ -76,7 +76,7 @@ func TestBluetoothConfigFraming(t *testing.T) {
 		t.Fatalf("bluetooth packet: %v", err)
 	}
 	env := pkt.Elements[0].Value
-	want := []byte{0, 0, 0, 0, 0, 0, 0, 0xa7, 0, 4, 1, 0, 0, 0}
+	want := []byte{0x12, 0x34, 0x56, 0x78, 0, 0xa7, 0, 0xa7, 0, 4, 1, 0, 0, 0}
 	if string(env) != string(want) {
 		t.Fatalf("bluetooth envelope = %x want %x", env, want)
 	}

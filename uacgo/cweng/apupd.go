@@ -31,7 +31,7 @@ func (e *Engine) RegisterImageActions(action ImageAction) {
 			}
 			appendResultCode(rsp, 0)
 			if reply != nil {
-				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0xb1, Value: reply.AssembleValue()}})})
+				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0xb1, []capwap.PrivElementValue{{Type: 0xb1, Value: reply.AssembleValue()}})})
 			}
 		})
 		return true
