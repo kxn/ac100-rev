@@ -55,7 +55,7 @@ func TestV4FixtureResponses(t *testing.T) {
 	}
 }
 
-func TestV4ConfigStatusOmitsWLANListWhenProviderEmpty(t *testing.T) {
+func TestV4ConfigStatusSendsEmptyWLANListWhenProviderEmpty(t *testing.T) {
 	e, err := NewEngine(0)
 	if err != nil {
 		t.Fatal(err)
@@ -85,8 +85,16 @@ func TestV4ConfigStatusOmitsWLANListWhenProviderEmpty(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if privFromEnvelope(t, pkt, 0x1e) != nil {
-		t.Fatal("empty WLAN provider must omit the 0x1e list, not reuse the fixture SSID")
+	v := privFromEnvelope(t, pkt, 0x1e)
+	if v == nil {
+		t.Fatal("empty WLAN provider must still send 0x1e so APs clear stale WLANs")
+	}
+	l, err := capwap.ParsePrivWlanList(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.A != 2 || l.B != 0 || len(l.Entries) != 0 {
+		t.Fatalf("empty WLAN list = %+v, want A=2 B=0", l)
 	}
 }
 

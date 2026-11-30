@@ -120,12 +120,9 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		envs := v4CfgStatusEnvelopes()
 		if e.V4WLANEntries != nil {
 			entries := e.V4WLANEntries()
-			var live []byte
-			if len(entries) > 0 {
-				l := capwap.PrivWlanList{A: 2, B: uint32(len(entries)), Entries: entries}
-				live = capwap.VendorEnvelopeValue(0x12345678, 0x1e,
-					[]capwap.PrivElementValue{{Type: 0x1e, Value: l.AssembleValue()}})
-			}
+			l := capwap.PrivWlanList{A: 2, B: uint32(len(entries)), Entries: entries}
+			live := capwap.VendorEnvelopeValue(0x12345678, 0x1e,
+				[]capwap.PrivElementValue{{Type: 0x1e, Value: l.AssembleValue()}})
 			replaced := make([][]byte, 0, len(envs))
 			for _, v := range envs {
 				if len(v) >= 6 && v[4] == 0x00 && v[5] == 0x1e {
