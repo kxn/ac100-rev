@@ -243,6 +243,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		return nil, err
 	}
 	clients.ResolveService = m.resolveClientService
+	clients.ResolveServiceVLAN = m.resolveServiceVLAN
 	m.rrmWake = make(chan struct{}, 1)
 	m.balance.Start(time.Now())
 	if m.eventsEnabled() {

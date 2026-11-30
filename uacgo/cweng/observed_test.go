@@ -261,3 +261,40 @@ func TestLegacyAssociationUsesCapabilityForPositiveRSSI(t *testing.T) {
 		t.Fatalf("positive RSSI not preserved: %+v", rows)
 	}
 }
+
+func TestMLOSuccessAddsServiceVLANSubelement(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	table := NewClientTable()
+	table.ResolveServiceVLAN = func(string, uint8, uint32) (uint16, bool) { return 100, true }
+	e.RegisterWstaHandlers(table)
+	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{RadioCount: 2, SubCapabilities: map[uint16]uint32{0x5f: 2}}
+	root := [6]byte{2, 0, 0, 0, 0, 1}
+	link := [6]byte{2, 0, 0, 0, 0, 2}
+	mlo := append([]byte{}, root[:]...)
+	mlo = append(mlo, 1, 2, 1)
+	mlo = append(mlo, link[:]...)
+	mlo = append(mlo, 0, 0, 0, 0)
+	a := capwap.StaAssociationNew{Radio: 2, WLAN: 1, MAC: root, Phase: 1, Sub: []capwap.Element{{Type: 1, Value: mlo}}}
+	req, _ := capwap.NewParsedPacket(9)
+	rsp, _ := capwap.NewParsedPacket(10)
+	req.Elements = []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x8a, Value: a.AssembleValue()}})}}
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	var got []byte
+	privateElements(rsp, func(typ uint16, b []byte) {
+		if typ == 0x8b {
+			got = b
+		}
+	})
+	v, err := capwap.ParseStaAssociationNew(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Sub) == 0 || v.Sub[0].Type != 0 || len(v.Sub[0].Value) != 2 || capwap.Uint16BE(v.Sub[0].Value) != 100 {
+		t.Fatalf("mlo subelements %#v", v.Sub)
+	}
+}

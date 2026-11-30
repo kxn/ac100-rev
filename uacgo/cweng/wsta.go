@@ -280,6 +280,18 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 					rssi := int8(int32(a.Word))
 					response.Word = e.associationCode(sessionID(ctx.Session), a.Radio, a.WLAN, a.MAC, &rssi, mlo)
 				}
+				if mlo != nil && response.Word == 0 {
+					var vlan uint16
+					var ok bool
+					if t, isTable := sink.(*ClientTable); isTable && t.ResolveServiceVLAN != nil {
+						vlan, ok = t.ResolveServiceVLAN(sessionID(ctx.Session), a.Radio, uint32(a.WLAN))
+					}
+					if ok {
+						// _uac_wsta_pkt_associcate_new @0x634d80 adds result
+						// subelement 0 (service VLAN) only on MLO success.
+						response.Sub = append([]capwap.Element{{Type: 0, Value: []byte{byte(vlan >> 8), byte(vlan)}}}, response.Sub...)
+					}
+				}
 				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x8b, []capwap.PrivElementValue{{Type: 0x8b, Value: response.AssembleValue()}})})
 				if response.Word != 0 {
 					setStationResult(rsp, 0x15)
@@ -341,6 +353,10 @@ type ClientTable struct {
 	epochs    map[string]clientEpoch
 	// Set before events start; resolution occurs outside the table lock.
 	ResolveService func(string, uint8, uint32) (string, string)
+	// ResolveServiceVLAN supplies the MLO result subelement 0 (service VLAN).
+	// Unlike ResolveService it must be safe to call from the AP handler and
+	// must not read engine/session state.
+	ResolveServiceVLAN func(string, uint8, uint32) (uint16, bool)
 	// Set before events start. Notifications run after releasing the table lock.
 	OnTransition    func(ClientTransition)
 	OnImplicitLeave func(ClientTransition)
