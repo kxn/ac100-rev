@@ -56,7 +56,7 @@ func v4SecondaryChannels(b RRMBand) []int {
 func defaultRRMRule() RRMRule {
 	// V6 optimize/ac editDialog model in common.cdfcec...js. This is an
 	// editor draft: 5 GHz channels must be selected before it can be saved.
-	return RRMRule{StrategyVersion: "v6", Band2G: RRMBand{Bandwidth: 0, Channels: []int{1, 6, 11}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}, Band5G: RRMBand{Bandwidth: 1, Channels: []int{}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}}
+	return RRMRule{StrategyVersion: "v4", Band2G: RRMBand{Bandwidth: 0, Channels: []int{1, 6, 11}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}, Band5G: RRMBand{Bandwidth: 1, Channels: []int{36, 40, 44, 48}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}}
 }
 func validateRRMRules(rows []RRMRule, cfg Config) error {
 	if len(rows) > controllercfg.Effective(cfg.Resources).MaxPolicyRules {

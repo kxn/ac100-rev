@@ -170,9 +170,17 @@ func TestRRMRequiresSettledConfiguration(t *testing.T) {
 // Deliberate test inputs, not firmware editor defaults.
 func rrmTestRule() RRMRule {
 	r := defaultRRMRule()
+	r.StrategyVersion = "v6" // this fixture exercises the 8-channel V6 editor model
 	r.Enabled, r.Channel, r.Power = true, true, true
 	r.Band2G.MinPower, r.Band2G.MaxPower = 3, 24
 	r.Band5G.MinPower, r.Band5G.MaxPower, r.Band5G.Bandwidth = 5, 27, 3
 	r.Band5G.Channels = []int{36, 40, 44, 48, 149, 153, 157, 161}
 	return r
+}
+
+func TestDefaultRRMRuleIsV4WithFourChannels(t *testing.T) {
+	r := defaultRRMRule()
+	if r.StrategyVersion != "v4" || len(r.Band2G.Channels) == 0 || len(r.Band2G.Channels) > 4 || len(r.Band5G.Channels) == 0 || len(r.Band5G.Channels) > 4 {
+		t.Fatalf("default RRM rule = %+v", r)
+	}
 }
