@@ -163,6 +163,11 @@ func (m *Manager) apDisplayName(id string) string {
 func (m *Manager) balanceEnabled(string) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if len(m.config.Mobility.Balance) == 0 {
+		// The vendor capture has bit 0 set with no explicit rules; keep that
+		// factory default instead of silently disabling AP-side balancing.
+		return true
+	}
 	for _, r := range m.config.Mobility.Balance {
 		if r.Enabled {
 			return true
