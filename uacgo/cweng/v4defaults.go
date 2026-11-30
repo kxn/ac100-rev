@@ -7,12 +7,19 @@ import "uacgo/capwap"
 // controller; these envelopes are part of every V4 Join and Config Status
 // response.  They are kept separate from the V6 profile, which must never be
 // mixed into a V4 session.
-func v4JoinEnvelopes(mac [6]byte) [][]byte {
-	return [][]byte{
+func v4JoinEnvelopes(mac [6]byte, caps []uint32) [][]byte {
+	envs := [][]byte{
 		capwap.VendorEnvelopeValue(0x12345678, 0,
 			[]capwap.PrivElementValue{{Type: 0, Value: []byte{0, 1, 0, 1}}}),
-		capwap.VendorEnvelopeValue(0x12345678, 0x1b,
-			[]capwap.PrivElementValue{{Type: 0x1b, Value: []byte{mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]}}}),
+	}
+	// _apmngr_pkt_join_req_listen@0x555d80 adds 0x1b only when capability
+	// word 2 has mask 0x400.  A request without 0x32 keeps the fixture's
+	// unconditional 0x1b so older captures still round-trip.
+	if caps == nil || hasV4CapMask(caps, 2, 0x400) {
+		envs = append(envs, capwap.VendorEnvelopeValue(0x12345678, 0x1b,
+			[]capwap.PrivElementValue{{Type: 0x1b, Value: []byte{mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]}}}))
+	}
+	envs = append(envs,
 		capwap.VendorEnvelopeValue(0x12345678, 0x12,
 			[]capwap.PrivElementValue{{Type: 0x12, Value: []byte{
 				0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04,
@@ -23,7 +30,12 @@ func v4JoinEnvelopes(mac [6]byte) [][]byte {
 			[]capwap.PrivElementValue{{Type: 0x1d, Value: []byte{0, 0, 0, 2}}}),
 		capwap.VendorEnvelopeValue(0x12345678, 0x27,
 			[]capwap.PrivElementValue{{Type: 0x27, Value: []byte{0, 0, 0, 0}}}),
-	}
+	)
+	return envs
+}
+
+func hasV4CapMask(caps []uint32, word int, mask uint32) bool {
+	return word >= 0 && word < len(caps) && caps[word]&mask != 0
 }
 
 func v4CfgStatusEnvelopes() [][]byte {
@@ -42,4 +54,18 @@ func v4CfgStatusEnvelopes() [][]byte {
 		capwap.VendorEnvelopeValue(0x12345678, 0x26,
 			[]capwap.PrivElementValue{{Type: 0x26, Value: []byte{0, 0, 0, 0x3f, 0, 0, 0, 0x3e}}}),
 	}
+}
+
+func joinCapabilities(req *capwap.ParsedPacket) []uint32 {
+	for _, el := range req.Elements {
+		if el.Type != 0x32 || len(el.Value)%4 != 0 || len(el.Value) == 0 {
+			continue
+		}
+		out := make([]uint32, 0, len(el.Value)/4)
+		for b := el.Value; len(b) >= 4; b = b[4:] {
+			out = append(out, capwap.Uint32BE(b))
+		}
+		return out
+	}
+	return nil
 }

@@ -96,7 +96,7 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		local := id.LocalAddress()
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x001e,
 			Value: []byte{local[0], local[1], local[2], local[3]}})
-		for _, v := range v4JoinEnvelopes(id.ACMAC()) {
+		for _, v := range v4JoinEnvelopes(id.ACMAC(), joinCapabilities(req)) {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
 		}
 		return true

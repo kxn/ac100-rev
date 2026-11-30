@@ -100,7 +100,7 @@ func TestV4ConfigStatusSendsEmptyWLANListWhenProviderEmpty(t *testing.T) {
 
 func TestV4JoinACInfoUsesSuppliedMAC(t *testing.T) {
 	mac := [6]byte{0x02, 0x11, 0x22, 0x33, 0x44, 0x55}
-	for _, env := range v4JoinEnvelopes(mac) {
+	for _, env := range v4JoinEnvelopes(mac, nil) {
 		if len(env) >= 6 && env[4] == 0x00 && env[5] == 0x1b {
 			got := env[len(env)-6:]
 			if !bytes.Equal(got, mac[:]) {
@@ -136,5 +136,23 @@ func TestConfigStatusAddsConfiguredAPName(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("0x3d AP name element missing")
+	}
+}
+
+func TestJoinACInfoRequiresCapability400(t *testing.T) {
+	var mac [6]byte
+	find := func(caps []uint32) bool {
+		for _, env := range v4JoinEnvelopes(mac, caps) {
+			if len(env) >= 6 && env[4] == 0 && env[5] == 0x1b {
+				return true
+			}
+		}
+		return false
+	}
+	if find([]uint32{0}) {
+		t.Fatal("0x1b sent without capability 0x400")
+	}
+	if !find([]uint32{0, 0, 0x400}) {
+		t.Fatalf("0x1b missing with capability 0x400: %x", v4JoinEnvelopes(mac, []uint32{0, 0, 0x400}))
 	}
 }
