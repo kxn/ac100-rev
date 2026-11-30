@@ -229,7 +229,7 @@ func advancedRadioElements(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapab
 		return out
 	}
 	priv := func(typ uint16, b []byte) {
-		out = append(out, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: typ, Value: b}})})
+		out = append(out, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: typ, Value: b}})})
 	}
 	if d := a.DCS; d != nil {
 		channel := 0

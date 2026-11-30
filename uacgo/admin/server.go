@@ -994,7 +994,7 @@ func (m *Manager) HandlerWithOptions(options HTTPOptions) http.Handler {
 		if v.On {
 			value[3] = 1
 		}
-		elements := []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0x39, Value: value}})}}
+		elements := []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x39, Value: value}})}}
 		result, err := m.engine.Request(r.Context(), r.PathValue("id"), 7, elements)
 		if err != nil {
 			jsonReply(w, 502, map[string]string{"error": err.Error()})

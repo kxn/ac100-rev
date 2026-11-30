@@ -80,7 +80,7 @@ func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Con
 	c, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	// V6 baseline frame 84: statistics enable and three 120-second periods.
-	_, err := m.engine.Request(c, ap.ID, 7, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0, 0, []capwap.PrivElementValue{{Type: 0x55, Value: value}})}})
+	_, err := m.engine.Request(c, ap.ID, 7, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x55, Value: value}})}})
 	state := ApplyStatus{AP: ap.ID, Service: "reporting", State: "acknowledged", At: time.Now()}
 	if err != nil {
 		state.State = "failed"
