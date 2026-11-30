@@ -164,3 +164,12 @@ func TestV4LegacyOpenWLANMatchesFixture(t *testing.T) {
 		t.Fatalf("legacy 0x09 = %s, want %s", got, want)
 	}
 }
+
+func TestV4OpenWLANUsesLegacy09EvenOnNewAP(t *testing.T) {
+	s := Service{WLAN: 2, SSID: "guest", Security: "open", Enabled: true, Radios: []uint8{1}}
+	ap := cweng.APStatus{GeneralCapabilities: []uint32{0, 1}}
+	e := advancedWLANElements(s, 1, ap)
+	if got := binary.BigEndian.Uint16(e[1].Value[6:]); got != 9 {
+		t.Fatalf("open WLAN private type = %#x, want 9", got)
+	}
+}

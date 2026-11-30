@@ -193,7 +193,7 @@ func advancedWLANElements(s Service, radio uint8, ap cweng.APStatus) []capwap.El
 		return out
 	}
 	// Newest APs use 0x94 (additional NAS-ID/enable fields); older APs 0x63.
-	if ap.HasCapability(63) {
+	if ap.HasCapability(63) && s.Security != "open" {
 		o := serviceOptions(s)
 		mode, tail := serviceSecurity(s)
 		value := []byte{radio, s.WLAN}
@@ -202,7 +202,7 @@ func advancedWLANElements(s Service, radio uint8, ap cweng.APStatus) []capwap.El
 		value = append(value, 3, boolean(o.Isolate), 0, 0, 1, mode)
 		value = append(value, tail...)
 		out[1] = capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x94, []capwap.PrivElementValue{{Type: 0x94, Value: value}})}
-	} else if !ap.HasCapability(32) {
+	} else if s.Security == "open" || !ap.HasCapability(32) {
 		// V4 legacy wsrv para is 0x09.  The open-network fixture has
 		// 01 02 0001 2710 03 00 00; D is 10000 in the V4 format, unlike the
 		// V6 0x63 value which uses 100.
