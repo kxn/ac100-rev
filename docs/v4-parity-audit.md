@@ -24,7 +24,9 @@ Response headers are `Rid=0, Wbid=1, T=1`; the request Rid must not be copied.
   AP confirms field and private type are read separately.
 - Config Status `0x1e` is generated from `cfg.Services` (enabled SSIDs only),
   one entry per radio, 32-byte SSID; it is always sent, with `B=0` when empty
-  so APs clear stale SSIDs.
+  so APs clear stale SSIDs. Vendor `_uac_wserv_pkt_wlan_list_proc@0x5e78b0`
+  confirms the wire header is `A=2, B=count` and each entry is exactly
+  `radio(1) + SSID(32)`.
 - AC identity `0x1b` uses the controller MAC from `--interface`; fixture
   fallback is only for tests.
 - Open WLAN uses legacy private `0x09` (VLAN 1, D=10000); encrypted WLAN on a
