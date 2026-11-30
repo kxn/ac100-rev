@@ -150,7 +150,7 @@ registry before 0x32 is emitted.
 
 `.local/ac100/vendor-oracle/before-coldstart.pcap` frames 20/21 are a live
 7AP Join Request/Response from the original AC.  The response carries a
-public `0x32` (16 bytes), public `0x05` WTP Name, and private `0x90` inside
+public `0x32` (16 bytes), public `0x0a` AC Name (`00 54 4c 2d 41 43 31 30 30 00`), and private `0x90` inside
 a `0x25` envelope; it has no public `0x90` and no `0x1b`.  The decompiled
 `_apmngr_pkt_join_req_listen@0x555d80` adds `0x90` unconditionally, so that
 branch is not copied blindly.  The 3007 fixture still carries `0x1b`, so
