@@ -173,3 +173,16 @@ func TestV4OpenWLANUsesLegacy09EvenOnNewAP(t *testing.T) {
 		t.Fatalf("open WLAN private type = %#x, want 9", got)
 	}
 }
+
+func TestV4WPA2On3007Uses63WithIdle100(t *testing.T) {
+	s := Service{WLAN: 2, SSID: "kxn5g", Security: "wpa2", Enabled: true, Radios: []uint8{1},
+		Passphrase: "12345678"}
+	ap := cweng.APStatus{GeneralCapabilities: []uint32{0, 1}}
+	e := advancedWLANElements(s, 1, ap)
+	if got := binary.BigEndian.Uint16(e[1].Value[6:]); got != 0x63 {
+		t.Fatalf("WPA2 private type = %#x, want 0x63", got)
+	}
+	if got := binary.BigEndian.Uint16(e[1].Value[14:]); got != 100 {
+		t.Fatalf("WPA2 idle = %d, want 100", got)
+	}
+}
