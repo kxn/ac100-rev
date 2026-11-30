@@ -159,7 +159,6 @@ func main() {
 	e.UseAPDB(apdb)
 	e.RegisterAttachHandlers(fileIdentity{id: id, port: uint16(*port), engine: e})
 	e.RegisterApdbHandlers(e)
-	e.RegisterMeshControl(nil, nil)
 	// V6 dialect is not advertised to V4 APs: the 16-byte 0x0032 bitmap and
 	// 0x8f version list make 3007-class APs drop the Join Response. Keep the
 	// V6 profile available for a future explicit V6-only path.
