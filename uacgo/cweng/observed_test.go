@@ -240,3 +240,24 @@ func TestNewAssociationMapsMLOSubToOneAndEmptyTypeTwo(t *testing.T) {
 		t.Fatalf("response %x want %x", got, want)
 	}
 }
+
+func TestLegacyAssociationUsesCapabilityForPositiveRSSI(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	table := NewClientTable()
+	e.RegisterWstaHandlers(table)
+	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{RadioCount: 2, GeneralCapabilities: []uint32{1 << 6}}
+	b, _ := hex.DecodeString("01010203040506070000000a00000000")
+	req, _ := capwap.NewParsedPacket(9)
+	rsp, _ := capwap.NewParsedPacket(10)
+	req.Elements = []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 2, []capwap.PrivElementValue{{Type: 2, Value: b}})}}
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	rows := table.All()
+	if len(rows) != 1 || rows[0].RSSI == nil || *rows[0].RSSI != 10 {
+		t.Fatalf("positive RSSI not preserved: %+v", rows)
+	}
+}

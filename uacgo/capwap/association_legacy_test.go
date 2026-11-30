@@ -59,3 +59,11 @@ func TestLegacyAssociationAllowsRadioZeroAndWLANZero(t *testing.T) {
 		t.Fatal(a, err)
 	}
 }
+
+func TestLegacyAssociationCapabilityForcesPositiveRSSI(t *testing.T) {
+	b, _ := hex.DecodeString("01010203040506070000000a00000000")
+	a, err := ParseLegacyAssociation(b, true)
+	if err != nil || a.RSSI == nil || *a.RSSI != 10 {
+		t.Fatal(a, err)
+	}
+}

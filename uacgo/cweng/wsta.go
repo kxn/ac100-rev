@@ -200,7 +200,11 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 			switch typ {
 
 			case 2:
-				a, err := capwap.ParseLegacyAssociation(b)
+				var rssiCap []bool
+				if ctx.Session.apEntry != nil && len(ctx.Session.apEntry.GeneralCapabilities) > 0 {
+					rssiCap = []bool{ctx.Session.apEntry.HasCapability(6)}
+				}
+				a, err := capwap.ParseLegacyAssociation(b, rssiCap...)
 				if err != nil {
 					return
 				}
