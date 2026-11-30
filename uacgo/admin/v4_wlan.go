@@ -17,8 +17,12 @@ func (m *Manager) V4WLANEntries() []capwap.PrivWlanEntry {
 		if !s.Enabled || s.SSID == "" {
 			continue
 		}
+		encoded, err := serviceSSID(s)
+		if err != nil {
+			continue
+		}
 		ssid := make([]byte, 32)
-		copy(ssid, s.SSID)
+		copy(ssid, encoded)
 		radios := s.Radios
 		if len(radios) == 0 {
 			radios = RadioList{1}
