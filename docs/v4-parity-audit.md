@@ -166,6 +166,14 @@ dispatches a four-byte 0x83 through `Engine.OnSensorReport` and leaves the
 longer TDCP JSON form unchanged.  The sensor database/join admission path
 is still missing.
 
+## Multi-link result 0x40
+
+`_multi_link_pkt_wtp_evt_req_listen@0x664354` answers a switch-link or
+checksum event with a `0x25` envelope, field 0x40, four-byte status.  The
+status comes from the multi-link state machine.  `Engine.MultiLinkResult`
+now supplies it; returning false keeps the old no-reply behavior.  The
+state machine itself is still absent, so the default is no reply.
+
 ## Mesh policy 0x76/0x1b
 
 `_mesh_pkt_join_req_policy_listen@0x4c0a78` reads private 0x76 subtype

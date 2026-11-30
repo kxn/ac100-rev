@@ -99,6 +99,7 @@ type Engine struct {
 	OnSensorReport     func(ap string, connection time.Time, value uint32)
 	OnSniffingStats    func(ap string, connection time.Time, stats capwap.PrvSniffingStatistics)
 	OnMultiLink        func(ap string, connection time.Time, link *uint32, checksum *[16]byte)
+	MultiLinkResult    func(ap string, link *uint32, checksum *[16]byte) (uint32, bool)
 	OnAPTimeDrift      func(ap string, connection time.Time, sync capwap.PrivTimeSync, skew uint32)
 	OnPassthrough      func(ap string, connection time.Time, info capwap.PrivPassthrough)
 	OnLEDStatus        func(ap string, connection time.Time, status uint32)

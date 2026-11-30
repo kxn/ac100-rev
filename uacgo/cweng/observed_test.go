@@ -357,3 +357,31 @@ func TestV4AuditMultiLinkAndTimeDriftHandlers(t *testing.T) {
 		t.Fatalf("0xa5 data = %q", gotPass)
 	}
 }
+
+func TestMultiLinkResultHookAddsStatusEnvelope(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterObservationHandlers()
+	e.MultiLinkResult = func(ap string, link *uint32, sum *[16]byte) (uint32, bool) {
+		if link == nil || *link != 1 {
+			t.Fatalf("link = %v", link)
+		}
+		return 3, true
+	}
+	s := newSession(&net.UDPAddr{}, e.acData)
+	req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
+	req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
+		[]capwap.PrivElementValue{{Type: 0x40, Value: []byte{0, 0, 0, 1}}})}}
+	rsp, _ := capwap.NewParsedPacket(10)
+	e.reg.handleMsg(&Ctx{Session: s}, capwap.MsgWTPEvent, req, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type == 0x0025 && len(el.Value) == 14 && el.Value[4] == 0 && el.Value[5] == 0x40 &&
+			el.Value[6] == 0 && el.Value[7] == 0x40 && el.Value[10] == 0 && el.Value[13] == 3 {
+			return
+		}
+	}
+	t.Fatalf("missing multi-link 0x40 result: %+v", rsp.Elements)
+}

@@ -230,6 +230,14 @@ func (e *Engine) RegisterObservationHandlers() {
 		if (link != nil || sum != nil) && e.OnMultiLink != nil {
 			e.OnMultiLink(sessionID(ctx.Session), ctx.Session.Created, link, sum)
 		}
+		if (link != nil || sum != nil) && e.MultiLinkResult != nil {
+			if code, ok := e.MultiLinkResult(sessionID(ctx.Session), link, sum); ok {
+				v := []byte{byte(code >> 24), byte(code >> 16), byte(code >> 8), byte(code)}
+				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
+					Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
+						[]capwap.PrivElementValue{{Type: 0x40, Value: v}})})
+			}
+		}
 		return true
 	})
 	// _audit_client_pkt_wtp_event_listener @0x50aab8, priority 80.
