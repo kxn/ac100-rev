@@ -277,6 +277,10 @@ func (e *Engine) sendMeshEnableRequest(ctx *Ctx) {
 	}
 	value := capwap.VendorEnvelopeValue(0x12345678, 0x76,
 		[]capwap.PrivElementValue{{Type: 0x15, Value: []byte{1}}})
-	_ = e.Send(context.Background(), sessionID(ctx.Session), 7,
+	// The registration callback runs on the receive path; do not let a busy
+	// command gate block it indefinitely.
+	sendCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_ = e.Send(sendCtx, sessionID(ctx.Session), 7,
 		[]capwap.Element{{Type: 0x0025, Value: value}})
 }
