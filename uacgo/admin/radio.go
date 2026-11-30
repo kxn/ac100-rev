@@ -195,19 +195,15 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 // individually. Each 0x25 envelope must contain exactly one private TLV;
 // CWParseVendorPayload rejects trailing bytes after that TLV.
 func radioBatches(elements []capwap.Element) [][]capwap.Element {
-	var base []capwap.Element
-	var batches [][]capwap.Element
-	for _, el := range elements {
-		if el.Type == 0x25 {
-			batches = append(batches, []capwap.Element{el})
-		} else {
-			base = append(base, el)
-		}
+	// The vendor sends the base radio parameters and every 0x25 extension in
+	// one Config Update Request (cw_cfg_update_req_0074ede0.bin has 0x1f/0x406/
+	// 0x411/0x416 plus two 0x25 envelopes). Each envelope still carries exactly
+	// one private TLV; splitting it into a separate CAPWAP message was never
+	// vendor behavior and could leave a radio half-applied.
+	if len(elements) == 0 {
+		return nil
 	}
-	if len(base) > 0 {
-		batches = append([][]capwap.Element{base}, batches...)
-	}
-	return batches
+	return [][]capwap.Element{elements}
 }
 
 func (m *Manager) sendRadio(ctx context.Context, id string, elements []capwap.Element) error {

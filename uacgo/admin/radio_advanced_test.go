@@ -118,20 +118,13 @@ func TestRadioLocalWLANAllocationAndOfflineDelete(t *testing.T) {
 func TestRadioBatchesRetainEveryVendorParameter(t *testing.T) {
 	elements := []capwap.Element{{Type: 0x1f}, {Type: 0x404}, {Type: 0x25, Value: []byte{8}}, {Type: 0x25, Value: []byte{10}}, {Type: 0x25, Value: []byte{0xa0}}}
 	batches := radioBatches(elements)
-	if len(batches) != 4 || len(batches[0]) != 2 {
-		t.Fatalf("radio batches: %#v", batches)
+	if len(batches) != 1 || len(batches[0]) != len(elements) {
+		t.Fatalf("radio batches must match vendor single Config Update: %#v", batches)
 	}
 	var seen []byte
-	for _, b := range batches {
-		n := 0
-		for _, el := range b {
-			if el.Type == 0x25 {
-				n++
-				seen = append(seen, el.Value[0])
-			}
-		}
-		if n > 1 {
-			t.Fatal("each batch must acknowledge one extension independently")
+	for _, el := range batches[0] {
+		if el.Type == 0x25 {
+			seen = append(seen, el.Value[0])
 		}
 	}
 	if !bytes.Equal(seen, []byte{8, 10, 0xa0}) {

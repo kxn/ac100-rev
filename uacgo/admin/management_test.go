@@ -199,7 +199,7 @@ func TestAPSettingsAreSentThroughRealUDPAndRejectedChangesRetry(t *testing.T) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if len(f.packets) < 3 {
+	if len(f.packets) < 2 {
 		t.Fatal("no UDP settings commands")
 	}
 }
