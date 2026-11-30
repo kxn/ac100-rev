@@ -203,9 +203,18 @@ func advancedWLANElements(s Service, radio uint8, ap cweng.APStatus) []capwap.El
 		value = append(value, tail...)
 		out[1] = capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x94, []capwap.PrivElementValue{{Type: 0x94, Value: value}})}
 	} else if !ap.HasCapability(32) {
-		// PSK/open fields are byte-identical in9 and63. Their RADIUS tails
-		// differ, but RADIUS is outside this program's supported settings.
-		out[1] = privateSetting(9, out[1].Value[10:])
+		// V4 legacy wsrv para is 0x09.  The open-network fixture has
+		// 01 02 0001 2710 03 00 00; D is 10000 in the V4 format, unlike the
+		// V6 0x63 value which uses 100.
+		o := serviceOptions(s)
+		mode, tail := serviceSecurity(s)
+		value := []byte{radio, s.WLAN}
+		value = binary.BigEndian.AppendUint16(value, uint16(o.VLAN))
+		value = binary.BigEndian.AppendUint16(value, 10000)
+		value = append(value, 3, boolean(o.Isolate), mode)
+		value = append(value, tail...)
+		out[1] = capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 9,
+			[]capwap.PrivElementValue{{Type: 9, Value: value}})}
 	}
 	return out
 }
