@@ -177,8 +177,7 @@ func main() {
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
-			_, err := e.Request(ctx, tr.FromAP, 7, []capwap.Element{el})
-			if err != nil {
+			if err := e.Send(ctx, tr.FromAP, 7, []capwap.Element{el}); err != nil {
 				events.Event("roaming.implicit_delete_failed", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC, "error", err.Error())
 				return
 			}

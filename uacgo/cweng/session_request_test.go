@@ -144,3 +144,36 @@ func TestDisconnectWhileWaitingForAsyncJSON(t *testing.T) {
 		t.Fatal("RPC not canceled")
 	}
 }
+
+func TestSendIsUnacknowledgedAndDoesNotOccupyPending(t *testing.T) {
+	e, s, sent := requestTestSession(t)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	value := capwap.VendorEnvelopeValue(0x12345678, 0x5a, []capwap.PrivElementValue{{Type: 0x5a, Value: []byte{1, 6, 2, 1, 2, 3, 4, 5}}})
+	if err := e.Send(ctx, s.Addr.String(), 7, []capwap.Element{{Type: 0x25, Value: value}}); err != nil {
+		t.Fatal(err)
+	}
+	p := <-sent
+	if p.Control.SeqNum == 0 || p.Control.MsgType != 7 {
+		t.Fatalf("sent header: %+v", p.Control)
+	}
+	s.mu.Lock()
+	pending := len(s.pending)
+	s.mu.Unlock()
+	if pending != 0 {
+		t.Fatalf("Send left %d pending commands", pending)
+	}
+	// A subsequent acknowledged request must not be rejected by a stale slot.
+	done := make(chan error, 1)
+	go func() { _, err := e.Request(ctx, s.Addr.String(), 7, nil); done <- err }()
+	p = <-sent
+	ack, _ := capwap.NewParsedPacket(8)
+	ack.Control.SeqNum = p.Control.SeqNum
+	ack.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 0}}}
+	s.mu.Lock()
+	s.acknowledge(ack)
+	s.mu.Unlock()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}

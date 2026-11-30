@@ -169,6 +169,76 @@ func (e *Engine) Request(ctx context.Context, id string, kind uint32, elements [
 	return e.requestSession(eventlog.With(ctx, "request_ap", id), s, kind, elements)
 }
 
+// Send transmits one AC message without a response or a pending-command
+// slot. Vendor _uac_wsta_implicit_del_cb sends 0x5a with serv_packet_send's
+// no-response mode (serv_packet_send(..., 0)); routing it through Request
+// would hold s.pending for the full ACK timeout and reject concurrent commands.
+func (e *Engine) Send(ctx context.Context, id string, kind uint32, elements []capwap.Element) error {
+	if kind%2 == 0 || !(kind == 7 || kind == 15 || kind == 17 || kind == 21 || kind == 23 || kind == 25 || kind == capwap.MsgIe1) {
+		return fmt.Errorf("unsupported AC request type %d", kind)
+	}
+	s := e.findAP(id)
+	if s == nil {
+		return errors.New("AP is offline")
+	}
+	p, err := capwap.NewParsedPacket(kind)
+	if err != nil {
+		return err
+	}
+	return e.sendOnSession(eventlog.With(ctx, "send_ap", id), s, p, elements)
+}
+
+func (e *Engine) sendOnSession(ctx context.Context, s *Session, p *capwap.ParsedPacket, elements []capwap.Element) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	root := s.transportRoot()
+	root.mu.Lock()
+	if root.commandGate == nil {
+		root.commandGate = make(chan struct{}, 1)
+	}
+	gate := root.commandGate
+	root.mu.Unlock()
+	select {
+	case gate <- struct{}{}:
+		defer func() { <-gate }()
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-s.closed:
+		return errors.New("AP session closed")
+	case <-root.closed:
+		return errors.New("AP transport closed")
+	}
+	s.mu.Lock()
+	if s.State != StateRun || s.dead {
+		s.mu.Unlock()
+		return errors.New("AP is not in RUN state")
+	}
+	if ref, ok := ctx.Value(sessionContextKey{}).(sessionReference); ok && ref.id != sessionID(s) {
+		s.mu.Unlock()
+		return errors.New("AP identity changed")
+	}
+	if root != s {
+		root.mu.Lock()
+	}
+	seq := root.OutSeq + 1
+	if seq == 0 {
+		seq = 1
+	}
+	root.OutSeq = seq
+	if root != s {
+		root.mu.Unlock()
+	}
+	s.OutSeq = seq
+	p.Control.SeqNum = seq
+	p.Elements = elements
+	packet := p.Assemble()
+	e.Events.Context(ctx, "command.transmit", "sequence", seq, "attempt", 1, "bytes", len(packet), "acknowledged", false)
+	err := e.sendSession(s, packet)
+	s.mu.Unlock()
+	return err
+}
+
 func (e *Engine) requestOnSession(ctx context.Context, s *Session, p *capwap.ParsedPacket, elements []capwap.Element) (CommandResult, error) {
 	ticket, err := e.queueOnSession(ctx, s, p, elements)
 	if err != nil {
