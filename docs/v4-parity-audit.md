@@ -143,9 +143,9 @@ being worked through:
   msg 3 missing AP-update/mesh branches.
 - msg 5: balance 5/50 and acpdt 5/200 ownership; mesh is registered at 130,
   not the original 100.
-- msg 9: audit `0x6e`, AP log `0x5f`, passthrough `0xa5`, multi-link
-  `0x40/0x41` and the remaining mesh subtypes.  LLDP `0x68` is now parsed and
-  delivered to `OnLLDP`, but Admin does not persist a topology view yet.
+- msg 9: audit `0x6e`, passthrough `0xa5`, multi-link `0x40/0x41` and the
+  remaining mesh subtypes.  LLDP `0x68` and AP log `0x5f` are parsed and
+  delivered to `OnLLDP`/`OnAPLog`; Admin does not persist either view yet.
 - msg 13: LED status `0x38` is parsed into `APEntry.LEDStatus` and delivered
   to `OnLEDStatus`; the passthrough time-sync `0x8d` side effect (TDCP, not a
   CAPWAP response) is still not implemented.
