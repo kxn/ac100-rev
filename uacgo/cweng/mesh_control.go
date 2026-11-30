@@ -104,6 +104,30 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		})
 		return true
 	})
+	e.Register(3, 120, "mesh_policy", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		// _mesh_pkt_join_req_policy_listen@0x4c0a78 reads private 0x76
+		// subtype 0x1b: two BE32 words (policy mask, policy) and stores
+		// them in the AP DB.  There is no response element.
+		privateElements(req, func(typ uint16, b []byte) {
+			if typ != 0x76 {
+				return
+			}
+			rows, err := capwap.ParseVendorList(b)
+			if err != nil {
+				return
+			}
+			for _, r := range rows {
+				if r.Type != 0x1b || len(r.Value) != 8 {
+					continue
+				}
+				if e.OnMeshPolicy != nil {
+					e.OnMeshPolicy(sessionID(ctx.Session), binary.BigEndian.Uint32(r.Value[0:4]), binary.BigEndian.Uint32(r.Value[4:8]))
+				}
+				return
+			}
+		})
+		return true
+	})
 	e.Register(9, 120, "mesh_pair_query", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		if ctx.Session.apEntry == nil || !ctx.Session.apEntry.HasCapability(44) {
 			return true

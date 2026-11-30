@@ -136,3 +136,17 @@ func TestMeshChildJoinRefusedGetsResultCodeOne(t *testing.T) {
 		}
 	}
 }
+
+func TestMeshPolicyDispatchesSubtype1b(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	var gotMask, gotPolicy uint32
+	e.OnMeshPolicy = func(ap string, mask, policy uint32) { gotMask, gotPolicy = mask, policy }
+	e.RegisterMeshControl(nil, nil)
+	req := &capwap.ParsedPacket{Control: capwap.ControlHeader{MsgType: 3}}
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x1b, Value: []byte{0, 0, 0, 7, 0, 0, 0, 9}}})}
+	rsp := &capwap.ParsedPacket{Control: capwap.ControlHeader{MsgType: 4}}
+	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp)
+	if gotMask != 7 || gotPolicy != 9 {
+		t.Fatalf("mesh policy = %d/%d, want 7/9", gotMask, gotPolicy)
+	}
+}

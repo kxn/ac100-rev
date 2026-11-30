@@ -166,6 +166,13 @@ dispatches a four-byte 0x83 through `Engine.OnSensorReport` and leaves the
 longer TDCP JSON form unchanged.  The sensor database/join admission path
 is still missing.
 
+## Mesh policy 0x76/0x1b
+
+`_mesh_pkt_join_req_policy_listen@0x4c0a78` reads private 0x76 subtype
+0x1b (two BE32 words: policy mask and policy) and writes them to the AP
+DB; it adds no response element.  `mesh_control.go` now dispatches the
+pair through `Engine.OnMeshPolicy`; the AP DB write is not reproduced.
+
 ## Join 0x32 AC capability bitmap
 
 `_apmngr_pkt_join_req_listen@0x555d80` adds public 0x32 after the AP
