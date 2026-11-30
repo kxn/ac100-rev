@@ -377,6 +377,7 @@ func stationEventPacket(p *capwap.ParsedPacket) *capwap.ParsedPacket {
 func (s *Session) multiLinkChecksumChanged(sum [16]byte) bool {
 	changed := !s.multiSumSet || sum != s.multiChecksum
 	s.multiChecksum, s.multiSumSet = sum, true
+	s.multiChanged = changed
 	return changed
 }
 
@@ -388,35 +389,32 @@ func (s *Session) evalMultiLink(link *uint32, sum *[16]byte) (uint32, bool) {
 	// Caller (handleSessionPacket) holds s.mu for the whole dispatch.
 	if link == nil {
 		if sum != nil {
-			s.multiChecksum = *sum
-			s.multiSumSet = true
+			s.multiLinkChecksumChanged(*sum)
 		}
 		return 0, false
 	}
 	desired := *link
+	if sum != nil {
+		s.multiLinkChecksumChanged(*sum)
+	}
 	if !s.multiLinkSet {
 		s.multiLink, s.multiLinkSet = desired, true
-		if sum != nil {
-			s.multiChecksum, s.multiSumSet = *sum, true
-		}
 		return 2, true
 	}
 	if desired != s.multiLink {
 		s.multiLink = desired
-		if sum != nil {
-			s.multiChecksum, s.multiSumSet = *sum, true
-		}
 		if desired == 1 {
+			// The original returns 4 when the stored config-changed flag is
+			// set at the moment of switching to master.
+			if s.multiChanged {
+				return 4, true
+			}
 			return 3, true
 		}
 		return 2, true
 	}
-	if sum != nil {
-		changed := !s.multiSumSet || *sum != s.multiChecksum
-		s.multiChecksum, s.multiSumSet = *sum, true
-		if changed {
-			return 4, true
-		}
+	if s.multiChanged {
+		return 4, true
 	}
 	return 2, true
 }

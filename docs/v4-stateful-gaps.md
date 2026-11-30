@@ -21,8 +21,9 @@ link) and 0x41 (config checksum), then answers a `0x25` envelope with field
 answers from the stored link: unchanged -> 2, switch to master -> 3, switch to
 standby -> 2, changed checksum on the same link -> 4.  A checksum-only report
 (no 0x40 element) gets the original's `0x85` one-byte reply: 1 when the
-checksum changed, 0 when it matches.  Go does not model the original's full
-config-changed array.
+checksum changed, 0 when it matches.  Go now keeps a session `multiChanged` flag: a checksum mismatch sets it,
+a match clears it, and switching to master while it is set returns 4.  The
+original's full per-AP config-changed array is still not modelled.
 
 ## Mesh
 

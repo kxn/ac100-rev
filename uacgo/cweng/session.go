@@ -62,6 +62,7 @@ type Session struct {
 	multiLink      uint32
 	multiLinkSet   bool
 	multiChecksum  [16]byte
+	multiChanged   bool
 	multiSumSet    bool
 	fragmentID     uint16
 	channelScan    *ChannelScanReport
