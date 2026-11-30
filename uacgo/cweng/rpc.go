@@ -13,7 +13,19 @@ import (
 func (e *Engine) RegisterRPCHandlers() {
 	e.Register(9, 120, "tdcp_json_reply", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(req, func(typ uint16, b []byte) {
-			if typ != 0x83 || len(b) < 9 {
+			if typ != 0x83 {
+				return
+			}
+			// _sensor_pkt_wtp_event_req_listen@0x4ea218 treats 0x83 as a
+			// four-byte sensor value.  TDCP JSON replies use the same private
+			// type but a longer 4-byte id + length + body payload.
+			if len(b) == 4 {
+				if e.OnSensorReport != nil {
+					e.OnSensorReport(sessionID(ctx.Session), ctx.Session.Created, binary.BigEndian.Uint32(b))
+				}
+				return
+			}
+			if len(b) < 9 {
 				return
 			}
 			n := binary.BigEndian.Uint32(b[4:8])

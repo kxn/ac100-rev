@@ -175,3 +175,26 @@ func TestTDCPTransportGatesBothReplyModesAndSharesTransactions(t *testing.T) {
 		}
 	}
 }
+
+func TestSensorReportDispatchesFourByteValue(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	got := make(chan uint32, 1)
+	e.OnSensorReport = func(ap string, connection time.Time, value uint32) {
+		if connection != s.Created {
+			t.Errorf("connection = %v", connection)
+		}
+		got <- value
+	}
+	e.RegisterRPCHandlers()
+	event, _ := capwap.NewParsedPacket(9)
+	event.Elements = []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x83, Value: []byte{0, 0, 0, 42}}})}}
+	e.reg.handleMsg(&Ctx{Session: s}, 9, event, &capwap.ParsedPacket{})
+	select {
+	case v := <-got:
+		if v != 42 {
+			t.Fatalf("sensor value = %d", v)
+		}
+	default:
+		t.Fatal("sensor report not dispatched")
+	}
+}
