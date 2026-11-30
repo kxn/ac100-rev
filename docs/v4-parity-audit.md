@@ -51,3 +51,14 @@ Response headers are `Rid=0, Wbid=1, T=1`; the request Rid must not be copied.
 
 No deployment is performed from this audit; `ac100-go.service` stays inactive
 until the operator runs the acceptance test.
+
+
+## Message ownership in the V4 controller
+
+`uac_wservice_pkt_init@0x5e8b50` registers only message 5 (Config Status,
+priority 100). `uac_wstation_pkt_init@0x6363d0` registers only message 9
+(WTP Event, priority 100). In particular the WLAN configuration and the
+station event paths are not injected into Join or Config Status; the V4 join
+fixture therefore contains no WLAN-configuration private element. The current
+`uacgo` split (attach responses vs. admin config updates vs. observed events)
+matches this ownership.
