@@ -36,6 +36,8 @@ Response headers are `Rid=0, Wbid=1, T=1`; the request Rid must not be copied.
   separate requests.
 - Cross-AP, and same-AP radio, station moves send msg 7 private `0x5a` to the
   old AP: `radio | 6 | MAC`, matching `_uac_wsta_implicit_del_cb@0x631d68`.
+  The vendor callback uses `serv_packet_send(..., 0)`, so `Engine.Send` sends
+  it once with no pending-command slot and no ACK wait.
 - PMK entries expire 60 s after association on a different AP, matching
   `wsta_roam_db_pmk_start_del_timer@0x4821f4`; same-AP association clears the
   expiry.
@@ -45,7 +47,7 @@ Response headers are `Rid=0, Wbid=1, T=1`; the request Rid must not be copied.
 
 ## Remaining audit
 
-- Messages 8/9/10/11 field-by-field against vendor callbacks.
+- Message 8/10/11 response handling and firmware Image Data 15/16.
 - Firmware Image Data 15/16 and sub-image flow for images larger than 16 MiB.
 - Any private element still built outside `VendorEnvelopeValue`.
 
@@ -93,7 +95,8 @@ from the sign of the following word. `ParseLegacyAssociation` currently
 infers presence from a negative word, which is equivalent for the observed
 3007 traffic but not yet proven for an AP that sends a non-negative value.
 The capability source in the AC station context still needs to be identified
-before changing this parser.
+before changing this parser.  The parser now also accepts radio 0 and WLAN 0,
+matching the vendor's `< 0x20` / `< 0x11` checks.
 
 ## Station association 0x8a/0x8b subelements
 
