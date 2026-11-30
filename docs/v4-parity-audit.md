@@ -94,3 +94,13 @@ infers presence from a negative word, which is equivalent for the observed
 3007 traffic but not yet proven for an AP that sends a non-negative value.
 The capability source in the AC station context still needs to be identified
 before changing this parser.
+
+## Station association 0x8a/0x8b subelements
+
+`_uac_wsta_pkt_associcate_new@0x634d80` builds the 0x8b response.  On MLO
+success it adds result subelement 0 with a two-byte VLAN value.  It then adds
+result subelement 1 with the request subelement 0 object verbatim, and adds
+result subelement 2 as an empty marker whenever request subelement 1 is
+present.  The request subelement 1 payload itself is not echoed; an empty
+MLO marker is valid.  This matches `cw_priv_sta_assoc_rslt_new_assemble`
+(type 1 raw, type 2 empty) and the current `wsta` mapping.

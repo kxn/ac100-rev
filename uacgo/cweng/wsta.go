@@ -247,24 +247,23 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				for _, sub := range a.Sub {
 					switch sub.Type {
 					case 0:
-						if len(sub.Value) > 0 {
-							response.Sub = append(response.Sub, capwap.Element{Type: 1, Value: sub.Value})
-						} else {
-							response.Word = 0x25
-						}
+						// _uac_wsta_pkt_associcate_new @0x634d80 adds result
+						// subelement 1 with the request subelement 0 object.
+						response.Sub = append(response.Sub, capwap.Element{Type: 1, Value: sub.Value})
 					case 1:
-						var err error
-						mlo, err = capwap.ParseAssociationMLO(sub.Value)
-						if err != nil {
-							response.Word = 0x25
-						} else {
-							response.Sub = append(response.Sub, capwap.Element{Type: 2, Value: []byte{}})
-							// @7498c0 treats this as an ordinary association if
-							// the AP does not advertise MLO; optional metadata
-							// alone is not an admission failure.
-							if ctx.Session.apEntry == nil || ctx.Session.apEntry.SubCapabilities[0x5f]&2 == 0 {
-								mlo = nil
+						// The same handler always adds result subelement 2 as
+						// an empty marker when request subelement 1 is present.
+						response.Sub = append(response.Sub, capwap.Element{Type: 2, Value: []byte{}})
+						if len(sub.Value) > 0 {
+							if parsed, err := capwap.ParseAssociationMLO(sub.Value); err == nil {
+								mlo = parsed
 							}
+						}
+						// @7498c0 treats this as an ordinary association if
+						// the AP does not advertise MLO; optional metadata
+						// alone is not an admission failure.
+						if ctx.Session.apEntry == nil || ctx.Session.apEntry.SubCapabilities[0x5f]&2 == 0 {
+							mlo = nil
 						}
 					case 2:
 						if len(sub.Value) < 4 {

@@ -224,3 +224,29 @@ func TestStationEventPacketSkipsResultCode0x21(t *testing.T) {
 		t.Fatalf("valid RSSI report dropped: %#v", got.Elements)
 	}
 }
+
+func TestNewAssociationMapsMLOSubToOneAndEmptyTypeTwo(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterWstaHandlers(NewClientTable())
+	s := newSession(&net.UDPAddr{}, e.acData)
+	// sub0 backfill aabb, sub1 empty MLO marker.
+	b, _ := hex.DecodeString("020102030405060700000001010000000a00000002aabb00010000")
+	req, _ := capwap.NewParsedPacket(9)
+	rsp, _ := capwap.NewParsedPacket(10)
+	req.Elements = []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: 0x8a, Value: b}})}}
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	var got []byte
+	privateElements(rsp, func(typ uint16, b []byte) {
+		if typ == 0x8b {
+			got = b
+		}
+	})
+	want, _ := hex.DecodeString("020102030405060700000000010000000a00010002aabb00020000")
+	if string(got) != string(want) {
+		t.Fatalf("response %x want %x", got, want)
+	}
+}
