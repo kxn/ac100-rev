@@ -157,6 +157,26 @@ func TestJoinACInfoRequiresCapability400(t *testing.T) {
 	}
 }
 
+func TestJoinAdvertisesACCapabilitiesWhenAPSuppliesThem(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterAttachHandlers(fixtureIdentity{})
+	s := newSession(&net.UDPAddr{}, e.acData)
+	req, _ := capwap.NewParsedPacket(MsgJoin)
+	req.Elements = []capwap.Element{{Type: 0x32, Value: make([]byte, 16)}}
+	rsp, _ := capwap.NewParsedPacket(capwap.MsgJoinResponse)
+	e.reg.handleMsg(&Ctx{Session: s}, MsgJoin, req, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type == 0x32 && bytes.Equal(el.Value, []byte{0xef, 0x67, 0xff, 0xdf, 0xaf, 0x3a, 0x1e, 0x67, 0x98, 0x0e, 0xbf, 0xee, 0x00, 0x00, 0x00, 0xdc}) {
+			return
+		}
+	}
+	t.Fatalf("missing 0x32 AC capabilities: %+v", rsp.Elements)
+}
+
 func TestConfigStatusBalanceBit(t *testing.T) {
 	env := capwap.VendorEnvelopeValue(0x12345678, 0x26,
 		[]capwap.PrivElementValue{{Type: 0x26, Value: []byte{0x3f, 0, 0, 0, 0, 0, 0, 0}}})

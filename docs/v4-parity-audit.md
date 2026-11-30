@@ -166,6 +166,16 @@ dispatches a four-byte 0x83 through `Engine.OnSensorReport` and leaves the
 longer TDCP JSON form unchanged.  The sensor database/join admission path
 is still missing.
 
+## Join 0x32 AC capability bitmap
+
+`_apmngr_pkt_join_req_listen@0x555d80` adds public 0x32 after the AP
+run-info update; the live AC100 V4 response carries
+`ef67ffdf af3a1e67 980ebfee 000000dc`.  The 3007 fixture request has no
+0x32, so the fixture response stays byte-identical; when the AP does send
+0x32, uacgo now returns the live bitmap.  The bitmap is a static vendor
+snapshot, not a per-module capability registry; the extra live bits with
+no `apmngr_support_capacity_register` call are still unexplained.
+
 ## Mesh discovery 0x76/0x11
 
 `_mesh_pkt_discover_req_listen@0x4c0914` checks private 0x76 subelement

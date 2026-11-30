@@ -96,6 +96,17 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		local := id.LocalAddress()
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x001e,
 			Value: []byte{local[0], local[1], local[2], local[3]}})
+		// _apmngr_pkt_join_req_listen@0x555d80 always adds public 0x32 after
+		// the AP run-info update.  The vendor fixture's AP never sends 0x32,
+		// so keep that capture byte-identical; APs that do send it get the
+		// live AC100 V4 bitmap.
+		if joinCapabilities(req) != nil {
+			v := make([]byte, 0, 4*len(v4ACCapabilityWords))
+			for _, w := range v4ACCapabilityWords {
+				v = append(v, byte(w>>24), byte(w>>16), byte(w>>8), byte(w))
+			}
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0032, Value: v})
+		}
 		for _, v := range v4JoinEnvelopes(id.ACMAC(), joinCapabilities(req)) {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
 		}

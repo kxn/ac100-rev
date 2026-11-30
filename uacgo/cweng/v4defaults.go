@@ -34,6 +34,11 @@ func v4JoinEnvelopes(mac [6]byte, caps []uint32) [][]byte {
 	return envs
 }
 
+// v4ACCapabilityWords is the AC capability bitmap observed in the live
+// AC100 V4 Join response (before-coldstart.pcap frame 21).  Only APs that
+// advertise public 0x32 receive it; the 3007 fixture request does not.
+var v4ACCapabilityWords = []uint32{0xef67ffdf, 0xaf3a1e67, 0x980ebfee, 0x000000dc}
+
 func hasV4CapMask(caps []uint32, word int, mask uint32) bool {
 	return word >= 0 && word < len(caps) && caps[word]&mask != 0
 }
