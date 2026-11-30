@@ -11,7 +11,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 1 | 100 | `_mesh_pkt_discover_req_listen` | missing |
 | 1 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` WTP name 0x05 |
 | 1 | 255 | `_apmngr_pkt_discover_req_listen` | envelope 255 only |
-| 1 | 256 | `_apdb_pkt_discover_req_listen` | not wired (`RegisterApdbHandlers` has no caller) |
+| 1 | 256 | `_apdb_pkt_discover_req_listen` | 0x51 parsed in `apelem.go`; sink not wired |
 | 3 | 50 | `_sensor_pkt_join_req_listen` | missing |
 | 3 | 100 | `apupd_capwap_callback_join_request_listen` | missing on msg3 |
 | 3 | 115 | `rdmngr_capwap_callback_join_req_listen` | `wservice.go` |
@@ -20,7 +20,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 3 | 121 | `_mesh_pkt_join_req_listen` | missing |
 | 3 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` WTP name 0x05 |
 | 3 | 200 | `acpdt_capwap_callback_join_reqeust_listen` | `attach.go` join |
-| 3 | 256 | `_apdb_pkt_join_req_listen` | not wired |
+| 3 | 256 | `_apdb_pkt_join_req_listen` | 0x51 parsed in `apelem.go`; sink not wired |
 | 5 | 50 | `balance_capwap_callback_cfg_status_request_listen` | inline bit in `attach.go`, not a listener |
 | 5 | 80 | `_apmngr_pkt_config_status_req_listen` | `attach.go` |
 | 5 | 90 | `rdmngr_capwap_callback_cfg_status_request_listen` | `wservice.go` |
@@ -35,7 +35,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 9 | 90 | `_wsta_roam_pkt_wtp_event_listener` | `wsta.go` v6_roaming |
 | 9 | 90 | `rdmngr_capwap_callback_wtp_event_request_listen` | `observed.go` |
 | 9 | 120 | `_mesh_pkt_wtp_event_req_listen` | `mesh_control.go` |
-| 9 | 120 | `_sensor_pkt_wtp_event_req_listen` | missing |
+| 9 | 120 | `_sensor_pkt_wtp_event_req_listen` | 0x83 handled by `rpc.go`; sensor DB missing |
 | 9 | 120 | `ac_sub_device_report_pkt_wtp_event_req_listen` | only 0x80/0x83 telemetry; 0xa5 missing |
 | 9 | 120 | `_apmngr_pkt_wtp_event_req_listen` | `observed.go` ap_log |
 | 9 | 120 | `_uac_lldp_pkt_echo_req_listen` | `observed.go` |
