@@ -209,3 +209,11 @@ func TestMobilityRejectsZeroSilenceCount(t *testing.T) {
 		t.Fatal("zero high-performance silence count must be rejected")
 	}
 }
+
+func TestEnsureRuntimeV4DefaultsUsesOriginalMode(t *testing.T) {
+	m := &Manager{}
+	m.EnsureRuntimeV4Defaults()
+	if m.config.Mobility == nil || m.config.Mobility.ModeSource != v4ModeSource || m.config.Mobility.NetworkMode != 1 || m.config.Mobility.CurrentMode != 1 {
+		t.Fatalf("runtime mobility default = %+v", m.config.Mobility)
+	}
+}

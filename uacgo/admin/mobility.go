@@ -105,6 +105,14 @@ func defaultRoamSettings() RoamSettings {
 func defaultMobility() MobilityConfig {
 	return MobilityConfig{ModeSource: v6ModeSource, NetworkMode: 2, Default: defaultRoamSettings(), Balance: []BalanceRule{}, Roaming: []RoamRule{}}
 }
+
+// defaultV4Mobility is the runtime default for a controller with no saved
+// mobility section. The original TL-AC100 is a V4 controller (UCI network
+// mode 1); V6 is only the editor's compatibility model and must not become
+// the live policy just because the field is absent.
+func defaultV4Mobility() MobilityConfig {
+	return MobilityConfig{ModeSource: v4ModeSource, NetworkMode: 1, CurrentMode: 1, Default: defaultRoamSettings(), Balance: []BalanceRule{}, Roaming: []RoamRule{}}
+}
 func (p MobilityConfig) validate(cfg Config) error {
 	validMode := p.NetworkMode == 2 && (p.ModeSource == "" || p.ModeSource == v6ModeSource) || p.ModeSource == v4ModeSource && p.NetworkMode >= 0 && p.NetworkMode <= 2 && p.CurrentMode >= 0 && p.CurrentMode <= 2
 	if l := p.AutomaticLimits; l != nil && (l.APs < 1 || l.APs > 2147483647 || l.Stations < 0 || l.Stations > 2147483647) {
@@ -407,4 +415,14 @@ func policyTargetsOverlap(a, b PolicyTarget, cfg Config) bool {
 		}
 	}
 	return false
+}
+
+// EnsureRuntimeV4Defaults fills sections that older controller.json files do
+// not contain. Kept out of New so unit tests can still construct the V6
+// compatibility model explicitly.
+func (m *Manager) EnsureRuntimeV4Defaults() {
+	if m.config.Mobility == nil {
+		v := defaultV4Mobility()
+		m.config.Mobility = &v
+	}
 }

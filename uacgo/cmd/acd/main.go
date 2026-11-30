@@ -193,6 +193,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	manager.EnsureRuntimeV4Defaults()
 	e.V4WLANEntries = manager.V4WLANEntries
 	var dhcp *dhcpserver.Runtime
 	if *dhcpConfig != "off" {
