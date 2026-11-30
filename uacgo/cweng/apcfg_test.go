@@ -44,10 +44,10 @@ func TestAPConfigBundle(t *testing.T) {
 		}
 		vid, field := int(el.Value[0])<<24|int(el.Value[1])<<16|int(el.Value[2])<<8|int(el.Value[3]),
 			uint16(el.Value[4])<<8|uint16(el.Value[5])
-		if vid != 0x12345678 || field != 0 {
+		pt := uint16(el.Value[6])<<8 | uint16(el.Value[7])
+		if vid != 0x12345678 || field != pt {
 			t.Fatalf("envelope vendor=%#x field=%d", vid, field)
 		}
-		pt := uint16(el.Value[6])<<8 | uint16(el.Value[7])
 		if pt != want {
 			t.Fatalf("priv type %#x want %#x", pt, want)
 		}

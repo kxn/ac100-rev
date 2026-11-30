@@ -39,7 +39,7 @@ func (e *Engine) SendAPConfigBundle(s *Session, cfg APConfig) error {
 	pkt.Control.SeqNum = next
 	add := func(privType uint16, val []byte) {
 		pkt.Elements = append(pkt.Elements, capwap.Element{
-			Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0,
+			Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, privType,
 				[]capwap.PrivElementValue{{Type: privType, Value: val}})})
 	}
 	add(0x05, cfg.BasePara.AssembleValue())
