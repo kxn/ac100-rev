@@ -76,9 +76,11 @@ type Engine struct {
 	ObserveAssociation func(ap string, radio, wlan uint8, mac [6]byte) bool
 	AdmitStation       func(ap string, radio, wlan uint8) bool
 	// Runs under the AP session lock; must not call session/engine readers.
-	CheckAssociation    func(ap string, radio, wlan uint8, mac [6]byte, rssi *int8, mlo *capwap.AssociationMLO) uint32
-	AdmitClient         func(ap string, radio, wlan uint8, mac [6]byte, rssi *int8) bool
-	meshChildAuthorize  func(string, time.Time, string, uint8) bool
+	CheckAssociation   func(ap string, radio, wlan uint8, mac [6]byte, rssi *int8, mlo *capwap.AssociationMLO) uint32
+	AdmitClient        func(ap string, radio, wlan uint8, mac [6]byte, rssi *int8) bool
+	meshChildAuthorize func(string, time.Time, string, uint8) bool
+	// MeshChildJoin gates the V4 msg3 private 0x76/0x10 child-join branch.
+	MeshChildJoin       func(parent, child [6]byte) bool
 	OnRoamingTrigger    func(ap string, connection time.Time, report capwap.PrivRoamingTrigger)
 	OnStationDiscovery  func(ap string, connection time.Time, mac [6]byte)
 	OnStationStatistics func(ap string, connection time.Time, stats capwap.StaStatisticsRecord)

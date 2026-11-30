@@ -176,6 +176,16 @@ run-info update; the live AC100 V4 response carries
 snapshot, not a per-module capability registry; the extra live bits with
 no `apmngr_support_capacity_register` call are still unexplained.
 
+## Mesh child join 0x76/0x10
+
+`_mesh_pkt_join_req_listen@0x4c1838` reads private 0x76 subtype 0x10 as
+`u8 flag + child MAC`.  A refused child gets result code 1 via
+`_mesh_pkt_result_code_set_err@0x4c10bc` (only when no 0x21 is already
+present); malformed or flag!=1 records are ignored.  uacgo exposes
+`Engine.MeshChildJoin(parent, child)`; nil leaves the request unanswered,
+false returns result 1, true leaves the success path to the mesh DB that is
+still unimplemented.
+
 ## Mesh discovery 0x76/0x11
 
 `_mesh_pkt_discover_req_listen@0x4c0914` checks private 0x76 subelement

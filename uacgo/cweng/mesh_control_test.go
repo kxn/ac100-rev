@@ -108,3 +108,31 @@ func TestMeshDiscoveryAcknowledgesSubtype11(t *testing.T) {
 	}
 	t.Fatalf("discovery missing mesh 0x76 subtype 0x11 ack: %+v", rsp.Elements)
 }
+
+func TestMeshChildJoinRefusedGetsResultCodeOne(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.RegisterMeshControl(nil, nil)
+	e.MeshChildJoin = func(parent, child [6]byte) bool { return false }
+	child := [6]byte{0x02, 1, 2, 3, 4, 5}
+	req, _ := capwap.NewParsedPacket(3)
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x10, Value: append([]byte{1}, child[:]...)}})}
+	rsp, _ := capwap.NewParsedPacket(4)
+	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp)
+	found := false
+	for _, el := range rsp.Elements {
+		if el.Type == 0x21 && len(el.Value) == 4 && binary.BigEndian.Uint32(el.Value) == 1 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("refused child join missing result 1: %+v", rsp.Elements)
+	}
+	e.MeshChildJoin = func(parent, child [6]byte) bool { return true }
+	rsp2, _ := capwap.NewParsedPacket(4)
+	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp2)
+	for _, el := range rsp2.Elements {
+		if el.Type == 0x21 && len(el.Value) == 4 && binary.BigEndian.Uint32(el.Value) == 1 {
+			t.Fatalf("permitted child join got refusal: %+v", rsp2.Elements)
+		}
+	}
+}

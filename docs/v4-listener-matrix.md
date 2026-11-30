@@ -17,7 +17,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 3 | 115 | `rdmngr_capwap_callback_join_req_listen` | `wservice.go` |
 | 3 | 120 | `_mesh_pkt_join_req_policy_listen` | missing |
 | 3 | 120 | `_apmngr_pkt_join_req_listen` | `engine.go` placeholder only |
-| 3 | 121 | `_mesh_pkt_join_req_listen` | missing |
+| 3 | 121 | `_mesh_pkt_join_req_listen` | 0x76 sub0x10 gated by Engine.MeshChildJoin; mesh DB missing |
 | 3 | 100 | `_multi_link_pkt_discover_or_join_req_listen` | `mesh_control.go` AC name 0x05 |
 | 3 | 200 | `acpdt_capwap_callback_join_reqeust_listen` | `attach.go` join |
 | 3 | 256 | `_apdb_pkt_join_req_listen` | 0x51 parsed in `apelem.go`; sink not wired |

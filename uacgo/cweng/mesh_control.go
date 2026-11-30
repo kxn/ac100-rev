@@ -2,6 +2,7 @@ package cweng
 
 import (
 	"encoding/binary"
+	"net"
 	"time"
 	"uacgo/capwap"
 )
@@ -60,6 +61,47 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		if configure != nil && ctx.Session.apEntry != nil && ctx.Session.apEntry.HasCapability(44) {
 			rsp.Elements = append(rsp.Elements, configure(APStatus{ID: sessionID(ctx.Session), Model: ctx.Session.apEntry.Model, HardwareVersion: ctx.Session.apEntry.HardwareVersion, GeneralCapabilities: ctx.Session.apEntry.GeneralCapabilities, SubCapabilities: ctx.Session.apEntry.SubCapabilities})...)
 		}
+		return true
+	})
+	e.Register(3, 121, "mesh_child_join", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		// _mesh_pkt_join_req_listen@0x4c1838: after a successful parent AP
+		// lookup, private 0x76 subtype 0x10 carries u8 flag + child MAC.
+		// A flag other than 1 or a malformed record is silently ignored;
+		// an explicitly refused child gets result code 1 (not 0x15).
+		privateElements(req, func(typ uint16, b []byte) {
+			if typ != 0x76 {
+				return
+			}
+			rows, err := capwap.ParseVendorList(b)
+			if err != nil {
+				return
+			}
+			for _, r := range rows {
+				if r.Type != 0x10 || len(r.Value) != 7 || r.Value[0] != 1 {
+					continue
+				}
+				var parent, child [6]byte
+				if ctx.Session != nil && ctx.Session.apEntry != nil {
+					if hw, err := net.ParseMAC(ctx.Session.apEntry.MAC); err == nil {
+						copy(parent[:], hw)
+					}
+				}
+				copy(child[:], r.Value[1:7])
+				if e.MeshChildJoin == nil {
+					return
+				}
+				permit := e.MeshChildJoin(parent, child)
+				if !permit {
+					for _, el := range rsp.Elements {
+						if el.Type == 0x21 {
+							return
+						}
+					}
+					rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0021, Value: []byte{0, 0, 0, 1}})
+				}
+				return
+			}
+		})
 		return true
 	})
 	e.Register(9, 120, "mesh_pair_query", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
