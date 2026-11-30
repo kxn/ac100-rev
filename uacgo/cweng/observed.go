@@ -169,6 +169,32 @@ func (e *Engine) RegisterObservationHandlers() {
 		})
 		return true
 	})
+	// ac_sub_device_report_pkt_echo_req_listen @0x50ed78, msg13 priority
+	// 120.  The vendor compares the AP clock with its own and, past the
+	// threshold, sends a TDCP timestamp sync.  uacgo only surfaces the drift
+	// until the TDCP sender is implemented.
+	e.Register(13, 120, "ap_time_sync", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		privateElements(privatePacketForTypes(req, []uint16{0x8d}), func(typ uint16, b []byte) {
+			if typ != 0x8d {
+				return
+			}
+			sync, err := capwap.ParsePrivTimeSync(b)
+			if err != nil {
+				return
+			}
+			now := uint32(time.Now().Unix())
+			var skew uint32
+			if now > sync.APTime {
+				skew = now - sync.APTime
+			} else {
+				skew = sync.APTime - now
+			}
+			if skew > sync.Threshold && e.OnAPTimeDrift != nil {
+				e.OnAPTimeDrift(sessionID(ctx.Session), ctx.Session.Created, sync, skew)
+			}
+		})
+		return true
+	})
 	// _multi_link_pkt_wtp_evt_req_listen @0x664354, priority 100.  The
 	// response code depends on the multi-link state machine, which uacgo does
 	// not mirror yet; expose the parsed request without inventing a reply.

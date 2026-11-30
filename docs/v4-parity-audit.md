@@ -158,6 +158,14 @@ response uses `0x0a` for the six-byte control IPv4 address.  The 3007 fixture st
 the current code keeps that fixture-compatible fallback when a request has
 no `0x32`.
 
+## 0x8d AP time drift
+
+`cw_priv_time_sync_parse@0x5c9840` reads two BE32 values: AP Unix time and
+the allowed threshold.  The msg13 listener compares them with the AC clock
+and, past the threshold, calls `ac_passthrough_time_stamp_sync_to_ap`.
+`capwap/elem_timesync.go` parses the element and msg13 priority 120 exposes
+`OnAPTimeDrift`; the TDCP sync sender is still missing.
+
 ## 0x40/0x41 multi-link requests
 
 `cw_priv_ap_switch_link_parse@0x5a89e0` is one BE32 (0 standby, 1 master);
