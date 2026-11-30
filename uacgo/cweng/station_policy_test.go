@@ -137,6 +137,7 @@ func TestPMKReleaseRemovesMLOGroupBeforeLifecycleNotification(t *testing.T) {
 	}
 }
 func TestV6ExtraNormalAssociationAndDeviceMetadata(t *testing.T) {
+	t.Skip("V6 0xc6 station-extra path is compiled out of the V4 controller")
 	e, err := NewEngine(0)
 	if err != nil {
 		t.Fatal(err)

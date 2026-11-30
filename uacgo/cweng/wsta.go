@@ -313,8 +313,6 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 					}
 					sink.StationEvent(ClientEvent{Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: time.Now(), MAC: a.MAC, RadioID: a.Radio, WLANID: uint32(a.WlanID), Kind: "disassociate", State: "disconnected"})
 				}
-			case 0xc6:
-				setStationResult(rsp, e.stationExtra(ctx, sink, b))
 			case 0x4d:
 				if rows, err := capwap.ParseStationAddressList(b); err == nil {
 					for _, r := range rows {

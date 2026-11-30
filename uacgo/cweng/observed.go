@@ -224,7 +224,7 @@ func stationEventPacket(p *capwap.ParsedPacket) *capwap.ParsedPacket {
 			return &out
 		}
 	}
-	for _, typ := range []uint16{2, 0x8a, 3, 0x4d, 0xc6, 0xbd} {
+	for _, typ := range []uint16{2, 0x8a, 3, 0x4d} {
 		if _, ok := firstPrivateElement(p, typ); ok {
 			return privatePacketForTypes(p, []uint16{typ})
 		}
