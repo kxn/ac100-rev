@@ -87,16 +87,15 @@ order `2`, `0x8a`, `3`, `0x4d`.  The 3007 builder
 `u8 radio | BE32 count | count * (MAC6 + RSSI)`; `ParseStaRSSI` matches that.
 The controller does not parse `0x21` as an RSSI report.
 
-## Open V4 station-association detail
+## V4 station-association detail
 
 `cw_priv_sta_assoc_req_parse@0x5c17ec` decides whether the optional RSSI word
-is present from the AP capability bit `0x40` in its per-station context, not
-from the sign of the following word. `ParseLegacyAssociation` currently
-infers presence from a negative word, which is equivalent for the observed
-3007 traffic but not yet proven for an AP that sends a non-negative value.
-The capability source in the AC station context still needs to be identified
-before changing this parser.  The parser now also accepts radio 0 and WLAN 0,
-matching the vendor's `< 0x20` / `< 0x11` checks.
+is present from the AP capability mask bit `0x40` (bit 6), not from the sign
+of the following word.  `ParseLegacyAssociation` now accepts that bit and the
+WTP-event path supplies it from the first WTP general capability word; the
+3007 capability word has bit 6 set.  Without capability data the parser keeps
+the historical negative-word inference for compatibility.  The parser also
+accepts radio 0 and WLAN 0, matching the vendor's `< 0x20` / `< 0x11` checks.
 
 ## Station association 0x8a/0x8b subelements
 
