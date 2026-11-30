@@ -81,7 +81,10 @@ func (e *Engine) RegisterImageActions(h ImageHooks) {
 		}
 		resultEl, hasResult := firstPrivateElement(req, 0x1c)
 		codeEl, hasCode := elementOf(req, 0x21)
-		if !hasResult || !hasCode || len(resultEl) < 4 || len(codeEl.Value) < 4 {
+		if hasResult && len(resultEl) != 4 {
+			return true
+		}
+		if !hasResult || !hasCode || len(codeEl.Value) != 4 {
 			return true
 		}
 		if h.Result != nil {
