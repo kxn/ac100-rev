@@ -224,3 +224,29 @@ func TestAXPHYModeDoesNotRequireExtendedRadioInterface(t *testing.T) {
 		t.Fatal("hardware AX flag bypassed missing extended control interface")
 	}
 }
+
+func TestDefaultRadioSnapshotMatchesV4ConfigUpdate(t *testing.T) {
+	c := cweng.RadioCapability{RadioID: 1, Band: "2.4 GHz", MaxClients: 256, MinPower: 3, MaxPower: 24, Modes: []int{1}, Bandwidths: []int{0, 1, 2}, Channels: []int{1, 6, 11}}
+	ap := cweng.APStatus{GeneralCapabilities: []uint32{1 << 6}}
+	a := defaultRadioAdvanced(c)
+	on := true
+	power := 20
+	r := RadioSetting{Radio: 1, Enabled: &on, Power: &power, Advanced: &a}
+	want := map[uint16]string{
+		0x1f:  "0101",
+		0x406: "0100092a0000092a0000000000000000",
+		0x411: "01000014",
+		0x416: "010108010000000000000064434e2000",
+	}
+	for _, el := range advancedRadioElements(r, ap, c) {
+		if hexValue, ok := want[el.Type]; ok {
+			if got := hex.EncodeToString(el.Value); got != hexValue {
+				t.Fatalf("element %#x got %s want %s", el.Type, got, hexValue)
+			}
+			delete(want, el.Type)
+		}
+	}
+	for typ := range want {
+		t.Fatalf("missing element %#x", typ)
+	}
+}

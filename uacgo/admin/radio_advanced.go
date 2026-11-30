@@ -260,7 +260,7 @@ func advancedRadioElements(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapab
 	mac = binary.BigEndian.AppendUint16(mac, uint16(a.Fragmentation))
 	mac = append(mac, make([]byte, 8)...)
 	out = append(out, capwap.Element{Type: 0x406, Value: mac})
-	cfg := []byte{r.Radio, 1, 16, byte(a.DTIM), 0, 0, 0, 0, 0, 0}
+	cfg := []byte{r.Radio, 1, 8, byte(a.DTIM), 0, 0, 0, 0, 0, 0}
 	cfg = binary.BigEndian.AppendUint16(cfg, uint16(a.Beacon))
 	cfg = append(cfg, 'C', 'N', ' ', 0)
 	out = append(out, capwap.Element{Type: 0x416, Value: cfg})
