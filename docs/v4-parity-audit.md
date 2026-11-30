@@ -173,6 +173,13 @@ followed by exactly `length` raw bytes; `cw_priv_config_extension_length@`
 returns `length+5`.  `capwap.ParsePrivConfigExtension` now enforces that
 framing.  No AC/AP handler consumes it yet.
 
+## Private 0x7f radio role table
+
+`cw_priv_radio_role_table_parse@0x5b969c` reads one role byte; when it is
+non-zero the remaining bytes are stored as an opaque table, otherwise the
+element must be exactly one byte.  `capwap.ParsePrivRadioRoleTable` mirrors
+that rule; no handler consumes it yet.
+
 ## Multi-link result 0x40
 
 `_multi_link_pkt_wtp_evt_req_listen@0x664354` answers a switch-link or
