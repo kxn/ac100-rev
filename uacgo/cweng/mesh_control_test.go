@@ -153,3 +153,18 @@ func TestMeshPolicyDispatchesSubtype1b(t *testing.T) {
 		t.Fatalf("mesh policy not stored: %d/%d", s.meshPolicyMask, s.meshPolicy)
 	}
 }
+
+func TestMeshChildJoinWithoutRunningAPIsRefused(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.RegisterMeshControl(nil, nil)
+	req := &capwap.ParsedPacket{Control: capwap.ControlHeader{MsgType: 3}}
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x10, Value: []byte{1, 2, 0, 0, 0, 0, 1}}})}
+	rsp := &capwap.ParsedPacket{Control: capwap.ControlHeader{MsgType: 4}}
+	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp)
+	for _, el := range rsp.Elements {
+		if el.Type == 0x21 && len(el.Value) == 4 && binary.BigEndian.Uint32(el.Value) == 1 {
+			return
+		}
+	}
+	t.Fatalf("missing child-join refusal: %+v", rsp.Elements)
+}

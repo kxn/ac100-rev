@@ -3,6 +3,7 @@ package cweng
 import (
 	"encoding/binary"
 	"net"
+	"strings"
 	"time"
 	"uacgo/capwap"
 )
@@ -87,10 +88,12 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 					}
 				}
 				copy(child[:], r.Value[1:7])
-				if e.MeshChildJoin == nil {
-					return
+				permit := false
+				if e.MeshChildJoin != nil {
+					permit = e.MeshChildJoin(parent, child)
+				} else {
+					permit = e.meshChildRunning(child)
 				}
-				permit := e.MeshChildJoin(parent, child)
 				if !permit {
 					for _, el := range rsp.Elements {
 						if el.Type == 0x21 {
@@ -182,6 +185,20 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		return true
 	})
 }
+
+// meshChildRunning is the default child-join gate: the vendor first looks up
+// the parent and child in the AP DB.  A child that is not a running CAPWAP AP
+// is refused with result code 1; there is no separate mesh DB in uacgo.
+func (e *Engine) meshChildRunning(mac [6]byte) bool {
+	id := net.HardwareAddr(mac[:]).String()
+	for _, a := range e.APs() {
+		if strings.EqualFold(a.ID, id) && a.State == "RUN" {
+			return true
+		}
+	}
+	return false
+}
+
 func meshControlElement(rows []capwap.VendorRecord) capwap.Element {
 	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x76, []capwap.PrivElementValue{{Type: 0x76, Value: capwap.AssembleVendorList(rows)}})}
 }
