@@ -228,9 +228,22 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 // is refused with result code 1; there is no separate mesh DB in uacgo.
 func (e *Engine) meshChildRunning(mac [6]byte) bool {
 	id := net.HardwareAddr(mac[:]).String()
-	for _, a := range e.APs() {
-		if strings.EqualFold(a.ID, id) && a.State == "RUN" {
-			return true
+	for _, s := range e.sessionList() {
+		// The caller may already hold the current session's mutex (the
+		// mesh child-join handler runs under handleSessionPacket).  Never
+		// block on another session here; a busy session is not evidence
+		// that its AP is running.
+		if !s.mu.TryLock() {
+			continue
+		}
+		apID := sessionID(s)
+		if s.apEntry != nil && s.apEntry.MAC != "" {
+			apID = s.apEntry.MAC
+		}
+		running := !s.dead && s.State == StateRun
+		s.mu.Unlock()
+		if strings.EqualFold(apID, id) {
+			return running
 		}
 	}
 	return false

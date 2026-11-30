@@ -3,6 +3,7 @@ package cweng
 import (
 	"bytes"
 	"encoding/binary"
+	"net"
 	"testing"
 	"time"
 	"uacgo/capwap"
@@ -200,5 +201,26 @@ func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
 		t.Fatalf("mesh enable request payload = %+v", p.Elements)
 	case <-time.After(time.Second):
 		t.Fatal("mesh enable request not sent")
+	}
+}
+
+func TestMeshChildRunningDoesNotBlockOnHeldSession(t *testing.T) {
+	e, _, _ := requestTestSession(t)
+	child := newSession(&net.UDPAddr{IP: net.IPv4(192, 0, 2, 99), Port: 12001}, e.acData)
+	child.apEntry = &APEntry{MAC: "02:00:00:00:00:99"}
+	child.State = StateRun
+	e.sessions[child.Addr.String()] = child
+	child.mu.Lock()
+	done := make(chan bool, 1)
+	go func() { done <- e.meshChildRunning([6]byte{2, 0, 0, 0, 0, 0x99}) }()
+	select {
+	case got := <-done:
+		child.mu.Unlock()
+		if got {
+			t.Fatal("busy session reported as running")
+		}
+	case <-time.After(500 * time.Millisecond):
+		child.mu.Unlock()
+		t.Fatal("meshChildRunning blocked on a held session")
 	}
 }
