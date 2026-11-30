@@ -35,7 +35,7 @@ registrations actually reached by `cmd/acd/main.go` and `admin/server.go`.
 | 9 | 90 | `_wsta_roam_pkt_wtp_event_listener` | `wsta.go` v6_roaming |
 | 9 | 90 | `rdmngr_capwap_callback_wtp_event_request_listen` | `observed.go` |
 | 9 | 120 | `_mesh_pkt_wtp_event_req_listen` | `mesh_control.go` |
-| 9 | 120 | `_sensor_pkt_wtp_event_req_listen` | 0x83 handled by `rpc.go`; sensor DB missing |
+| 9 | 120 | `_sensor_pkt_wtp_event_req_listen` | 4-byte 0x83 dispatched via `OnSensorReport`; sensor DB missing |
 | 9 | 120 | `ac_sub_device_report_pkt_wtp_event_req_listen` | 0x80/0x83 telemetry; 0xa5 parsed via `OnPassthrough` |
 | 9 | 120 | `_apmngr_pkt_wtp_event_req_listen` | `observed.go` ap_log |
 | 9 | 120 | `_uac_lldp_pkt_echo_req_listen` | `observed.go` |

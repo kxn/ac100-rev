@@ -158,6 +158,14 @@ response uses `0x0a` for the six-byte control IPv4 address.  The 3007 fixture st
 the current code keeps that fixture-compatible fallback when a request has
 no `0x32`.
 
+## Sensor report 0x83
+
+`_sensor_pkt_wtp_event_req_listen@0x4ea218` reads private 0x83 as a
+single four-byte sensor value, not the TDCP JSON envelope.  `rpc.go` now
+dispatches a four-byte 0x83 through `Engine.OnSensorReport` and leaves the
+longer TDCP JSON form unchanged.  The sensor database/join admission path
+is still missing.
+
 ## Mesh discovery 0x76/0x11
 
 `_mesh_pkt_discover_req_listen@0x4c0914` checks private 0x76 subelement
