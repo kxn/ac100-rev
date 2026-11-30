@@ -143,9 +143,12 @@ being worked through:
   msg 3 missing AP-update/mesh branches.
 - msg 5: balance 5/50 and acpdt 5/200 ownership; mesh is registered at 130,
   not the original 100.
-- msg 9: audit `0x6e`, LLDP `0x68`, AP log `0x5f`, passthrough `0xa5`,
-  multi-link `0x40/0x41` and the remaining mesh subtypes.
-- msg 13: LED status `0x38` and passthrough time-sync side effects.
+- msg 9: audit `0x6e`, AP log `0x5f`, passthrough `0xa5`, multi-link
+  `0x40/0x41` and the remaining mesh subtypes.  LLDP `0x68` is now parsed and
+  delivered to `OnLLDP`, but Admin does not persist a topology view yet.
+- msg 13: LED status `0x38` is parsed into `APEntry.LEDStatus` and delivered
+  to `OnLEDStatus`; the passthrough time-sync `0x8d` side effect (TDCP, not a
+  CAPWAP response) is still not implemented.
 - private elements without Go parsers: `0x03`, `0x06`, `0x07`, `0x0e`,
   `0x23`, `0x25`, `0x38`, `0x39`, `0x40`, `0x43`, `0x44`, `0x52`, `0x59`,
   `0x5f`, `0x60`, `0x66`, `0x68`, `0x6e`, `0x70`–`0x74`, `0x7f`, `0x80`,
@@ -153,3 +156,5 @@ being worked through:
   `0x9a`–`0x9c`, `0xa2`, `0xa5`, `0xa7`, `0xb5`, `0xc0`.
 - `0x8b` MLO success now adds result type 0 from the committed service
   binding (Admin `resolveServiceVLAN`); untagged/zero VLAN is valid.
+- Config Status `0x3d` (64-byte AP name) is now sent when `APDisplayName` is
+  set; the fixture path leaves it out because the fixture has no AP entry.
