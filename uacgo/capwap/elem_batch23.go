@@ -89,17 +89,21 @@ func ParsePrivBwCtrl(v []byte) (*PrivBwCtrl, error) {
 	return p, nil
 }
 
-// PrivStaIPList is 0x4d: BE32 count + per-sta {mac6, ip4}
-// (cw_priv_sta_ip_list_parse @0x5c64f4: r32 rbytes(6) rip).
+// PrivStaIPList is 0x4d: BE32 count + per-sta {mac6, tagged ip}.
+// cw_priv_sta_ip_list_parse @0x5c64f4 / _assemble @0x5c63d8 use
+// cw_protocol_retrieve_ip / restore_ip: 1-byte family followed by 4-byte
+// IPv4 (family 1) or 16-byte IPv6 (family 2).  The C struct has padding
+// between MAC and IP; that padding is not on the wire.
 type PrivStaIPList struct {
 	Count uint32
 	Rows  []PrivStaIPRow
 }
 
-// PrivStaIPRow is one 10-byte row.
+// PrivStaIPRow is one variable-length 0x4d row.
 type PrivStaIPRow struct {
-	MAC [6]byte
-	IP  [4]byte
+	MAC     [6]byte
+	Family  uint8
+	Address []byte
 }
 
 // AssembleValue writes count + rows.
@@ -107,26 +111,43 @@ func (p PrivStaIPList) AssembleValue() []byte {
 	b := AppendUint32BE(nil, p.Count)
 	for _, r := range p.Rows {
 		b = append(b, r.MAC[:]...)
-		b = append(b, r.IP[:]...)
+		b = append(b, r.Family)
+		b = append(b, r.Address...)
 	}
 	return b
 }
 
-// ParsePrivStaIPList decodes count + 10-byte rows.
+// ParsePrivStaIPList decodes count + tagged rows.
 func ParsePrivStaIPList(v []byte) (*PrivStaIPList, error) {
 	if len(v) < 4 {
 		return nil, ErrShortPacket
 	}
 	p := &PrivStaIPList{Count: Uint32BE(v)}
-	off := 4
-	for off+10 <= len(v) {
-		var r PrivStaIPRow
-		copy(r.MAC[:], v[off:off+6])
-		copy(r.IP[:], v[off+6:off+10])
+	b := v[4:]
+	for n := uint32(0); n < p.Count; n++ {
+		if len(b) < 7 {
+			return nil, ErrShortPacket
+		}
+		r := PrivStaIPRow{Family: b[6]}
+		copy(r.MAC[:], b[:6])
+		size := 0
+		switch r.Family {
+		case 1:
+			size = 4
+		case 2:
+			size = 16
+		default:
+			return nil, ErrShortPacket
+		}
+		b = b[7:]
+		if len(b) < size {
+			return nil, ErrShortPacket
+		}
+		r.Address = append([]byte(nil), b[:size]...)
+		b = b[size:]
 		p.Rows = append(p.Rows, r)
-		off += 10
 	}
-	if off != len(v) {
+	if len(b) != 0 {
 		return nil, ErrShortPacket
 	}
 	return p, nil

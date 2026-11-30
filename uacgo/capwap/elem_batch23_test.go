@@ -24,14 +24,13 @@ func TestBatch23Roundtrips(t *testing.T) {
 		t.Fatalf("bw ctrl: %v", err)
 	}
 	si := PrivStaIPList{Count: 1}
-	si.Rows = append(si.Rows, PrivStaIPRow{})
+	si.Rows = append(si.Rows, PrivStaIPRow{Family: 1, Address: []byte{10, 0, 0, 27}})
 	si.Rows[0].MAC[5] = 0x66
-	si.Rows[0].IP[0] = 10
 	w := si.AssembleValue()
-	if len(w) != 14 {
+	if len(w) != 15 {
 		t.Fatalf("sta ip list wire = %d", len(w))
 	}
-	if v, err := ParsePrivStaIPList(w); err != nil || v.Rows[0].IP[0] != 10 {
+	if v, err := ParsePrivStaIPList(w); err != nil || v.Rows[0].Address[0] != 10 {
 		t.Fatalf("sta ip list: %v", err)
 	}
 	rs := PrivRssiStatistics{Stations: []RssiStatisticsStation{{MAC: [6]byte{2, 1, 2, 3, 4, 5}, RSSI: [8]int8{-50, -60}}, {MAC: [6]byte{2, 1, 2, 3, 4, 6}}}}
@@ -62,6 +61,26 @@ func TestBatch23Roundtrips(t *testing.T) {
 	for _, bad := range [][]byte{w[:102], w[:133], append(append([]byte{}, w...), 0)} {
 		if _, err := ParsePrivApStatistics(bad); err == nil {
 			t.Fatal("truncated AP counts accepted")
+		}
+	}
+}
+
+func TestPrivStaIPListTaggedIPv6(t *testing.T) {
+	rows := PrivStaIPList{Count: 2, Rows: []PrivStaIPRow{
+		{MAC: [6]byte{2, 1, 2, 3, 4, 5}, Family: 1, Address: []byte{10, 0, 0, 27}},
+		{MAC: [6]byte{2, 1, 2, 3, 4, 6}, Family: 2, Address: []byte{0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}},
+	}}
+	w := rows.AssembleValue()
+	if len(w) != 4+7+4+7+16 {
+		t.Fatalf("wire = %d", len(w))
+	}
+	v, err := ParsePrivStaIPList(w)
+	if err != nil || v.Count != 2 || v.Rows[1].Family != 2 || len(v.Rows[1].Address) != 16 {
+		t.Fatalf("parse: %v %#v", err, v)
+	}
+	for _, bad := range [][]byte{w[:len(w)-1], append(append([]byte{}, w...), 0), append(append([]byte{}, w[:4]...), append([]byte{2, 1, 2, 3, 4, 5, 3}, make([]byte, 4)...)...)} {
+		if _, err := ParsePrivStaIPList(bad); err == nil {
+			t.Fatal("malformed 0x4d accepted")
 		}
 	}
 }
