@@ -5,6 +5,7 @@ import (
 	"net"
 	"testing"
 	"time"
+	"uacgo/capwap"
 )
 
 type v4FixtureIdentity struct{ fixtureIdentity }
@@ -51,5 +52,40 @@ func TestV4FixtureResponses(t *testing.T) {
 		if !bytes.Equal(got, want) {
 			t.Errorf("%s mismatch\n got %d %x\nwant %d %x", tc.name, len(got), got, len(want), want)
 		}
+	}
+}
+
+func TestV4ConfigStatusOmitsWLANListWhenProviderEmpty(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.V4WLANEntries = func() []capwap.PrivWlanEntry { return nil }
+	e.RegisterAttachHandlers(v4FixtureIdentity{})
+	go e.Run()
+	c, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: e.LocalPort()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	read := func() []byte {
+		c.SetReadDeadline(time.Now().Add(2 * time.Second))
+		b := make([]byte, 65536)
+		n, err := c.Read(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b[:n]
+	}
+	c.Write(withSeq(t, "cw_join_req_0074f150.bin", 2))
+	read()
+	c.Write(withSeq(t, "cw_cfg_req_0074ef5c.bin", 3))
+	pkt, err := capwap.ParsePacket(read())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if privFromEnvelope(t, pkt, 0x1e) != nil {
+		t.Fatal("empty WLAN provider must omit the 0x1e list, not reuse the fixture SSID")
 	}
 }

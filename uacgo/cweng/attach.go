@@ -119,16 +119,24 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0002, Value: ips})
 		envs := v4CfgStatusEnvelopes()
 		if e.V4WLANEntries != nil {
-			if entries := e.V4WLANEntries(); len(entries) > 0 {
+			entries := e.V4WLANEntries()
+			var live []byte
+			if len(entries) > 0 {
 				l := capwap.PrivWlanList{A: 2, B: uint32(len(entries)), Entries: entries}
-				live := capwap.VendorEnvelopeValue(0x12345678, 0x1e,
+				live = capwap.VendorEnvelopeValue(0x12345678, 0x1e,
 					[]capwap.PrivElementValue{{Type: 0x1e, Value: l.AssembleValue()}})
-				for i, v := range envs {
-					if len(v) >= 6 && v[4] == 0x00 && v[5] == 0x1e {
-						envs[i] = live
-					}
-				}
 			}
+			replaced := make([][]byte, 0, len(envs))
+			for _, v := range envs {
+				if len(v) >= 6 && v[4] == 0x00 && v[5] == 0x1e {
+					if live != nil {
+						replaced = append(replaced, live)
+					}
+					continue
+				}
+				replaced = append(replaced, v)
+			}
+			envs = replaced
 		}
 		for _, v := range envs {
 			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
