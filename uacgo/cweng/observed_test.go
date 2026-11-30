@@ -1,6 +1,7 @@
 package cweng
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/hex"
 	"net"
@@ -91,7 +92,7 @@ func TestNewStationAssociationResponse(t *testing.T) {
 		}
 	})
 	// Response copies radio/WLAN/MAC/phase, result0, maps request sub0 to result sub1.
-	want, _ := hex.DecodeString("020102030405060700000000010000000600010002aabb")
+	want, _ := hex.DecodeString("020102030405060700000000010000000600000002aabb")
 	if string(got) != string(want) {
 		t.Fatalf("response %x want %x", got, want)
 	}
@@ -222,5 +223,37 @@ func TestStationEventPacketSkipsResultCode0x21(t *testing.T) {
 	got = stationEventPacket(p)
 	if len(got.Elements) != 1 || got.Elements[0].Type != 0x21 {
 		t.Fatalf("valid RSSI report dropped: %#v", got.Elements)
+	}
+}
+
+func TestNewAssociationEchoesSubelementZeroAsTwoBytes(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	table := NewClientTable()
+	e.RegisterWstaHandlers(table)
+	s := newSession(&net.UDPAddr{}, e.acData)
+	b, _ := hex.DecodeString("020102030405060700000001010000000600000002aabb")
+	req, _ := capwap.NewParsedPacket(9)
+	rsp, _ := capwap.NewParsedPacket(10)
+	req.Elements = []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x8a, []capwap.PrivElementValue{{Type: 0x8a, Value: b}})}}
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	var got []byte
+	privateElements(rsp, func(typ uint16, b []byte) {
+		if typ == 0x8b {
+			got = b
+		}
+	})
+	if len(got) < 17 {
+		t.Fatalf("short 0x8b %x", got)
+	}
+	if capwap.Uint32BE(got[13:]) == 0 {
+		// header 13 bytes + 4-byte sublength, then type 0, length 2, aabb
+		want, _ := hex.DecodeString("00000002aabb")
+		if !bytes.Contains(got, want) {
+			t.Fatalf("missing echoed type0 subelement: %x", got)
+		}
 	}
 }

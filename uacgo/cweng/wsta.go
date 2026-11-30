@@ -247,10 +247,12 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				for _, sub := range a.Sub {
 					switch sub.Type {
 					case 0:
-						if len(sub.Value) > 0 {
-							response.Sub = append(response.Sub, capwap.Element{Type: 1, Value: sub.Value})
-						} else {
+						// cw_priv_sta_assoc_rslt_new_assemble @0x5c3834 echoes
+						// subelement 0 as exactly two bytes.
+						if len(sub.Value) != 2 {
 							response.Word = 0x25
+						} else {
+							response.Sub = append(response.Sub, capwap.Element{Type: 0, Value: sub.Value})
 						}
 					case 1:
 						var err error
