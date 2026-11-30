@@ -51,3 +51,11 @@ func TestAuthenticationBackfillLengthIsNotVLAN(t *testing.T) {
 		}
 	}
 }
+
+func TestLegacyAssociationAllowsRadioZeroAndWLANZero(t *testing.T) {
+	b, _ := hex.DecodeString("000002030405060700000000")
+	a, err := ParseLegacyAssociation(b)
+	if err != nil || a.Radio != 0 || a.WLAN != 0 || len(a.Backfill) != 0 {
+		t.Fatal(a, err)
+	}
+}

@@ -11,7 +11,7 @@ type LegacyAssociation struct {
 }
 
 func ParseLegacyAssociation(b []byte) (*LegacyAssociation, error) {
-	if len(b) < 12 || b[0] == 0 || b[0] >= 32 || b[1] == 0 || b[1] > 16 {
+	if len(b) < 12 || b[0] >= 32 || b[1] > 16 {
 		return nil, ErrShortPacket
 	}
 	a := &LegacyAssociation{Radio: b[0], WLAN: b[1]}
