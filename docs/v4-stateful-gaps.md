@@ -5,6 +5,14 @@ state that uacgo does not model yet.  They are listed separately from parsed
 elements: parsing a private element is not evidence that its command was
 reproduced.
 
+## Mesh enable 0x76/0x15
+
+`_mesh_pkt_wtp_event_req_listen@0x4c2520` treats subtype 0x15 as the
+desired mesh switch: zero is illegal, a changed value flips the AP mesh
+switch and sends the vendor enable request.  uacgo stores the value on the
+session, exposes it as `mesh_enabled`, and calls `Engine.OnMeshEnable`;
+the vendor enable request itself is still not sent.
+
 ## Multi-link
 
 `_multi_link_pkt_wtp_evt_req_listen@0x664354` reads private 0x40 (switch

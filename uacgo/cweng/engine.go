@@ -82,6 +82,7 @@ type Engine struct {
 	// MeshChildJoin gates the V4 msg3 private 0x76/0x10 child-join branch.
 	MeshChildJoin func(parent, child [6]byte) bool
 	// OnMeshPolicy receives V4 msg3 private 0x76/0x1b policy_mask+policy.
+	OnMeshEnable        func(ap string, enabled bool)
 	OnMeshPolicy        func(ap string, mask, policy uint32)
 	OnRoamingTrigger    func(ap string, connection time.Time, report capwap.PrivRoamingTrigger)
 	OnStationDiscovery  func(ap string, connection time.Time, mac [6]byte)

@@ -116,6 +116,36 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		})
 		return true
 	})
+	e.Register(9, 120, "mesh_enable", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		// _mesh_pkt_wtp_event_req_listen@0x4c2520: 0x76/0x15 carries the
+		// desired mesh switch.  Zero is illegal; a changed value flips the
+		// AP mesh switch.  There is no response element.
+		privateElements(req, func(typ uint16, b []byte) {
+			if typ != 0x76 {
+				return
+			}
+			rows, err := capwap.ParseVendorList(b)
+			if err != nil {
+				return
+			}
+			for _, r := range rows {
+				if r.Type != 0x15 || len(r.Value) != 1 || r.Value[0] == 0 {
+					continue
+				}
+				on := r.Value[0] != 0
+				ctx.Session.mu.Lock()
+				changed := !ctx.Session.meshEnabledSet || ctx.Session.meshEnabled != on
+				ctx.Session.meshEnabled = on
+				ctx.Session.meshEnabledSet = true
+				ctx.Session.mu.Unlock()
+				if changed && e.OnMeshEnable != nil {
+					e.OnMeshEnable(sessionID(ctx.Session), on)
+				}
+				return
+			}
+		})
+		return true
+	})
 	e.Register(3, 120, "mesh_policy", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		// _mesh_pkt_join_req_policy_listen@0x4c0a78 reads private 0x76
 		// subtype 0x1b: two BE32 words (policy mask, policy) and stores

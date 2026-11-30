@@ -68,6 +68,8 @@ type APStatus struct {
 	MultiLink           uint32                   `json:"multi_link,omitempty"`
 	MultiLinkSet        bool                     `json:"multi_link_set,omitempty"`
 	MultiLinkChecksum   string                   `json:"multi_link_checksum,omitempty"`
+	MeshEnabled         bool                     `json:"mesh_enabled,omitempty"`
+	MeshEnabledSet      bool                     `json:"mesh_enabled_set,omitempty"`
 }
 
 func sessionID(s *Session) string {
@@ -392,6 +394,8 @@ func (s *Session) statusLocked() APStatus {
 	}
 	v.MultiLink = s.multiLink
 	v.MultiLinkSet = s.multiLinkSet
+	v.MeshEnabled = s.meshEnabled
+	v.MeshEnabledSet = s.meshEnabledSet
 	if s.multiSumSet {
 		v.MultiLinkChecksum = fmt.Sprintf("%x", s.multiChecksum[:])
 	}

@@ -57,6 +57,8 @@ type Session struct {
 	meshPolicyMask uint32
 	meshPolicy     uint32
 	meshChildren   map[string]struct{}
+	meshEnabled    bool
+	meshEnabledSet bool
 	multiLink      uint32
 	multiLinkSet   bool
 	multiChecksum  [16]byte

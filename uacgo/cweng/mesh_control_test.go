@@ -171,3 +171,17 @@ func TestMeshChildJoinWithoutRunningAPIsRefused(t *testing.T) {
 	}
 	t.Fatalf("missing child-join refusal: %+v", rsp.Elements)
 }
+
+func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.RegisterMeshControl(nil, nil)
+	var got bool
+	e.OnMeshEnable = func(ap string, enabled bool) { got = enabled }
+	req, _ := capwap.NewParsedPacket(9)
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x15, Value: []byte{1}}})}
+	rsp, _ := capwap.NewParsedPacket(10)
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	if !got || !s.meshEnabledSet || !s.meshEnabled {
+		t.Fatalf("mesh enable not dispatched: got=%v set=%v enabled=%v", got, s.meshEnabledSet, s.meshEnabled)
+	}
+}
