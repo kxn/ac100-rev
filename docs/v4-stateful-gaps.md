@@ -1,0 +1,51 @@
+# V4 stateful gaps
+
+These are the remaining places where a CAPWAP reply or side effect depends on
+state that uacgo does not model yet.  They are listed separately from parsed
+elements: parsing a private element is not evidence that its command was
+reproduced.
+
+## Multi-link
+
+`_multi_link_pkt_wtp_evt_req_listen@0x664354` reads private 0x40 (switch
+link) and 0x41 (config checksum), then answers a `0x25` envelope with field
+0x40 and a four-byte status (2/3/4 depending on the multi-link state).  Go now
+has `Engine.MultiLinkResult` and the exact envelope, but the default is no
+reply because there is no multi-link state machine.
+
+## Mesh
+
+`_mesh_pkt_join_req_listen@0x4c1838`:
+
+- private 0x76 subelement 0x10 is `u8 flag + child MAC[6]`;
+- a rejected child gets result reply 1 (not 0x15);
+- acceptance depends on parent/child AP DB entries, their running state and
+  mesh configuration.
+
+`_mesh_pkt_join_req_policy_listen@0x4c0a78` reads 0x76 subelement 0x1b as two
+BE32 values and writes them into the AP DB entry.  Go parses and dispatches
+`OnMeshPolicy`, but has no mesh DB write.
+
+`_mesh_pkt_wtp_event_req_listen@0x4c2520` handles 0x76 subtypes 1/4/6/7/0x15/
+0x16 by reading a 0x40-byte mesh row (child MAC, parent MAC, IP, state) and
+updating the mesh DB.  These cannot be answered without the DB.
+
+## TDCP time sync
+
+`_apmngr_pkt_echo_req_listen@0x55afe4` reads 0x38 LED; the sub-device echo
+listener reads 0x8d (`BE32 AP time + BE32 threshold`) and, when the threshold
+is exceeded, starts a TDCP time sync (not a CAPWAP element).  Go parses 0x8d
+and exposes `OnAPTimeDrift`; TDCP itself is not implemented.
+
+## Capability advertisements
+
+Join 0x32 now uses the live AC100 V4 bitmap when the AP sends 0x32.  It is a
+vendor snapshot, not a per-module registry; several live bits have no matching
+`apmngr_support_capacity_register` call.  Msg 3's conditional 0x8f
+sub-capability response is also not synthesized.
+
+## Admin persistence
+
+LLDP, AP log, LED and sensor callbacks exist, but the admin layer does not
+persist them.  This is outside the CAPWAP wire, but it means the state is lost
+on restart.
