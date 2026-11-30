@@ -224,3 +224,29 @@ func TestMeshChildRunningDoesNotBlockOnHeldSession(t *testing.T) {
 		t.Fatal("meshChildRunning blocked on a held session")
 	}
 }
+
+func TestMeshEnableRequestDoesNotBlockOnSessionLock(t *testing.T) {
+	e, s, sent := requestTestSession(t)
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0, 1 << 12}}
+	s.mu.Lock()
+	done := make(chan struct{})
+	go func() {
+		e.sendMeshEnableRequest(&Ctx{Session: s})
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(500 * time.Millisecond):
+		s.mu.Unlock()
+		t.Fatal("sendMeshEnableRequest blocked while the session was locked")
+	}
+	s.mu.Unlock()
+	select {
+	case p := <-sent:
+		if p.Control.MsgType != 7 {
+			t.Fatalf("mesh enable request type = %d", p.Control.MsgType)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("mesh enable request not sent after unlock")
+	}
+}

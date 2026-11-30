@@ -284,10 +284,14 @@ func (e *Engine) sendMeshEnableRequest(ctx *Ctx) {
 	}
 	value := capwap.VendorEnvelopeValue(0x12345678, 0x76,
 		[]capwap.PrivElementValue{{Type: 0x15, Value: []byte{1}}})
-	// The registration callback runs on the receive path; do not let a busy
-	// command gate block it indefinitely.
-	sendCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-	defer cancel()
-	_ = e.Send(sendCtx, sessionID(ctx.Session), 7,
-		[]capwap.Element{{Type: 0x0025, Value: value}})
+	id := sessionID(ctx.Session)
+	// handleSessionPacket holds the session mutex for the whole dispatch,
+	// and Engine.Send resolves the session by locking it.  Send from a
+	// separate goroutine so the receive path cannot deadlock on itself.
+	go func() {
+		sendCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = e.Send(sendCtx, id, 7,
+			[]capwap.Element{{Type: 0x0025, Value: value}})
+	}()
 }
