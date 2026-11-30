@@ -169,6 +169,21 @@ func (e *Engine) RegisterObservationHandlers() {
 		})
 		return true
 	})
+	e.Register(9, 120, "ap_log", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		privateElements(req, func(typ uint16, b []byte) {
+			if typ != 0x5f {
+				return
+			}
+			l, err := capwap.ParsePrivApLog(b)
+			if err != nil {
+				return
+			}
+			if e.OnAPLog != nil {
+				e.OnAPLog(sessionID(ctx.Session), ctx.Session.Created, *l)
+			}
+		})
+		return true
+	})
 	e.Register(9, 90, "radio_observations", observe)
 	e.Register(8, 90, "configuration_observations", observe)
 	e.Register(5, 90, "configure_observations", observe)

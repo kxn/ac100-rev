@@ -88,6 +88,7 @@ type Engine struct {
 	OnRRMReport        func(ap string, connection time.Time, report capwap.PrivRrmNeighsList)
 	OnChannelScan      func(ap string, connection time.Time, rows []capwap.ChannelScanSample)
 	OnLLDP             func(ap string, connection time.Time, report capwap.PrivLLDPReport)
+	OnAPLog            func(ap string, connection time.Time, log capwap.PrivApLog)
 	OnLEDStatus        func(ap string, connection time.Time, status uint32)
 	OnRadioObservation func(ap string, connection time.Time, row RadioStatus)
 	OnStationPMK       func(ap string, connection time.Time, special bool, request capwap.PrivStaPMKReq) *capwap.PrivStaPMKReq
