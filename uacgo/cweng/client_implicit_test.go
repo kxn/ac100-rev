@@ -20,9 +20,13 @@ func TestClientTableImplicitLeaveOnRoam(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("same-position implicit leave calls = %d, want 1", len(got))
 	}
-	// A radio/WLAN move on the same AP must not delete the station from that AP.
+	// A radio move on the same AP must delete the stale station entry on the
+	// old radio; the vendor callback keys on AP+radio, not AP alone.
 	table.StationEvent(ClientEvent{Kind: "associate", MAC: mac, APID: "ap-b", RadioID: 1, WLANID: 1})
-	if len(got) != 1 {
-		t.Fatalf("same-AP implicit leave calls = %d, want 1", len(got))
+	if len(got) != 2 {
+		t.Fatalf("same-AP radio implicit leave calls = %d, want 2", len(got))
+	}
+	if got[1].FromAP != "ap-b" || got[1].FromRadio != 2 || got[1].Radio != 1 {
+		t.Fatalf("same-AP implicit leave = %+v", got[1])
 	}
 }

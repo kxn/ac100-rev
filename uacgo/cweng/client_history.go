@@ -40,7 +40,7 @@ func (t *ClientTable) unlockAndNotify(after uint64, beforeNotify ...func()) {
 		if callback != nil {
 			callback(pending[i])
 		}
-		if implicit != nil && pending[i].Kind == "roamed" && pending[i].FromAP != "" && pending[i].FromAP != pending[i].AP {
+		if implicit != nil && pending[i].Kind == "roamed" && pending[i].FromAP != "" && (pending[i].FromAP != pending[i].AP || pending[i].FromRadio != pending[i].Radio) {
 			implicit(pending[i])
 		}
 	}
