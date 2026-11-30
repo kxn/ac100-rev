@@ -120,8 +120,16 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 				if r.Type != 0x1b || len(r.Value) != 8 {
 					continue
 				}
+				mask := binary.BigEndian.Uint32(r.Value[0:4])
+				policy := binary.BigEndian.Uint32(r.Value[4:8])
+				if ctx.Session != nil {
+					ctx.Session.mu.Lock()
+					ctx.Session.meshPolicyMask = mask
+					ctx.Session.meshPolicy = policy
+					ctx.Session.mu.Unlock()
+				}
 				if e.OnMeshPolicy != nil {
-					e.OnMeshPolicy(sessionID(ctx.Session), binary.BigEndian.Uint32(r.Value[0:4]), binary.BigEndian.Uint32(r.Value[4:8]))
+					e.OnMeshPolicy(sessionID(ctx.Session), mask, policy)
 				}
 				return
 			}

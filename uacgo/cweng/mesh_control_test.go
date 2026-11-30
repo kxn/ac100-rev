@@ -149,4 +149,7 @@ func TestMeshPolicyDispatchesSubtype1b(t *testing.T) {
 	if gotMask != 7 || gotPolicy != 9 {
 		t.Fatalf("mesh policy = %d/%d, want 7/9", gotMask, gotPolicy)
 	}
+	if s.meshPolicyMask != 7 || s.meshPolicy != 9 {
+		t.Fatalf("mesh policy not stored: %d/%d", s.meshPolicyMask, s.meshPolicy)
+	}
 }

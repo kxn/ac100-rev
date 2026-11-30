@@ -52,15 +52,17 @@ type AcDataCounters struct {
 //	addr / acData / State(+0xb4) / EchoInterval(+0xd0) /
 //	LastReqSeq(+0xa6) / LastRspBuf(+0xd4) / EchoWatchdog(+0xc8)
 type Session struct {
-	meshParent  *Session
-	meshReport  *MeshReport
-	fragmentID  uint16
-	channelScan *ChannelScanReport
-	arpScan     *ARPScanReport
-	rrmReports  map[uint8]RRMReport
-	rpc         map[uint32]chan []byte
-	rpcSeq      uint32
-	mu          sync.Mutex
+	meshParent     *Session
+	meshReport     *MeshReport
+	meshPolicyMask uint32
+	meshPolicy     uint32
+	fragmentID     uint16
+	channelScan    *ChannelScanReport
+	arpScan        *ARPScanReport
+	rrmReports     map[uint8]RRMReport
+	rpc            map[uint32]chan []byte
+	rpcSeq         uint32
+	mu             sync.Mutex
 
 	acData *AcDataCounters
 

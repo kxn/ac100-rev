@@ -62,6 +62,8 @@ type APStatus struct {
 	Radios              int                      `json:"radios"`
 	ConnectedAt         time.Time                `json:"connected_at"`
 	LastSeen            time.Time                `json:"last_seen"`
+	MeshPolicyMask      uint32                   `json:"mesh_policy_mask,omitempty"`
+	MeshPolicy          uint32                   `json:"mesh_policy,omitempty"`
 }
 
 func sessionID(s *Session) string {
@@ -375,6 +377,8 @@ func (s *Session) statusLocked() APStatus {
 		v.Encapsulated = true
 		v.MeshParent = sessionID(s.meshParent)
 	}
+	v.MeshPolicyMask = s.meshPolicyMask
+	v.MeshPolicy = s.meshPolicy
 	if s.meshReport != nil {
 		b, _ := json.Marshal(s.meshReport)
 		_ = json.Unmarshal(b, &v.Mesh)

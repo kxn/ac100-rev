@@ -23,8 +23,9 @@ reply because there is no multi-link state machine.
   mesh configuration.
 
 `_mesh_pkt_join_req_policy_listen@0x4c0a78` reads 0x76 subelement 0x1b as two
-BE32 values and writes them into the AP DB entry.  Go parses and dispatches
-`OnMeshPolicy`, but has no mesh DB write.
+BE32 values and writes them into the AP DB entry.  Go parses it, dispatches `OnMeshPolicy`, and stores mask/policy on the AP
+session (exposed as `mesh_policy_mask`/`mesh_policy` in `/api/aps`); it does
+not write a separate mesh DB.
 
 `_mesh_pkt_wtp_event_req_listen@0x4c2520` handles 0x76 subtypes 1/4/6/7/0x15/
 0x16 by reading a 0x40-byte mesh row (child MAC, parent MAC, IP, state) and
