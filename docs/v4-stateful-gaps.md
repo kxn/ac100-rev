@@ -62,8 +62,9 @@ is exceeded, sends CAPWAP msg 7 with a vendor 0x25/0x83 TDCP JSON
 Go implements the packet, capability-49 gate, `OnAPTimeDrift`, and the
 3s/backoff/`Session.RetransMax` CAPWAP retransmit timer for this msg 7
 (capability word0 bit `0x800`, stopped by the matching response).  The generic
-command queue still uses its short retry loop; the 0x83 transaction id is
-allocated globally like `g_send_tdcp_request_id`.
+command queue now shares the same `Session.RetransMax`/`RetransInterval`
+(3s doubling, 60s cap) but blocks its worker while waiting; the 0x83 transaction
+id is allocated globally like `g_send_tdcp_request_id`.
 
 ## Capability advertisements
 

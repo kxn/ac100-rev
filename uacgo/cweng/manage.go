@@ -319,6 +319,14 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 		root.mu.Unlock()
 	}
 	s.OutSeq = seq
+	maxRetries := s.RetransMax
+	if maxRetries == 0 {
+		maxRetries = 5
+	}
+	interval := time.Duration(s.RetransInterval) * time.Millisecond
+	if interval <= 0 {
+		interval = 3 * time.Second
+	}
 	p.Control.SeqNum = seq
 	p.Elements = elements
 	pending := &pendingCommand{expected: p.Control.MsgType + 1, done: make(chan CommandResult, 1)}
@@ -326,7 +334,7 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 	s.mu.Unlock()
 	defer func() { s.mu.Lock(); delete(s.pending, seq); s.mu.Unlock() }()
 	packet := p.Assemble()
-	for i := 0; i < 3; i++ {
+	for i := 0; i <= maxRetries; i++ {
 		e.Events.Context(ctx, "command.transmit", "sequence", seq, "attempt", i+1, "bytes", len(packet))
 		s.mu.Lock()
 		err := e.sendSession(s, packet)
@@ -334,7 +342,7 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 		if err != nil {
 			return CommandResult{}, err
 		}
-		timer := time.NewTimer(time.Second)
+		timer := time.NewTimer(interval)
 		select {
 		case result := <-pending.done:
 			timer.Stop()
@@ -360,6 +368,12 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 			return CommandResult{}, errors.New("AP transport closed")
 		case <-timer.C:
 			e.Events.Context(ctx, "command.retry_timeout", "sequence", seq, "attempt", i+1)
+			if interval < 60*time.Second {
+				interval *= 2
+				if interval > 60*time.Second {
+					interval = 60 * time.Second
+				}
+			}
 		}
 	}
 	return CommandResult{}, errors.New("AP acknowledgement timeout")

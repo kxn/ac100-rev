@@ -239,8 +239,11 @@ and, past the threshold, calls `ac_passthrough_time_stamp_sync_to_ap`.
 vendor 0x83 TDCP JSON (capability 49, one-way flag 0).  The outgoing TDCP
 msg 7 now uses the vendor request timer: 3s initial interval, doubling to 60s,
 `Session.RetransMax` retries, AP capability word0 bit `0x800`, and a matching
-CAPWAP response stops it.  Other command RPCs still use the generic queue
-timer; the transaction id is allocated globally.
+CAPWAP response stops it.  The generic command queue now shares
+`Session.RetransInterval`/`Session.RetransMax` (3s initial, doubling to 60s,
+at most `RetransMax+1` transmissions) instead of its former 1s/3-attempt loop;
+it blocks its worker while waiting, unlike the non-blocking TDCP timer.  The
+transaction id is allocated globally.
 
 ## 0x40/0x41 multi-link requests
 
@@ -305,5 +308,6 @@ being worked through:
 `uacgo` now parses the same five bytes in `capwap.ParsePrivRetransmit` and applies
 them to `Session.RetransMax`, `Session.RetransInterval` (milliseconds), and
 `Session.RetransMode` while handling msg 3.  The outgoing TDCP msg 7 now uses
-`cw_ac_retransmit_timer_start@0x59253c` semantics; the generic command queue
-still uses its short response timer and has not been unified yet.
+`cw_ac_retransmit_timer_start@0x59253c` semantics.  The generic command queue
+now also honors `Session.RetransMax`/`Session.RetransInterval` with the same
+3s doubling and 60s cap.
