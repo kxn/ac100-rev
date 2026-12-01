@@ -51,6 +51,7 @@ type WserviceConfig interface {
 // RegisterWserviceHandlers wires the wserv (msg5 prio 100) and rdmngr
 // (msg3 prio 115, msg5 prio 90) listeners.
 func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
+	e.wservice = true
 	// rdmngr msg 5 (prio 0x5a=90): radio parameters first
 	e.Register(5, 90, "rdmngr_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		for _, r := range cfg.Radios(ctx.Session.statusLocked()) {

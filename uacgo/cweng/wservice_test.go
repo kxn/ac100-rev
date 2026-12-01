@@ -177,4 +177,13 @@ func TestWserviceEncryptedUses0x63(t *testing.T) {
 	if rate := privFromEnvelope(t, pkt, 0x0a); len(rate) != 55 {
 		t.Fatalf("rate = %d bytes, want 55", len(rate))
 	}
+	n := 0
+	for _, el := range pkt.Elements {
+		if el.Type == 0x0025 && len(el.Value) >= 6 && el.Value[4] == 0 && el.Value[5] == 0x1e {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("0x1e WLAN list count = %d, want 1", n)
+	}
 }
