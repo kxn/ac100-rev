@@ -307,7 +307,7 @@ func TestV4AuditMultiLinkAndTimeDriftHandlers(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
-	s.apEntry = &APEntry{}
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0x10, 0x00080000}}
 	env := func(typ uint16, v []byte) []capwap.Element {
 		return []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0, []capwap.PrivElementValue{{Type: typ, Value: v}})}}
 	}
@@ -373,7 +373,7 @@ func TestMultiLinkResultHookAddsStatusEnvelope(t *testing.T) {
 		return 3, true
 	}
 	s := newSession(&net.UDPAddr{}, e.acData)
-	s.apEntry = &APEntry{}
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0x10, 0x00080000}}
 	req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 	req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
 		[]capwap.PrivElementValue{{Type: 0x40, Value: []byte{0, 0, 0, 1}}})}}
@@ -399,7 +399,7 @@ func TestMultiLinkDefaultStatusReply(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
-	s.apEntry = &APEntry{}
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0x10, 0x00080000}}
 	handle := func(link uint32) uint32 {
 		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
@@ -437,7 +437,7 @@ func TestMultiLinkChecksumReportsChange(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
-	s.apEntry = &APEntry{}
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0x10, 0x00080000}}
 	handle := func(sum byte) byte {
 		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41,
@@ -470,5 +470,24 @@ func TestMultiLinkMasterSwitchUsesPendingChecksumChange(t *testing.T) {
 	master := uint32(1)
 	if code, ok := s.evalMultiLink(&master, nil); !ok || code != 4 {
 		t.Fatalf("switch to master with pending checksum change = %d/%v, want 4/true", code, ok)
+	}
+}
+
+func TestMultiLinkRequiresAPCapability(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterObservationHandlers()
+	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{}
+	req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
+	req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
+		[]capwap.PrivElementValue{{Type: 0x40, Value: []byte{0, 0, 0, 1}}})}}
+	rsp, _ := capwap.NewParsedPacket(10)
+	e.reg.handleMsg(&Ctx{Session: s}, capwap.MsgWTPEvent, req, rsp)
+	if len(rsp.Elements) != 0 || s.multiLinkSet {
+		t.Fatalf("multi-link replied without AP capability bits: %+v set=%v", rsp.Elements, s.multiLinkSet)
 	}
 }

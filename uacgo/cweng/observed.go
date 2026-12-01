@@ -233,6 +233,14 @@ func (e *Engine) RegisterObservationHandlers() {
 				}
 			}
 		})
+		if !ctx.Session.apEntry.HasCapability(4) && !ctx.Session.apEntry.HasCapability(51) {
+			// _multi_link_pkt_wtp_evt_req_listen @0x664354 only answers when
+			// the AP entry has 0x250 bit 4 or 0x254 bit 19 set.
+			if sum != nil {
+				ctx.Session.multiLinkChecksumChanged(*sum)
+			}
+			return true
+		}
 		var checksumChanged *bool
 		if link == nil && sum != nil {
 			changed := ctx.Session.multiLinkChecksumChanged(*sum)
