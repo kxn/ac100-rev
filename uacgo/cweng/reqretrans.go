@@ -61,6 +61,7 @@ func (e *Engine) reqRetransmitFire(s *Session, seq uint8) {
 	if s.reqRetries >= s.reqMax {
 		s.clearReqRetransmitLocked()
 		e.Events.Context(context.Background(), "tdcp.retransmit_exhausted", "ap_id", sessionID(s), "sequence", seq)
+		_ = s.processEvent(&Event{ID: EventTimeout, Timer: TimerRetransmit})
 		return
 	}
 	s.reqRetries++

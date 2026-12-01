@@ -63,7 +63,8 @@ Go implements the packet, capability-49 gate, `OnAPTimeDrift`, and the
 3s/backoff/`Session.RetransMax` CAPWAP retransmit timer for this msg 7
 (capability word0 bit `0x800`, stopped by the matching response).  The generic
 command queue now shares the same `Session.RetransMax`/`RetransInterval`
-(3s doubling, 60s cap) but blocks its worker while waiting; the 0x83 transaction
+(3s doubling, 60s cap) but blocks its worker while waiting; exhaustion raises
+the FSM timeout event and tears the session down.  The 0x83 transaction
 id is allocated globally like `g_send_tdcp_request_id`.
 
 ## Capability advertisements

@@ -34,4 +34,10 @@ func TestCommandQueueUsesV4RetransmitParameters(t *testing.T) {
 	if _, err := cmd.Wait(ctx); err == nil {
 		t.Fatal("unacknowledged command reported success")
 	}
+	s.mu.Lock()
+	dead := s.dead
+	s.mu.Unlock()
+	if !dead {
+		t.Fatal("retransmit exhaustion did not tear the session down")
+	}
 }

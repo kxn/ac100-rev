@@ -242,8 +242,10 @@ msg 7 now uses the vendor request timer: 3s initial interval, doubling to 60s,
 CAPWAP response stops it.  The generic command queue now shares
 `Session.RetransInterval`/`Session.RetransMax` (3s initial, doubling to 60s,
 at most `RetransMax+1` transmissions) instead of its former 1s/3-attempt loop;
-it blocks its worker while waiting, unlike the non-blocking TDCP timer.  The
-transaction id is allocated globally.
+it blocks its worker while waiting, unlike the non-blocking TDCP timer.  On
+exhaustion both paths raise `EventTimeout`/`TimerRetransmit`, which tears the
+session down like `cw_ac_retransmit_timeout_handler`.  The transaction id is
+allocated globally.
 
 ## 0x40/0x41 multi-link requests
 
@@ -310,4 +312,5 @@ them to `Session.RetransMax`, `Session.RetransInterval` (milliseconds), and
 `Session.RetransMode` while handling msg 3.  The outgoing TDCP msg 7 now uses
 `cw_ac_retransmit_timer_start@0x59253c` semantics.  The generic command queue
 now also honors `Session.RetransMax`/`Session.RetransInterval` with the same
-3s doubling and 60s cap.
+3s doubling and 60s cap; retransmit exhaustion drives the FSM timeout event
+and tears the session down.

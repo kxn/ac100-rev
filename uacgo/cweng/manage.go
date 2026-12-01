@@ -376,6 +376,10 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 			}
 		}
 	}
+	s.mu.Lock()
+	s.clearReqRetransmitLocked()
+	_ = s.processEvent(&Event{ID: EventTimeout, Timer: TimerRetransmit})
+	s.mu.Unlock()
 	return CommandResult{}, errors.New("AP acknowledgement timeout")
 }
 func (s *Session) acknowledge(req *capwap.ParsedPacket) (bool, string) {
