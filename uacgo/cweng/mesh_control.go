@@ -96,12 +96,7 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 					permit = e.meshChildRunning(child)
 				}
 				if !permit {
-					for _, el := range rsp.Elements {
-						if el.Type == 0x21 {
-							return
-						}
-					}
-					rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0021, Value: []byte{0, 0, 0, 1}})
+					setStationResult(rsp, 1)
 					return
 				}
 				if ctx.Session != nil {
