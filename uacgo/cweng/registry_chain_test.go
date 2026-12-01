@@ -16,8 +16,8 @@ func TestRegistryRunsLaterHandlersAfterFailure(t *testing.T) {
 		called = true
 		return true
 	})
-	if ok := r.handleMsg(&Ctx{}, 9, &capwap.ParsedPacket{}, &capwap.ParsedPacket{}); ok {
-		t.Fatal("aggregate result = true, want false")
+	if !r.handleMsg(&Ctx{}, 9, &capwap.ParsedPacket{}, &capwap.ParsedPacket{}) {
+		t.Fatal("dispatch result = false, want true")
 	}
 	if !called {
 		t.Fatal("later handler was not called after an earlier failure")

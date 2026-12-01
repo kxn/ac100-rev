@@ -143,6 +143,7 @@ func NewEngine(port uint16) (*Engine, error) {
 	e.Register(3, 120, "apmngr_registration", func(ctx *Ctx, _, _ *capwap.ParsedPacket) bool {
 		if err := e.registerAPJoin(ctx.Session); err != nil {
 			e.Events.Event("ap.registration_failed", "ap_id", sessionID(ctx.Session), "error", err.Error())
+			ctx.Abort = true
 			return false
 		}
 		return true
@@ -524,10 +525,11 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 		rsp.Control.SeqNum = seq
 
 		ctx := &Ctx{Session: s}
-		ok := e.reg.handleMsg(ctx, msgType, req, rsp)
-		if msgType == MsgJoin && !ok {
-			// ac_packet_is_right check on join responses; the binary warns
-			// "Already joined" for result-code 7 and tears down otherwise.
+		e.reg.handleMsg(ctx, msgType, req, rsp)
+		if msgType == MsgJoin && ctx.Abort {
+			// A listener that could not produce a valid response (AP
+			// persistence failure) aborts the Join; ordinary listener
+			// return values are ignored, matching serv_mngr_handle.
 			s.teardown()
 			return
 		}
@@ -544,7 +546,7 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 			return
 		}
 		s.NoteSeq(seq, out)
-		_ = s.recvResult(msgType, ok)
+		_ = s.recvResult(msgType, true)
 		return
 	}
 

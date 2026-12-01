@@ -20,6 +20,11 @@ type Handler func(ctx *Ctx, req *capwap.ParsedPacket, rsp *capwap.ParsedPacket) 
 // Ctx carries per-call environment (worker/session) to handlers.
 type Ctx struct {
 	Session *Session // nil for session-less discovery requests
+	// Abort is set by a listener that cannot produce a valid response at
+	// all (for example AP persistence failure). It is not a general
+	// listener result: serv_mngr_handle ignores those and still runs the
+	// whole chain.
+	Abort bool
 }
 
 // registration mirrors serv_msg_mngr_register(msg_type, priority, fn): the
@@ -71,13 +76,15 @@ func (r *registry) handleMsg(ctx *Ctx, msgType uint32, req, rsp *capwap.ParsedPa
 	r.mu.RLock()
 	list := r.msgs[msgType]
 	r.mu.RUnlock()
-	ok := true
 	for _, reg := range list {
-		if !reg.handle(ctx, req, rsp) {
-			ok = false
-		}
+		// Return values are intentionally ignored: the vendor's
+		// serv_mngr_handle has void listeners and treats the message as
+		// handled whenever the message manager exists.  A listener that
+		// rejects one element reports it through 0x21, not through the
+		// dispatcher's result.
+		reg.handle(ctx, req, rsp)
 	}
-	return ok
+	return true
 }
 
 // fireEnt runs the listeners for an ent lifecycle event.
