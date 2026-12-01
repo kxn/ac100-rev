@@ -30,6 +30,7 @@ type APStatus struct {
 	Ports               []PortCapability         `json:"ports"`
 	ExtWirePhys         int                      `json:"downlink_port_count"`
 	SupportTrunk        bool                     `json:"support_trunk"`
+	LEDStatus           uint32                   `json:"led_status"`
 	ChannelScan         *ChannelScanReport       `json:"channel_scan,omitempty"`
 	ARPScan             *ARPScanReport           `json:"arp_scan,omitempty"`
 	HardwareID          string                   `json:"hardware_id"`
@@ -394,6 +395,9 @@ func (s *Session) statusLocked() APStatus {
 		sort.Strings(v.MeshChildren)
 	}
 	v.APDBInfo = append([]byte(nil), s.apdbInfo...)
+	if s.apEntry != nil {
+		v.LEDStatus = s.apEntry.LEDStatus
+	}
 	v.MultiLink = s.multiLink
 	v.MultiLinkSet = s.multiLinkSet
 	v.MeshEnabled = s.meshEnabled
