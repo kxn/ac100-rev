@@ -471,6 +471,11 @@ func TestMultiLinkMasterSwitchUsesPendingChecksumChange(t *testing.T) {
 	if code, ok := s.evalMultiLink(&master, nil); !ok || code != 4 {
 		t.Fatalf("switch to master with pending checksum change = %d/%v, want 4/true", code, ok)
 	}
+	// The pending flag is consumed by the status-4 reply; a repeat report
+	// must not keep answering 4.
+	if code, ok := s.evalMultiLink(&master, nil); !ok || code != 2 {
+		t.Fatalf("repeat master switch = %d/%v, want 2/true", code, ok)
+	}
 }
 
 func TestMultiLinkRequiresAPCapability(t *testing.T) {

@@ -413,15 +413,18 @@ func (s *Session) evalMultiLink(link *uint32, sum *[16]byte) (uint32, bool) {
 		s.multiLink = desired
 		if desired == 1 {
 			// The original returns 4 when the stored config-changed flag is
-			// set at the moment of switching to master.
+			// set at the moment of switching to master, then clears it.
 			if s.multiChanged {
+				s.multiChanged = false
 				return 4, true
 			}
 			return 3, true
 		}
+		s.multiChanged = false
 		return 2, true
 	}
 	if s.multiChanged {
+		s.multiChanged = false
 		return 4, true
 	}
 	return 2, true
