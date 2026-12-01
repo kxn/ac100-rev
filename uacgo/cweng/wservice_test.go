@@ -127,3 +127,48 @@ func privFromEnvelope(t *testing.T, pkt *capwap.ParsedPacket, privType uint16) [
 	}
 	return nil
 }
+
+type testWsvcPSK struct{ testWsvc }
+
+func (testWsvcPSK) WlanServices() []WlanService {
+	s := testWsvc{}.WlanServices()[0]
+	s.Para.G = 4
+	s.Tail = []byte{2, 2, 0, 0, 0x51, 0x80, 0, 8, '1', '2', '3', '4', '5', '6', '7', '8'}
+	return []WlanService{s}
+}
+
+func TestWserviceEncryptedUses0x63(t *testing.T) {
+	e, _ := NewEngine(0)
+	e.RegisterAttachHandlers(fixtureIdentity{})
+	e.RegisterWserviceHandlers(testWsvcPSK{})
+	go func() { _ = e.Run() }()
+	c, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: e.LocalPort()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	read := func() []byte {
+		buf := make([]byte, capwap.MaxUdpPayload)
+		c.SetReadDeadline(readDeadline())
+		n, err := c.Read(buf)
+		if err != nil {
+			t.Fatalf("no response: %v", err)
+		}
+		return buf[:n]
+	}
+	c.Write(withSeq(t, "cw_join_req_0074f150.bin", 2))
+	read()
+	c.Write(withSeq(t, "cw_cfg_req_0074ef5c.bin", 3))
+	pkt, err := capwap.ParsePacket(read())
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := privFromEnvelope(t, pkt, 0x63)
+	if v == nil {
+		t.Fatal("missing 0x63 wsrv para")
+	}
+	p, err := capwap.ParsePrivWsrvParaNew(v)
+	if err != nil || p.Header.G != 4 || len(p.Tail) != 16 {
+		t.Fatalf("wsrv new = %+v, %v", p, err)
+	}
+}
