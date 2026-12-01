@@ -46,6 +46,7 @@ func (a adminWservice) WlanServices() []cweng.WlanService {
 					A: radio,
 					B: s.WLAN,
 					C: uint16(o.VLAN),
+					D: 10000,
 					F: boolByte(o.Isolate),
 					G: opt,
 				},

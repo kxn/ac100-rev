@@ -16,7 +16,7 @@ func TestAdminWserviceOpenAndPSK(t *testing.T) {
 	if len(got) != 3 {
 		t.Fatalf("services = %d, want 3", len(got))
 	}
-	if got[0].Para.G != 0 || len(got[0].Tail) != 0 {
+	if got[0].Para.G != 0 || got[0].Para.D != 10000 || len(got[0].Tail) != 0 {
 		t.Fatalf("open service = %+v", got[0])
 	}
 	if got[1].Para.G != 4 || len(got[1].Tail) != 16 {
