@@ -1,6 +1,6 @@
 # V4 CAPWAP gap matrix (offline audit)
 
-Last updated: 2026-12-01, HEAD `fdbe231`.
+Last updated: 2026-12-01, HEAD `9bd7a83`.
 
 This file records the **known** remaining gaps after the V4 listener/state audit. It is not a claim of completeness. The reference remains the AC100 V4 `uac` binary; 3007 traces are cross-checks only.
 
