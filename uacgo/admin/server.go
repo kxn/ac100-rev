@@ -291,6 +291,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.OnChannelScan = m.observeHighPerformanceScan
 	engine.OnRadioObservation = m.observeHighPerformanceRadio
 	engine.RegisterMeshControl(m.meshConfigure, m.meshAuthorize)
+	engine.RegisterWserviceHandlers(adminWservice{m: m})
 	// Same V6 upgrade boundary as36_roam_cfg_sync.sh; old Go prototypes
 	// exposed modes which the shipped V6 Web never permits setting.
 	modeChanged := m.config.Mobility != nil && m.config.Mobility.NetworkMode != 2 && m.config.Mobility.ModeSource == ""

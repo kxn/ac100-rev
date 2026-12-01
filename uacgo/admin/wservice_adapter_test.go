@@ -1,0 +1,31 @@
+package admin
+
+import (
+	"encoding/binary"
+	"testing"
+)
+
+func TestAdminWserviceOpenAndPSK(t *testing.T) {
+	m := &Manager{config: Config{Services: []Service{
+		{ID: "open", WLAN: 1, SSID: "open-net", Enabled: true, Security: "open", Radios: RadioList{1}},
+		{ID: "psk", WLAN: 2, SSID: "psk-net", Enabled: true, Security: "wpa2-psk", Passphrase: "12345678", Radios: RadioList{1, 2}},
+		{ID: "off", WLAN: 3, SSID: "off", Enabled: false, Security: "open", Radios: RadioList{1}},
+		{ID: "ent", WLAN: 4, SSID: "ent", Enabled: true, Security: "wpa2-enterprise", Radios: RadioList{1}},
+	}}}
+	got := (adminWservice{m: m}).WlanServices()
+	if len(got) != 3 {
+		t.Fatalf("services = %d, want 3", len(got))
+	}
+	if got[0].Para.G != 0 || len(got[0].Tail) != 0 {
+		t.Fatalf("open service = %+v", got[0])
+	}
+	if got[1].Para.G != 4 || len(got[1].Tail) != 16 {
+		t.Fatalf("psk service = %+v", got[1])
+	}
+	if binary.BigEndian.Uint16(got[1].Tail[6:8]) != 8 || string(got[1].Tail[8:]) != "12345678" {
+		t.Fatalf("psk tail = %x", got[1].Tail)
+	}
+	if got[2].RadioID != 2 {
+		t.Fatalf("second psk radio = %d", got[2].RadioID)
+	}
+}

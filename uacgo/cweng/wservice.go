@@ -22,6 +22,7 @@ type WlanService struct {
 	// wsrv para 0x09 header fields (semantics from wserv_tbl usage; wire
 	// order per cw_priv_wsrv_para_parse @0x5ce6f8)
 	Para PrivWsrvParaFields
+	Tail []byte
 }
 
 // PrivWsrvParaFields are the 9 header bytes of the 0x09/0x63 elements.
@@ -76,11 +77,15 @@ func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
 		for _, s := range svcs {
 			p := capwap.PrivWsrvPara{
 				A: s.Para.A, B: s.Para.B, C: s.Para.C, D: s.Para.D,
-				E: s.Para.E, F: s.Para.F, G: s.Para.G,
+				E: s.Para.E, F: s.Para.F, G: s.Para.G, Tail: s.Tail,
+			}
+			typ := uint16(0x09)
+			if s.Para.G != 0 {
+				typ = 0x63
 			}
 			rsp.Elements = append(rsp.Elements, capwap.Element{
-				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x09,
-					[]capwap.PrivElementValue{{Type: 0x09, Value: p.AssembleValue()}})})
+				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, typ,
+					[]capwap.PrivElementValue{{Type: typ, Value: p.AssembleValue()}})})
 		}
 		return true
 	})
