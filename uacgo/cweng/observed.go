@@ -1,6 +1,7 @@
 package cweng
 
 import (
+	"context"
 	"encoding/binary"
 	"strings"
 	"time"
@@ -184,9 +185,8 @@ func (e *Engine) RegisterObservationHandlers() {
 		return true
 	})
 	// ac_sub_device_report_pkt_echo_req_listen @0x50ed78, msg13 priority
-	// 120.  The vendor compares the AP clock with its own and, past the
-	// threshold, sends a TDCP timestamp sync.  uacgo only surfaces the drift
-	// until the TDCP sender is implemented.
+	// 120. The vendor compares the AP clock with its own and, past the
+	// threshold, sends CAPWAP msg7 carrying vendor 0x83 TDCP JSON.
 	e.Register(13, 120, "ap_time_sync", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(privatePacketForTypes(req, []uint16{0x8d}), func(typ uint16, b []byte) {
 			if typ != 0x8d {
@@ -203,9 +203,34 @@ func (e *Engine) RegisterObservationHandlers() {
 			} else {
 				skew = sync.APTime - now
 			}
-			if skew > sync.Threshold && e.OnAPTimeDrift != nil {
+			if skew <= sync.Threshold {
+				return
+			}
+			if e.OnAPTimeDrift != nil {
 				e.OnAPTimeDrift(sessionID(ctx.Session), ctx.Session.Created, sync, skew)
 			}
+			s := ctx.Session
+			if s.apEntry == nil || !s.apEntry.HasCapability(49) {
+				return
+			}
+			s.rpcSeq++
+			if s.rpcSeq == 0 {
+				s.rpcSeq++
+			}
+			seq := s.rpcSeq
+			body := timeSyncJSON(time.Now())
+			var raw []byte
+			raw = binary.BigEndian.AppendUint32(raw, seq)
+			raw = binary.BigEndian.AppendUint32(raw, uint32(len(body)))
+			raw = append(raw, 0) // 0 = one-way, do not install an RPC waiter
+			raw = append(raw, body...)
+			el := capwap.Element{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x83,
+				[]capwap.PrivElementValue{{Type: 0x83, Value: raw}})}
+			if _, err := e.QueueAP(context.Background(), s.statusLocked(), 7, []capwap.Element{el}); err != nil {
+				e.Events.Context(context.Background(), "tdcp.time_sync_failed", "ap_id", sessionID(s), "error", errorText(err))
+				return
+			}
+			e.Events.Context(context.Background(), "tdcp.time_sync_sent", "ap_id", sessionID(s), "transaction", seq)
 		})
 		return true
 	})

@@ -234,8 +234,10 @@ four bytes, a BE32 value, a BE32 payload length, then that many raw bytes.
 `cw_priv_time_sync_parse@0x5c9840` reads two BE32 values: AP Unix time and
 the allowed threshold.  The msg13 listener compares them with the AC clock
 and, past the threshold, calls `ac_passthrough_time_stamp_sync_to_ap`.
-`capwap/elem_timesync.go` parses the element and msg13 priority 120 exposes
-`OnAPTimeDrift`; the TDCP sync sender is still missing.
+`capwap/elem_timesync.go` parses the element, msg13 priority 120 exposes
+`OnAPTimeDrift`, and on a positive drift it queues CAPWAP msg 7 carrying the
+vendor 0x83 TDCP JSON (capability 49, one-way flag 0).  The vendor retransmit
+timer and global request-id allocator are not mirrored yet.
 
 ## 0x40/0x41 multi-link requests
 

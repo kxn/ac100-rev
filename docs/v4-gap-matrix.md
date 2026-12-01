@@ -20,7 +20,7 @@ This file records the **known** remaining gaps after the V4 listener/state audit
   - mesh `0x76` subtypes 1/4/6/7/0x15/0x16 depend on mesh DB rows; `0x15` is stored on the session, not the vendor mesh table.
 - msg13:
   - `0x38` LED status is stored and exposed as `ap_status.led_status`.
-  - `0x8d` AP time drift is decoded; TDCP time synchronization is not sent.
+  - `0x8d` AP time drift is decoded and triggers a msg7 vendor-0x83 TDCP time sync; vendor retransmit/global-id semantics remain.
 
 ## Private elements
 

@@ -57,8 +57,12 @@ updating the mesh DB.  These cannot be answered without the DB.
 
 `_apmngr_pkt_echo_req_listen@0x55afe4` reads 0x38 LED; the sub-device echo
 listener reads 0x8d (`BE32 AP time + BE32 threshold`) and, when the threshold
-is exceeded, starts a TDCP time sync (not a CAPWAP element).  Go parses 0x8d
-and exposes `OnAPTimeDrift`; TDCP itself is not implemented.
+is exceeded, sends CAPWAP msg 7 with a vendor 0x25/0x83 TDCP JSON
+`{"method":"do","system":{"set_time":{"date":"YYYY/MM/DD","time":"<epoch+1>"}}}`.
+Go implements the first packet, capability-49 gate and `OnAPTimeDrift`; it
+still uses the command queue's short retry loop instead of the vendor's
+3s/backoff/5-attempt CAPWAP retransmit timer, and its 0x83 transaction id is
+per-session rather than globally allocated.
 
 ## Capability advertisements
 
