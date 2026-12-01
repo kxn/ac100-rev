@@ -171,4 +171,10 @@ func TestWserviceEncryptedUses0x63(t *testing.T) {
 	if err != nil || p.Header.G != 4 || len(p.Tail) != 16 {
 		t.Fatalf("wsrv new = %+v, %v", p, err)
 	}
+	if privFromEnvelope(t, pkt, 0x08) == nil {
+		t.Fatal("missing 0x08 advanced radio parameters")
+	}
+	if rate := privFromEnvelope(t, pkt, 0x0a); len(rate) != 55 {
+		t.Fatalf("rate = %d bytes, want 55", len(rate))
+	}
 }

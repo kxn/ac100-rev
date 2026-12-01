@@ -60,6 +60,12 @@ func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
 					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
 						[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
 			}
+			if r.Rate.RadioID != 0 {
+				rate := r.Rate
+				rsp.Elements = append(rsp.Elements, capwap.Element{
+					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x0a,
+						[]capwap.PrivElementValue{{Type: 0x0a, Value: rate.AssembleValue()}})})
+			}
 		}
 		return true
 	})
