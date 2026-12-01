@@ -3,6 +3,8 @@ package admin
 import (
 	"encoding/binary"
 	"testing"
+
+	"uacgo/cweng"
 )
 
 func TestAdminWserviceOpenAndPSK(t *testing.T) {
@@ -27,5 +29,21 @@ func TestAdminWserviceOpenAndPSK(t *testing.T) {
 	}
 	if got[2].RadioID != 2 {
 		t.Fatalf("second psk radio = %d", got[2].RadioID)
+	}
+}
+func TestAdminWserviceRadiosFromSnapshot(t *testing.T) {
+	m, _ := testController(t)
+	st := cweng.APStatus{
+		ID: "3c:06:a7:95:93:a1",
+		Capabilities: []cweng.RadioCapability{{
+			RadioID: 2, Band: "5 GHz", SupportAC: true,
+		}},
+	}
+	got := (adminWservice{m: m}).Radios(st)
+	if len(got) != 1 || got[0].RadioID != 2 {
+		t.Fatalf("radio configs = %+v", got)
+	}
+	if !got[0].HasAdv || len(got[0].Rate.AssembleValue()) != 55 {
+		t.Fatalf("advanced/rate not built: %+v", got[0])
 	}
 }

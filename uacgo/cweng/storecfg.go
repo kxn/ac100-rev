@@ -72,7 +72,7 @@ func (s *StoreWserviceConfig) WlanServices() []WlanService {
 }
 
 // Radios implements WserviceConfig.
-func (s *StoreWserviceConfig) Radios() []RadioConfig {
+func (s *StoreWserviceConfig) Radios(st APStatus) []RadioConfig {
 	rows, err := s.Stores.Rdmngr.RdmngrRows()
 	if err != nil {
 		return nil

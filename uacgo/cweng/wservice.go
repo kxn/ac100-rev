@@ -37,6 +37,7 @@ type PrivWsrvParaFields struct {
 // RadioConfig mirrors one rdmngrTable row subset (radio parameters).
 type RadioConfig struct {
 	RadioID uint8
+	HasAdv  bool
 	AdvRd   capwap.PrivAdvRdPara
 	Rate    capwap.PrivRate
 }
@@ -44,7 +45,7 @@ type RadioConfig struct {
 // WserviceConfig is the config-source interface for the wserv/rdmngr handlers.
 type WserviceConfig interface {
 	WlanServices() []WlanService
-	Radios() []RadioConfig
+	Radios(st APStatus) []RadioConfig
 }
 
 // RegisterWserviceHandlers wires the wserv (msg5 prio 100) and rdmngr
@@ -52,11 +53,13 @@ type WserviceConfig interface {
 func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
 	// rdmngr msg 5 (prio 0x5a=90): radio parameters first
 	e.Register(5, 90, "rdmngr_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		for _, r := range cfg.Radios() {
-			adv := r.AdvRd
-			rsp.Elements = append(rsp.Elements, capwap.Element{
-				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
-					[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
+		for _, r := range cfg.Radios(ctx.Session.statusLocked()) {
+			if r.HasAdv {
+				adv := r.AdvRd
+				rsp.Elements = append(rsp.Elements, capwap.Element{
+					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
+						[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
+			}
 		}
 		return true
 	})
@@ -91,12 +94,14 @@ func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
 	})
 	// rdmngr msg 3 (prio 0x73=115): radio parameters on join too
 	e.Register(3, 115, "rdmngr_join", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		for _, r := range cfg.Radios() {
+		for _, r := range cfg.Radios(ctx.Session.statusLocked()) {
 			adv := r.AdvRd
 			rate := r.Rate
-			rsp.Elements = append(rsp.Elements, capwap.Element{
-				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
-					[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
+			if r.HasAdv {
+				rsp.Elements = append(rsp.Elements, capwap.Element{
+					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
+						[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
+			}
 			rsp.Elements = append(rsp.Elements, capwap.Element{
 				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x0a,
 					[]capwap.PrivElementValue{{Type: 0x0a, Value: rate.AssembleValue()}})})

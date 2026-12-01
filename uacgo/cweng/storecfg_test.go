@@ -33,7 +33,7 @@ func TestStoreWserviceConfig(t *testing.T) {
 	if len(svcs) != 1 || svcs[0].RadioID != 1 {
 		t.Fatalf("services = %+v", svcs)
 	}
-	radios := cfg.Radios()
+	radios := cfg.Radios(APStatus{})
 	if len(radios) != 1 || radios[0].Rate.RadioID != 1 {
 		t.Fatalf("radios = %+v", radios)
 	}

@@ -1,6 +1,6 @@
 # V4 CAPWAP gap matrix (offline audit)
 
-Last updated: 2026-12-01, HEAD `9bd7a83`.
+Last updated: 2026-12-01, HEAD `edaf583` + Wservice radio params.
 
 This file records the **known** remaining gaps after the V4 listener/state audit. It is not a claim of completeness. The reference remains the AC100 V4 `uac` binary; 3007 traces are cross-checks only.
 
@@ -31,7 +31,7 @@ This file records the **known** remaining gaps after the V4 listener/state audit
 
 ## Config / production wiring
 
-- `RegisterWserviceHandlers` is registered from `admin/server.go` via `adminWservice`. It emits `0x1e` on msg 5 plus `0x09` (open) / `0x63` (PSK) service parameters from persisted services. Radio `0x08/0x0a` parameters are still omitted because they are per-AP settings, and enterprise/WEP payloads are skipped until verified.
+- `RegisterWserviceHandlers` is registered from `admin/server.go` via `adminWservice`. It emits `0x1e` on msg 5 plus `0x09` (open) / `0x63` (PSK) service parameters from persisted services. Radio `0x08/0x0a` are built from the handler-provided AP snapshot (falling back to `defaultAPRadio`) and the default rate policy; enterprise/WEP payloads are still skipped until verified.
 - AP log, LLDP and sensor callbacks are surfaced to admin events; they are not persisted to AP state/DB.
 - APDB `0x51` blobs are stored on the session (>=16 bytes); apdb negotiation DB is absent.
 

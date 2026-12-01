@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"strings"
 
+	"uacgo/capwap"
 	"uacgo/cweng"
 )
 
@@ -57,12 +58,58 @@ func (a adminWservice) WlanServices() []cweng.WlanService {
 	return out
 }
 
-// Radios is intentionally empty for the admin adapter. Building per-AP
-// radio parameters here needs Engine.APs(), but Wservice handlers already run
-// under handleSessionPacket's session lock; APs() re-locks the same session
-// and deadlocks. A future implementation must receive a pre-built snapshot
-// from the handler instead of calling APs() here.
-func (adminWservice) Radios() []cweng.RadioConfig { return nil }
+// Radios builds this AP's rdmngr parameters from the snapshot passed by the
+// handler. The handler already holds the session lock, so this must not call
+// Engine.APs().
+func (a adminWservice) Radios(st cweng.APStatus) []cweng.RadioConfig {
+	if st.ID == "" {
+		return nil
+	}
+	cfg := a.m.snapshot()
+	settings := inheritedRadioSettings(cfg, st.ID)
+	byRadio := make(map[uint8]RadioSetting, len(settings))
+	for _, r := range settings {
+		byRadio[r.Radio] = r
+	}
+	var out []cweng.RadioConfig
+	for _, c := range st.Capabilities {
+		r, ok := byRadio[c.RadioID]
+		if !ok {
+			r = defaultAPRadio(st, c)
+		}
+		rc := cweng.RadioConfig{RadioID: c.RadioID}
+		for _, el := range advancedRadioElements(r, st, c) {
+			if el.Type != 0x0025 {
+				continue
+			}
+			raw, ok := privateEnvelopeValue(el.Value, 0x08)
+			if !ok {
+				continue
+			}
+			adv, err := capwap.ParsePrivAdvRdPara(raw)
+			if err == nil {
+				rc.AdvRd = *adv
+				rc.HasAdv = true
+			}
+		}
+		if rate, err := capwap.ParsePrivRate(legacyRateValue(defaultRatePolicy(), c.RadioID)); err == nil {
+			rc.Rate = *rate
+		}
+		out = append(out, rc)
+	}
+	return out
+}
+
+func privateEnvelopeValue(v []byte, typ uint16) ([]byte, bool) {
+	if len(v) < 10 || binary.BigEndian.Uint16(v[4:6]) != typ {
+		return nil, false
+	}
+	n := int(binary.BigEndian.Uint16(v[8:10]))
+	if 10+n > len(v) {
+		return nil, false
+	}
+	return v[10 : 10+n], true
+}
 
 func boolByte(v bool) uint8 {
 	if v {

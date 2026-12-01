@@ -98,11 +98,11 @@ func (testWsvc) WlanServices() []WlanService {
 		Para: PrivWsrvParaFields{A: 1, B: 2, C: 1, D: 10000},
 	}}
 }
-func (testWsvc) Radios() []RadioConfig {
+func (testWsvc) Radios(st APStatus) []RadioConfig {
 	adv := capwap.PrivAdvRdPara{RadioID: 1}
 	adv.Byte15 = 0xff
 	rate, _ := capwap.ParsePrivRate(rateFixture55())
-	return []RadioConfig{{RadioID: 1, AdvRd: adv, Rate: *rate}}
+	return []RadioConfig{{RadioID: 1, HasAdv: true, AdvRd: adv, Rate: *rate}}
 }
 
 // privFromEnvelope extracts a private TLV value from the 0x25 envelopes.
