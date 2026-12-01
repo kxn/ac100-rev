@@ -213,11 +213,10 @@ func (e *Engine) RegisterObservationHandlers() {
 			if s.apEntry == nil || !s.apEntry.HasCapability(49) {
 				return
 			}
-			s.rpcSeq++
-			if s.rpcSeq == 0 {
-				s.rpcSeq++
+			seq := e.tdcpSeq.Add(1)
+			if seq == 0 {
+				seq = e.tdcpSeq.Add(1)
 			}
-			seq := s.rpcSeq
 			body := timeSyncJSON(time.Now())
 			var raw []byte
 			raw = binary.BigEndian.AppendUint32(raw, seq)

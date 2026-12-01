@@ -237,7 +237,7 @@ and, past the threshold, calls `ac_passthrough_time_stamp_sync_to_ap`.
 `capwap/elem_timesync.go` parses the element, msg13 priority 120 exposes
 `OnAPTimeDrift`, and on a positive drift it queues CAPWAP msg 7 carrying the
 vendor 0x83 TDCP JSON (capability 49, one-way flag 0).  The vendor retransmit
-timer and global request-id allocator are not mirrored yet.
+timer is not mirrored yet; the transaction id is allocated globally.
 
 ## 0x40/0x41 multi-link requests
 

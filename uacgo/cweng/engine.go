@@ -23,6 +23,7 @@ import (
 type Engine struct {
 	Events         *eventlog.Log
 	commandID      atomic.Uint64
+	tdcpSeq        atomic.Uint32
 	outboundMu     sync.Mutex
 	outbound       map[*Session]*commandQueue
 	apdb           *APDB
