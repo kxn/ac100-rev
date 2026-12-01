@@ -57,6 +57,11 @@ func (a adminWservice) WlanServices() []cweng.WlanService {
 	return out
 }
 
+// Radios is intentionally empty for the admin adapter. Building per-AP
+// radio parameters here needs Engine.APs(), but Wservice handlers already run
+// under handleSessionPacket's session lock; APs() re-locks the same session
+// and deadlocks. A future implementation must receive a pre-built snapshot
+// from the handler instead of calling APs() here.
 func (adminWservice) Radios() []cweng.RadioConfig { return nil }
 
 func boolByte(v bool) uint8 {
