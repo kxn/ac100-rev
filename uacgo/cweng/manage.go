@@ -115,6 +115,20 @@ func (e *Engine) APs() []APStatus {
 		s.mu.Lock()
 		v := s.statusLocked()
 		s.mu.Unlock()
+		if kept := e.meshChildrenFor(v.ID); len(kept) > 0 {
+			seen := make(map[string]struct{}, len(v.MeshChildren)+len(kept))
+			for _, child := range v.MeshChildren {
+				seen[child] = struct{}{}
+			}
+			for _, child := range kept {
+				seen[child] = struct{}{}
+			}
+			v.MeshChildren = v.MeshChildren[:0]
+			for child := range seen {
+				v.MeshChildren = append(v.MeshChildren, child)
+			}
+			sort.Strings(v.MeshChildren)
+		}
 		out = append(out, v)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })

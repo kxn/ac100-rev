@@ -81,6 +81,8 @@ type Engine struct {
 	CheckAssociation   func(ap string, radio, wlan uint8, mac [6]byte, rssi *int8, mlo *capwap.AssociationMLO) uint32
 	AdmitClient        func(ap string, radio, wlan uint8, mac [6]byte, rssi *int8) bool
 	meshChildAuthorize func(string, time.Time, string, uint8) bool
+	meshMu             sync.Mutex
+	meshChildren       map[string]map[string]struct{}
 	// MeshChildJoin gates the V4 msg3 private 0x76/0x10 child-join branch.
 	MeshChildJoin func(parent, child [6]byte) bool
 	// OnMeshPolicy receives V4 msg3 private 0x76/0x1b policy_mask+policy.

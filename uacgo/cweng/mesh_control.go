@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"net"
+	"sort"
 	"strings"
 	"time"
 	"uacgo/capwap"
@@ -99,12 +100,14 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 					setStationResult(rsp, 1)
 					return
 				}
+				childID := net.HardwareAddr(child[:]).String()
 				if ctx.Session != nil {
 					if ctx.Session.meshChildren == nil {
 						ctx.Session.meshChildren = map[string]struct{}{}
 					}
-					ctx.Session.meshChildren[net.HardwareAddr(child[:]).String()] = struct{}{}
+					ctx.Session.meshChildren[childID] = struct{}{}
 				}
+				e.recordMeshChild(sessionID(ctx.Session), childID)
 				return
 			}
 		})
@@ -289,4 +292,38 @@ func (e *Engine) sendMeshEnableRequest(ctx *Ctx) {
 		_ = e.Send(sendCtx, id, 7,
 			[]capwap.Element{{Type: 0x0025, Value: value}})
 	}()
+}
+
+// recordMeshChild mirrors the mesh DB's parent/child relation. The relation
+// outlives a CAPWAP session, so it is kept on the Engine rather than Session.
+func (e *Engine) recordMeshChild(parent, child string) {
+	if parent == "" || child == "" {
+		return
+	}
+	e.meshMu.Lock()
+	defer e.meshMu.Unlock()
+	if e.meshChildren == nil {
+		e.meshChildren = make(map[string]map[string]struct{})
+	}
+	set := e.meshChildren[parent]
+	if set == nil {
+		set = make(map[string]struct{})
+		e.meshChildren[parent] = set
+	}
+	set[child] = struct{}{}
+}
+
+func (e *Engine) meshChildrenFor(parent string) []string {
+	e.meshMu.Lock()
+	defer e.meshMu.Unlock()
+	set := e.meshChildren[parent]
+	if len(set) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(set))
+	for child := range set {
+		out = append(out, child)
+	}
+	sort.Strings(out)
+	return out
 }

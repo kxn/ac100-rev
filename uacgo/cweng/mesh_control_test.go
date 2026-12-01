@@ -250,3 +250,20 @@ func TestMeshEnableRequestDoesNotBlockOnSessionLock(t *testing.T) {
 		t.Fatal("mesh enable request not sent after unlock")
 	}
 }
+
+func TestMeshChildRelationsPersistPerParent(t *testing.T) {
+	e := &Engine{}
+	parent := "3c:06:a7:af:36:b3"
+	childA := "02:01:02:03:04:05"
+	childB := "02:01:02:03:04:06"
+	e.recordMeshChild(parent, childA)
+	e.recordMeshChild(parent, childB)
+	e.recordMeshChild(parent, childA)
+	got := e.meshChildrenFor(parent)
+	if len(got) != 2 || got[0] != childA || got[1] != childB {
+		t.Fatalf("mesh children = %v", got)
+	}
+	if children := e.meshChildrenFor("3c:06:a7:95:93:a1"); len(children) != 0 {
+		t.Fatalf("unexpected children for other parent: %v", children)
+	}
+}
