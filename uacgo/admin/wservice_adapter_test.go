@@ -62,3 +62,11 @@ func TestAdminWserviceFiltersByAPAndBinding(t *testing.T) {
 		t.Fatalf("unbound AP = %+v", got)
 	}
 }
+
+func TestWserviceSecurityRejectsUnsupportedTypes(t *testing.T) {
+	for _, sec := range []string{"wep", "wpa-enterprise", "wpa2-enterprise"} {
+		if _, _, ok := wserviceSecurity(Service{Security: sec, Passphrase: "12345678"}, WirelessOptions{}); ok {
+			t.Fatalf("unsupported security %q was accepted", sec)
+		}
+	}
+}
