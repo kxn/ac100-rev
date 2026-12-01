@@ -76,6 +76,13 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 	})
 	// ---- msg 3 join, prio 200 (acpdt) ----
 	e.Register(3, 200, "acpdt_join", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		if b, ok := firstPrivateElement(req, 0x86); ok {
+			if p, err := capwap.ParsePrivRetransmit(b); err == nil {
+				ctx.Session.RetransInterval = int(p.Interval) * 1000
+				ctx.Session.RetransMax = int(p.MaxRetries)
+				ctx.Session.RetransMode = p.Mode
+			}
+		}
 		d := id.ACDescriptor()
 		d.ActiveStas = 1
 		rsp.Elements = append(rsp.Elements,

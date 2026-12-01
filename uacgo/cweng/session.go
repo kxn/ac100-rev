@@ -82,8 +82,9 @@ type Session struct {
 	OutSeq        uint8 // session+0xa4, AC-initiated request seq counter
 	EchoMaxMisses int   // session+0xcc, default 5 (cw_fsm_ac_setup @0x59ce08)
 
-	RetransInterval int // profile default_retransmit_time (session create)
-	RetransMax      int // profile retransmit_max_retries
+	RetransInterval int   // profile default_retransmit_time (session create)
+	RetransMax      int   // profile retransmit_max_retries
+	RetransMode     uint8 // V4 0x86 byte 4 (AP retransmit mode)
 
 	rspRetries int
 	rspTimer   *time.Timer

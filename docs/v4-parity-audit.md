@@ -290,3 +290,18 @@ being worked through:
   set; the fixture path leaves it out because the fixture has no AP entry.
 
 - V4 private 0x0e frame statistics: `cw_priv_frame_stat_parse@0x5b1c68`, fixed 124 bytes (`radio + 3 reserved + 30 BE32`); `capwap.ParsePrivFrameStat` added, no event entry point wired yet.
+
+## AP retransmission parameters (private 0x86)
+
+`ac_msg_handle@0x59270c` copies the AP's private `0x86` (msg 3) into the session:
+
+- byte 0 -> `+0xf7` maximum retransmissions
+- `BE16` bytes 2..3 -> `+0xf0` retransmission interval (seconds)
+- byte 4 -> `+0xf2` retransmission mode
+
+`uacgo` now parses the same five bytes in `capwap.ParsePrivRetransmit` and applies
+them to `Session.RetransMax`, `Session.RetransInterval` (milliseconds), and
+`Session.RetransMode` while handling msg 3.  The outgoing-request timer itself is
+still the generic Go response timer; the AC request-level timer described by
+`cw_ac_retransmit_timer_start@0x59253c` / `cw_ac_retransmit_timeout_handler@0x591828`
+is not wired yet.
