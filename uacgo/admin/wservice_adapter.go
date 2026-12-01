@@ -13,11 +13,11 @@ import (
 // synthesized here: they are per-AP settings, not global service settings.
 type adminWservice struct{ m *Manager }
 
-func (a adminWservice) WlanServices() []cweng.WlanService {
+func (a adminWservice) WlanServices(st cweng.APStatus) []cweng.WlanService {
 	cfg := a.m.snapshot()
 	var out []cweng.WlanService
 	for _, s := range cfg.Services {
-		if !s.Enabled || s.Deleting {
+		if !s.Enabled || s.Deleting || !serviceTargetsAP(cfg, s, st) {
 			continue
 		}
 		ssid, err := serviceSSID(s)
@@ -37,6 +37,10 @@ func (a adminWservice) WlanServices() []cweng.WlanService {
 			if radio == 0 {
 				continue
 			}
+			allowed, vlan := binding(s, st.ID, radio)
+			if !allowed {
+				continue
+			}
 			var ssidField [32]byte
 			copy(ssidField[:], ssid)
 			out = append(out, cweng.WlanService{
@@ -46,7 +50,7 @@ func (a adminWservice) WlanServices() []cweng.WlanService {
 				Para: cweng.PrivWsrvParaFields{
 					A: radio,
 					B: s.WLAN,
-					C: uint16(o.VLAN),
+					C: uint16(vlan),
 					D: 10000,
 					F: boolByte(o.Isolate),
 					G: opt,
@@ -56,6 +60,46 @@ func (a adminWservice) WlanServices() []cweng.WlanService {
 		}
 	}
 	return out
+}
+
+// serviceTargetsAP applies the service's AP/group selectors. An empty AP list
+// and empty group list mean "all APs", matching the admin UI semantics.
+func serviceTargetsAP(cfg Config, s Service, st cweng.APStatus) bool {
+	if len(s.APs) > 0 {
+		match := false
+		for _, id := range s.APs {
+			if strings.EqualFold(id, st.ID) || strings.EqualFold(id, st.MAC) || strings.EqualFold(id, st.Name) {
+				match = true
+				break
+			}
+		}
+		if !match {
+			return false
+		}
+	}
+	if len(s.Groups) > 0 {
+		group := apGroupFor(cfg, st)
+		match := false
+		for _, id := range s.Groups {
+			if strings.EqualFold(id, group) {
+				match = true
+				break
+			}
+		}
+		if !match {
+			return false
+		}
+	}
+	return true
+}
+
+func apGroupFor(cfg Config, st cweng.APStatus) string {
+	for _, p := range cfg.APProfiles {
+		if strings.EqualFold(p.AP, st.ID) || strings.EqualFold(p.AP, st.MAC) || strings.EqualFold(p.AP, st.Name) {
+			return p.Group
+		}
+	}
+	return ""
 }
 
 // Radios builds this AP's rdmngr parameters from the snapshot passed by the

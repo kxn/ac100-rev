@@ -44,7 +44,7 @@ type RadioConfig struct {
 
 // WserviceConfig is the config-source interface for the wserv/rdmngr handlers.
 type WserviceConfig interface {
-	WlanServices() []WlanService
+	WlanServices(st APStatus) []WlanService
 	Radios(st APStatus) []RadioConfig
 }
 
@@ -71,7 +71,7 @@ func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
 	})
 	// uac_wservice msg 5 (prio 100): wlan list + per-radio wsrv para
 	e.Register(5, 100, "uac_wserv_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		svcs := cfg.WlanServices()
+		svcs := cfg.WlanServices(ctx.Session.statusLocked())
 		if len(svcs) == 0 {
 			return true
 		}

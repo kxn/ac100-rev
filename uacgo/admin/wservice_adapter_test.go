@@ -14,7 +14,7 @@ func TestAdminWserviceOpenAndPSK(t *testing.T) {
 		{ID: "off", WLAN: 3, SSID: "off", Enabled: false, Security: "open", Radios: RadioList{1}},
 		{ID: "ent", WLAN: 4, SSID: "ent", Enabled: true, Security: "wpa2-enterprise", Radios: RadioList{1}},
 	}}}
-	got := (adminWservice{m: m}).WlanServices()
+	got := (adminWservice{m: m}).WlanServices(cweng.APStatus{})
 	if len(got) != 3 {
 		t.Fatalf("services = %d, want 3", len(got))
 	}
@@ -45,5 +45,20 @@ func TestAdminWserviceRadiosFromSnapshot(t *testing.T) {
 	}
 	if !got[0].HasAdv || len(got[0].Rate.AssembleValue()) != 55 {
 		t.Fatalf("advanced/rate not built: %+v", got[0])
+	}
+}
+
+func TestAdminWserviceFiltersByAPAndBinding(t *testing.T) {
+	m := &Manager{config: Config{Services: []Service{{
+		ID: "vlan20", WLAN: 5, SSID: "bound", Enabled: true, Security: "open",
+		Radios: RadioList{1}, APs: []string{"aa:bb:cc:dd:ee:01"},
+		Bindings: []ServiceBinding{{AP: "aa:bb:cc:dd:ee:01", Radio: 1, VLAN: 20}},
+	}}}}
+	svc := adminWservice{m: m}
+	if got := svc.WlanServices(cweng.APStatus{ID: "aa:bb:cc:dd:ee:01"}); len(got) != 1 || got[0].Para.C != 20 {
+		t.Fatalf("bound AP = %+v", got)
+	}
+	if got := svc.WlanServices(cweng.APStatus{ID: "aa:bb:cc:dd:ee:02"}); len(got) != 0 {
+		t.Fatalf("unbound AP = %+v", got)
 	}
 }

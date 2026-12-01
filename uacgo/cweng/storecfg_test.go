@@ -29,7 +29,7 @@ func TestStoreWserviceConfig(t *testing.T) {
 	}
 	cfg := &StoreWserviceConfig{Stores: stores, RateDefault: rateDefault}
 
-	svcs := cfg.WlanServices()
+	svcs := cfg.WlanServices(APStatus{})
 	if len(svcs) != 1 || svcs[0].RadioID != 1 {
 		t.Fatalf("services = %+v", svcs)
 	}

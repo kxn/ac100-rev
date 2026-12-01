@@ -90,7 +90,7 @@ func readDeadline() time.Time { return time.Now().Add(2 * time.Second) }
 // testWsvc is the fixture-shaped config source.
 type testWsvc struct{}
 
-func (testWsvc) WlanServices() []WlanService {
+func (testWsvc) WlanServices(APStatus) []WlanService {
 	var ssid [32]byte
 	copy(ssid[:], "00_YXJ_统一技术_GBK")
 	return []WlanService{{
@@ -130,8 +130,8 @@ func privFromEnvelope(t *testing.T, pkt *capwap.ParsedPacket, privType uint16) [
 
 type testWsvcPSK struct{ testWsvc }
 
-func (testWsvcPSK) WlanServices() []WlanService {
-	s := testWsvc{}.WlanServices()[0]
+func (testWsvcPSK) WlanServices(st APStatus) []WlanService {
+	s := testWsvc{}.WlanServices(st)[0]
 	s.Para.G = 4
 	s.Tail = []byte{2, 2, 0, 0, 0x51, 0x80, 0, 8, '1', '2', '3', '4', '5', '6', '7', '8'}
 	return []WlanService{s}

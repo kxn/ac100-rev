@@ -31,7 +31,7 @@ This file records the **known** remaining gaps after the V4 listener/state audit
 
 ## Config / production wiring
 
-- `RegisterWserviceHandlers` is registered from `admin/server.go` via `adminWservice`. It emits `0x1e` on msg 5 plus `0x09` (open) / `0x63` (PSK) service parameters from persisted services. Radio `0x08/0x0a` are built from the handler-provided AP snapshot (falling back to `defaultAPRadio`) and the default rate policy; enterprise/WEP payloads are still skipped until verified.
+- `RegisterWserviceHandlers` is registered from `admin/server.go` via `adminWservice`. It emits `0x1e` on msg 5 plus `0x09` (open) / `0x63` (PSK) service parameters from persisted services, filtered by the service's `aps`/`groups` selectors and per-AP/radio `bindings` (VLAN from the binding). Radio `0x08/0x0a` are built from the handler-provided AP snapshot (falling back to `defaultAPRadio`) and the default rate policy; enterprise/WEP payloads are still skipped until verified.
 - AP log, LLDP and sensor callbacks are surfaced to admin events; they are not persisted to AP state/DB.
 - APDB `0x51` blobs are stored on the session (>=16 bytes); apdb negotiation DB is absent.
 

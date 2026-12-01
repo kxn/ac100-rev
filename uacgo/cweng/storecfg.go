@@ -31,7 +31,7 @@ func LoadRateDefault(path string) ([]byte, error) {
 // WlanServices implements WserviceConfig. The radio for each SSID comes
 // from the wserv_rd.db bind_tbl rows (radio_id → wserv1..8/vlan1..8);
 // unbound services default to radio 1.
-func (s *StoreWserviceConfig) WlanServices() []WlanService {
+func (s *StoreWserviceConfig) WlanServices(APStatus) []WlanService {
 	rows, err := s.Stores.Wserv.WservRows()
 	if err != nil {
 		return nil
