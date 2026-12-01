@@ -496,3 +496,21 @@ func TestMultiLinkRequiresAPCapability(t *testing.T) {
 		t.Fatalf("multi-link replied without AP capability bits: %+v set=%v", rsp.Elements, s.multiLinkSet)
 	}
 }
+
+func TestMultiLinkChangedPersistsPerAP(t *testing.T) {
+	e := &Engine{}
+	if e.multiLinkChanged("aa:bb:cc:dd:ee:01") {
+		t.Fatal("fresh engine reported a change")
+	}
+	e.setMultiLinkChanged("aa:bb:cc:dd:ee:01", true)
+	if !e.multiLinkChanged("aa:bb:cc:dd:ee:01") {
+		t.Fatal("change was not stored")
+	}
+	if e.multiLinkChanged("aa:bb:cc:dd:ee:02") {
+		t.Fatal("change leaked to another AP")
+	}
+	e.setMultiLinkChanged("aa:bb:cc:dd:ee:01", false)
+	if e.multiLinkChanged("aa:bb:cc:dd:ee:01") {
+		t.Fatal("change was not cleared")
+	}
+}

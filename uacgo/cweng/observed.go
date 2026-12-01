@@ -219,6 +219,11 @@ func (e *Engine) RegisterObservationHandlers() {
 			// condition.
 			return true
 		}
+		apID := sessionID(ctx.Session)
+		if e.multiLinkChanged(apID) {
+			ctx.Session.multiChanged = true
+		}
+		defer e.setMultiLinkChanged(apID, ctx.Session.multiChanged)
 		var link *uint32
 		var sum *[16]byte
 		privateElements(privatePacketForTypes(req, []uint16{0x40, 0x41}), func(typ uint16, b []byte) {
@@ -428,4 +433,31 @@ func (s *Session) evalMultiLink(link *uint32, sum *[16]byte) (uint32, bool) {
 		return 4, true
 	}
 	return 2, true
+}
+
+// multiLinkChanged persists g_multi_link_config_changed_array across CAPWAP
+// sessions; the original array is indexed by AP id and survives disconnect.
+func (e *Engine) multiLinkChanged(ap string) bool {
+	if ap == "" {
+		return false
+	}
+	e.multiMu.Lock()
+	defer e.multiMu.Unlock()
+	return e.multiChanged[ap]
+}
+
+func (e *Engine) setMultiLinkChanged(ap string, changed bool) {
+	if ap == "" {
+		return
+	}
+	e.multiMu.Lock()
+	defer e.multiMu.Unlock()
+	if e.multiChanged == nil {
+		e.multiChanged = map[string]bool{}
+	}
+	if changed {
+		e.multiChanged[ap] = true
+	} else {
+		delete(e.multiChanged, ap)
+	}
 }

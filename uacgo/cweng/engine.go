@@ -63,6 +63,8 @@ type Engine struct {
 	// sendToForTest overrides the raw send path in unit tests.
 	sendToForTest func(*net.UDPAddr, []byte) error
 	apStore       APStore
+	multiMu       sync.Mutex
+	multiChanged  map[string]bool
 
 	// EntEvent hooks fire the ent lifecycle listeners (0/2 reset, 1 run).
 	OnEntReset func(*Session) error

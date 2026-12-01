@@ -16,7 +16,7 @@ This file records the **known** remaining gaps after the V4 listener/state audit
 - msg9:
   - `0x6e` audit is parsed and dispatched.
   - `0xa5` passthrough is parsed and dispatched; no response semantics beyond the original request.
-  - `0x40/0x41` multi-link replies cover the common 2/3/4 path and `0x85`; replies are gated on AP-entry `0x250` bit 4 / `0x254` bit 19, but the full per-AP config-changed array is still not modelled.
+  - `0x40/0x41` multi-link replies cover the common 2/3/4 path and `0x85`; replies are gated on AP-entry `0x250` bit 4 / `0x254` bit 19; the pending change is stored per AP in the Engine and survives reconnect.
   - mesh `0x76` subtypes 1/4/6/7/0x15/0x16 depend on mesh DB rows; `0x15` is stored on the session, not the vendor mesh table.
 - msg13:
   - `0x38` LED status is stored and exposed as `ap_status.led_status`.

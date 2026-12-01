@@ -21,12 +21,14 @@ link) and 0x41 (config checksum), then answers a `0x25` envelope with field
 answers from the stored link: unchanged -> 2, switch to master -> 3, switch to
 standby -> 2, changed checksum on the same link -> 4.  A checksum-only report
 (no 0x40 element) gets the original's `0x85` one-byte reply: 1 when the
-checksum changed, 0 when it matches.  Go now keeps a session `multiChanged` flag: a checksum mismatch sets it,
-a match clears it, and switching to master while it is set returns 4.  The
+checksum changed, 0 when it matches.  Go now keeps a per-AP `multiChanged` flag in the Engine: a checksum mismatch
+sets it, a match clears it, switching to master while it is set returns 4,
+and a returned 4 consumes the flag. The Engine map is keyed by AP MAC, so the
+flag survives CAPWAP disconnect/reconnect like the original AP-indexed array.  The
 handler is also gated on the same AP-entry bits the original checks at
 `0x250` bit 4 and `0x254` bit 19: without either bit it updates the checksum
-state but sends no `0x40`/`0x85` reply.  The original's full per-AP
-config-changed array is still not modelled.
+state but sends no `0x40`/`0x85` reply.  The original's array is indexed by AP id; the Engine map is the equivalent
+per-AP state.
 
 ## Mesh
 
