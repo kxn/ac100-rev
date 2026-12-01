@@ -181,13 +181,13 @@ func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
 	var got bool
 	e.OnMeshEnable = func(ap string, enabled bool) { got = enabled }
 	req, _ := capwap.NewParsedPacket(9)
-	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x15, Value: []byte{1}}})}
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x15, Value: []byte{0, 1}}})}
 	rsp, _ := capwap.NewParsedPacket(10)
 	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
 	if !got || !s.meshEnabledSet || !s.meshEnabled {
 		t.Fatalf("mesh enable not dispatched: got=%v set=%v enabled=%v", got, s.meshEnabledSet, s.meshEnabled)
 	}
-	want := capwap.VendorEnvelopeValue(0x12345678, 0x76, []capwap.PrivElementValue{{Type: 0x15, Value: []byte{1}}})
+	want := capwap.VendorEnvelopeValue(0x12345678, 0x76, []capwap.PrivElementValue{{Type: 0x15, Value: []byte{0, 1}}})
 	select {
 	case p := <-sent:
 		if p.Control.MsgType != 7 {
@@ -265,5 +265,19 @@ func TestMeshChildRelationsPersistPerParent(t *testing.T) {
 	}
 	if children := e.meshChildrenFor("3c:06:a7:95:93:a1"); len(children) != 0 {
 		t.Fatalf("unexpected children for other parent: %v", children)
+	}
+}
+
+func TestMeshEnableRejectsWrongWidthAndZero(t *testing.T) {
+	for _, val := range [][]byte{{1}, {0, 0}} {
+		e, s, _ := requestTestSession(t)
+		e.RegisterMeshControl(nil, nil)
+		req, _ := capwap.NewParsedPacket(9)
+		req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x15, Value: val}})}
+		rsp, _ := capwap.NewParsedPacket(10)
+		e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+		if s.meshEnabledSet {
+			t.Fatalf("accepted invalid mesh enable %x", val)
+		}
 	}
 }

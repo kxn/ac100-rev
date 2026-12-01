@@ -126,10 +126,13 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 				return
 			}
 			for _, r := range rows {
-				if r.Type != 0x15 || len(r.Value) != 1 || r.Value[0] == 0 {
+				if r.Type != 0x15 || len(r.Value) != 2 {
 					continue
 				}
-				on := r.Value[0] != 0
+				if binary.BigEndian.Uint16(r.Value) == 0 {
+					continue
+				}
+				on := true
 				changed := !ctx.Session.meshEnabledSet || ctx.Session.meshEnabled != on
 				ctx.Session.meshEnabled = on
 				ctx.Session.meshEnabledSet = true
@@ -281,7 +284,7 @@ func (e *Engine) sendMeshEnableRequest(ctx *Ctx) {
 		return
 	}
 	value := capwap.VendorEnvelopeValue(0x12345678, 0x76,
-		[]capwap.PrivElementValue{{Type: 0x15, Value: []byte{1}}})
+		[]capwap.PrivElementValue{{Type: 0x15, Value: []byte{0, 1}}})
 	id := sessionID(ctx.Session)
 	// handleSessionPacket holds the session mutex for the whole dispatch,
 	// and Engine.Send resolves the session by locking it.  Send from a
