@@ -557,6 +557,7 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 	}
 
 	// RESPONSE message (even type): dispatch to handlers, then FSM result.
+	s.stopReqRetransmitLocked(seq)
 	accepted, reason := s.acknowledge(req)
 	e.Events.Event("command.acknowledgement", "ap_id", sessionID(s), "session", s.Created, "message_type", msgType, "sequence", seq, "accepted", accepted, "reason", reason)
 	ctx := &Ctx{Session: s}

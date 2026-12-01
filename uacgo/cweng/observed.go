@@ -225,7 +225,7 @@ func (e *Engine) RegisterObservationHandlers() {
 			raw = append(raw, body...)
 			el := capwap.Element{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x83,
 				[]capwap.PrivElementValue{{Type: 0x83, Value: raw}})}
-			if _, err := e.QueueAP(context.Background(), s.statusLocked(), 7, []capwap.Element{el}); err != nil {
+			if _, err := e.sendRequestRetransmitLocked(s, 7, []capwap.Element{el}); err != nil {
 				e.Events.Context(context.Background(), "tdcp.time_sync_failed", "ap_id", sessionID(s), "error", errorText(err))
 				return
 			}

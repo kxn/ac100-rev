@@ -59,9 +59,10 @@ updating the mesh DB.  These cannot be answered without the DB.
 listener reads 0x8d (`BE32 AP time + BE32 threshold`) and, when the threshold
 is exceeded, sends CAPWAP msg 7 with a vendor 0x25/0x83 TDCP JSON
 `{"method":"do","system":{"set_time":{"date":"YYYY/MM/DD","time":"<epoch+1>"}}}`.
-Go implements the first packet, capability-49 gate and `OnAPTimeDrift`; it
-still uses the command queue's short retry loop instead of the vendor's
-3s/backoff/5-attempt CAPWAP retransmit timer; its 0x83 transaction id is now
+Go implements the packet, capability-49 gate, `OnAPTimeDrift`, and the
+3s/backoff/`Session.RetransMax` CAPWAP retransmit timer for this msg 7
+(capability word0 bit `0x800`, stopped by the matching response).  The generic
+command queue still uses its short retry loop; the 0x83 transaction id is
 allocated globally like `g_send_tdcp_request_id`.
 
 ## Capability advertisements

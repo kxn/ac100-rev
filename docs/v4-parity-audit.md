@@ -236,8 +236,11 @@ the allowed threshold.  The msg13 listener compares them with the AC clock
 and, past the threshold, calls `ac_passthrough_time_stamp_sync_to_ap`.
 `capwap/elem_timesync.go` parses the element, msg13 priority 120 exposes
 `OnAPTimeDrift`, and on a positive drift it queues CAPWAP msg 7 carrying the
-vendor 0x83 TDCP JSON (capability 49, one-way flag 0).  The vendor retransmit
-timer is not mirrored yet; the transaction id is allocated globally.
+vendor 0x83 TDCP JSON (capability 49, one-way flag 0).  The outgoing TDCP
+msg 7 now uses the vendor request timer: 3s initial interval, doubling to 60s,
+`Session.RetransMax` retries, AP capability word0 bit `0x800`, and a matching
+CAPWAP response stops it.  Other command RPCs still use the generic queue
+timer; the transaction id is allocated globally.
 
 ## 0x40/0x41 multi-link requests
 
@@ -301,7 +304,6 @@ being worked through:
 
 `uacgo` now parses the same five bytes in `capwap.ParsePrivRetransmit` and applies
 them to `Session.RetransMax`, `Session.RetransInterval` (milliseconds), and
-`Session.RetransMode` while handling msg 3.  The outgoing-request timer itself is
-still the generic Go response timer; the AC request-level timer described by
-`cw_ac_retransmit_timer_start@0x59253c` / `cw_ac_retransmit_timeout_handler@0x591828`
-is not wired yet.
+`Session.RetransMode` while handling msg 3.  The outgoing TDCP msg 7 now uses
+`cw_ac_retransmit_timer_start@0x59253c` semantics; the generic command queue
+still uses its short response timer and has not been unified yet.

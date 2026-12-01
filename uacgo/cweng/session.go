@@ -85,6 +85,12 @@ type Session struct {
 	RetransInterval int   // profile default_retransmit_time (session create)
 	RetransMax      int   // profile retransmit_max_retries
 	RetransMode     uint8 // V4 0x86 byte 4 (AP retransmit mode)
+	reqTimer        *time.Timer
+	reqPacket       []byte
+	reqSeq          uint8
+	reqRetries      int
+	reqMax          int
+	reqInterval     time.Duration
 
 	rspRetries int
 	rspTimer   *time.Timer
@@ -177,6 +183,7 @@ func (s *Session) teardown() {
 		return
 	}
 	s.clearTimers()
+	s.clearReqRetransmitLocked()
 	s.dead = true
 	close(s.closed)
 	s.cancelRspRetransmit()
