@@ -44,6 +44,11 @@ BE32 values and writes them into the AP DB entry.  Go parses it, dispatches `OnM
 session (exposed as `mesh_policy_mask`/`mesh_policy` in `/api/aps`); it does
 not write a separate mesh DB.
 
+Accepted child joins are recorded on the Engine, keyed by parent MAC, so the
+parent/child relation survives a CAPWAP reconnect and is merged into
+`/api/aps` `mesh_children`.  This is only the relation; the vendor 0x40-byte
+mesh rows, mesh configuration and re-operation state are still missing.
+
 `_mesh_pkt_wtp_event_req_listen@0x4c2520` handles 0x76 subtypes 1/4/6/7/0x15/
 0x16 by reading a 0x40-byte mesh row (child MAC, parent MAC, IP, state) and
 updating the mesh DB.  These cannot be answered without the DB.
