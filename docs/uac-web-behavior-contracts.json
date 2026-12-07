@@ -13435,6 +13435,262 @@
           "name": "TestJoinACChecksumFeatureMatchesOriginalAPCommitDispatch"
         }
       ]
+    },
+    {
+      "id": "v4-native-configuration-checksum-stream",
+      "feature": "controller-core",
+      "origin": "firmware",
+      "behavior": "原厂RF/WLAN初始化实际产生priority110摘要回调，真实注册/链表/dispatcher依次加入RF、WLAN。19个原函数及原list路径隔离执行384个正常DB场景，原MD5 Init/Update/Final/Transform与标准MD5交叉校验。Go对原始DB快照逐段字节比较：RF enabled/50字节、rate48及5G/AC额外12、role5仅跳WLAN、cap63含disabled/header、MLO header、binding VLAN、ce/d9 payload、radio ordinal、slot、cap43 IP表和cap65 region。该模块尚未从admin.Config投影或接入运行时commit，不能作为JSON marker已替换、全部注册器/失败回调/驱动/长期运行等价的证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_init",
+          "address": "0x617ee8",
+          "size": 1060,
+          "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_init",
+          "address": "0x5e01a0",
+          "size": 3584,
+          "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_callback_register",
+          "address": "0x52aaec",
+          "size": 248,
+          "sha256": "ecbe03a93eebddfb31e0cbe8faf0acc3f22bf575ff55e2549328ec15aa23cb64"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_callback_proc",
+          "address": "0x52a504",
+          "size": 540,
+          "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_caculate",
+          "address": "0x52b030",
+          "size": 272,
+          "sha256": "feed62a7d5ef2f0905a79a7cb44ac1489eca7f52fd653b0a1db86601791633dc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_checksum_update_cb",
+          "address": "0x613130",
+          "size": 448,
+          "sha256": "c75921566e2918eeeb6b2ef2b1accfd482fc59e357d59f01b623f16f7483c877"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_for_each_entry_bind_ap",
+          "address": "0x613008",
+          "size": 296,
+          "sha256": "91e6ecb2f208fefbb19ba00eb1dc047acff921af1a329f86233c02c550e9f6b7"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_for_each_entry_bind_ap",
+          "address": "0x61ce24",
+          "size": 580,
+          "sha256": "33e3e53b093ace01692b162030ca39eeba3ddc457066a0da995db690fff5e25e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_for_each_entry_checksum_calc",
+          "address": "0x6122b8",
+          "size": 312,
+          "sha256": "dda698a9f6fb191776b71f2b7915b9aba95c5f50855db319e8367cedd406eed2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rate_db_get_for_md5",
+          "address": "0x55e43c",
+          "size": 164,
+          "sha256": "8c016dd6cb1d9d522be87f6e433655c904fdb6a7a18d8417f461c0bc85220dbc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_checksum_update_cb",
+          "address": "0x5ddcc8",
+          "size": 616,
+          "sha256": "52284c76af5a0e8cfa9eba224f5c5ea62781fd4dde0775800710aea2329535b9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_for_each_entry_bind_ap",
+          "address": "0x5ddba0",
+          "size": 296,
+          "sha256": "544bc83ddfba0af7ec9dfe1d58cf81958d3aa9cd04b67b7cbb20e95e696a9204"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_for_each_entry_bind_ap",
+          "address": "0x5f356c",
+          "size": 1160,
+          "sha256": "8862d861464b4cdc37025220a0320ed72ba44a1ddd33a41f4947367a798c3f0b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_for_each_entry_checksum_calc",
+          "address": "0x5d7734",
+          "size": 532,
+          "sha256": "a6670230968d2e74c566b2d2d8e3e02cd43b625218f6186f667412e3816a2a37"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_checksum_calc",
+          "address": "0x5eec9c",
+          "size": 288,
+          "sha256": "94aa3cb1fe282843e08e5b45a429fb110282525dbec37b1c8acc868a599dccfc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Init",
+          "address": "0x51be78",
+          "size": 60,
+          "sha256": "18e36bd21cd092cace984f27fa636a14a7d088cba1b58e51b5a4057bb6f6a5a9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Update",
+          "address": "0x51beb4",
+          "size": 292,
+          "sha256": "34b18c7a37f913217a82ddadc4757c08343b5f991a28600c8860d5bb917a1075"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Final",
+          "address": "0x51bfd8",
+          "size": 308,
+          "sha256": "c88d8834814c60d82eea736e5ca00b23013daaafcc490a28bcb16cd75db7d128"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "Transform",
+          "address": "0x51b350",
+          "size": 2856,
+          "sha256": "0b5f0ccdd699b6fa7dded060345dd35aa95e8d80a9eb5215d5d4a5c430ad4228"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_init",
+          "address": "0x51ad90",
+          "size": 80,
+          "sha256": "b4194e13351bbb239ce87f94b955a8a416dcdc5845b64a6015e43c92e59c7890"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_first",
+          "address": "0x51ade0",
+          "size": 116,
+          "sha256": "da026ee49371cb81087cd1a1ba57508cfa5305d06b7b825fbc5fb4eb2c08f1ca"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_next",
+          "address": "0x51aec8",
+          "size": 120,
+          "sha256": "612c79b16bf861cd239b146f9323e0af12aafbe9d016f52a5d08fa1b8fd72b7d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_insert_last",
+          "address": "0x51b02c",
+          "size": 116,
+          "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_insert_before",
+          "address": "0x51b0a0",
+          "size": 120,
+          "sha256": "f04613cb581272d09a38428f37b0e329e2b9a0bda9d809a605cd45f069db2734"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_remove",
+          "address": "0x51b190",
+          "size": 120,
+          "sha256": "d54a7db814ecfb945945aec2aac9fce7bd67362c56178f4135dd50087c395ba4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "list_trampoline_0x4081b0",
+          "address": "0x4081b0",
+          "size": 16,
+          "sha256": "eecbaca9f317e60971704884a63beb1158047e3581144f0a096267db30d3cef5"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "list_trampoline_0x408680",
+          "address": "0x408680",
+          "size": 16,
+          "sha256": "80e58324c1d61a074a4aac79ec4eda852134be891dff86ed8c6349f52b60ae6b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "list_trampoline_0x4086b0",
+          "address": "0x4086b0",
+          "size": 16,
+          "sha256": "305e280c4708cfd3afb932ed5aab16525f6fe2482c54e975401a16800caccd50"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "list_trampoline_0x408170",
+          "address": "0x408170",
+          "size": 16,
+          "sha256": "8345c144355dfbc977aca63422432bcddad86f45bbf03bd2bb5a88422fdf6640"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/config_checksum.go",
+          "symbol": "Checksum"
+        },
+        {
+          "path": "uacgo/cweng/config_checksum.go",
+          "symbol": "checksumContributions"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/config_checksum_test.go",
+          "name": "TestV4ConfigurationChecksumMatchesOriginalCallbackStream"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [
