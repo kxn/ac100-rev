@@ -89,7 +89,8 @@ func TestDisconnectCancelsInFlightAndQueuedRequests(t *testing.T) {
 
 func TestPinnedBatchAndRPCRejectReplacementSession(t *testing.T) {
 	e, s, sent := requestTestSession(t)
-	ctx, cancel := context.WithTimeout(PinAP(context.Background(), e.APs()[0]), time.Second)
+	old := e.APs()[0]
+	ctx, cancel := context.WithTimeout(PinAP(context.Background(), old), time.Second)
 	defer cancel()
 	replacement := newSession(s.Addr, e.acData)
 	replacement.State = StateRun
@@ -99,6 +100,9 @@ func TestPinnedBatchAndRPCRejectReplacementSession(t *testing.T) {
 	e.mu.Lock()
 	e.sessions[s.Addr.String()] = replacement
 	e.mu.Unlock()
+	if _, err := e.QueueAP(context.Background(), old, 17, nil); err == nil {
+		t.Fatal("copy Reset queued against a replaced AP session")
+	}
 	if _, err := e.Request(ctx, s.Addr.String(), 7, nil); err == nil {
 		t.Fatal("old batch sent on replacement")
 	}

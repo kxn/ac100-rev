@@ -11434,7 +11434,7 @@
       "id": "v4-ap-copy-selection-and-rf-gates",
       "feature": "ap-management",
       "origin": "firmware",
-      "behavior": "复制选择要求型号一致、目标角色0..3；kind2 HDAP要求源目标存储名称长于3字节且末字节方向相同。RF复制触发窄字段对端联动，关闭源RF不覆盖目标。这里只声明选择与RF处理；原厂完整复制还改源名称、通知event8并reboot，Go仍保留目标名称并热下发，该差异未完成。",
+      "behavior": "复制选择要求型号一致、目标角色0..3；kind2 HDAP要求源目标存储名称长于3字节且末字节方向相同。复制源名称，HDAP精确去三字节后缀后经双端setter传播；保留目标位置/分组。RF复制触发窄字段对端联动，关闭源RF不覆盖目标。整批配置验证并成功落盘后，向在线目标原会话提交不带厂商复位元素的CAPWAP Reset17；旧会话替换不能把该Reset转移到新会话。校验/保存失败不发Reset，队列提交错误返回为reset_errors。原厂event8还执行WServ绑定同步，当前Go尚未移植；未确认条目的删除、双链路地址选择及完整复制时序也未由本合同证明等价。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -11451,6 +11451,22 @@
           "size": 664,
           "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39",
           "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_reboot",
+          "address": "0x52e110",
+          "size": 964,
+          "sha256": "263faa912b705f9703eca8c3405426980011123f59d929612ec44a9eee6543f8",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_pkt_reset_pkt_send",
+          "address": "0x55ad74",
+          "size": 336,
+          "sha256": "45fd58e63f53647c1f5373defae6bbc0ec7425dc953c88774148827cfa544b3d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
         }
       ],
       "implementation": [
@@ -11461,6 +11477,10 @@
         {
           "path": "uacgo/admin/hdap_radio.go",
           "symbol": "relateHDAPInheritedRadio"
+        },
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "QueueAP"
         }
       ],
       "tests": [
@@ -11471,6 +11491,14 @@
         {
           "path": "uacgo/admin/hdap_radio_test.go",
           "name": "TestAPCopyRadioListenerUsesTargetCount"
+        },
+        {
+          "path": "uacgo/admin/management_copy_test.go",
+          "name": "TestAPCopyNamesAndResetOnlyAfterDurableBatch"
+        },
+        {
+          "path": "uacgo/cweng/session_request_test.go",
+          "name": "TestPinnedBatchAndRPCRejectReplacementSession"
         }
       ]
     }

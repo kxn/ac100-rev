@@ -481,7 +481,7 @@ document.addEventListener("click", async (event) => {
         "源设备：" + apName(b.dataset.apCopy),
         `<form id="management-copy-form">
           <div class="picker-box">
-            <div class="picker-head"><span>目标 AP</span><span>保留目标原有名称与分组</span></div>
+            <div class="picker-head"><span>目标 AP</span><span>复制源名称，保留目标分组与位置</span></div>
             <div class="picker-list">${
               otherAPs
                 .map(
@@ -492,6 +492,7 @@ document.addEventListener("click", async (event) => {
             }</div>
           </div>
           <div class="form-grid">${check("radios", "同时复制射频参数", false)}</div>
+          <p class="help">保存后，在线目标 AP 将重启控制连接并重新接入，可能短暂影响无线服务。</p>
           ${formEnd()}
         </form>`,
       );
@@ -567,6 +568,7 @@ document.addEventListener("submit", async (event) => {
   const button = f.querySelector("[type=submit]");
   button.disabled = true;
   try {
+    let notice = "已保存并下发";
     const edit = managementEditing;
     if (f.id === "management-form") {
       const kind = f.dataset.kind || edit?.kind;
@@ -609,10 +611,14 @@ document.addEventListener("submit", async (event) => {
         ...f.querySelectorAll('input[name="targets"]:checked'),
       ].map((x) => x.value);
       if (!targets.length) throw Error("请选择至少一台目标 AP");
-      await api("aps/" + encodeURIComponent(edit.id) + "/copy", {
+      const result = await api("aps/" + encodeURIComponent(edit.id) + "/copy", {
         targets,
         radios: f.elements.radios.checked,
       });
+      const failed = Object.keys(result.reset_errors || {});
+      notice = failed.length
+        ? "配置已保存，以下 AP 的重新接入指令提交失败：" + failed.map(apName).join("、")
+        : "配置已保存，已安排在线目标 AP 重新接入";
     } else if (f.id === "management-replace-form")
       await api("aps/" + encodeURIComponent(edit.id) + "/replace", {
         target_ap_id: f.elements.target.value,
@@ -625,7 +631,7 @@ document.addEventListener("submit", async (event) => {
     delete f.dataset.dirty;
     closeEditorFor(f);
     await refresh();
-    toast("已保存并下发");
+    toast(notice);
   } catch (e) {
     if (error) error.textContent = e.message;
     else toast(e.message);

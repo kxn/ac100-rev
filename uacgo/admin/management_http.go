@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
@@ -347,6 +348,7 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sourceRadios := effectiveRadioConfig(m.config, sourceAP).Radios
+	sourceName := configuredAPName(m.config, sourceAP)
 	seenTargets := map[string]bool{}
 	for _, id := range request.Targets {
 		target, ok := byID[id]
@@ -403,6 +405,14 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 			next.APProfiles = append(next.APProfiles, p)
 		} else {
 			next.APProfiles[idx] = p
+		}
+		name := sourceName
+		if target.HDAPPeerID != nil {
+			name = name[:len(name)-3] // Native copy passes the base to the paired setter.
+		}
+		if err := m.setAPBaseNameLocked(&next, id, name); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
 		}
 		if _, err := effectiveAPOptions(next, target); err != nil {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
@@ -466,7 +476,22 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	jsonReply(w, 202, map[string]string{"status": "saved"})
+	// apmngr_ap_copy notifies its DB listeners before requesting Reset. Queue
+	// only after the whole validated batch is durable, and pin each old session
+	// so a replacement Join cannot receive a reset intended for its predecessor.
+	resetErrors := map[string]string{}
+	for _, id := range request.Targets {
+		ap := byID[id]
+		if !ap.Online {
+			continue
+		}
+		_, err := m.engine.QueueAP(context.Background(), ap, 17, nil)
+		m.event("ap.copy_reset", "ap_id", id, "session", ap.ConnectedAt, "error", eventError(err))
+		if err != nil {
+			resetErrors[id] = err.Error()
+		}
+	}
+	jsonReply(w, 202, map[string]any{"status": "saved", "reset_errors": resetErrors})
 }
 
 func (m *Manager) restoreHTTP(w http.ResponseWriter, r *http.Request) {

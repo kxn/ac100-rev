@@ -1023,6 +1023,8 @@ with sync_playwright() as p:
         visit("aps")
         page.locator('[data-ap="' + profile[0]["id"] + '"]').first.click()
         page.locator("[data-ap-copy]").click()
+        assert "复制源名称" in page.locator("#management-copy-form").inner_text()
+        assert "重启控制连接并重新接入" in page.locator("#management-copy-form").inner_text()
         page.locator('#management-copy-form [name="targets"]').first.check()
         assert submit("#management-copy-form")["path"].endswith("/copy")
         page.locator('[data-ap="' + offline["id"] + '"]').first.click()

@@ -255,7 +255,9 @@ def copy_gate(elf):
     cases = [(role,kind,'Target_01','Source_01',True) for role in range(9) for kind in (1,2)]
     cases += [(0,2,'Target_02','Source_01',True),(0,2,'X','Source_01',True),(0,2,'Target_01','X',True),
               (0,1,'Target_01','Source_01',False),(0,2,'Target_01','Source_01',False)]
-    for role,kind,own_name,source_name,match in cases:
+    cases = [(*case, True) for case in cases]
+    cases += [(0,kind,'Target_01','Source_01',True,False) for kind in (1,2)]
+    for role,kind,own_name,source_name,match,edit_ok in cases:
         m = vm(elf,['apmngr_ap_copy'])
         old, parent = 0x100000,0x101000
         m.u.mem_write(old+0x10,b'\0\1')
@@ -268,17 +270,19 @@ def copy_gate(elf):
         m.handlers[SYM['apmngr_db_entry_get_by_id'][0]] = lambda: (m.u.mem_write(m.arg(1),bytes(m.u.mem_read(old,728))),m.ret(0))
         def text(at): return bytes(m.u.mem_read(at,256)).split(b'\0',1)[0]
         m.handlers[0x407b90] = lambda: m.ret(len(text(m.arg(0))))
-        edits, events, reboots = [],[],[]
-        m.handlers[SYM['apmngr_ap_cfg_edit'][0]] = lambda: (edits.append(text(m.arg(1)+14).decode()),m.ret(0))
-        m.handlers[SYM['apmngr_evt_notify'][0]] = lambda: (events.append(m.arg(0)),m.ret(0))
-        m.handlers[SYM['apmngr_ap_reboot'][0]] = lambda: (reboots.append([int.from_bytes(m.u.mem_read(m.arg(0),2),'big'),m.arg(1),m.arg(2)]),m.ret(0))
+        edits, events, reboots, trace = [],[],[],[]
+        m.handlers[SYM['apmngr_ap_cfg_edit'][0]] = lambda: (trace.append('edit'),edits.append(text(m.arg(1)+14).decode()),m.ret(0 if edit_ok else 0xffffffff))
+        m.handlers[SYM['apmngr_evt_notify'][0]] = lambda: (trace.append('event8'),events.append(m.arg(0)),m.ret(0))
+        m.handlers[SYM['apmngr_ap_reboot'][0]] = lambda: (trace.append('reboot'),reboots.append([int.from_bytes(m.u.mem_read(m.arg(0),2),'big'),m.arg(1),m.arg(2)]),m.ret(0))
         result = execute(m,'apmngr_ap_copy',1,parent,0)
         accepted = role <= 3 and match and (kind != 2 or len(own_name)>3 and len(source_name)>3 and own_name[-1]==source_name[-1])
-        assert result == (0 if accepted else 0xffffffff)
-        assert events == ([8] if accepted else []) and reboots == ([[1,1,1]] if accepted else [])
+        copied = accepted and edit_ok
+        assert result == (0 if copied else 0xffffffff)
+        assert events == ([8] if copied else []) and reboots == ([[1,1,1]] if copied else [])
+        assert trace == (['edit','event8','reboot'] if copied else ['edit'] if accepted else [])
         assert edits == ([source_name[:-3] if kind == 2 else source_name] if accepted else [])
         rows.append(dict(role=role,kind=kind,own_name=own_name,source_name=source_name,model_matches=match,
-                         accepted=accepted,requested_name=edits,events=events,reboots=reboots,result=result))
+                         accepted=accepted,edit_ok=edit_ok,requested_name=edits,events=events,reboots=reboots,trace=trace,result=result))
     return rows
 
 
@@ -288,7 +292,8 @@ def main():
     names = ['rdmngr_db_do_relativity','rdmngr_db_rd_inherit','rdmngr_api_for_apmngr_inherit',
              'rdmngr_api_for_apmngr_copy','rdmngr_db_init_comPara','_uac_rdmngr_jcs_modify',
              'uac_rdmngr_chnl_pwr_modify_by_rdid','_uac_rdmngr_rd_chnl_bw_set','rdmngr_init',
-             'apmngr_hdap_add','apmngr_ap_add','apmngr_ap_copy','rdmngr_db_get_rd_status']
+             'apmngr_hdap_add','apmngr_ap_add','apmngr_ap_copy','rdmngr_db_get_rd_status',
+             'apmngr_ap_reboot','apmngr_pkt_reset_pkt_send']
     anchors = [dict(name=n,address=hex(SYM[n][0]),size=SYM[n][1],sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in names]
     print(json.dumps(dict(scope=__doc__, binary_sha256=digest, anchors=anchors, peer_transform=peer_transform(elf), inheritance=inheritance(elf), channel_setter=channel_setter(elf), inheritance_listener=inheritance_listener(elf), template_role_gate=template_role_gate(elf), copy_gate=copy_gate(elf)), indent=2))
 

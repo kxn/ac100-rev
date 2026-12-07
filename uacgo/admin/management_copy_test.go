@@ -2,7 +2,10 @@ package admin
 
 import (
 	"encoding/json"
+	"os"
 	"testing"
+	"time"
+	"uacgo/capwap"
 	"uacgo/cweng"
 )
 
@@ -30,7 +33,7 @@ func TestAPCopyWithoutRadiosPreservesTargetMembershipAndRadioLayers(t *testing.T
 		t.Fatal(w.Code, w.Body.String())
 	}
 	p := m.config.APProfiles[1]
-	if p.Name != "Target" || p.Location != "Keep location" || p.Group != "target-group" || p.Options.EchoSeconds == nil || *p.Options.EchoSeconds != 30 {
+	if p.Name != "Source" || p.Location != "Keep location" || p.Group != "target-group" || p.Options.EchoSeconds == nil || *p.Options.EchoSeconds != 30 {
 		t.Fatal("copy lost identity/group or ignored effective source settings", p)
 	}
 	if p.Options.RFMode == nil || p.Options.RFMode.Enabled || len(p.Options.Radios) != 1 || *p.Options.Radios[0].Channel != 1 {
@@ -41,6 +44,75 @@ func TestAPCopyWithoutRadiosPreservesTargetMembershipAndRadioLayers(t *testing.T
 			t.Fatal("target effective radio changed", r)
 		}
 	}
+}
+
+func TestAPCopyNamesAndResetOnlyAfterDurableBatch(t *testing.T) {
+	t.Run("online_commit_and_reset", func(t *testing.T) {
+		m, e := testController(t)
+		fake, ap := newDeferredAP(t, e)
+		source := ap
+		source.ID, source.MAC, source.Online = "02:00:00:00:00:e1", "02:00:00:00:00:e1", false
+		m.known[source.ID], m.known[ap.ID] = source, ap
+		m.config.APProfiles = []APProfile{{AP: source.ID, Name: "Copied name"}, {AP: ap.ID, Name: "Old name", Location: "Keep"}}
+		path := m.path
+		observed := make(chan Config, 4)
+		fake.mu.Lock()
+		fake.onCommand = func(p *capwap.ParsedPacket) {
+			if p.Control.MsgType != 17 {
+				return
+			}
+			b, _ := os.ReadFile(path)
+			var cfg Config
+			_ = json.Unmarshal(b, &cfg)
+			observed <- cfg
+		}
+		fake.mu.Unlock()
+		w := callManagement(t, m, "POST", "aps/"+source.ID+"/copy", map[string]any{"targets": []string{ap.ID, "absent"}})
+		if w.Code != 400 {
+			t.Fatal("bad batch accepted", w.Code)
+		}
+		m.path = t.TempDir() // A directory cannot be replaced by atomicJSON.
+		w = callManagement(t, m, "POST", "aps/"+source.ID+"/copy", map[string]any{"targets": []string{ap.ID}})
+		m.path = path
+		if w.Code != 400 || hdapProfileForNameTest(t, m.snapshot(), ap.ID).Name != "Old name" {
+			t.Fatal("failed persistence published a copy", w.Code, w.Body.String())
+		}
+		w = callManagement(t, m, "POST", "aps/"+source.ID+"/copy", map[string]any{"targets": []string{ap.ID}})
+		if w.Code != 202 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		select {
+		case cfg := <-observed:
+			if p := hdapProfileForNameTest(t, cfg, ap.ID); p.Name != "Copied name" || p.Location != "Keep" {
+				t.Fatal("Reset preceded the durable copy", p)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("no native control Reset after copy")
+		}
+		fake.mu.Lock()
+		defer fake.mu.Unlock()
+		resets := 0
+		for _, p := range fake.packets {
+			if p.Control.MsgType == 17 {
+				resets++
+			}
+		}
+		if resets != 1 {
+			t.Fatal("rejected or failed batch emitted Reset", resets)
+		}
+	})
+	t.Run("hdap_base_and_peer", func(t *testing.T) {
+		m, _ := meshRestoreManager(t, t.TempDir())
+		from, fromPeer, to, toPeer := "02:00:00:00:00:81", "02:00:00:00:00:83", "02:00:00:00:00:85", "02:00:00:00:00:87"
+		addHDAPRadioPair(t, m, from, fromPeer, false)
+		addHDAPRadioPair(t, m, to, toPeer, false)
+		setAPName(&m.config, from, "Nested_02_01")
+		setAPName(&m.config, fromPeer, "Nested_02_02")
+		w := callManagement(t, m, "POST", "aps/"+from+"/copy", map[string]any{"targets": []string{to}})
+		if w.Code != 202 || m.apDisplayName(to) != "Nested_02_01" || m.apDisplayName(toPeer) != "Nested_02_02" {
+			t.Fatal("copy did not use native three-byte base and paired setter", w.Code, w.Body.String())
+		}
+	})
 }
 
 func TestAPCopyWithRadiosIncludesSourceInheritanceAndIsAtomicAcrossTargets(t *testing.T) {

@@ -1,5 +1,7 @@
 # HDAP 射频继承与回调核验（2026-12-08）
 
+后续已修复复制名称及提交后Reset，原指令报告扩为160场景/15指纹；WLAN绑定与完整reboot callee仍未完成，见[复制续查](ap-copy-review-20261208.md)。本页1036项等数字记录RF批次，后续验证另记。
+
 本批依据 V4 UAC 原始指令，补齐 HDAP 射频继承、模板角色门禁和信道写入差异。源码修改未部署，不涉及现网配置、AP重启或回传切换。完整等价仍未证明，尤其是下面已确认的完整复制差异。
 
 ## 已修正
@@ -13,7 +15,7 @@
 
 ## 证据与边界
 
-[原始指令报告](hdap-radio-evidence.json)包含158个场景、13个函数指纹：窄字段转换39、DB继承7、RRM写入68、RF监听器12、模板角色9、复制选择23。实际执行的原函数为`rdmngr_db_do_relativity`、`rdmngr_db_rd_inherit`、`uac_rdmngr_chnl_pwr_modify_by_rdid`、`rdmngr_api_for_apmngr_inherit`、`rdmngr_api_for_apmngr_copy`、`apmngr_hdap_add`、`apmngr_ap_copy`；其余指纹是静态依据，不能算原函数执行。
+RF批次首次报告为158个场景、13个函数指纹（链接的[报告](hdap-radio-evidence.json)已含后续追加）：窄字段转换39、DB继承7、RRM写入68、RF监听器12、模板角色9、复制选择23。实际执行的原函数为`rdmngr_db_do_relativity`、`rdmngr_db_rd_inherit`、`uac_rdmngr_chnl_pwr_modify_by_rdid`、`rdmngr_api_for_apmngr_inherit`、`rdmngr_api_for_apmngr_copy`、`apmngr_hdap_add`、`apmngr_ap_copy`；其余指纹是静态依据，不能算原函数执行。
 
 [执行工具](../tools/audit_hdap_radio.py)明确替代索引、型号分类、容量和容器查询、锁及memcpy。RF监听器的继承callee在该组被替代，其真实指令在独立DB继承组执行。没有运行SQLite服务、完整监听器链、驱动或真实AP。RRM共享同AP关联策略也在该工具中被替代。
 
@@ -23,7 +25,7 @@
 
 ## 尚未完成的差异
 
-1. 原厂`apmngr_ap_copy@531ca8`成功后将源名称交给配置setter（HDAP先去3字节后缀），通知event8，最后调用`apmngr_ap_reboot`。当前Go复制仍保留目标名称并热下发；选择门禁和RF修正不能代表整个复制动作已对齐。
+1. 原厂`apmngr_ap_copy@531ca8`成功后将源名称交给配置setter（HDAP先去3字节后缀），通知event8，最后调用`apmngr_ap_reboot`。RF批次当时Go仍保留目标名称并热下发；后续名称和Reset修正见页首链接，独立WServ监听器仍未完成。
 2. Go为原子保存提前计算最终RF；原厂在两端初始化/继承回调之间逐步创建记录。最终RF相同，不证明每个中间监听器、记录存在期及WLAN读取结果相同。
 3. WLAN有独立`_uac_wserv_ap_inherit`、`_uac_wserv_ap_copy`，前者也按目标radio数量及父射频启用状态过滤，后者同步绑定列表再同步到RE。尚需沿真实callee和监听器顺序继续核对，不能因没有直接peer字段引用就断言无联动。
 4. Leave的保留/删除、对端仍活跃时的`apmngr_db_try_delete`以及射频运行态回调未在本批修复；异构/部分能力数据和中间失败路径也不属于穷举完成范围。

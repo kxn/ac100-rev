@@ -79,6 +79,18 @@
       "address": "0x61d330",
       "size": 252,
       "sha256": "3adcbe9820263e06e808a5ddfc461043031b897ecbbf40aa3f64450bb2ffea77"
+    },
+    {
+      "name": "apmngr_ap_reboot",
+      "address": "0x52e110",
+      "size": 964,
+      "sha256": "263faa912b705f9703eca8c3405426980011123f59d929612ec44a9eee6543f8"
+    },
+    {
+      "name": "apmngr_pkt_reset_pkt_send",
+      "address": "0x55ad74",
+      "size": 336,
+      "sha256": "45fd58e63f53647c1f5373defae6bbc0ec7425dc953c88774148827cfa544b3d"
     }
   ],
   "peer_transform": [
@@ -1930,6 +1942,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source_01"
       ],
@@ -1942,6 +1955,11 @@
           1,
           1
         ]
+      ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
       ],
       "result": 0
     },
@@ -1952,6 +1970,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source"
       ],
@@ -1964,6 +1983,11 @@
           1,
           1
         ]
+      ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
       ],
       "result": 0
     },
@@ -1974,6 +1998,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source_01"
       ],
@@ -1986,6 +2011,11 @@
           1,
           1
         ]
+      ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
       ],
       "result": 0
     },
@@ -1996,6 +2026,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source"
       ],
@@ -2009,6 +2040,11 @@
           1
         ]
       ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
+      ],
       "result": 0
     },
     {
@@ -2018,6 +2054,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source_01"
       ],
@@ -2031,6 +2068,11 @@
           1
         ]
       ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
+      ],
       "result": 0
     },
     {
@@ -2040,6 +2082,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source"
       ],
@@ -2053,6 +2096,11 @@
           1
         ]
       ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
+      ],
       "result": 0
     },
     {
@@ -2062,6 +2110,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source_01"
       ],
@@ -2075,6 +2124,11 @@
           1
         ]
       ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
+      ],
       "result": 0
     },
     {
@@ -2084,6 +2138,7 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": true,
+      "edit_ok": true,
       "requested_name": [
         "Source"
       ],
@@ -2097,6 +2152,11 @@
           1
         ]
       ],
+      "trace": [
+        "edit",
+        "event8",
+        "reboot"
+      ],
       "result": 0
     },
     {
@@ -2106,9 +2166,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2118,9 +2180,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2130,9 +2194,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2142,9 +2208,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2154,9 +2222,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2166,9 +2236,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2178,9 +2250,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2190,9 +2264,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2202,9 +2278,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2214,9 +2292,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2226,9 +2306,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2238,9 +2320,11 @@
       "source_name": "Source_01",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2250,9 +2334,11 @@
       "source_name": "X",
       "model_matches": true,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2262,9 +2348,11 @@
       "source_name": "Source_01",
       "model_matches": false,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
       "result": 4294967295
     },
     {
@@ -2274,9 +2362,47 @@
       "source_name": "Source_01",
       "model_matches": false,
       "accepted": false,
+      "edit_ok": true,
       "requested_name": [],
       "events": [],
       "reboots": [],
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "edit_ok": false,
+      "requested_name": [
+        "Source_01"
+      ],
+      "events": [],
+      "reboots": [],
+      "trace": [
+        "edit"
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "edit_ok": false,
+      "requested_name": [
+        "Source"
+      ],
+      "events": [],
+      "reboots": [],
+      "trace": [
+        "edit"
+      ],
       "result": 4294967295
     }
   ]
