@@ -36,7 +36,7 @@ func TestMasterInterleaveLateRadioACKCannotConsumeChangedMaster(t *testing.T) {
 	ctx, _, _ = m.masterPolicyContext(ctx, ap)
 	entered, release := holdInterleaveACK(t, f)
 	done := make(chan struct{})
-	go func() { defer close(done); m.reconcileRadio(ctx, ap, cfg.Radios[0], cfg.Version) }()
+	go func() { defer close(done); m.reconcileRadio(ctx, ap, cfg.Radios[0], cfg) }()
 	var packet *capwap.ParsedPacket
 	select {
 	case packet = <-entered:

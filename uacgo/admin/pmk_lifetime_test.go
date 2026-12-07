@@ -72,7 +72,7 @@ func TestPMKLocationDisableDoesNotWaitForACKAndArmsExpiry(t *testing.T) {
 			go func() {
 				if kind == "radio" {
 					off := false
-					m.reconcileRadio(ctx, ap, RadioSetting{Radio: 1, Enabled: &off}, cfg.Version)
+					m.reconcileRadio(ctx, ap, RadioSetting{Radio: 1, Enabled: &off}, cfg)
 					completed <- nil
 				} else {
 					service.Enabled = false

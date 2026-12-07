@@ -92,7 +92,7 @@ func TestRateEncodersShareOriginalAXCapabilityGate(t *testing.T) {
 					ap.GeneralCapabilities = []uint32{0, 0, 1 << 6}
 				}
 				a := defaultRadioAdvanced(c)
-				for _, els := range [][]capwap.Element{rateElements(defaultRatePolicy(), ap), advancedRadioElements(RadioSetting{Radio: 1, Advanced: &a}, ap, c)} {
+				for _, els := range [][]capwap.Element{rateElements(defaultRatePolicy(), ap), advancedRadioElements(RadioSetting{Radio: 1, Advanced: &a}, ap, c, defaultRatePolicy())} {
 					ac, ax := false, false
 					for _, el := range els {
 						if el.Type != 0x25 || len(el.Value) < 10 {

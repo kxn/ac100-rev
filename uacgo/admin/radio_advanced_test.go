@@ -18,7 +18,7 @@ func TestAdvancedRadioVendorWireAndGates(t *testing.T) {
 	}
 	want, _ := hex.DecodeString("010c0201010000010100000000000a0000000000030000000000")
 	found := false
-	for _, el := range advancedRadioElements(r, ap, c) {
+	for _, el := range advancedRadioElements(r, ap, c, defaultRatePolicy()) {
 		if el.Type != 0x25 {
 			continue
 		}
@@ -66,7 +66,7 @@ func TestOtherAPAdvancedProfiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	found := map[uint16]int{}
-	for _, el := range advancedRadioElements(r, ap, c) {
+	for _, el := range advancedRadioElements(r, ap, c, defaultRatePolicy()) {
 		if el.Type == 0x404 {
 			want, _ := hex.DecodeString("03002402000000000101000800320064001400")
 			if !bytes.Equal(el.Value, want) {
@@ -201,7 +201,7 @@ func TestAXPHYModeDoesNotRequireExtendedRadioInterface(t *testing.T) {
 		t.Fatal("AX mode was gated on the extended interface", err)
 	}
 	found := false
-	for _, el := range advancedRadioElements(r, ap, c) {
+	for _, el := range advancedRadioElements(r, ap, c, defaultRatePolicy()) {
 		if el.Type == 0x25 && len(el.Value) >= 10 && el.Value[6] == 0 && el.Value[7] == 8 {
 			if el.Value[11] != 10 {
 				t.Fatal("AX mode not sent in base radio parameters", el.Value)
@@ -231,7 +231,7 @@ func TestDefaultRadioSnapshotMatchesV4ConfigUpdate(t *testing.T) {
 		0x411: "01000014",
 		0x416: "010108010000000000000064434e2000",
 	}
-	for _, el := range advancedRadioElements(r, ap, c) {
+	for _, el := range advancedRadioElements(r, ap, c, defaultRatePolicy()) {
 		if hexValue, ok := want[el.Type]; ok {
 			if got := hex.EncodeToString(el.Value); got != hexValue {
 				t.Fatalf("element %#x got %s want %s", el.Type, got, hexValue)

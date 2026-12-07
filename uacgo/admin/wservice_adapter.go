@@ -127,7 +127,7 @@ func (a adminWservice) Radios(st cweng.APStatus) []cweng.RadioConfig {
 			r = defaultAPRadio(st, c)
 		}
 		rc := cweng.RadioConfig{RadioID: c.RadioID}
-		for _, el := range advancedRadioElements(r, st, c) {
+		for _, el := range advancedRadioElements(r, st, c, effectiveRatePolicy(cfg, st)) {
 			if el.Type != 0x0025 {
 				continue
 			}
@@ -141,7 +141,7 @@ func (a adminWservice) Radios(st cweng.APStatus) []cweng.RadioConfig {
 				rc.HasAdv = true
 			}
 		}
-		if rate, err := capwap.ParsePrivRate(legacyRateValue(defaultRatePolicy(), c.RadioID)); err == nil {
+		if rate, err := capwap.ParsePrivRate(legacyRateValue(effectiveRatePolicy(cfg, st), c.RadioID)); err == nil {
 			rc.Rate = *rate
 		}
 		out = append(out, rc)

@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"encoding/binary"
 	"fmt"
 	"net/http"
 	"time"
@@ -34,6 +35,49 @@ type RatePolicy struct {
 func defaultRatePolicy() RatePolicy {
 	return RatePolicy{Enabled: true, A: LegacyRateSet{[]float64{6, 12, 24}, []float64{9, 18, 36, 48, 54}, -1}, B: LegacyRateSet{[]float64{1, 2}, []float64{5.5, 11}, -1}, G: LegacyRateSet{[]float64{1, 2, 5.5, 11}, []float64{6, 9, 12, 18, 24, 36, 48, 54}, -1}, N: MCSRateSet{-1, 23, -1}, AC: MCSRateSet{-1, 11, -1}, AX: MCSRateSet{-1, 23, -1}}
 }
+
+// Both packet creation and checksum projection read the same selected DB
+// policy. The AP/group scope is a standalone extension around that native DB.
+func effectiveRatePolicy(cfg Config, ap cweng.APStatus) RatePolicy {
+	if cfg.Rates != nil && cfg.Rates.Enabled && serviceTargets(Service{APs: cfg.Rates.APs, Groups: cfg.Rates.Groups}, ap.ID, cfg) {
+		return *cfg.Rates
+	}
+	return defaultRatePolicy()
+}
+
+// transfer_rate_db_to_rate_md5@55cb78 projects the native rate database into
+// 18 big-endian words. The native rate position table is 6d1670; it differs
+// from the ordering of the per-family packet arrays.
+func nativeRateChecksum(p RatePolicy) [72]byte {
+	var b [72]byte
+	put := func(at, value int) { binary.BigEndian.PutUint32(b[at:at+4], uint32(int32(value))) }
+	positions := []float64{1, 2, 5.5, 6, 9, 11, 12, 18, 24, 36, 48, 54}
+	for i, family := range []LegacyRateSet{p.A, p.B, p.G} {
+		for j, values := range [][]float64{family.Basic, family.Supported} {
+			var bitmap uint32
+			for _, rate := range values {
+				for k, allowed := range positions {
+					if rate == allowed {
+						bitmap |= 1 << k
+					}
+				}
+			}
+			binary.BigEndian.PutUint32(b[i*12+j*4:], bitmap)
+		}
+		multicast := -1
+		if family.Multicast >= 0 {
+			multicast = int(family.Multicast * 2)
+		}
+		put(i*12+8, multicast)
+	}
+	for i, family := range []MCSRateSet{p.N, p.AC, p.AX} {
+		for j, v := range []int{family.Basic, family.Supported, family.Multicast} {
+			put(36+i*12+j*4, v)
+		}
+	}
+	return b
+}
+
 func validateRates(p RatePolicy) error {
 	for _, row := range []struct {
 		r       LegacyRateSet
@@ -133,10 +177,7 @@ func (m *Manager) applyRates(ctx context.Context, ap cweng.APStatus, cfg Config)
 	if !configured && !m.policyOwned(ap.ID, "rates") {
 		return
 	}
-	p := defaultRatePolicy()
-	if configured && cfg.Rates.Enabled {
-		p = *cfg.Rates
-	}
+	p := effectiveRatePolicy(cfg, ap)
 	key := ap.ID + "/rates"
 	version := configurationKey(p, ap.ConnectedAt)
 	m.mu.Lock()

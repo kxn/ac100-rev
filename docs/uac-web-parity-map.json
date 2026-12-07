@@ -355,11 +355,13 @@
         "uacgo/admin/rates.go"
       ],
       "regressions": [
-        "uacgo/admin/rates_test.go"
+        "uacgo/admin/rates_test.go",
+        "uacgo/admin/rate_projection_test.go"
       ],
       "basis": "AP 下发和每制式速率集合；不是漫游估算速率表。",
       "evidence_contracts": [
-        "rate-bitmap-capability"
+        "rate-bitmap-capability",
+        "v4-rate-database-projection-and-rf-packet-getters"
       ]
     },
     {

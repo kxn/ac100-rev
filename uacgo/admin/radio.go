@@ -101,7 +101,7 @@ func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Con
 
 	m.mu.Unlock()
 }
-func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, revision uint64) {
+func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, cfg Config) {
 	ctx, generation, current := m.masterPolicyContext(ctx, ap)
 	if !current {
 		return
@@ -146,7 +146,7 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 				command := r
 				command.Enabled = &on
 				var ticket *cweng.CommandTicket
-				ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(command, ap, cap))
+				ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(command, ap, cap, effectiveRatePolicy(cfg, ap)))
 				if err == nil {
 					_, err = ticket.Wait(c)
 				}
@@ -161,7 +161,7 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 				}
 			}
 		} else {
-			_, err = m.requestMasterPolicy(c, ap, advancedRadioElements(r, ap, cap))
+			_, err = m.requestMasterPolicy(c, ap, advancedRadioElements(r, ap, cap, effectiveRatePolicy(cfg, ap)))
 		}
 	}
 	state := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "acknowledged", At: time.Now()}

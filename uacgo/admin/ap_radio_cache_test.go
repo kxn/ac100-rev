@@ -43,7 +43,7 @@ func TestRadioAdvancedWireMatchesOriginalAPIndirectCacheExecution(t *testing.T) 
 		a.Mode, a.Bandwidth, a.MaxClients, a.WMM, a.ShortGI, a.BroadcastProbe = row.Mode, row.Width, 64, true, true, false
 		a.RSSIRestrict, a.RSSIThreshold, a.RSSIKick, a.RSSIKickThreshold = true, -75, true, -85
 		var wire []byte
-		for _, el := range advancedRadioElements(RadioSetting{Radio: 1, Advanced: &a}, ap, cap) {
+		for _, el := range advancedRadioElements(RadioSetting{Radio: 1, Advanced: &a}, ap, cap, defaultRatePolicy()) {
 			if el.Type == 0x25 && len(el.Value) >= 10 && el.Value[6] == 0 && el.Value[7] == 8 {
 				wire = el.Value[10:]
 			}

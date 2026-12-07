@@ -1,0 +1,4414 @@
+{
+  "scope": "Execute native V4 rate projection and full radio packet rate getters.\n\nThe original rate DB -> MD5 projection, position table, radio packet builder,\nall reached rate getters and native byte copy execute. AP/model/capabilities,\nlocks, packet services, power lookup and terminal assembly are substitutes.\nNo socket, driver, controller process or firmware threads are started.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_rdmngr_db_priv_ap_rate_set",
+      "address": "0x409638",
+      "size": 44,
+      "sha256": "604618027562efec760283453ba4518e7bf1364181ced0e123ed0b4f82c3a76a"
+    },
+    {
+      "name": "rate_db_11a_mandatory_rate_get",
+      "address": "0x55d5dc",
+      "size": 120,
+      "sha256": "2c9f375d002f5a1536da91096a01db8b8097eb37b4d89da0bf66b82307894ad4"
+    },
+    {
+      "name": "rate_db_11a_multicast_rate_get",
+      "address": "0x55df2c",
+      "size": 88,
+      "sha256": "f0528053d4f46a16fb83c00f10320ce3fef8b68ca3080bee39b8c09ca0186e88"
+    },
+    {
+      "name": "rate_db_11a_supported_rate_get",
+      "address": "0x55d6bc",
+      "size": 120,
+      "sha256": "0f1e3bbf99b7c82b65c18b82957f2dc012aef517fd72582fe4324a8b0027ac01"
+    },
+    {
+      "name": "rate_db_11ac_mandatory_nss_get",
+      "address": "0x55dc6c",
+      "size": 88,
+      "sha256": "724cc28006cfc021f918627e36ff8d94cca86d8f32354fbb19322e00a94e802b"
+    },
+    {
+      "name": "rate_db_11ac_multicast_nss_get",
+      "address": "0x55e1ec",
+      "size": 88,
+      "sha256": "7b8dfc58509f3126f0328cbac61b8f0f3d9aea0c80295b3bf905a936973e3d15"
+    },
+    {
+      "name": "rate_db_11ac_supported_nss_get",
+      "address": "0x55dd1c",
+      "size": 88,
+      "sha256": "2bca86312882e80f9c08a4783046dcfbb128a706dd6ec53e927428797eb24e4c"
+    },
+    {
+      "name": "rate_db_11ax_mandatory_nss_get",
+      "address": "0x55ddcc",
+      "size": 88,
+      "sha256": "80d8d03354339be3bb34ee704d60365eb49a0075032c57b204490e10d91d3428"
+    },
+    {
+      "name": "rate_db_11ax_multicast_nss_get",
+      "address": "0x55e29c",
+      "size": 88,
+      "sha256": "ca3d5afcfb21b3a9093c88f3f23bc51e4f07ccd4869f1c328effda576f1a7061"
+    },
+    {
+      "name": "rate_db_11ax_supported_nss_get",
+      "address": "0x55de7c",
+      "size": 88,
+      "sha256": "38a22dcfd950d70b8ebf8bc9fc78d4b4a5f919f3891621f7c46b8298a39add51"
+    },
+    {
+      "name": "rate_db_11b_mandatory_rate_get",
+      "address": "0x55d79c",
+      "size": 120,
+      "sha256": "3cb2c31714c50df418ed1e77828c5952fad74ef6f09c90dc38e7ef906f63aca2"
+    },
+    {
+      "name": "rate_db_11b_multicast_rate_get",
+      "address": "0x55dfdc",
+      "size": 88,
+      "sha256": "057d789daa136b9259b6d7b79a19f3821ac76434e5be9fee00708fdeb5d9cf0a"
+    },
+    {
+      "name": "rate_db_11b_supported_rate_get",
+      "address": "0x55d87c",
+      "size": 120,
+      "sha256": "d000b7fab163360e2a91fdbbe76067588d53ccb3b398a3b7657d231cb80a2d67"
+    },
+    {
+      "name": "rate_db_11g_mandatory_rate_get",
+      "address": "0x55d95c",
+      "size": 120,
+      "sha256": "ab2ad951c644af169d063d399143d8df509df9b91dd07ddbe866836eb7e4620d"
+    },
+    {
+      "name": "rate_db_11g_multicast_rate_get",
+      "address": "0x55e08c",
+      "size": 88,
+      "sha256": "122fdf05b3f4316d06eb3ba138306760479f7075abaa8274fa80250ceca34182"
+    },
+    {
+      "name": "rate_db_11g_supported_rate_get",
+      "address": "0x55da3c",
+      "size": 120,
+      "sha256": "926c63d7464249fe427aae8b7bc4d02028b58562c452f3e55baf720f087bb66a"
+    },
+    {
+      "name": "rate_db_11n_mandatory_mcs_get",
+      "address": "0x55db0c",
+      "size": 88,
+      "sha256": "0828b3d27d7a8b15fd98fd28db0acb63a7c86bdee7eda3e47108fe6c42277f70"
+    },
+    {
+      "name": "rate_db_11n_multicast_mcs_get",
+      "address": "0x55e13c",
+      "size": 88,
+      "sha256": "e66cb49b44c2b5f800e6f3504b7d2b8fd51f3a7e3617a658311c92ae78a5fc0c"
+    },
+    {
+      "name": "rate_db_11n_supported_mcs_get",
+      "address": "0x55dbbc",
+      "size": 88,
+      "sha256": "0a811190695b4468e37346af45b28dc6fc57ed38dea48bc38a7012e0bc918935"
+    },
+    {
+      "name": "rate_position_get",
+      "address": "0x55cb40",
+      "size": 56,
+      "sha256": "ee52fbe2144da9f5b001c8231608893304ba73fdbe7db593adb0b111dbef6b72"
+    },
+    {
+      "name": "rdmngr_packet_create",
+      "address": "0x614988",
+      "size": 7232,
+      "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a"
+    },
+    {
+      "name": "rrc_11a_mandatory_rate_set_get",
+      "address": "0x55ec08",
+      "size": 32,
+      "sha256": "d77313951749c590ba26db5bd2e2e8cca5e7450b18a6abd9c34f3d63ee69705c"
+    },
+    {
+      "name": "rrc_11a_multicast_rate_get",
+      "address": "0x55eee8",
+      "size": 36,
+      "sha256": "185d21d2d843678137e9638ff402cc408028010633ac013de57082293d02d962"
+    },
+    {
+      "name": "rrc_11a_supported_rate_set_get",
+      "address": "0x55ec48",
+      "size": 32,
+      "sha256": "4b46f074b1488d9b969f0d555b1853400b8c2321e6d2d4f2780db871b4170a93"
+    },
+    {
+      "name": "rrc_11ac_mandatory_max_nss_get",
+      "address": "0x55edf8",
+      "size": 36,
+      "sha256": "2076f6f536797eca8903f205bc75a356d5c5258a97fbff93807cbc550cbde558"
+    },
+    {
+      "name": "rrc_11ac_multicast_nss_get",
+      "address": "0x55efd8",
+      "size": 36,
+      "sha256": "e53e8e1c698a3dec58d49aeda8b1de5ada73d1702168104751cb66fe191bf4ef"
+    },
+    {
+      "name": "rrc_11ac_supported_max_nss_get",
+      "address": "0x55ee34",
+      "size": 36,
+      "sha256": "a14de493ed02101c87b3880638b55e6786a668e4acf1e96d488db70a856e93e5"
+    },
+    {
+      "name": "rrc_11ax_mandatory_max_nss_get",
+      "address": "0x55ee70",
+      "size": 36,
+      "sha256": "24324c7e008fd44abb35908b8544133c85c919c6d4dc124b1ca47edc99870df4"
+    },
+    {
+      "name": "rrc_11ax_multicast_nss_get",
+      "address": "0x55f014",
+      "size": 36,
+      "sha256": "fb6c39393318594ddc3aea25d7e4f79a73ea568c953986cdef15491fc3af75af"
+    },
+    {
+      "name": "rrc_11ax_supported_max_nss_get",
+      "address": "0x55eeac",
+      "size": 36,
+      "sha256": "519c8ec608da2ddc084a99c848993c9922f4d2397b283debc36f4aa1bb98bff5"
+    },
+    {
+      "name": "rrc_11b_mandatory_rate_set_get",
+      "address": "0x55ec88",
+      "size": 32,
+      "sha256": "bbe52fd16b97a7475abd82dafbcf2fc44673d00554133b4588f14550e9716113"
+    },
+    {
+      "name": "rrc_11b_multicast_rate_get",
+      "address": "0x55ef24",
+      "size": 36,
+      "sha256": "cc9478026e4c6cc9da6050b9ca2e7b438e47b31585d5aff553e6b34db71e87ba"
+    },
+    {
+      "name": "rrc_11b_supported_rate_set_get",
+      "address": "0x55ecc8",
+      "size": 32,
+      "sha256": "0e37008772d35c5e002ae3846017544c5f0db658a2c2dd19ad76e22dd5242c9e"
+    },
+    {
+      "name": "rrc_11g_mandatory_rate_set_get",
+      "address": "0x55ed08",
+      "size": 32,
+      "sha256": "65eadafa803d8c8f122ff2722ebb60b4d50b4422d6197e7b41fd995f2f045450"
+    },
+    {
+      "name": "rrc_11g_multicast_rate_get",
+      "address": "0x55ef60",
+      "size": 36,
+      "sha256": "fc326b8e35ef0eaf459254918bf382850aafefca90f4636ba465eed8a1e3e9a9"
+    },
+    {
+      "name": "rrc_11g_supported_rate_set_get",
+      "address": "0x55ed48",
+      "size": 32,
+      "sha256": "9a45132cf11c99114ab62d6d88ac3f38bf48ec9d11d05225b0f731809ec2a55c"
+    },
+    {
+      "name": "rrc_11n_mandatory_max_mcs_get",
+      "address": "0x55ed80",
+      "size": 36,
+      "sha256": "29178a7eadeba30039a89fc50f6b2d2a9de1b5d1d3ce7b7cacef045cf70f9749"
+    },
+    {
+      "name": "rrc_11n_multicast_mcs_get",
+      "address": "0x55ef9c",
+      "size": 36,
+      "sha256": "d4194bbe537d3ff0483b30937fe2b1d527b3992cfd9711110b7ea629ce805f48"
+    },
+    {
+      "name": "rrc_11n_supported_max_mcs_get",
+      "address": "0x55edbc",
+      "size": 36,
+      "sha256": "57f3165218b3a008706e15fdea328c38adea91c1b63066dc007fd235c48118e4"
+    },
+    {
+      "name": "rrc_rate_set_get",
+      "address": "0x55e5a0",
+      "size": 196,
+      "sha256": "2a647f328c190e3859bb1f564a46fc138b13575089d17f5896c620226f52343b"
+    },
+    {
+      "name": "transfer_rate_db_to_rate_md5",
+      "address": "0x55cb78",
+      "size": 600,
+      "sha256": "ce5b92dbc12d865a96a21f27341447f728424b3b1977eafbc2469f74ffae91f9"
+    }
+  ],
+  "rows": [
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6,
+            12,
+            24
+          ],
+          "supported_mbps": [
+            9,
+            18,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1,
+            2
+          ],
+          "supported_mbps": [
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1,
+            2,
+            5.5,
+            11
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 11,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000014800000e90ffffffff0000000300000024ffffffff0000002700000fd8ffffffffffffffff00000017ffffffffffffffff0000000bffffffffffffffff00000017ffffffff",
+      "wire": [
+        [
+          10,
+          "010c18300000000000122448606c00000000020400000b1600000002040b1600000000000000000c1218243048606c0000000000ff17ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6,
+            12,
+            24
+          ],
+          "supported_mbps": [
+            9,
+            18,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1,
+            2
+          ],
+          "supported_mbps": [
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1,
+            2,
+            5.5,
+            11
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 11,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000014800000e90ffffffff0000000300000024ffffffff0000002700000fd8ffffffffffffffff00000017ffffffffffffffff0000000bffffffffffffffff00000017ffffffff",
+      "wire": [
+        [
+          10,
+          "010c18300000000000122448606c00000000020400000b1600000002040b1600000000000000000c1218243048606c0000000000ff17ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6,
+            12,
+            24
+          ],
+          "supported_mbps": [
+            9,
+            18,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1,
+            2
+          ],
+          "supported_mbps": [
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1,
+            2,
+            5.5,
+            11
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 11,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000014800000e90ffffffff0000000300000024ffffffff0000002700000fd8ffffffffffffffff00000017ffffffffffffffff0000000bffffffffffffffff00000017ffffffff",
+      "wire": [
+        [
+          10,
+          "010c18300000000000122448606c00000000020400000b1600000002040b1600000000000000000c1218243048606c0000000000ff17ff"
+        ],
+        [
+          43,
+          "01000bff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6,
+            12,
+            24
+          ],
+          "supported_mbps": [
+            9,
+            18,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1,
+            2
+          ],
+          "supported_mbps": [
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1,
+            2,
+            5.5,
+            11
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 11,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 23,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000014800000e90ffffffff0000000300000024ffffffff0000002700000fd8ffffffffffffffff00000017ffffffffffffffff0000000bffffffffffffffff00000017ffffffff",
+      "wire": [
+        [
+          10,
+          "010c18300000000000122448606c00000000020400000b1600000002040b1600000000000000000c1218243048606c0000000000ff17ff"
+        ],
+        [
+          43,
+          "01000bff"
+        ],
+        [
+          160,
+          "010017ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000000800000fd0ffffffff0000000100000026ffffffff0000000100000ffeffffffffffffffff00000000ffffffffffffffff00000000ffffffffffffffff00000000ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000002000000040b160000020000000000000000000000040b0c121618243048606c0000ff00ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000000800000fd0ffffffff0000000100000026ffffffff0000000100000ffeffffffffffffffff00000000ffffffffffffffff00000000ffffffffffffffff00000000ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000002000000040b160000020000000000000000000000040b0c121618243048606c0000ff00ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000000800000fd0ffffffff0000000100000026ffffffff0000000100000ffeffffffffffffffff00000000ffffffffffffffff00000000ffffffffffffffff00000000ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000002000000040b160000020000000000000000000000040b0c121618243048606c0000ff00ff"
+        ],
+        [
+          43,
+          "010000ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 0,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000000800000fd0ffffffff0000000100000026ffffffff0000000100000ffeffffffffffffffff00000000ffffffffffffffff00000000ffffffffffffffff00000000ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000002000000040b160000020000000000000000000000040b0c121618243048606c0000ff00ff"
+        ],
+        [
+          43,
+          "010000ff"
+        ],
+        [
+          160,
+          "010000ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ac": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ax": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000005000000f880000001800000006000000210000000b0000000600000ff90000000b000000010000000300000001000000010000000300000001000000010000000300000001",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000018040b0000160200000b040b000000000000000000000c121618243048606c0200000b010301"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ac": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ax": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000005000000f880000001800000006000000210000000b0000000600000ff90000000b000000010000000300000001000000010000000300000001000000010000000300000001",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000018040b0000160200000b040b000000000000000000000c121618243048606c0200000b010301"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ac": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ax": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000005000000f880000001800000006000000210000000b0000000600000ff90000000b000000010000000300000001000000010000000300000001000000010000000300000001",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000018040b0000160200000b040b000000000000000000000c121618243048606c0200000b010301"
+        ],
+        [
+          43,
+          "01010301"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ac": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        },
+        "11ax": {
+          "basic": 1,
+          "supported": 3,
+          "multicast": 1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000005000000f880000001800000006000000210000000b0000000600000ff90000000b000000010000000300000001000000010000000300000001000000010000000300000001",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000018040b0000160200000b040b000000000000000000000c121618243048606c0200000b010301"
+        ],
+        [
+          43,
+          "01010301"
+        ],
+        [
+          160,
+          "01010301"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000000400000ffb000000120000000200000006ffffffff0000000200000006ffffffff0000000200000006ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400020b00000000000000000000000c121618243048606c020400120206ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000000400000ffb000000120000000200000006ffffffff0000000200000006ffffffff0000000200000006ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400020b00000000000000000000000c121618243048606c020400120206ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000000400000ffb000000120000000200000006ffffffff0000000200000006ffffffff0000000200000006ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400020b00000000000000000000000c121618243048606c020400120206ff"
+        ],
+        [
+          43,
+          "010206ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 2,
+          "supported": 6,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000000400000ffb000000120000000200000006ffffffff0000000200000006ffffffff0000000200000006ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400020b00000000000000000000000c121618243048606c020400120206ff"
+        ],
+        [
+          43,
+          "010206ff"
+        ],
+        [
+          160,
+          "010206ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            6,
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000018000000e58ffffffff0000002100000006ffffffff0000001800000fe7ffffffffffffffff0000000900000003ffffffff0000000900000003ffffffff0000000900000003",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800000016020000040b0000000c12000000000000000000001618243048606c02040b000000ff0903"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            6,
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000018000000e58ffffffff0000002100000006ffffffff0000001800000fe7ffffffffffffffff0000000900000003ffffffff0000000900000003ffffffff0000000900000003",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800000016020000040b0000000c12000000000000000000001618243048606c02040b000000ff0903"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            6,
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000018000000e58ffffffff0000002100000006ffffffff0000001800000fe7ffffffffffffffff0000000900000003ffffffff0000000900000003ffffffff0000000900000003",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800000016020000040b0000000c12000000000000000000001618243048606c02040b000000ff0903"
+        ],
+        [
+          43,
+          "01000903"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            6,
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 9,
+          "multicast": 3
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000018000000e58ffffffff0000002100000006ffffffff0000001800000fe7ffffffffffffffff0000000900000003ffffffff0000000900000003ffffffff0000000900000003",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800000016020000040b0000000c12000000000000000000001618243048606c02040b000000ff0903"
+        ],
+        [
+          43,
+          "01000903"
+        ],
+        [
+          160,
+          "01000903"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12,
+            18
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 4,
+          "supported": 1,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000010000000ed80000000c0000000100000026000000020000001000000fef00000030000000040000000cffffffff0000000400000001ffffffff000000040000000cffffffff",
+      "wire": [
+        [
+          10,
+          "01300000000000000048606c0c121824000c02000000040b1600021200000000000000000000001618243048606c02040b0c0030040cff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12,
+            18
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 4,
+          "supported": 1,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000010000000ed80000000c0000000100000026000000020000001000000fef00000030000000040000000cffffffff0000000400000001ffffffff000000040000000cffffffff",
+      "wire": [
+        [
+          10,
+          "01300000000000000048606c0c121824000c02000000040b1600021200000000000000000000001618243048606c02040b0c0030040cff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12,
+            18
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 4,
+          "supported": 1,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000010000000ed80000000c0000000100000026000000020000001000000fef00000030000000040000000cffffffff0000000400000001ffffffff000000040000000cffffffff",
+      "wire": [
+        [
+          10,
+          "01300000000000000048606c0c121824000c02000000040b1600021200000000000000000000001618243048606c02040b0c0030040cff"
+        ],
+        [
+          43,
+          "010401ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12,
+            18
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            9
+          ],
+          "supported_mbps": [
+            11,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 4,
+          "supported": 1,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 4,
+          "supported": 12,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000010000000ed80000000c0000000100000026000000020000001000000fef00000030000000040000000cffffffff0000000400000001ffffffff000000040000000cffffffff",
+      "wire": [
+        [
+          10,
+          "01300000000000000048606c0c121824000c02000000040b1600021200000000000000000000001618243048606c02040b0c0030040cff"
+        ],
+        [
+          43,
+          "010401ff"
+        ],
+        [
+          160,
+          "01040cff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            11,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        },
+        "11ac": {
+          "basic": 5,
+          "supported": 4,
+          "multicast": 5
+        },
+        "11ax": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "00000600000009d80000001800000006000000210000000b0000006000000f9f00000060000000050000000f00000005000000050000000400000005000000050000000f00000005",
+      "wire": [
+        [
+          10,
+          "0148600000000000006c0c12182430000018040b0000160200000b161800000000000000000000243048606c02040b0c12000060050f05"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            11,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        },
+        "11ac": {
+          "basic": 5,
+          "supported": 4,
+          "multicast": 5
+        },
+        "11ax": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "00000600000009d80000001800000006000000210000000b0000006000000f9f00000060000000050000000f00000005000000050000000400000005000000050000000f00000005",
+      "wire": [
+        [
+          10,
+          "0148600000000000006c0c12182430000018040b0000160200000b161800000000000000000000243048606c02040b0c12000060050f05"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            11,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        },
+        "11ac": {
+          "basic": 5,
+          "supported": 4,
+          "multicast": 5
+        },
+        "11ax": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "00000600000009d80000001800000006000000210000000b0000006000000f9f00000060000000050000000f00000005000000050000000400000005000000050000000f00000005",
+      "wire": [
+        [
+          10,
+          "0148600000000000006c0c12182430000018040b0000160200000b161800000000000000000000243048606c02040b0c12000060050f05"
+        ],
+        [
+          43,
+          "01050405"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": 12
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            11,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        },
+        "11ac": {
+          "basic": 5,
+          "supported": 4,
+          "multicast": 5
+        },
+        "11ax": {
+          "basic": 5,
+          "supported": 15,
+          "multicast": 5
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "00000600000009d80000001800000006000000210000000b0000006000000f9f00000060000000050000000f00000005000000050000000400000005000000050000000f00000005",
+      "wire": [
+        [
+          10,
+          "0148600000000000006c0c12182430000018040b0000160200000b161800000000000000000000243048606c02040b0c12000060050f05"
+        ],
+        [
+          43,
+          "01050405"
+        ],
+        [
+          160,
+          "01050f05"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 7,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000040000000bd8ffffffff0000000400000023ffffffff0000004000000fbfffffffffffffffff00000012ffffffffffffffff00000007ffffffffffffffff00000012ffffffff",
+      "wire": [
+        [
+          10,
+          "0160000000000000006c0c121824304800000b0000001602040000180000000000000000000000243048606c02040b0c12160000ff12ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 7,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000040000000bd8ffffffff0000000400000023ffffffff0000004000000fbfffffffffffffffff00000012ffffffffffffffff00000007ffffffffffffffff00000012ffffffff",
+      "wire": [
+        [
+          10,
+          "0160000000000000006c0c121824304800000b0000001602040000180000000000000000000000243048606c02040b0c12160000ff12ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 7,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000040000000bd8ffffffff0000000400000023ffffffff0000004000000fbfffffffffffffffff00000012ffffffffffffffff00000007ffffffffffffffff00000012ffffffff",
+      "wire": [
+        [
+          10,
+          "0160000000000000006c0c121824304800000b0000001602040000180000000000000000000000243048606c02040b0c12160000ff12ff"
+        ],
+        [
+          43,
+          "010007ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            6,
+            9,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 7,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 18,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000040000000bd8ffffffff0000000400000023ffffffff0000004000000fbfffffffffffffffff00000012ffffffffffffffff00000007ffffffffffffffff00000012ffffffff",
+      "wire": [
+        [
+          10,
+          "0160000000000000006c0c121824304800000b0000001602040000180000000000000000000000243048606c02040b0c12160000ff12ff"
+        ],
+        [
+          43,
+          "010007ff"
+        ],
+        [
+          160,
+          "010012ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            54,
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        },
+        "11ac": {
+          "basic": 7,
+          "supported": 10,
+          "multicast": 7
+        },
+        "11ax": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "00000808000007d00000006000000021000000060000000b0000018000000e7f0000000b000000070000001500000007000000070000000a00000007000000070000001500000007",
+      "wire": [
+        [
+          10,
+          "016c0c00000000000012182430486000006016020000040b00000b24300000000000000000000048606c02040b0c12161800000b071507"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            54,
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        },
+        "11ac": {
+          "basic": 7,
+          "supported": 10,
+          "multicast": 7
+        },
+        "11ax": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "00000808000007d00000006000000021000000060000000b0000018000000e7f0000000b000000070000001500000007000000070000000a00000007000000070000001500000007",
+      "wire": [
+        [
+          10,
+          "016c0c00000000000012182430486000006016020000040b00000b24300000000000000000000048606c02040b0c12161800000b071507"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            54,
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        },
+        "11ac": {
+          "basic": 7,
+          "supported": 10,
+          "multicast": 7
+        },
+        "11ax": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "00000808000007d00000006000000021000000060000000b0000018000000e7f0000000b000000070000001500000007000000070000000a00000007000000070000001500000007",
+      "wire": [
+        [
+          10,
+          "016c0c00000000000012182430486000006016020000040b00000b24300000000000000000000048606c02040b0c12161800000b071507"
+        ],
+        [
+          43,
+          "01070a07"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            54,
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11n": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        },
+        "11ac": {
+          "basic": 7,
+          "supported": 10,
+          "multicast": 7
+        },
+        "11ax": {
+          "basic": 7,
+          "supported": 21,
+          "multicast": 7
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "00000808000007d00000006000000021000000060000000b0000018000000e7f0000000b000000070000001500000007000000070000000a00000007000000070000001500000007",
+      "wire": [
+        [
+          10,
+          "016c0c00000000000012182430486000006016020000040b00000b24300000000000000000000048606c02040b0c12161800000b071507"
+        ],
+        [
+          43,
+          "01070a07"
+        ],
+        [
+          160,
+          "01071507"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 8,
+          "supported": 24,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 8,
+          "supported": 2,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 8,
+          "supported": 1,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000000800000fd00000000c0000000100000026000000020000010000000eff000000120000000800000018ffffffff0000000800000002ffffffff0000000800000001ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000c02000000040b16000230000000000000000000000048606c02040b0c1216182400120818ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 8,
+          "supported": 24,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 8,
+          "supported": 2,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 8,
+          "supported": 1,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000000800000fd00000000c0000000100000026000000020000010000000eff000000120000000800000018ffffffff0000000800000002ffffffff0000000800000001ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000c02000000040b16000230000000000000000000000048606c02040b0c1216182400120818ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 8,
+          "supported": 24,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 8,
+          "supported": 2,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 8,
+          "supported": 1,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000000800000fd00000000c0000000100000026000000020000010000000eff000000120000000800000018ffffffff0000000800000002ffffffff0000000800000001ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000c02000000040b16000230000000000000000000000048606c02040b0c1216182400120818ff"
+        ],
+        [
+          43,
+          "010802ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            6
+          ],
+          "supported_mbps": [
+            9,
+            12,
+            18,
+            24,
+            36,
+            48,
+            54
+          ],
+          "multicast_mbps": 6
+        },
+        "11b": {
+          "basic_mbps": [
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            11
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18
+          ],
+          "multicast_mbps": 9
+        },
+        "11n": {
+          "basic": 8,
+          "supported": 24,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 8,
+          "supported": 2,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 8,
+          "supported": 1,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000000800000fd00000000c0000000100000026000000020000010000000eff000000120000000800000018ffffffff0000000800000002ffffffff0000000800000001ffffffff",
+      "wire": [
+        [
+          10,
+          "010c000000000000001218243048606c000c02000000040b16000230000000000000000000000048606c02040b0c1216182400120818ff"
+        ],
+        [
+          43,
+          "010802ff"
+        ],
+        [
+          160,
+          "010801ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 27,
+          "multicast": 9
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 5,
+          "multicast": 9
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 4,
+          "multicast": 9
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000005000000f88ffffffff0000000600000021ffffffff00000600000009ffffffffffffffffff0000001b00000009ffffffff0000000500000009ffffffff0000000400000009",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000000040b000016020000004860000000000000000000006c02040b0c1216182430000000ff1b09"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 27,
+          "multicast": 9
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 5,
+          "multicast": 9
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 4,
+          "multicast": 9
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000005000000f88ffffffff0000000600000021ffffffff00000600000009ffffffffffffffffff0000001b00000009ffffffff0000000500000009ffffffff0000000400000009",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000000040b000016020000004860000000000000000000006c02040b0c1216182430000000ff1b09"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 27,
+          "multicast": 9
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 5,
+          "multicast": 9
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 4,
+          "multicast": 9
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000005000000f88ffffffff0000000600000021ffffffff00000600000009ffffffffffffffffff0000001b00000009ffffffff0000000500000009ffffffff0000000400000009",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000000040b000016020000004860000000000000000000006c02040b0c1216182430000000ff1b09"
+        ],
+        [
+          43,
+          "01000509"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            9,
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6
+          ],
+          "multicast_mbps": -1
+        },
+        "11b": {
+          "basic_mbps": [
+            2,
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1
+          ],
+          "multicast_mbps": -1
+        },
+        "11g": {
+          "basic_mbps": [
+            36,
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24
+          ],
+          "multicast_mbps": -1
+        },
+        "11n": {
+          "basic": -1,
+          "supported": 27,
+          "multicast": 9
+        },
+        "11ac": {
+          "basic": -1,
+          "supported": 5,
+          "multicast": 9
+        },
+        "11ax": {
+          "basic": -1,
+          "supported": 4,
+          "multicast": 9
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000005000000f88ffffffff0000000600000021ffffffff00000600000009ffffffffffffffffff0000001b00000009ffffffff0000000500000009ffffffff0000000400000009",
+      "wire": [
+        [
+          10,
+          "011218000000000000243048606c0c000000040b000016020000004860000000000000000000006c02040b0c1216182430000000ff1b09"
+        ],
+        [
+          43,
+          "01000509"
+        ],
+        [
+          160,
+          "01000409"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 10,
+          "supported": 30,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 10,
+          "supported": 8,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 10,
+          "supported": 7,
+          "multicast": -1
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000040000000bff000000300000000a0000001effffffff0000000a00000008ffffffff0000000a00000007ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400026000000000000000000000006c02040b0c12161824304800300a1eff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 10,
+          "supported": 30,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 10,
+          "supported": 8,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 10,
+          "supported": 7,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000040000000bff000000300000000a0000001effffffff0000000a00000008ffffffff0000000a00000007ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400026000000000000000000000006c02040b0c12161824304800300a1eff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 10,
+          "supported": 30,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 10,
+          "supported": 8,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 10,
+          "supported": 7,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000040000000bff000000300000000a0000001effffffff0000000a00000008ffffffff0000000a00000007ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400026000000000000000000000006c02040b0c12161824304800300a1eff"
+        ],
+        [
+          43,
+          "010a08ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            12
+          ],
+          "supported_mbps": [
+            18,
+            24,
+            36,
+            48,
+            54,
+            6,
+            9
+          ],
+          "multicast_mbps": 24
+        },
+        "11b": {
+          "basic_mbps": [
+            5.5
+          ],
+          "supported_mbps": [
+            11,
+            1,
+            2
+          ],
+          "multicast_mbps": 1
+        },
+        "11g": {
+          "basic_mbps": [
+            48
+          ],
+          "supported_mbps": [
+            54,
+            1,
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36
+          ],
+          "multicast_mbps": 24
+        },
+        "11n": {
+          "basic": 10,
+          "supported": 30,
+          "multicast": -1
+        },
+        "11ac": {
+          "basic": 10,
+          "supported": 8,
+          "multicast": -1
+        },
+        "11ax": {
+          "basic": 10,
+          "supported": 7,
+          "multicast": -1
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000004000000f98000000300000000400000023000000020000040000000bff000000300000000a0000001effffffff0000000a00000008ffffffff0000000a00000007ffffffff",
+      "wire": [
+        [
+          10,
+          "011800000000000000243048606c0c1200300b00000016020400026000000000000000000000006c02040b0c12161824304800300a1eff"
+        ],
+        [
+          43,
+          "010a08ff"
+        ],
+        [
+          160,
+          "010a07ff"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            54,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 11,
+          "supported": 2,
+          "multicast": 11
+        },
+        "11ac": {
+          "basic": 0,
+          "supported": 0,
+          "multicast": 0
+        },
+        "11ax": {
+          "basic": 11,
+          "supported": 10,
+          "multicast": 11
+        }
+      },
+      "band": 0,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000018000000e580000006000000021000000060000000b00000801000007fe000000600000000b000000020000000b0000000000000000000000000000000b0000000a0000000b",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800006016020000040b00000b6c0200000000000000000000040b0c121618243048600000600b020b"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            54,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 11,
+          "supported": 2,
+          "multicast": 11
+        },
+        "11ac": {
+          "basic": 0,
+          "supported": 0,
+          "multicast": 0
+        },
+        "11ax": {
+          "basic": 11,
+          "supported": 10,
+          "multicast": 11
+        }
+      },
+      "band": 1,
+      "ac": false,
+      "ax": false,
+      "native_rate_record": "0000018000000e580000006000000021000000060000000b00000801000007fe000000600000000b000000020000000b0000000000000000000000000000000b0000000a0000000b",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800006016020000040b00000b6c0200000000000000000000040b0c121618243048600000600b020b"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            54,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 11,
+          "supported": 2,
+          "multicast": 11
+        },
+        "11ac": {
+          "basic": 0,
+          "supported": 0,
+          "multicast": 0
+        },
+        "11ax": {
+          "basic": 11,
+          "supported": 10,
+          "multicast": 11
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": false,
+      "native_rate_record": "0000018000000e580000006000000021000000060000000b00000801000007fe000000600000000b000000020000000b0000000000000000000000000000000b0000000a0000000b",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800006016020000040b00000b6c0200000000000000000000040b0c121618243048600000600b020b"
+        ],
+        [
+          43,
+          "01000000"
+        ]
+      ]
+    },
+    {
+      "policy": {
+        "enabled": true,
+        "aps": [],
+        "groups": [],
+        "11a": {
+          "basic_mbps": [
+            18,
+            24
+          ],
+          "supported_mbps": [
+            36,
+            48,
+            54,
+            6,
+            9,
+            12
+          ],
+          "multicast_mbps": 48
+        },
+        "11b": {
+          "basic_mbps": [
+            11,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5
+          ],
+          "multicast_mbps": 5.5
+        },
+        "11g": {
+          "basic_mbps": [
+            54,
+            1
+          ],
+          "supported_mbps": [
+            2,
+            5.5,
+            6,
+            9,
+            11,
+            12,
+            18,
+            24,
+            36,
+            48
+          ],
+          "multicast_mbps": 48
+        },
+        "11n": {
+          "basic": 11,
+          "supported": 2,
+          "multicast": 11
+        },
+        "11ac": {
+          "basic": 0,
+          "supported": 0,
+          "multicast": 0
+        },
+        "11ax": {
+          "basic": 11,
+          "supported": 10,
+          "multicast": 11
+        }
+      },
+      "band": 1,
+      "ac": true,
+      "ax": true,
+      "native_rate_record": "0000018000000e580000006000000021000000060000000b00000801000007fe000000600000000b000000020000000b0000000000000000000000000000000b0000000a0000000b",
+      "wire": [
+        [
+          10,
+          "01243000000000000048606c0c121800006016020000040b00000b6c0200000000000000000000040b0c121618243048600000600b020b"
+        ],
+        [
+          43,
+          "01000000"
+        ],
+        [
+          160,
+          "010b0a0b"
+        ]
+      ]
+    }
+  ]
+}

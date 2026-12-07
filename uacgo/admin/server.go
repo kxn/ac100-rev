@@ -688,7 +688,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.applyPools(ctx, ap, cfg)
 	for _, radio := range cfg.Radios {
 		if radio.AP == ap.ID {
-			m.reconcileRadio(ctx, ap, radio, cfg.Version)
+			m.reconcileRadio(ctx, ap, radio, cfg)
 		}
 	}
 	m.syncWorkingChannels(ctx)

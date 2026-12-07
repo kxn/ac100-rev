@@ -37,7 +37,7 @@ func TestNamedEDCARulesUpdateRFDatabaseAndDisableOnUnbind(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	m.reconcileRadio(ctx, ap, got, m.config.Version)
+	m.reconcileRadio(ctx, ap, got, m.config)
 	if err = m.checkpoint(ctx, ap.ID, "named-edca"); err != nil {
 		t.Fatal(err)
 	}

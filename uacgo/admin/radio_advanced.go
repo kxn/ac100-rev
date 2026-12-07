@@ -222,7 +222,7 @@ func validateAdvanced(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapability
 	}
 	return nil
 }
-func advancedRadioElements(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapability) []capwap.Element {
+func advancedRadioElements(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapability, rates RatePolicy) []capwap.Element {
 	out := radioElements(r)
 	a := r.Advanced
 	if a == nil {
@@ -299,7 +299,7 @@ func advancedRadioElements(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapab
 	}
 	priv(8, adv.AssembleValue())
 	c.RadioID = r.Radio
-	out = append(out, radioRateElements(defaultRatePolicy(), ap, c)...)
+	out = append(out, radioRateElements(rates, ap, c)...)
 	if ap.HasCapability(57) && a.ManagementRate != 1 {
 		priv(0x8e, []byte{r.Radio, 0, 1, 0, 0, 0, 0, byte(a.ManagementRate)})
 	}
