@@ -33,8 +33,10 @@
 | 跨CAP链路顺序与手动选择 | `4b9528` 保存扫描中实际链表顺序，并非全局按RSSI排序；同CAP较优替换保留选择标志，新CAP有线链路清除旧标志。`4b9418` 在首个有线链路处停止查找，只设置所选标志、不清旧标志 | 按原始插入/替换分支保留链路顺序与标志，补扫描期idle候选的选CAP接口。原始指令序列确认-80/-60/-40三CAP先后出现时顺序为CAP2/3/1，不能自行换成最强CAP3 |
 | 扫描后的按CAP分组配对 | `_mesh_collect_pair_list@4bc18c` 选首个手动标志，否则首链路；每CAP50条，第一组溢出终止整个收集。`mesh_jcs_trigger_pair_all@4bbfb8` 逐CAP提交，失败继续下一CAP，成功后标记pairing | 补全全网pair-all入口和候选界面。先持久化显式许可，再同锁内入队；不等待前一CAP的ACK再提交下一CAP，不将入队/ACK当作Join或拓扑完成。保留程序已有显式成员撤销边界 |
 | 无目标地址及恢复结束时序 | `4c14ac` 有效但空地址集合返回成功、调用方仍推进pairing；`mesh_db_re_auto_add_state_set@4b92bc` 仅加锁改位 | 原厂角色/能力/主备过滤后无目标时推进候选状态；实际排队失败则不推进。取消此前恢复位变化时对所有CAP的master代次失效和重放；下个真实master读取新的恢复位/RE表，扫描到期不额外重发Mesh及其它主节点控制 |
-| 管理修改与master初始化分离 | `mesh_jcs_global_set@4bf6c0` 顺序为变化开关21、变化回传10、变化密码15、变化auto14、请求里出现的回传模式23；master另有11及24。Lua `do_settings` 补全缺省enable/SSID/key/auto/mode | 单AP生产器根据已处理字段计算差异；普通编辑不附带成员表、其它开关和WAN整包。部分JSON修改继承旧设置；相同模式只要经过Mesh设置接口仍通知，HTTP重复保存的通知序号不计配置身份、不额外制造checksum提交 |
+| 管理修改与master初始化分离 | `mesh_jcs_global_set@4bf6c0` 顺序为变化开关21、变化回传10、变化密码15、变化auto14、请求里出现的回传模式23；master另有11及24。Lua `do_settings` 补全缺省enable/SSID/key/auto/mode | 公开HTTP保存后、返回前按字段阶段遍历目标AP同步提交；不等待后台worker或前一批ACK，不合并连续保存。普通编辑不附带成员表、其它开关和WAN整包。部分JSON修改继承旧设置；相同模式只要经过Mesh设置接口仍通知，HTTP重复保存的通知序号不计配置身份、不额外制造checksum提交 |
 | sender返回与ACK边界 | `local_serv_packet_send_single@5994f0` 提交manager event后返回。master在同步提交失败处返回，global setter各字段sender返回值独立忽略 | 单次生产器先提交全部适用FIFO命令再等ACK；同步提交失败时master停止，设置字段继续。异步否定ACK不撤销后续已提交命令，也不套用通用策略的30秒业务重发。已提交与已确认状态分开，旧编辑等待超时不覆盖同master的新编辑 |
+| HTTP、master回调与通用设置交错 | `uac_mesh_init@4c01f4` 注册优先级125的真实master回调；`apmngr_ap_edit_mesh_switch@52dc54` / `apmngr_set_ap_mesh_switch@52d9f0` 在global关闭时不发本地开关 | 实际OnMaster同步入队，紧随的checksum resync不重复Mesh批次；ACK按实际master/编辑隔离。通用AP设置移除重复21，防止global关闭后被本地true重新开启。无Mesh配置时仍发送关闭、auto关闭和默认模式1；成员表来自已知数据库，不因global关闭一律清空 |
+| 关闭时保留发现状态 | `mesh_stop_re_auto_add_proc@4bf600` 只取消恢复等待；global setter仅在开关变化且recover置位时调用 | 普通关闭保留发现/恢复状态，带recover关闭仅清恢复标志和等待，不清正在进行的发现与缓存；配置恢复仍清理旧运行时状态 |
 | 管理密码校验 | 原Lua `check_web_password` 为6..15字节、`^[%a%d%p]+$`，与Mesh开关无关 | 不再接受空格，关闭Mesh时提供的非空密码也按原规则校验；未提供时保留旧值 |
 | 界面含义 | 原厂 `re_auto_switch` 是易展子节点自动漫游 | 将“自动接入已知AP”改为“子节点自动切换上联”，保持已有 `auto_add` JSON字段兼容 |
 
@@ -42,9 +44,9 @@
 
 ## 核验范围和证据
 
-[离线执行脚本](../tools/audit_mesh_paths.py)及[原始函数指纹/结果](mesh-dynamic-review-evidence.json)记录 **556 个隔离原指令场景**：18组master调用、12组WAN值/能力、1组WAN timer、9组Config角色、216组配对查询、8组射频copy flag、11组发现/恢复timer、48组候选状态/链路比较、6组恢复任务循环、6组混合上报分支、8组旧CAP候选筛选、8组实际链表更新、33组选CAP/分组收集、29组Join角色及空目标、8组分组发送/恢复位setter、37组全局setter字段/恢复/删除触发条件、90组master提交失败边界、8组AP有线门禁。数据库、地址选择器、内存/组包、timer注册和send是明确替身；master记录的是sender入口，不等于所有入口都经过能力过滤后发出了包。全局setter中的foreach与`apmngr_ap_delete`为明确替身，只验证删除触发条件、调用次序和参数，不代表执行过原厂删除体或已经补齐Go的实体/库存清理。未运行完整原厂AC、AP服务、内核驱动或无线硬件。
+[离线执行脚本](../tools/audit_mesh_paths.py)及[原始函数指纹/结果](mesh-dynamic-review-evidence.json)记录 **601 个隔离原指令场景**：18组master调用、18组global关闭master调用、26组全局/本地开关门禁、1组初始化回调注册、12组WAN值/能力、1组WAN timer、9组Config角色、216组配对查询、8组射频copy flag、11组发现/恢复timer、48组候选状态/链路比较、6组恢复任务循环、6组混合上报分支、8组旧CAP候选筛选、8组实际链表更新、33组选CAP/分组收集、29组Join角色及空目标、8组分组发送/恢复位setter、37组全局setter字段/恢复/删除触发条件、90组master提交失败边界、8组AP有线门禁。数据库、地址选择器、内存/组包、timer注册和send是明确替身；master记录的是sender入口，不等于所有入口都经过能力过滤后发出了包。全局setter中的foreach与`apmngr_ap_delete`为明确替身，只验证删除触发条件、调用次序和参数，不代表执行过原厂删除体或已经补齐Go的实体/库存清理。未运行完整原厂AC、AP服务、内核驱动或无线硬件。
 
-Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序、周期续发与通知、查询队列满、旧generation/旧连接、等待ACK中角色切换、取消窗口与关闭、射频多次切换及导出恢复。新增全局恢复60秒等待、扫描分段状态、原CAP选择、混合上报分支、同CAP有线优先、实际跨CAP链表顺序、手动选择和分组配对边界、CAP回调/轮询离线及换连接清理、恢复位变化不重放master回归。新增部分设置、重复保存、运行时字段顺序、负ACK后不截断已提交命令、无业务重发、旧等待不覆盖同master新编辑、WAN待ACK跨无关配置代次及关闭时密码校验回归。全量普通与race各 **915通过、2跳过**；`go vet`、纯Go构建、JS/Python语法检查通过。102个行为契约中的424个指定测试均在本次全量运行中通过。
+Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序、周期续发与通知、查询队列满、旧generation/旧连接、等待ACK中角色切换、取消窗口与关闭、射频多次切换及导出恢复。新增全局恢复60秒等待、扫描分段状态、原CAP选择、混合上报分支、同CAP有线优先、实际跨CAP链表顺序、手动选择和分组配对边界、CAP回调/轮询离线及换连接清理、恢复位变化不重放master回归。新增部分设置、重复保存、运行时字段顺序、负ACK后不截断已提交命令、无业务重发、旧等待不覆盖同master新编辑、WAN待ACK跨无关配置代次及关闭时密码校验回归。新增真实HTTP/Manager.Run等待ACK中连续保存、多AP字段阶段、实际master及紧随resync、不依赖worker的提交、请求取消后已保存命令继续入队、关闭时发现状态保留、通用设置不重复开启、无配置时清理AP残留开关回归。全量普通与race各 **922通过、2跳过**；`go vet`、纯Go构建、Python语法检查通过。103个行为契约中的431个指定测试均逐项匹配本次全量普通/race通过事件。
 
 上一轮页面回归使用只读历史API快照和拦截的模拟写请求，未连接现网写入口。`tools/check_admin_ui.py` 的两套能力配置各检查34页（分别35/77次模拟写），脚本错误为0；候选上联选择、无线/有线选择限制、pair-all和停止/启动扫描交互检查均通过。本次只改后端、未修改页面；没有把上轮页面结果记为新执行。
 
@@ -59,6 +61,8 @@ Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序�
 
 这些不是已完成项，不能据本轮测试将整体目标标记完成：
 
-- 全局Mesh关闭或回传凭据变化时，`mesh_jcs_global_set@4bf6c0` 的 `_mesh_del_all_re_router` / `_mesh_cb_all_child_collect` / `apmngr_ap_delete` 路径仍需实现：原厂关闭时先处理role5；旧global开启、未请求recover且关闭或回传变化时还会收集/删除子节点。需对照Go已知身份、子会话、成员库存及配置保留；不能把AP自行离线等同于AC主动删除。关闭时恢复等待/发现状态的保留与取消，也要同`re_recover_flag`一起核对，不能统一当作停止扫描。
-- 单AP设置快照的下发集合、提交/ACK边界已拆分，但公开HTTP仍经配置快照和后台worker触发。原厂全局setter在同步回调中按字段遍历全体AP；需继续核对同AP正在等待ACK时HTTP何时入队、多次保存是否合并，以及多AP字段分组顺序。直接调用`applyMesh`的回归不能证明`Manager.Run`调度已经等价。
+- 全局Mesh关闭或回传凭据变化时，`mesh_jcs_global_set@4bf6c0` 的 `_mesh_del_all_re_router` / `_mesh_cb_all_child_collect` / `apmngr_ap_delete` 路径仍需实现：原厂关闭时先处理role5；旧global开启、未请求recover且关闭或回传变化时还会收集/删除子节点。需对照Go已知身份、子会话、成员库存及配置保留；不能把AP自行离线等同于AC主动删除。关闭时恢复等待/发现状态的保留与取消已按`re_recover_flag`拆分并回归，不能据此视为实体删除已实现。
+- 全局开关改变时原厂还修改各AP数据库中的本地Mesh位；Go目前按global/role计算下发值，尚未完整同步持久化的本地位。单AP关闭时`close_ap_mesh_switch_cb`对子节点及关联身份的清理仍需对照实现。
+- 本轮验证了跨AP的字段阶段顺序；每一字段内原厂组表、地址集合及网络worker的精确遍历顺序尚未证明与Go的EntryID/MAC排序相同。实际master只核对了Mesh优先级125回调，不能推及整个master回调系统全部对齐。
+- 未配置Mesh的控制默认值已补齐，但没有凭空生成原厂默认回传凭据；不能据关闭控制包证明未配置时Config凭据完全相同。
 - 实体有线/无线回传切换、多跳、新AP型号驱动回调与长时间连续运行仍缺实机证据；本轮未触碰现网以获取这些证据。

@@ -212,6 +212,10 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		return nil
 	}
 	o, err := effectiveAPOptions(cfg, ap)
+	// Mesh21 belongs to its own global/role-aware producer. The native
+	// apmngr_ap_edit_mesh_switch returns without sending while global Mesh
+	// is off; generic AP settings must not reopen it from a local true bit.
+	o.Mesh = nil
 	if err == nil && o.LEDSchedule != nil && o.LEDSchedule.Enabled {
 		v := o.LEDSchedule.active(time.Now())
 		o.LED = &v

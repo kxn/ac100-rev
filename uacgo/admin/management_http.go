@@ -39,6 +39,7 @@ const (
 	managementRRM
 	managementAPEvent
 	managementRestore
+	managementMesh
 )
 
 func (m *Manager) saveManagementFrom(next Config, source managementWrite) error {

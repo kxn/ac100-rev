@@ -47,13 +47,14 @@ type MeshJob struct {
 // mesh_wtp_packet_send samples the runtime recovery bit and RE list at a
 // master callback. A scan timer changing that bit is not another callback.
 type meshMasterSnapshot struct {
-	Connection time.Time
-	Generation uint64
-	Recovery   bool
-	Members    []string
-	Role       uint8
-	Parent     string
-	Controls   *meshRuntimeControls
+	Connection     time.Time
+	Generation     uint64
+	Recovery       bool
+	Members        []string
+	Role           uint8
+	Parent         string
+	Controls       *meshRuntimeControls
+	AwaitingResync bool
 }
 
 func validateMesh(p *MeshConfig) error {
@@ -331,17 +332,20 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 	if !current {
 		return
 	}
-	if !ap.HasCapability(44) {
-		return
-	}
-	if cfg.Mesh == nil && !m.policyOwned(ap.ID, "mesh-network") {
-		m.applyMeshWAN(ctx, ap, generation)
-		return
-	}
 	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
+	plan := m.planMeshRuntimeLocked(ap, cfg, generation)
+	if plan == nil && m.masterPolicyCurrentLocked(ap, generation) {
+		_ = m.queueMeshWANLocked(ctx, ap, false)
+	}
+	m.mu.Unlock()
+	if plan != nil {
+		m.applyMeshRuntime(ctx, plan)
+	}
+}
+
+func (m *Manager) planMeshRuntimeLocked(ap cweng.APStatus, cfg Config, generation uint64) *meshRuntimePlan {
+	if !ap.HasCapability(44) || !m.masterPolicyCurrentLocked(ap, generation) {
+		return nil
 	}
 	if m.meshMasterSnapshots == nil {
 		m.meshMasterSnapshots = map[string]meshMasterSnapshot{}
@@ -354,11 +358,10 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 		}
 		m.meshMasterSnapshots[ap.ID] = master
 	}
-	members, recovery := master.Members, master.Recovery
+	members := master.Members
 	previousBackhaul := m.meshBackhaulVersions[ap.ID]
 	previousPassword := m.meshPasswordVersions[ap.ID]
 	edit := m.meshEditSequence
-	m.mu.Unlock()
 	credentials := meshRuntimeCredentials(cfg.Mesh, ap, previousBackhaul, previousPassword)
 	elements := []capwap.Element{}
 	// mesh_wtp_packet_send@4bcc94: CAP RE-list, CAP switch, auto-switch,
@@ -368,9 +371,9 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 	if full {
 		elements = append(elements, credentials...)
 	}
-	desired := meshRuntimeControls{Enabled: meshPolicyEnabled(cfg.Mesh, ap, cfg), Edit: edit}
+	desired := meshRuntimeControls{Enabled: meshPolicyEnabled(cfg.Mesh, ap, cfg), Edit: edit, Mode: meshBackhaulMode(cfg.Mesh)}
 	if cfg.Mesh != nil {
-		desired.Automatic, desired.Mode = cfg.Mesh.AutoAdd, meshBackhaulMode(cfg.Mesh)
+		desired.Automatic = cfg.Mesh.AutoAdd
 	}
 	if role >= 1 && role <= 3 {
 		if full {
@@ -393,19 +396,10 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 	if (role >= 1 && role <= 4 || role == 6 || role == 8) && (full || master.Controls.Automatic != desired.Automatic) {
 		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 14, Value: []byte{boolean(automatic), 1}}))
 	}
-	if role != 7 && ap.SupportsMeshBackhaulMode() && cfg.Mesh != nil && (full || master.Controls.Mode != desired.Mode || master.Controls.Edit != edit) {
+	if role != 7 && ap.SupportsMeshBackhaulMode() && (full || master.Controls.Mode != desired.Mode || master.Controls.Edit != edit) {
 		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 23, Value: []byte{meshBackhaulMode(cfg.Mesh)}}))
 	}
-	m.applyMeshRuntime(ctx, ap, cfg, generation, master, desired, struct {
-		Members   []string
-		Policy    *MeshConfig
-		Options   APOptions
-		Sub       uint32
-		Automatic bool
-		Role      uint8
-		Parent    string
-		Recovery  bool
-	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44], desired.Automatic, role, ap.MeshParent, recovery}, elements)
+	return &meshRuntimePlan{ap: ap, cfg: cfg, generation: generation, master: master, desired: desired, version: meshRuntimeVersion(ap, cfg, master), elements: elements}
 }
 func (m *Manager) meshJobsPath() string { return filepath.Join(filepath.Dir(m.path), "mesh-jobs.json") }
 func (m *Manager) loadMeshJobs() error {
@@ -652,7 +646,7 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 		} else {
 			p.BackhaulMode = 1
 		}
-		previouslyEnabled := m.config.Mesh != nil && m.config.Mesh.Enabled
+		previous := m.config
 		if p.Members == nil {
 			if old := m.config.Mesh; old != nil && old.Members != nil {
 				p.Members = append([]MeshMemberPolicy{}, old.Members...)
@@ -681,18 +675,16 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 		}
 		next := m.config
 		next.Mesh = &p
-		if err := m.saveManagement(next); err != nil {
+		if err := m.saveManagementFrom(next, managementMesh); err != nil {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
 			return
-		}
-		if !previouslyEnabled && p.Enabled && request.Recover {
-			m.startMeshRecoveryLocked(time.Now())
 		}
 		// do_settings fills bh_work_mode from the previous configuration;
 		// the native setter sends that field even when its value is unchanged.
 		m.meshEditSequence++
+		dispatchErrors := m.dispatchMeshManagementLocked(r.Context(), previous, request.Recover)
 		m.wakeConfiguration()
-		jsonReply(w, 202, map[string]string{"status": "saved"})
+		jsonReply(w, 202, map[string]any{"status": "saved", "sequence": m.meshEditSequence, "dispatch_errors": dispatchErrors})
 	})
 	mux.HandleFunc("POST /api/aps/{id}/mesh", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -721,9 +713,6 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 }
 
 func (m *Manager) meshMembersLocked(parent string) []string {
-	if m.config.Mesh == nil {
-		return []string{}
-	}
 	members := map[string]bool{}
 	for _, id := range m.config.RetiredAPs {
 		if id == parent {

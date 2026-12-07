@@ -77,9 +77,16 @@ func (m *Manager) resyncConfiguration(ap cweng.APStatus) {
 	// OnMaster wakes another goroutine before this callback runs. Invalidate
 	// that intervening batch as well as any batch from the previous master.
 	m.invalidateMasterPolicyLocked(ap.ID)
-	delete(m.meshMasterSnapshots, ap.ID)
+	master := m.meshMasterSnapshots[ap.ID]
+	keepMesh := master.Connection.Equal(ap.ConnectedAt) && master.AwaitingResync
+	if keepMesh {
+		master.AwaitingResync = false
+		m.meshMasterSnapshots[ap.ID] = master
+	} else {
+		delete(m.meshMasterSnapshots, ap.ID)
+	}
 	for key := range m.applied {
-		if strings.HasPrefix(key, ap.ID+"/") {
+		if strings.HasPrefix(key, ap.ID+"/") && !(keepMesh && key == ap.ID+"/mesh-network") {
 			delete(m.applied, key)
 		}
 	}

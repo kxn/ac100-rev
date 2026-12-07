@@ -37,6 +37,10 @@ func (m *Manager) policyOwned(ap, kind string) bool {
 func (m *Manager) touchPolicy(ap, kind string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.touchPolicyLocked(ap, kind)
+}
+
+func (m *Manager) touchPolicyLocked(ap, kind string) error {
 	if m.policyOwners[ap][kind] {
 		return nil
 	}

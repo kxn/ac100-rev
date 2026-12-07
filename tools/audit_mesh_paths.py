@@ -51,7 +51,7 @@ def arg(m, n):
     return m.word(m.u.reg_read(UC_MIPS_REG_SP) + n * 4)
 
 
-def master_vectors(elf, failure=None):
+def master_vectors(elf, failure=None, enabled=1, temporary=1):
     vectors = []
     for role in range(9):
         for recovery in (False, True):
@@ -70,7 +70,7 @@ def master_vectors(elf, failure=None):
                 m.u.mem_write(arg(m, 3) + 4, bytes.fromhex('0003'))
                 m.ret(0)
             install(m, 'mesh_db_ap_entry_child_foreach_proc', collect)
-            for name, value in [('mesh_db_mesh_enable_get', 1),
+            for name, value in [('mesh_db_mesh_enable_get', enabled),
                                 ('mesh_db_re_auto_add_state_get', int(recovery)),
                                 ('mesh_db_re_auto_switch_get', 0),
                                 ('mesh_db_bh_work_mode_get', 1)]:
@@ -79,8 +79,8 @@ def master_vectors(elf, failure=None):
                     m.ret(0)
                 install(m, name, get)
             install(m, 'mesh_db_mesh_wan_status_get', lambda: (m.u.mem_write(m.arg(0), b'\x02'), m.ret(0)))
-            install(m, 'mesh_db_ap_entry_get', lambda: (m.u.mem_write(m.arg(1) + 0x34, b'\x01'), m.ret(0)))
-            install(m, 'ap_mesh_switch_is_enable', lambda: m.ret(1))
+            install(m, 'mesh_db_ap_entry_get', lambda: (m.u.mem_write(m.arg(1) + 0x34, bytes([temporary])), m.ret(0)))
+            install(m, 'ap_mesh_switch_is_enable', lambda: m.ret(enabled))
             install(m, 'apmngr_db_ap_mesh_switch_update', lambda: (forced_switches.append([m.arg(0), m.arg(1)]), m.ret(0)))
             for name, typ in [('mesh_pkt_re_operation_request_send', 11), ('mesh_pkt_enable_request_send', 21),
                               ('mesh_pkt_auto_switch_request_send', 14), ('mesh_pkt_bh_work_mode_send', 23),
@@ -89,9 +89,9 @@ def master_vectors(elf, failure=None):
             result = run(m, 'mesh_wtp_packet_send', 1)
             expected = []
             if role in (1, 2, 3):
-                expected += [[11, 0 if recovery else 1], [21, 1]]
+                expected += [[11, 0 if recovery else 1], [21, enabled]]
             if role in (1, 2, 3, 4, 6, 8):
-                expected += [[14, 1]]
+                expected += [[14, temporary]]
             # Sender entries themselves apply their independent capability
             # and role filters. This trace records calls, not network sends.
             expected += [[23, 1], [24, 2]]
@@ -100,11 +100,13 @@ def master_vectors(elf, failure=None):
                 expected = expected[:next(i for i, r in enumerate(expected) if r[0] == failure)+1]
             assert result == (0xffffffff if failed else 0)
             assert trace == expected, (role, trace, expected)
-            assert forced_switches == ([[1, 1]] if role in (2, 3) and failure != 11 else [])
+            assert forced_switches == ([[1, 1]] if enabled and role in (2, 3) and failure != 11 else [])
             vectors.append(dict(role=role, recovery=recovery, sender_calls=trace,
                                 forced_switches=forced_switches))
             if failure is not None:
                 vectors[-1]['submission_failure'] = failure
+            if not enabled:
+                vectors[-1]['global_enabled'] = 0
     return vectors
 
 
@@ -848,6 +850,72 @@ def global_edit_vectors(elf):
     return results
 
 
+def local_mesh_switch_gates(elf):
+    results = []
+    for enabled in (0, 1):
+        for old in (0, 1):
+            for requested in (0, 1):
+                m = machine(elf, 'apmngr_set_ap_mesh_switch')
+                trace = []
+                install(m, 'is_target_debug_ap', lambda: m.ret(0))
+                install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+                install(m, 'apmngr_db_entry_get_by_id', lambda: (m.u.mem_write(m.arg(1)+0x207, bytes([old])), m.ret(0)))
+                install(m, 'apmngr_db_ap_mesh_switch_update', lambda: (trace.append(['update', m.arg(1)]), m.ret(0)))
+                install(m, 'ap_mesh_switch_is_enable', lambda: m.ret(requested))
+                install(m, 'mesh_pkt_enable_request_send', lambda: (trace.append(['send21', m.arg(1)]), m.ret(0)))
+                install(m, 'close_ap_mesh_switch_cb', lambda: (trace.append(['close_children']), m.ret(0)))
+                assert run(m, 'apmngr_set_ap_mesh_switch', 1, requested) == 0
+                expected = []
+                if enabled and old != requested:
+                    expected = [['update', requested], ['send21', requested]] + ([] if requested else [['close_children']])
+                assert trace == expected, (enabled, old, requested, trace)
+                results.append(dict(path='local_switch', global_enabled=enabled, old=old, requested=requested, trace=trace))
+    for enabled in (0, 1):
+        for role in range(9):
+            m = machine(elf, 'apmngr_ap_edit_mesh_switch')
+            sent = []
+            install(m, 'is_target_debug_ap', lambda: m.ret(0))
+            install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+            install(m, 'apmngr_db_entry_get_by_id', lambda: (m.word(m.arg(1)+0x14, role), m.ret(0)))
+            install(m, 'apmngr_set_ap_mesh_switch', lambda: (sent.append(m.arg(1)), m.ret(0)))
+            m.u.mem_write(0x110000, b'0\0')
+            m.handlers[0x407ab0] = lambda: m.ret(0x101000)
+            m.handlers[0x406ff0] = lambda: m.ret(6)
+            m.handlers[0x407190] = lambda: m.ret(0x110000)
+            m.handlers[0x4076d0] = lambda: m.ret(0)
+            assert run(m, 'apmngr_ap_edit_mesh_switch', 1, 0x100000) == 0
+            assert sent == ([int(role in (2, 3))] if enabled else [])
+            results.append(dict(path='AP_edit', global_enabled=enabled, role=role, requested=0, setter_values=sent))
+    return results
+
+
+def mesh_callback_registration(elf):
+    m = machine(elf, 'uac_mesh_init')
+    callbacks, jcs, threads = [], [], []
+    for name in ('mesh_db_init', 'mesh_pkt_init', 'mesh_help_reg', 'apmngr_support_capacity_register',
+                 'apmngr_support_sub_capacity_register', 'apdb_support_product_type_register', 'rdmngr_callback_register',
+                 'mesh_wan_status_send_interval'):
+        install(m, name, lambda: m.ret(0))
+    install(m, 'uac_mesh_uninit', lambda: (_ for _ in ()).throw(AssertionError('unexpected failed init cleanup')))
+    def ap_callbacks():
+        callbacks.append(dict(path='AP', join=hex(m.word(m.arg(0)+20)), leave=hex(m.word(m.arg(0)+24)), delete=hex(m.word(m.arg(0)+32))))
+        m.ret(0)
+    install(m, 'apmngr_callback_register', ap_callbacks)
+    def master():
+        callbacks.append(dict(path='master', priority=m.u.mem_read(m.arg(0)+4, 1)[0], callback=hex(m.word(m.arg(0)+8))))
+        m.ret(0)
+    install(m, 'multi_link_reg', master)
+    m.handlers[0x4085e0] = lambda: m.ret(1)
+    m.handlers[0x4084d0] = lambda: (jcs.append(elf.read(m.arg(0), 64).split(b'\0', 1)[0].decode()), m.ret(0))
+    m.handlers[0x4084e0] = lambda: (threads.append(hex(m.arg(2))), m.ret(0))
+    assert run(m, 'uac_mesh_init') == 0
+    assert callbacks == [dict(path='AP', join=hex(SYM['mesh_cb_for_ap_join'][0]), leave=hex(SYM['mesh_cb_for_ap_leave'][0]), delete=hex(SYM['mesh_cb_for_ap_delete'][0])),
+                         dict(path='master', priority=125, callback=hex(SYM['mesh_wtp_packet_send'][0]))]
+    assert 'ac_mesh_global_settings' in jcs and len(jcs) == 10
+    assert threads == [hex(SYM['_mesh_auto_pair_task'][0])]
+    return dict(callbacks=callbacks, jcs=jcs, threads=threads)
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -875,6 +943,7 @@ def main():
                  'mesh_pkt_re_operation_request_send']
     reviewed += ['_mesh_del_all_re_router', '_mesh_cb_all_child_collect', 'apmngr_ap_delete',
                  'local_serv_packet_send_single', 'serv_packet_send']
+    reviewed += ['apmngr_ap_edit_mesh_switch', 'apmngr_set_ap_mesh_switch', 'uac_mesh_init']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -885,6 +954,7 @@ def main():
                 ap_sha256='18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51',
                 ap_wired_gate_address='0x14aad0',
                 master=master_vectors(elf), wan=wan_vectors(elf),
+                disabled_master=master_vectors(elf, enabled=0, temporary=0),
                 wan_timer=wan_timer(elf), config=config_roles(elf),
                 pair_queries=pair_query_vectors(elf),
                 rf_copy_flags=rf_copy_flags(elf),
@@ -899,6 +969,8 @@ def main():
                 discovery_pair_all_dispatch=discovery_pair_all_dispatch(elf),
                 global_edits=global_edit_vectors(elf),
                 master_submission_failures=[v for failure in (11, 21, 14, 23, 24) for v in master_vectors(elf, failure)],
+                local_mesh_switch_gates=local_mesh_switch_gates(elf),
+                mesh_callback_registration=mesh_callback_registration(elf),
                 ap_wired=ap_wired_gate())
 
 

@@ -10025,7 +10025,7 @@
         },
         {
           "path": "uacgo/admin/mesh_runtime_test.go",
-          "name": "TestMeshRuntimeCanceledOldWaitCannotOverwriteSameGenerationEdit"
+          "name": "TestMeshRuntimeOldNegativeACKCannotOverwriteSameGenerationEdit"
         },
         {
           "path": "uacgo/admin/mesh_runtime_test.go",
@@ -10034,6 +10034,142 @@
         {
           "path": "uacgo/admin/mesh_runtime_test.go",
           "name": "TestMeshManagementPasswordUsesOriginalLuaValidationWhileDisabled"
+        }
+      ]
+    },
+    {
+      "id": "v4-mesh-http-dispatch-and-master-callback",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "公开Mesh设置在保存后、HTTP返回前同步提交不可变FIFO，按21/10/15/14/23字段阶段覆盖各目标，不等待同AP后台worker或其ACK，不把连续保存合并。实际master优先级125回调同步提交Mesh初始化，后续changed-checksum resync保留该批次，ACK按实际master和编辑隔离。通用AP设置不再绕过global/role门禁重发21；恢复标志取消只清等待，不清扫描。关闭global未请求recover时保留运行时发现/恢复状态，恢复配置仍清理旧运行时状态。 未配置Mesh时仍下发已知成员表、关闭开关/自动切换及默认模式1，清除AP残留控制状态；关闭global不凭空清空已知成员表。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "uac_mesh_init",
+          "address": "0x4c01f4",
+          "size": 1028,
+          "sha256": "7a6a9a92af80bfb0402332d1a24ccc128c663b12bd9a2836b71ea3cf5ad42071",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_global_set",
+          "address": "0x4bf6c0",
+          "size": 2400,
+          "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wtp_packet_send",
+          "address": "0x4bcc94",
+          "size": 1280,
+          "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "local_serv_packet_send_single",
+          "address": "0x5994f0",
+          "size": 552,
+          "sha256": "4f4e586c97ba3386a8d576e7c1da8dd2faae3bf77a8cf4f4eb7fedb97662d70e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_edit_mesh_switch",
+          "address": "0x52dc54",
+          "size": 716,
+          "sha256": "bc2027084db3a48ca18b592d5d50de803e5b9742bc974fa705cc1eac8bd26a6f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_set_ap_mesh_switch",
+          "address": "0x52d9f0",
+          "size": 612,
+          "sha256": "8af6aa462dc8839f0acf438a23177b7f1351334a6a7ed07075e2cc9d34c996eb",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_stop_re_auto_add_proc",
+          "address": "0x4bf600",
+          "size": 124,
+          "sha256": "a14fe5a69149b8d82ac25f5e6e687e4a1107df766ba236e47050384507c72f00",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_dispatch.go",
+          "symbol": "dispatchMeshManagementLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "queueMeshMasterLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "beginMeshRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "waitMeshRuntime"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "submitMeshRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "planMeshRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "meshRoutes"
+        },
+        {
+          "path": "uacgo/admin/management_wire.go",
+          "symbol": "applyAPManagement"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterTimeSyncNeeded"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "resyncConfiguration"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshHTTPSubmitsEverySaveWhileManagerWorkerWaitsForACK"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshHTTPGlobalFieldsSubmitAcrossAllAPsInNativePhaseOrder"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshMasterCallbackSubmitsWithoutWorkerAndResyncDoesNotDuplicate"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshHTTPSavedRequestSurvivesCallerCancellation"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshHTTPDisablePreservesDiscoveryAndRecoveryFlagSemantics"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshGlobalOffCannotBeReopenedByGenericAPSettings"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshUnconfiguredMasterStillDisablesResidualAPMeshState"
         }
       ]
     }

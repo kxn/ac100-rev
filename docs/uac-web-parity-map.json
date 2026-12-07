@@ -587,7 +587,8 @@
         "uacgo/admin/mesh_radio_state.go",
         "uacgo/admin/mesh_discovery.go",
         "uacgo/admin/mesh_pairing.go",
-        "uacgo/admin/mesh_runtime.go"
+        "uacgo/admin/mesh_runtime.go",
+        "uacgo/admin/mesh_dispatch.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -606,7 +607,8 @@
         "uacgo/admin/mesh_radio_state_test.go",
         "uacgo/admin/mesh_discovery_test.go",
         "uacgo/admin/mesh_pairing_test.go",
-        "uacgo/admin/mesh_runtime_test.go"
+        "uacgo/admin/mesh_runtime_test.go",
+        "uacgo/admin/mesh_dispatch_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -619,7 +621,8 @@
         "v4-mesh-temporary-roaming-callback-order",
         "v4-mesh-discovery-and-known-node-recovery",
         "v4-mesh-discovery-selected-pairing",
-        "v4-mesh-management-deltas-and-async-submission"
+        "v4-mesh-management-deltas-and-async-submission",
+        "v4-mesh-http-dispatch-and-master-callback"
       ]
     },
     {

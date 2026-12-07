@@ -61,7 +61,7 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 	if oldAuto != newAuto {
 		m.engine.CancelMeshTemporaryRoaming()
 	}
-	if source == managementRestore || next.Mesh == nil || !next.Mesh.Enabled {
+	if source == managementRestore || source != managementMesh && m.config.Mesh != nil && (next.Mesh == nil || m.config.Mesh.Enabled && !next.Mesh.Enabled) {
 		m.stopMeshDiscoveryLocked(context.Background(), false)
 	}
 	next.meshInventory = m.known

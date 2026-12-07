@@ -283,6 +283,24 @@
       "address": "0x59ada8",
       "size": 12,
       "sha256": "692331dc7e45bbda27ef6e9bd35cb59449fca7b3151952d8abd98ece853e45fd"
+    },
+    {
+      "name": "apmngr_ap_edit_mesh_switch",
+      "address": "0x52dc54",
+      "size": 716,
+      "sha256": "bc2027084db3a48ca18b592d5d50de803e5b9742bc974fa705cc1eac8bd26a6f"
+    },
+    {
+      "name": "apmngr_set_ap_mesh_switch",
+      "address": "0x52d9f0",
+      "size": 612,
+      "sha256": "8af6aa462dc8839f0acf438a23177b7f1351334a6a7ed07075e2cc9d34c996eb"
+    },
+    {
+      "name": "uac_mesh_init",
+      "address": "0x4c01f4",
+      "size": 1028,
+      "sha256": "7a6a9a92af80bfb0402332d1a24ccc128c663b12bd9a2836b71ea3cf5ad42071"
     }
   ],
   "rf_leaf": {
@@ -780,6 +798,392 @@
       "eligible": true,
       "records": [],
       "expect_reply": []
+    }
+  ],
+  "disabled_master": [
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          0
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "global_enabled": 0
     }
   ],
   "wan_timer": {
@@ -8287,6 +8691,259 @@
       "submission_failure": 24
     }
   ],
+  "local_mesh_switch_gates": [
+    {
+      "path": "local_switch",
+      "global_enabled": 0,
+      "old": 0,
+      "requested": 0,
+      "trace": []
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 0,
+      "old": 0,
+      "requested": 1,
+      "trace": []
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 0,
+      "old": 1,
+      "requested": 0,
+      "trace": []
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 0,
+      "old": 1,
+      "requested": 1,
+      "trace": []
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 1,
+      "old": 0,
+      "requested": 0,
+      "trace": []
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 1,
+      "old": 0,
+      "requested": 1,
+      "trace": [
+        [
+          "update",
+          1
+        ],
+        [
+          "send21",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 1,
+      "old": 1,
+      "requested": 0,
+      "trace": [
+        [
+          "update",
+          0
+        ],
+        [
+          "send21",
+          0
+        ],
+        [
+          "close_children"
+        ]
+      ]
+    },
+    {
+      "path": "local_switch",
+      "global_enabled": 1,
+      "old": 1,
+      "requested": 1,
+      "trace": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 0,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 2,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 3,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 4,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 5,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 6,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 7,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 8,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 0,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 1,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 2,
+      "requested": 0,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 3,
+      "requested": 0,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 4,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 5,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 6,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 7,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 8,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    }
+  ],
+  "mesh_callback_registration": {
+    "callbacks": [
+      {
+        "path": "AP",
+        "join": "0x4bd590",
+        "leave": "0x4bddf0",
+        "delete": "0x4bd6f8"
+      },
+      {
+        "path": "master",
+        "priority": 125,
+        "callback": "0x4bcc94"
+      }
+    ],
+    "jcs": [
+      "ac_mesh_global_settings",
+      "ac_mesh_trigger_discover",
+      "ac_mesh_stop_discover",
+      "ac_mesh_discover_status",
+      "ac_mesh_discover_list",
+      "ac_mesh_discover_cap_change",
+      "ac_mesh_trigger_pair_all",
+      "ac_mesh_trigger_pair",
+      "ac_mesh_topology",
+      "ac_mesh_wan_status"
+    ],
+    "threads": [
+      "0x4baec0"
+    ]
+  },
   "ap_wired": [
     {
       "wired": false,

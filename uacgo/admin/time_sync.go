@@ -28,6 +28,7 @@ func (m *Manager) masterTimeSyncNeeded(ap cweng.APStatus) {
 			}
 			delete(m.applied, key)
 		}
+		m.queueMeshMasterLocked(ap)
 		m.wakeConfiguration()
 	}
 }
@@ -59,6 +60,10 @@ func (m *Manager) dirtyConfiguration(ap cweng.APStatus, generation uint64) bool 
 func (m *Manager) dirtyMasterPolicy(ap cweng.APStatus, generation uint64, kind, version string) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.dirtyMasterPolicyLocked(ap, generation, kind, version)
+}
+
+func (m *Manager) dirtyMasterPolicyLocked(ap cweng.APStatus, generation uint64, kind, version string) bool {
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		return false
 	}

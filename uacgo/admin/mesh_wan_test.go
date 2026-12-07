@@ -211,8 +211,8 @@ func TestMeshPasswordEditDoesNotReconfigureWirelessBackhaul(t *testing.T) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	m.applyMesh(context.Background(), ap, m.snapshot())
-	rows = meshWireRecords(t, f, 8)
-	if len(rows) != 8 || rows[6].Type != 14 || rows[7].Type != 23 {
+	rows = meshWireRecords(t, f, 7)
+	if len(rows) != 7 || rows[6].Type != 23 {
 		t.Fatal("RE received CAP controls or direct runtime credentials", rows[6:])
 	}
 }

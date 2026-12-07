@@ -1,10 +1,16 @@
 package admin
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 	"uacgo/capwap"
+	"uacgo/cweng"
+	"uacgo/internal/eventlog"
 )
 
 func TestMeshRuntimePartialEditAndIdenticalSaveDoNotReplayMaster(t *testing.T) {
@@ -124,75 +130,106 @@ func TestMeshRuntimeNegativeACKDoesNotTruncateOrScheduleBusinessReplay(t *testin
 	}
 }
 
-func TestMeshRuntimeCanceledOldWaitCannotOverwriteSameGenerationEdit(t *testing.T) {
-	m, e := testController(t)
-	f, ap := newDeferredAP(t, e)
-	ap.MeshDevice, ap.GeneralCapabilities = true, []uint32{0, 1 << 12}
-	ap.SubCapabilities = map[uint16]uint32{44: 2}
-	m.config.Mesh = meshFixture()
-	m.known[ap.ID] = ap
-	m.meshConfigure(ap)
-	m.applyMesh(context.Background(), ap, m.snapshot())
-	meshWireRecords(t, f, 4)
-	entered, release := holdInterleaveACK(t, f)
-	if w := callManagement(t, m, "POST", "mesh", map[string]any{}); w.Code != 202 {
-		t.Fatal(w.Code, w.Body.String())
+func TestMeshRuntimeOldNegativeACKCannotOverwriteSameGenerationEdit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "events.jsonl")
+	log, err := eventlog.Open(path, 1<<20, 1)
+	if err != nil {
+		t.Fatal(err)
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	oldDone := make(chan struct{})
-	go func() { defer close(oldDone); m.applyMesh(ctx, ap, m.snapshot()) }()
-	var packet *capwap.ParsedPacket
-	select {
-	case packet = <-entered:
-	case <-time.After(time.Second):
-		t.Fatal("first mode edit was not submitted")
+	defer log.Close()
+	m, e := testController(t, func(e *cweng.Engine) { e.Events = log })
+	f, ap := newMeshDeferredAP(t, e)
+	initializeMeshDispatchAP(t, m, e, f, ap)
+	entered := make(chan *capwap.ParsedPacket, 2)
+	f.mu.Lock()
+	f.dropACK = true
+	f.onCommand = func(p *capwap.ParsedPacket) {
+		f.mu.Lock()
+		f.dropACK = true
+		f.mu.Unlock()
+		entered <- p
 	}
+	f.mu.Unlock()
+	post := func() {
+		t.Helper()
+		if w := callManagement(t, m, "POST", "mesh", map[string]any{}); w.Code != 202 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+	}
+	next := func() *capwap.ParsedPacket {
+		t.Helper()
+		select {
+		case p := <-entered:
+			return p
+		case <-time.After(time.Second):
+			t.Fatal("mode edit did not reach AP")
+			return nil
+		}
+	}
+	ack := func(p *capwap.ParsedPacket, result byte) {
+		t.Helper()
+		rsp, _ := capwap.NewParsedPacket(p.Control.MsgType + 1)
+		rsp.Control.SeqNum = p.Control.SeqNum
+		rsp.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, result}}}
+		if _, err := f.conn.Write(rsp.Assemble()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	post()
+	first := next()
 	m.mu.Lock()
-	generation, edit := m.masterPolicyGenerations[ap.ID], m.meshMasterSnapshots[ap.ID].Controls.Edit
+	generation := m.masterPolicyGenerations[ap.ID]
 	m.mu.Unlock()
-	if w := callManagement(t, m, "POST", "mesh", map[string]any{}); w.Code != 202 {
-		t.Fatal(w.Code)
-	}
-	newDone := make(chan struct{})
-	go func() { defer close(newDone); m.applyMesh(context.Background(), ap, m.snapshot()) }()
+	post()
+	ack(first, 1)
+	second := next() // first transport completed; this ACK is still held
 	deadline := time.Now().Add(time.Second)
 	for {
-		m.mu.Lock()
-		submitted := m.meshMasterSnapshots[ap.ID].Controls.Edit != edit
-		m.mu.Unlock()
-		if submitted {
+		data, _ := os.ReadFile(path)
+		finished := false
+		for _, line := range bytes.Split(bytes.TrimSpace(data), []byte{'\n'}) {
+			var row struct {
+				Event    string `json:"event"`
+				Sequence uint64 `json:"sequence"`
+			}
+			if json.Unmarshal(line, &row) == nil && row.Sequence == 1 && (row.Event == "mesh.runtime_result" || row.Event == "mesh.runtime_result_ignored") {
+				finished = true
+			}
+		}
+		if finished {
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatal("next edit was blocked waiting for the first ACK")
+			t.Fatal("first business ACK result was not observed")
 		}
 		time.Sleep(time.Millisecond)
 	}
-	cancel()
-	select {
-	case <-oldDone:
-	case <-time.After(time.Second):
-		t.Fatal("canceled caller did not stop waiting")
-	}
 	m.mu.Lock()
-	current := m.status[ap.ID+"/mesh-network"]
-	currentGeneration := m.masterPolicyGenerations[ap.ID]
+	current, currentGeneration := m.status[ap.ID+"/mesh-network"], m.masterPolicyGenerations[ap.ID]
 	m.mu.Unlock()
 	if current.State != "queued" || currentGeneration != generation {
-		t.Fatal("old wait overwrote the new edit, or identical save manufactured a master event", current)
+		t.Fatal("old negative ACK overwrote the next identical edit", current)
 	}
 	f.mu.Lock()
+	f.onCommand = nil
 	f.dropACK = false
 	f.mu.Unlock()
-	release(packet)
-	select {
-	case <-newDone:
-	case <-time.After(time.Second):
-		t.Fatal("new edit did not finish after the held transport ACK")
+	ack(second, 0)
+	deadline = time.Now().Add(time.Second)
+	for {
+		m.mu.Lock()
+		state := m.status[ap.ID+"/mesh-network"].State
+		m.mu.Unlock()
+		if state == "acknowledged" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("second business result never completed", state)
+		}
+		time.Sleep(time.Millisecond)
 	}
 	if rows := meshWireRecords(t, f, 6); len(rows) != 6 || rows[4].Type != 23 || rows[5].Type != 23 {
-		t.Fatal("accepted same-generation edits did not keep their FIFO order", rows)
+		t.Fatal("accepted edits lost their FIFO order", rows)
 	}
 }
 
