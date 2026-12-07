@@ -260,7 +260,11 @@ func (m *Manager) checkConfigurationRestore() error {
 
 func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryEntry) error {
 	if len(entries) == 0 {
-		return m.saveManagementFrom(next, managementRestore)
+		if err := m.saveManagementFrom(next, managementRestore); err != nil {
+			return err
+		}
+		m.wlanCAPEvents = nil
+		return nil
 	}
 	identities, known, added, err := m.planAPRestoreLocked(entries)
 	if err != nil {
@@ -282,6 +286,7 @@ func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryE
 		return err
 	}
 	m.identities = identities
+	m.wlanCAPEvents = nil
 	// Existing sessions must not be restored as offline, nor assigned new IDs.
 	m.engine.RestoreMeshInventory(added)
 	return nil

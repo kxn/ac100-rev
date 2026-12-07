@@ -684,7 +684,8 @@
         "v4-hdap-name-config-propagation",
         "v4-hdap-backup-persistent-association",
         "v4-vendor-persistent-ap-inventory",
-        "v4-child-wlan-first-firm"
+        "v4-child-wlan-first-firm",
+        "v4-wlan-direct-cap-change-listener"
       ]
     },
     {
@@ -799,7 +800,8 @@
         "ap-inventory-import-observation-and-join-order",
         "copied-wlan-reservation-migration",
         "template-wlan-import-and-future-only-edits",
-        "wlan-refresh-durable-facts-and-standby-retry"
+        "wlan-refresh-durable-facts-and-standby-retry",
+        "wlan-cap-callback-durable-retry"
       ]
     },
     {

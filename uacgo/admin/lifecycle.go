@@ -173,7 +173,7 @@ func (m *Manager) radioDefaultsHTTP(w http.ResponseWriter, r *http.Request) {
 func validateBindings(s Service) error {
 	pending := map[WLANRefreshTarget]bool{}
 	for _, p := range s.BindingRefreshPending {
-		if (p.AP == "") == (p.Template == "") || (p.Kind != "refresh" && p.Kind != "sync") || (p.Template != "" && p.Kind != "refresh") || pending[p] {
+		if (p.AP == "") == (p.Template == "") || (p.Kind != "refresh" && p.Kind != "sync" && p.Kind != "parent") || (p.Template != "" && p.Kind != "refresh") || pending[p] {
 			return fmt.Errorf("无线绑定待办目标无效或重复")
 		}
 		pending[p] = true

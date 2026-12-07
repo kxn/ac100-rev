@@ -337,3 +337,165 @@ func TestPendingWLANRefreshUsesAcceptedSnapshotsAndRetriesFailedSave(t *testing.
 	}
 	m.mu.Unlock()
 }
+
+func TestWLANCAPListenerGatesMatchOriginalInstructions(t *testing.T) {
+	b, err := os.ReadFile("../../docs/wserv-callbacks-evidence.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var evidence struct {
+		Rows []struct {
+			Role      uint8
+			CAP       int  `json:"cap"`
+			NullEntry bool `json:"null_entry"`
+			Fault     string
+			Copy      bool
+		} `json:"callbacks"`
+	}
+	if err = json.Unmarshal(b, &evidence); err != nil || len(evidence.Rows) != 164 {
+		t.Fatal("native callback evidence missing", err)
+	}
+	for _, row := range evidence.Rows {
+		copy := !row.NullEntry && nativeWLANChildRole(row.Role) && row.CAP != -1 && row.Fault != "allocation"
+		if copy != row.Copy {
+			t.Fatal(row, copy)
+		}
+	}
+}
+
+func TestWLANCAPChangeUsesDirectParentAndPreservesOrdinaryReconnect(t *testing.T) {
+	m, root, child, leaf := refreshFixture(t)
+	// Make the immediate RE's logical DB distinct from the root's DB.
+	setAPWLANRows(&m.config, child, map[uint8][]wlanCopySlot{1: {{"b", 0}, {"a", 111}}, 2: {}})
+	old := m.known[leaf]
+	old.MeshParent = root
+	m.known[leaf] = old
+	ap := old
+	ap.MeshParent = child
+	ap.MultiLinkSet, ap.MultiLink = true, 0
+	m.observeAPState(ap)
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 2 {
+		t.Fatal("CAP callback used the global root instead of the direct parent")
+	}
+	if _, vlan := binding(m.config.Services[0], leaf, 1); vlan != 111 {
+		t.Fatal("CAP callback lost the direct parent's VLAN", vlan)
+	}
+	setAPWLANRows(&m.config, leaf, map[uint8][]wlanCopySlot{1: {{}, {}, {"a", 222}}, 2: {}})
+	ap.ConnectedAt = ap.ConnectedAt.Add(time.Second)
+	m.observeAPState(ap)
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 3 {
+		t.Fatal("ordinary reconnect replayed the CAP change callback")
+	}
+	if len(m.config.Services[0].BindingRefreshPending) != 0 || len(m.wlanCAPEvents) != 0 {
+		t.Fatal("completed CAP callback left pending work")
+	}
+}
+
+func TestWLANCAPChangeFailedSaveRetriesWithoutNewParentEvent(t *testing.T) {
+	m, root, _, leaf := refreshFixture(t)
+	setAPWLANRows(&m.config, leaf, map[uint8][]wlanCopySlot{1: {{}, {"a", 111}}, 2: {}})
+	ap := m.known[leaf]
+	ap.MeshParent = root
+	path := m.path
+	m.path = t.TempDir() // atomic rename onto a directory must fail.
+	m.observeAPState(ap)
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 2 || !m.wlanCAPEvents[leaf] {
+		t.Fatal("failed callback save published partial rows or lost the event")
+	}
+	m.path = path
+	m.mu.Lock()
+	m.mergeAPSnapshotLocked(nil, m.apStateSnapshotLocked())
+	m.mu.Unlock()
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 3 || len(m.wlanCAPEvents) != 0 {
+		t.Fatal("identical accepted facts did not retry the failed CAP write")
+	}
+	restarted, _ := meshRestoreManager(t, filepath.Dir(path))
+	if requestedWLAN(restarted.config.Services[0], leaf, 1) != 3 {
+		t.Fatal("retried CAP rows were not durable")
+	}
+}
+
+func TestWLANCAPChangePendingSurvivesRestoreAndAcceptsRoleZeroSource(t *testing.T) {
+	m, _, _, leaf := refreshFixture(t)
+	newParent := "02:00:00:00:00:71"
+	m.known[newParent] = cweng.APStatus{ID: newParent, ModelID: 123, InventoryOnly: true}
+	setAPWLANRows(&m.config, newParent, map[uint8][]wlanCopySlot{1: {{}, {"a", 333}}, 2: {}})
+	ap := m.known[leaf]
+	ap.MeshParent = newParent
+	m.observeAPState(ap)
+	if len(m.config.Services[0].BindingRefreshPending) != 1 || m.config.Services[0].BindingRefreshPending[0].Kind != "parent" {
+		t.Fatal("unknown parent capabilities did not persist a direct-parent callback")
+	}
+	backup := hdapConfigurationBackup(t, m)
+	restored, _ := meshRestoreManager(t, t.TempDir())
+	if w := callManagement(t, restored, "POST", "restore", backup); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	parent := creationWLANAP(newParent)
+	if roamingRole(parent) != 0 {
+		t.Fatal("source must exercise the role0/global-sync distinction")
+	}
+	restored.observeAPState(parent)
+	restored.observeAPState(ap)
+	if requestedWLAN(restored.config.Services[0], leaf, 1) != 2 || len(restored.config.Services[0].BindingRefreshPending) != 0 {
+		t.Fatal("restored direct-parent callback was dropped by root-role filtering")
+	}
+	if _, v := binding(restored.config.Services[0], leaf, 1); v != 333 {
+		t.Fatal("restored parent VLAN missing", v)
+	}
+}
+
+func TestWLANCAPChangeRejectsSupersededSnapshotsAndRunsAtJoin(t *testing.T) {
+	m, root, _, leaf := refreshFixture(t)
+	setAPWLANRows(&m.config, leaf, map[uint8][]wlanCopySlot{1: {{}, {"a", 111}}, 2: {}})
+	ap := m.known[leaf]
+	ap.MeshParent = root
+	m.mu.Lock()
+	stale := m.apStateSnapshotLocked()
+	m.nextAPStateRevisionLocked(leaf)
+	m.mergeAPSnapshotLocked([]cweng.APStatus{ap}, stale)
+	m.mu.Unlock()
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 2 || len(m.wlanCAPEvents) != 0 {
+		t.Fatal("rejected snapshot created a CAP event")
+	}
+	if err := m.registerAPJoin(ap, false); err != nil {
+		t.Fatal(err)
+	}
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 3 || m.known[leaf].MeshParent == root {
+		t.Fatal("Join did not apply accepted CAP facts before the state callback")
+	}
+	version := m.config.Version
+	m.observeAPState(ap)
+	if m.config.Version != version {
+		t.Fatal("the state publication following Join replayed an identical DB write")
+	}
+}
+
+func TestWLANCAPRestoreDiscardsUnwrittenEventsOnlyAfterSuccess(t *testing.T) {
+	m, root, _, leaf := refreshFixture(t)
+	setAPWLANRows(&m.config, leaf, map[uint8][]wlanCopySlot{1: {{}, {"a", 111}}, 2: {}})
+	ap := m.known[leaf]
+	ap.MeshParent = root
+	path := m.path
+	m.path = t.TempDir()
+	m.observeAPState(ap)
+	if !m.wlanCAPEvents[leaf] {
+		t.Fatal("fixture did not retain the failed CAP event")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if err := m.restoreConfigurationLocked(m.config, nil); err == nil || !m.wlanCAPEvents[leaf] {
+		t.Fatal("failed restore discarded the pending accepted event")
+	}
+	m.path = path
+	if err := m.restoreConfigurationLocked(m.config, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(m.wlanCAPEvents) != 0 {
+		t.Fatal("old unwritten events survived an explicit configuration restore")
+	}
+	m.mergeAPSnapshotLocked(nil, m.apStateSnapshotLocked())
+	if requestedWLAN(m.config.Services[0], leaf, 1) != 2 {
+		t.Fatal("post-restore poll replayed an event from the replaced configuration")
+	}
+}

@@ -46,11 +46,13 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 			return err
 		}
 	}
-	changed = m.resolvePendingWLANsLocked(&next, ap) || changed
+	m.noteWLANCAPChangeLocked(m.known[ap.ID], ap)
+	changed = m.prepareWLANFactsLocked(&next, ap) || changed
 	if changed {
 		if err := m.saveAPEventConfig(next); err != nil {
 			return err
 		}
+		m.wlanCAPEvents = nil
 	}
 	m.event("ap.registration", "ap_id", ap.ID, "session", ap.ConnectedAt,
 		"first", first && !exists, "model_id", ap.ModelID, "initial_template", template,

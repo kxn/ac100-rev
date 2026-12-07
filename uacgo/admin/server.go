@@ -159,6 +159,7 @@ type Manager struct {
 	path                    string
 	config                  Config
 	known                   map[string]cweng.APStatus
+	wlanCAPEvents           map[string]bool // accepted CAP changes awaiting a successful config write
 	apStateRevisions        map[string]uint64
 	masterPolicyGenerations map[string]uint64
 	meshLocalEdits          map[string]uint64

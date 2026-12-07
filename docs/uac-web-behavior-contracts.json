@@ -12170,6 +12170,149 @@
           "name": "TestServiceRefreshPreservesOldLegacyVLANUntilPlanningAndIsAtomic"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-direct-cap-change-listener",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "CAP编号变化成功更新并同步数据库后，原厂event9通知WLAN监听器；相同CAP不通知，CAP=-1或角色非4/5/6/8不复制。监听器从直接CAP复制完整绑定列表，不能替换为全局同步所用角色1..3根CAP。Go在Join、有效状态及已接受的库存快照变化后执行；普通同CAP重连不重套，Join后相同状态不重复保存。164个原指令监听器场景与27个CAP setter场景验证角色、CAP、失败分支及调用顺序，实际复制函数仍由已有独立证据覆盖。型号监听器已执行，但Join中型号事件的发射和角色更新中间状态尚未接入，不由本合同声称完成。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_cap_change_cb",
+          "address": "0x5d8588",
+          "size": 496,
+          "sha256": "174fd71c5a8f51bdaf8cb18b54cc80c08d6edad1d3418463703d3ceb1ebea2d6",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_model_update_cb",
+          "address": "0x5d83a8",
+          "size": 480,
+          "sha256": "9084397d537e957cbd46c6446c6e1131fdcbac97c62e1f770b0e9abab111a0fd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_capid_update",
+          "address": "0x52ef80",
+          "size": 416,
+          "sha256": "80275b3a1a5ece844f55abf519972418ff1f86f2e73fce4a1d1fd8a0d0586d41",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_init",
+          "address": "0x5e01a0",
+          "size": 3584,
+          "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "nativeWLANChildRole"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "noteWLANCAPChangeLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "prepareWLANFactsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "resolvePendingWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy.go",
+          "symbol": "copyAPWLANBindingsLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANCAPListenerGatesMatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANCAPChangeUsesDirectParentAndPreservesOrdinaryReconnect"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANCAPChangeRejectsSupersededSnapshotsAndRunsAtJoin"
+        }
+      ]
+    },
+    {
+      "id": "wlan-cap-callback-durable-retry",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "CAP变化在等待能力时写入parent待办，从当前直接父节点解析；允许role0源，避免套用全局root门禁。写入失败暂存在Manager中，后续相同有效事实仍重试，不依赖下一次父编号变化；保存成功或逻辑DB完全相同时消费。持久化待办随备份恢复，能力补齐后完成；原配置被显式恢复后清理旧未写入事件，失败恢复保留。删除清理AP事件，旧epoch/revision不能触发。此为Go保存与并发保证，不声称原厂有同样持久化队列或异常恢复语义。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "prepareWLANFactsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "wlanParentSourcePending"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "resolvePendingWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "restoreConfigurationLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "forgetMeshAPLocked"
+        },
+        {
+          "path": "uacgo/admin/lifecycle.go",
+          "symbol": "validateBindings"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANCAPChangeFailedSaveRetriesWithoutNewParentEvent"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANCAPChangePendingSurvivesRestoreAndAcceptsRoleZeroSource"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANCAPRestoreDiscardsUnwrittenEventsOnlyAfterSuccess"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

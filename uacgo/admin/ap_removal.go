@@ -180,6 +180,7 @@ func (m *Manager) forgetMeshAPLocked(ap cweng.APStatus) error {
 		go m.clients.APStateRevision(ap.ID, ap.ConnectedAt, false, time.Now(), ap.HasCapability(0) && !(ap.Encapsulated && ap.ProductType == 1), revision)
 	}
 	delete(m.known, ap.ID)
+	delete(m.wlanCAPEvents, ap.ID)
 	delete(m.identities, ap.ID)
 	m.config = pruneRemovedAPConfig(m.config, removed)
 	m.config.Version++

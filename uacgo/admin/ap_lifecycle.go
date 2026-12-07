@@ -36,12 +36,15 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	}
 	revision := m.nextAPStateRevisionLocked(ap.ID)
 	m.known[ap.ID] = ap
+	m.noteWLANCAPChangeLocked(old, ap)
 	// These are logical DB updates, also valid for offline/standby entries.
 	// Transport producers retain their independent master/RUN gates.
 	nextWLAN := m.config
-	if m.resolvePendingWLANsLocked(&nextWLAN, ap) {
+	if m.prepareWLANFactsLocked(&nextWLAN, ap) {
 		if err := m.saveAPEventConfig(nextWLAN); err != nil {
 			m.event("wlan.refresh_retry_failed", "ap_id", ap.ID, "error", eventError(err))
+		} else {
+			m.wlanCAPEvents = nil
 		}
 	}
 	if meshRoleChanged && ap.ConfigurationActive() {
@@ -190,6 +193,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		prior, exists := m.known[ap.ID]
 		revision := m.nextAPStateRevisionLocked(ap.ID)
 		m.known[ap.ID] = ap
+		m.noteWLANCAPChangeLocked(prior, ap)
 		if !exists && ap.Online || exists && (prior.ConfigurationActive() != ap.ConfigurationActive() || !prior.ConnectedAt.Equal(ap.ConnectedAt)) {
 			notifications = append(notifications, apStateNotification{ap, revision})
 		}
@@ -208,9 +212,11 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		notifications = append(notifications, apStateNotification{ap, revision})
 	}
 	next := m.config
-	if m.resolvePendingWLANsLocked(&next, cweng.APStatus{}) {
+	if m.prepareWLANFactsLocked(&next, cweng.APStatus{}) {
 		if err := m.saveAPEventConfig(next); err != nil {
 			m.event("wlan.refresh_retry_failed", "source", "inventory_snapshot", "error", eventError(err))
+		} else {
+			m.wlanCAPEvents = nil
 		}
 	}
 	return notifications

@@ -306,6 +306,61 @@ func rootRefreshPending(cfg Config, id string) bool {
 	return false
 }
 
+func nativeWLANChildRole(role uint8) bool {
+	return role == 4 || role == 5 || role == 6 || role == 8
+}
+
+// apmngr_ap_capid_update emits event9 only after changing the CAP id. Its
+// WLAN listener reads the direct CAP, including an intermediate RE or role0;
+// this differs from the global sync's role1/2/3 root enumeration.
+func (m *Manager) noteWLANCAPChangeLocked(old, ap cweng.APStatus) {
+	if old.ID == "" || old.MeshParent == ap.MeshParent || len(m.config.Services) == 0 {
+		return
+	}
+	if old.ConnectedAt.After(ap.ConnectedAt) && (!old.InventoryOnly || ap.InventoryOnly) {
+		return
+	}
+	if m.wlanCAPEvents == nil {
+		m.wlanCAPEvents = map[string]bool{}
+	}
+	m.wlanCAPEvents[ap.ID] = true
+}
+
+// Keep accepted events in memory until persistence succeeds. m.known already
+// contains the new parent on a failed save, so comparing the next identical
+// poll alone would lose the callback. Once persisted, the normal durable
+// pending list handles missing parent/capacity facts across a restart.
+func (m *Manager) prepareWLANFactsLocked(cfg *Config, fresh cweng.APStatus) bool {
+	before := cfg.Services
+	for id := range m.wlanCAPEvents {
+		if hasString(cfg.RetiredAPs, id) {
+			continue
+		}
+		for _, s := range cfg.Services {
+			addWLANRefresh(cfg, s.ID, WLANRefreshTarget{AP: id, Kind: "parent"})
+		}
+	}
+	m.resolvePendingWLANsLocked(cfg, fresh)
+	changed := !reflect.DeepEqual(before, cfg.Services)
+	if !changed {
+		// Join can publish the same CAP before the following state callback.
+		// An identical logical DB needs no second save or configuration wake.
+		m.wlanCAPEvents = nil
+	}
+	return changed
+}
+
+func wlanParentSourcePending(cfg Config, id string) bool {
+	for _, s := range cfg.Services {
+		for _, p := range s.BindingRefreshPending {
+			if p.AP == id && (p.Kind == "refresh" || p.Kind == "parent") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // No pending work means no cloning and no epoch/configuration change. Known
 // facts may arrive through Join, a state callback, or a restored inventory.
 func (m *Manager) resolvePendingWLANsLocked(cfg *Config, fresh cweng.APStatus) bool {
@@ -330,7 +385,8 @@ func (m *Manager) resolvePendingWLANsLocked(cfg *Config, fresh cweng.APStatus) b
 	sort.Slice(tasks, func(i, j int) bool {
 		a, b := tasks[i], tasks[j]
 		if a.target.Kind != b.target.Kind {
-			return a.target.Kind < b.target.Kind
+			rank := map[string]int{"refresh": 0, "parent": 1, "sync": 2}
+			return rank[a.target.Kind] < rank[b.target.Kind]
 		}
 		if a.id != b.id {
 			return a.id < b.id
@@ -357,6 +413,17 @@ func (m *Manager) resolvePendingWLANsLocked(cfg *Config, fresh cweng.APStatus) b
 					refreshWLANSlots(rows, s, ap, roamingRole(ap) <= 3, *cfg)
 					setAPWLANRows(cfg, ap.ID, rows)
 					complete = true
+				}
+			} else if w.target.Kind == "parent" {
+				if ap.MeshParent == "" || !nativeWLANChildRole(roamingRole(ap)) {
+					complete = true // CAP=-1 or a non-child role has no copy callback.
+				} else if parent, ok := known[ap.MeshParent]; ok && parent.ID != ap.ID && !wlanParentSourcePending(*cfg, parent.ID) {
+					if err := m.copyAPWLANBindingsLocked(cfg, parent, ap); err == nil {
+						for _, other := range cfg.Services {
+							removeWLANRefresh(cfg, other.ID, WLANRefreshTarget{AP: ap.ID, Kind: "parent"})
+						}
+						complete = true
+					}
 				}
 			} else {
 				parent, eligible, ancestryKnown := wlanRefreshRoot(ap, known)

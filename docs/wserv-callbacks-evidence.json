@@ -1,0 +1,2879 @@
+{
+  "scope": "Execute original V4 CAP/model WLAN listeners with explicit callee substitutes.\n\nOriginal instructions own role/CAP gates, callback arguments, error handling\nand checksum bitmap. Allocation, WLAN copying, checksum generation and debug\nare stubs. Model event emission and the full Join/driver chain are not run.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_wserv_ap_cap_change_cb",
+      "address": "0x5d8588",
+      "size": 496,
+      "sha256": "174fd71c5a8f51bdaf8cb18b54cc80c08d6edad1d3418463703d3ceb1ebea2d6"
+    },
+    {
+      "name": "_uac_wserv_ap_model_update_cb",
+      "address": "0x5d83a8",
+      "size": 480,
+      "sha256": "9084397d537e957cbd46c6446c6e1131fdcbac97c62e1f770b0e9abab111a0fd"
+    },
+    {
+      "name": "apmngr_ap_capid_update",
+      "address": "0x52ef80",
+      "size": 416,
+      "sha256": "80275b3a1a5ece844f55abf519972418ff1f86f2e73fce4a1d1fd8a0d0586d41"
+    },
+    {
+      "name": "_apmngr_pkt_join_req_listen",
+      "address": "0x555d80",
+      "size": 8544,
+      "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+    },
+    {
+      "name": "uac_wservice_init",
+      "address": "0x5e01a0",
+      "size": 3584,
+      "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278"
+    }
+  ],
+  "callbacks": [
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 0,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 1,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 2,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 3,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 4,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 5,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 6,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 7,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "role": 8,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_cap_change_cb",
+      "null_entry": true,
+      "result": 4294967295
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 0,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 1,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 2,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 3,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 4,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 5,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 6,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": 0,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": 0,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": 2,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 7,
+      "cap": 2,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": -1,
+      "fault": "none",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": -1,
+      "fault": "allocation",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": -1,
+      "fault": "sync",
+      "copy": false,
+      "result": 0,
+      "trace": []
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": 0,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": 0,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": 0,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          0,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": 2,
+      "fault": "none",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": 2,
+      "fault": "allocation",
+      "copy": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "role": 8,
+      "cap": 2,
+      "fault": "sync",
+      "copy": true,
+      "result": 0,
+      "trace": [
+        [
+          "allocate",
+          2,
+          4
+        ],
+        [
+          "sync",
+          2,
+          17,
+          6130532,
+          6132512,
+          0,
+          0
+        ],
+        [
+          "checksum",
+          131072,
+          1
+        ],
+        [
+          "free",
+          1114112
+        ]
+      ]
+    },
+    {
+      "listener": "_uac_wserv_ap_model_update_cb",
+      "null_entry": true,
+      "result": 4294967295
+    }
+  ],
+  "cap_updates": [
+    {
+      "old": -1,
+      "new": -1,
+      "fault": "none",
+      "event": false,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": -1,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": -1,
+      "fault": "write",
+      "event": false,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": 0,
+      "fault": "none",
+      "event": true,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          0
+        ],
+        [
+          "sync",
+          17,
+          0
+        ],
+        [
+          "datasync",
+          17,
+          0
+        ],
+        [
+          "event",
+          9,
+          65535,
+          0
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": 0,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": 0,
+      "fault": "write",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": 2,
+      "fault": "none",
+      "event": true,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          2
+        ],
+        [
+          "sync",
+          17,
+          2
+        ],
+        [
+          "datasync",
+          17,
+          2
+        ],
+        [
+          "event",
+          9,
+          65535,
+          2
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": 2,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": -1,
+      "new": 2,
+      "fault": "write",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          2
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": -1,
+      "fault": "none",
+      "event": true,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          65535
+        ],
+        [
+          "sync",
+          17,
+          65535
+        ],
+        [
+          "datasync",
+          17,
+          65535
+        ],
+        [
+          "event",
+          9,
+          0,
+          65535
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": -1,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": -1,
+      "fault": "write",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          65535
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "fault": "none",
+      "event": false,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "fault": "write",
+      "event": false,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 2,
+      "fault": "none",
+      "event": true,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          2
+        ],
+        [
+          "sync",
+          17,
+          2
+        ],
+        [
+          "datasync",
+          17,
+          2
+        ],
+        [
+          "event",
+          9,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 2,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 2,
+      "fault": "write",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          2
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": -1,
+      "fault": "none",
+      "event": true,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          65535
+        ],
+        [
+          "sync",
+          17,
+          65535
+        ],
+        [
+          "datasync",
+          17,
+          65535
+        ],
+        [
+          "event",
+          9,
+          2,
+          65535
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": -1,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": -1,
+      "fault": "write",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          65535
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": 0,
+      "fault": "none",
+      "event": true,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          0
+        ],
+        [
+          "sync",
+          17,
+          0
+        ],
+        [
+          "datasync",
+          17,
+          0
+        ],
+        [
+          "event",
+          9,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": 0,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": 0,
+      "fault": "write",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ],
+        [
+          "write",
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "fault": "none",
+      "event": false,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "fault": "lookup",
+      "event": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "fault": "write",
+      "event": false,
+      "result": 0,
+      "trace": [
+        [
+          "lookup",
+          17
+        ]
+      ]
+    }
+  ]
+}
