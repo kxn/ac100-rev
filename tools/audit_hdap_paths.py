@@ -136,6 +136,9 @@ def pair_records(elf):
         m.handlers[SYM['apmngr_evt_notify'][0]] = lambda: (callbacks.append([m.arg(0), bytes(m.u.mem_read(m.arg(1) + 8 + 0x10, 2)).hex()]), m.ret(0))
         result = execute(m, 'apmngr_db_hdap_add', entry, ids, peer)
         created = fault in ('none', 'notify')
+        snapshot_peer = int.from_bytes(m.u.mem_read(entry + 0x298, 2), 'big')
+        if created:
+            assert snapshot_peer == 1  # mutable caller snapshot retains the low ID
         records = []
         if created:
             for own, other, mac, suffix in [(1, 3, '020000000001', '_01'), (3, 1, '020000000003', '_02')]:
@@ -154,7 +157,8 @@ def pair_records(elf):
         assert result == (0 if fault == 'none' else 0xffffffff), (fault, result)
         assert notifications == ([[17, 0x2e8]] if created else [])
         assert callbacks == ([[7, '0001'], [7, '0003']] if fault == 'none' else [])
-        rows.append(dict(fault=fault, result=result, records=records, sqlite=notifications, callbacks=callbacks))
+        rows.append(dict(fault=fault, result=result, records=records, sqlite=notifications, callbacks=callbacks,
+                         coordinator_snapshot_peer_id=snapshot_peer))
     return rows
 
 

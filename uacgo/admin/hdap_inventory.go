@@ -89,6 +89,8 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 	m.mu.Lock()
 	cfg := m.config
 	cfg.APProfiles = append([]APProfile{}, cfg.APProfiles...)
+	cfg.Radios = append([]RadioSetting{}, cfg.Radios...)
+	inherited := map[string]bool{}
 	changed := false
 	for _, entry := range entries {
 		var profile APProfile
@@ -107,6 +109,7 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 				return err
 			}
 			cfg.APProfiles = append(cfg.APProfiles, profile)
+			inherited[entry.MAC] = profile.InitialTemplate != ""
 			changed = true
 		}
 		if profile.Name != "" {
@@ -115,6 +118,10 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 		snapshot := entry.OfflineStatus()
 		next[entry.MAC] = apIdentity{ID: entry.EntryID, Model: entry.ModelID, Connection: entry.ConnectionTime, HDAP: &snapshot}
 		snapshots = append(snapshots, snapshot)
+	}
+	if err := planHDAPCreationRadios(&cfg, entries, inherited); err != nil {
+		m.mu.Unlock()
+		return err
 	}
 	if changed {
 		if err := m.saveAPEventConfig(cfg); err != nil {

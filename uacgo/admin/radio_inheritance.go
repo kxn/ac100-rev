@@ -182,6 +182,10 @@ func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {
 func defaultAPRadio(ap cweng.APStatus, c cweng.RadioCapability) RadioSetting {
 	on, channel, level := true, 0, 10
 	a := defaultRadioAdvanced(c)
+	if ap.HDAPModel && c.Band == "2.4 GHz" {
+		// rdmngr_db_init_comPara@619f34 initializes HDAP 2.4G at20MHz.
+		a.Bandwidth = 0
+	}
 	if p := ap.RadioLinkage; p != nil {
 		i := int(c.RadioID) - 1
 		if i >= 0 && i < len(p.DefaultChannels) {

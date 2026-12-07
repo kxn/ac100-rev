@@ -409,6 +409,9 @@ func (r *rrmRun) changes(rule RRMRule, cfg Config) ([]RRMChange, error) {
 		ch := linkageChannel(setting, n.AP)
 		if channelApply {
 			ch = int(r.channels[i])
+			if r.v4 != nil {
+				ch = hdapEditedChannel(n.AP, ch)
+			}
 		}
 		if r.v4 == nil || channelApply {
 			setting.Channel = &ch

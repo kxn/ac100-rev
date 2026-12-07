@@ -315,13 +315,12 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": "请选择复制目标 AP"})
 		return
 	}
-	aps := m.APs()
-	byID := map[string]cweng.APStatus{}
-	for _, a := range aps {
-		byID[a.ID] = a
-	}
+	_ = m.APs()
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	byID := m.known // Read role/peer/ID after registration/deletion serialization.
 	next := m.config
 	next.APProfiles = append([]APProfile{}, next.APProfiles...)
 	next.Radios = append([]RadioSetting{}, next.Radios...)
@@ -356,12 +355,31 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		seenTargets[id] = true
+		if sourceAP.ModelID != target.ModelID || sourceAP.ModelID == 0 && sourceAP.Model != target.Model {
+			jsonReply(w, 400, map[string]string{"error": "复制配置要求源与目标为相同型号"})
+			return
+		}
+		if roamingRole(target) > 3 {
+			jsonReply(w, 400, map[string]string{"error": "易展子节点与传感器不是原厂配置复制的目标"})
+			return
+		}
+		if target.HDAPPeerID != nil {
+			own, from := configuredAPName(m.config, target), configuredAPName(m.config, sourceAP)
+			if len(own) <= 3 || len(from) <= 3 || own[len(own)-1] != from[len(from)-1] {
+				jsonReply(w, 400, map[string]string{"error": "HDAP 配置复制要求两端名称的方向一致"})
+				return
+			}
+		}
+		targetRadios := effectiveRadioConfig(m.config, target).Radios
 		p := source
 		p.AP = id
 		p.Name = ""
 		p.Location = ""
 		p.Group, p.Template, p.InitialTemplate = "", "", ""
 		p.Options = sourceOptions
+		if request.Radios {
+			p.Options.Radios = nil // RF rows are copied by the separate listener below.
+		}
 		if !request.Radios {
 			p.Options.Radios = nil
 			p.Options.RFMode = nil
@@ -395,6 +413,14 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 				if radio.AP != source.AP {
 					continue
 				}
+				if radio.Enabled != nil && !*radio.Enabled {
+					for _, saved := range targetRadios {
+						if saved.AP == id && saved.Radio == radio.Radio {
+							putLinkedRadio(&next, saved)
+						}
+					}
+					continue
+				}
 				radio.AP = id
 				var capability *cweng.RadioCapability
 				for _, c := range target.Capabilities {
@@ -404,6 +430,13 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 				if capability == nil {
+					count := target.Radios
+					for _, c := range target.Capabilities {
+						count = max(count, int(c.RadioID))
+					}
+					if count > 0 && int(radio.Radio) > count {
+						continue // Native listener walks target count, not source count.
+					}
 					jsonReply(w, 400, map[string]string{"error": "目标 AP 缺少对应射频能力"})
 					return
 				}
@@ -421,6 +454,10 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 					next.Radios = append(next.Radios, radio)
 				} else {
 					next.Radios[idx] = radio
+				}
+				if err := relateHDAPInheritedRadio(&next, target, radio, m.known); err != nil {
+					jsonReply(w, 400, map[string]string{"error": err.Error()})
+					return
 				}
 			}
 		}

@@ -55,6 +55,9 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 // copying that byte from the model template (V6 apmngr_ap_add, +0x234).
 func initialTemplateOptions(o APOptions, ap cweng.APStatus, cfg Config) APOptions {
 	o = inheritedRadioOptions(supportedInheritedOptions(cloneOptions(o), ap), ap)
+	// rdmngr_api_for_apmngr_inherit skips disabled parent radios entirely.
+	// A template's AP parameter block does not itself contain RF rows.
+	o.Radios = slices.DeleteFunc(o.Radios, func(r RadioSetting) bool { return r.Enabled != nil && !*r.Enabled })
 	// +0x1cc is FIT/FAT button state; creation preserves its capability default.
 	o.FitFatButton = nil
 	if ap.HasCapability(73) {
@@ -88,8 +91,14 @@ func (m *Manager) initialAPProfileLocked(next Config, ap cweng.APStatus, first b
 			if !t.ApplyOnJoin || ap.ModelID == 0 || t.ModelID != ap.ModelID {
 				continue
 			}
-			template = t.ID
+			if ap.HDAPModel && roamingRole(ap) > 3 {
+				continue // HDAP coordinator does not even look up a RE template.
+			}
 			namePrefix = t.Name
+			if roamingRole(ap) > 3 {
+				break // Ordinary RE may borrow the name, but not parameters/group/RF.
+			}
+			template = t.ID
 			p.InitialTemplate, p.Group = t.ID, t.Group
 			p.Options = initialTemplateOptions(t.Options, ap, next)
 			break

@@ -296,6 +296,11 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 	} else {
 		next.Radios[idx] = r
 	}
+	if manualLinkage && r.Channel != nil {
+		channel := hdapEditedChannel(selectedAP, *r.Channel)
+		r.Channel = &channel
+		putLinkedRadio(&next, r)
+	}
 	if err := func() error {
 		if manualLinkage {
 			return planRadioLinkage(&next, selectedAP, r.Radio)

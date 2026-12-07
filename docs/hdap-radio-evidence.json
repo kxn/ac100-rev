@@ -1,0 +1,2283 @@
+{
+  "scope": "Execute V4 HDAP RF inheritance and its narrow peer transformation.\n\nOnly named original MIPS routines run. Radio indexing, model classification,\nhardware capacity and container lookups are explicit substitutes; memcpy and\nlocks are modeled. No SQLite, firmware service, socket or AP driver runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "rdmngr_db_do_relativity",
+      "address": "0x61b9ec",
+      "size": 480,
+      "sha256": "c24f035f7edf7a0bb097ed41ff3c90d159d4d31793d47aec8e3cc7b7098df5a2"
+    },
+    {
+      "name": "rdmngr_db_rd_inherit",
+      "address": "0x61c77c",
+      "size": 844,
+      "sha256": "d6d7b59a938d17656e301943e6ce4a32a72d3bd74c275b56f50181bbc3828a22"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_inherit",
+      "address": "0x6123f0",
+      "size": 592,
+      "sha256": "44452c4f6f84d7f621b2d8872e5e903ea8725c00c75049a091df29a0bd8ef52b"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_copy",
+      "address": "0x612640",
+      "size": 664,
+      "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39"
+    },
+    {
+      "name": "rdmngr_db_init_comPara",
+      "address": "0x619f34",
+      "size": 1180,
+      "sha256": "9a6b4a874ef957d54e8cf7ffccc29af5a19c745eef39104b342e9a84b96d992d"
+    },
+    {
+      "name": "_uac_rdmngr_jcs_modify",
+      "address": "0x62978c",
+      "size": 10372,
+      "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068"
+    },
+    {
+      "name": "uac_rdmngr_chnl_pwr_modify_by_rdid",
+      "address": "0x62f37c",
+      "size": 1964,
+      "sha256": "cefae1749c47e99b53d1603c4a7efe1f662509e9c5a769e3d0db93d537fd7dd4"
+    },
+    {
+      "name": "_uac_rdmngr_rd_chnl_bw_set",
+      "address": "0x6301e8",
+      "size": 976,
+      "sha256": "5c962ca4e748fd26fd529e1b93c0ead20dd4a085973d7fdcbbaff67ca7f7bbcb"
+    },
+    {
+      "name": "rdmngr_init",
+      "address": "0x617ee8",
+      "size": 1060,
+      "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88"
+    },
+    {
+      "name": "apmngr_hdap_add",
+      "address": "0x52fdfc",
+      "size": 1564,
+      "sha256": "124a969299c8a4b4332cdce9ca676aafb251a02d9f83bb30cb09e210f0328826"
+    },
+    {
+      "name": "apmngr_ap_add",
+      "address": "0x52cf4c",
+      "size": 1092,
+      "sha256": "7f376e2590269905c961a14bec95b498664f10cae431d0cdec1d46ff02014eb9"
+    },
+    {
+      "name": "apmngr_ap_copy",
+      "address": "0x531ca8",
+      "size": 464,
+      "sha256": "3defa9ca40515345db63da836030dfbf39e1b20a3bea8e822242be1933a5adce"
+    },
+    {
+      "name": "rdmngr_db_get_rd_status",
+      "address": "0x61d330",
+      "size": 252,
+      "sha256": "3adcbe9820263e06e808a5ddfc461043031b897ecbbf40aa3f64450bb2ffea77"
+    }
+  ],
+  "peer_transform": [
+    {
+      "channel": 65535,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 65535,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 1,
+      "inherit_flag": 65535,
+      "peer_channel": 11,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 1,
+      "inherit_flag": 0,
+      "peer_channel": 11,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 2,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 2,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 3,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 3,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 4,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 4,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 5,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 5,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 6,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 6,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 7,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 7,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 8,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 8,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 9,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 9,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 10,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 10,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 11,
+      "inherit_flag": 65535,
+      "peer_channel": 1,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 11,
+      "inherit_flag": 0,
+      "peer_channel": 1,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 12,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 12,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 13,
+      "inherit_flag": 65535,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 13,
+      "inherit_flag": 0,
+      "peer_channel": 65535,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 36,
+      "inherit_flag": 65535,
+      "peer_channel": 149,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 36,
+      "inherit_flag": 0,
+      "peer_channel": 6428,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 149,
+      "inherit_flag": 65535,
+      "peer_channel": 161,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 149,
+      "inherit_flag": 0,
+      "peer_channel": 6428,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 161,
+      "inherit_flag": 65535,
+      "peer_channel": 149,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 161,
+      "inherit_flag": 0,
+      "peer_channel": 6428,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 165,
+      "inherit_flag": 65535,
+      "peer_channel": 149,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 165,
+      "inherit_flag": 0,
+      "peer_channel": 6428,
+      "copied_fields": {
+        "5": 1,
+        "6": 1,
+        "10": 1,
+        "12": 2,
+        "14": 2,
+        "18": 2,
+        "20": 1,
+        "69": 1,
+        "35": 1,
+        "36": 1,
+        "22": 2,
+        "39": 1,
+        "40": 1,
+        "41": 1,
+        "42": 1
+      },
+      "preserves_every_other_byte": true,
+      "result": 1
+    },
+    {
+      "channel": 149,
+      "inherit_flag": 0,
+      "initially_equal": true,
+      "result": 0
+    },
+    {
+      "channel": 1,
+      "inherit_flag": 0,
+      "initially_equal": true,
+      "result": 1
+    },
+    {
+      "channel": 149,
+      "inherit_flag": 65535,
+      "initially_equal": true,
+      "result": 1
+    }
+  ],
+  "inheritance": [
+    {
+      "scenario": "single",
+      "result": 0,
+      "low_channel": 1,
+      "high_channel": 11,
+      "runtime_tail_preserved": true
+    },
+    {
+      "scenario": "low_then_high",
+      "result": 0,
+      "low_channel": 11,
+      "high_channel": 1,
+      "runtime_tail_preserved": true
+    },
+    {
+      "scenario": "ordinary",
+      "result": 0,
+      "low_channel": 1,
+      "high_channel": 1028,
+      "runtime_tail_preserved": true
+    },
+    {
+      "scenario": "no_peer_radio",
+      "result": 0,
+      "low_channel": 1,
+      "high_channel": 1028,
+      "runtime_tail_preserved": true
+    },
+    {
+      "scenario": "unused_peer_radio",
+      "result": 0,
+      "low_channel": 1,
+      "high_channel": 1028,
+      "runtime_tail_preserved": true
+    },
+    {
+      "scenario": "missing_parent",
+      "result": 4294967295,
+      "low_channel": 514,
+      "high_channel": 1028,
+      "runtime_tail_preserved": true
+    },
+    {
+      "scenario": "missing_child",
+      "result": 4294967295,
+      "low_channel": 514,
+      "high_channel": 1028,
+      "runtime_tail_preserved": true
+    }
+  ],
+  "channel_setter": [
+    {
+      "hdap": false,
+      "channel": 65535,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 65535,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 1,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 1,
+      "channel_apply": true,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 2,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 2,
+      "channel_apply": true,
+      "stored_channel": 2,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 3,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 3,
+      "channel_apply": true,
+      "stored_channel": 3,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 4,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 4,
+      "channel_apply": true,
+      "stored_channel": 4,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 5,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 5,
+      "channel_apply": true,
+      "stored_channel": 5,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 6,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 6,
+      "channel_apply": true,
+      "stored_channel": 6,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 7,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 7,
+      "channel_apply": true,
+      "stored_channel": 7,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 8,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 8,
+      "channel_apply": true,
+      "stored_channel": 8,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 9,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 9,
+      "channel_apply": true,
+      "stored_channel": 9,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 10,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 10,
+      "channel_apply": true,
+      "stored_channel": 10,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 11,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 11,
+      "channel_apply": true,
+      "stored_channel": 11,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 12,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 12,
+      "channel_apply": true,
+      "stored_channel": 12,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 13,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 13,
+      "channel_apply": true,
+      "stored_channel": 13,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 36,
+      "channel_apply": false,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 36,
+      "channel_apply": true,
+      "stored_channel": 36,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 149,
+      "channel_apply": false,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 149,
+      "channel_apply": true,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 161,
+      "channel_apply": false,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": false,
+      "channel": 161,
+      "channel_apply": true,
+      "stored_channel": 161,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 65535,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 65535,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 1,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 1,
+      "channel_apply": true,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 2,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 2,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 3,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 3,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 4,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 4,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 5,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 5,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 6,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 6,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 7,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 7,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 8,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 8,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 9,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 9,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 10,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 10,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 11,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 11,
+      "channel_apply": true,
+      "stored_channel": 11,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 12,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 12,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 13,
+      "channel_apply": false,
+      "stored_channel": 1,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 13,
+      "channel_apply": true,
+      "stored_channel": 65535,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 36,
+      "channel_apply": false,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 36,
+      "channel_apply": true,
+      "stored_channel": 36,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 149,
+      "channel_apply": false,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 149,
+      "channel_apply": true,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 161,
+      "channel_apply": false,
+      "stored_channel": 149,
+      "callbacks": [],
+      "result": 0
+    },
+    {
+      "hdap": true,
+      "channel": 161,
+      "channel_apply": true,
+      "stored_channel": 161,
+      "callbacks": [
+        2
+      ],
+      "result": 0
+    }
+  ],
+  "inheritance_listener": [
+    {
+      "callback": "rdmngr_api_for_apmngr_inherit",
+      "scenario": "enabled",
+      "result": 0,
+      "inherit_calls": [
+        [
+          65,
+          17
+        ],
+        [
+          66,
+          18
+        ]
+      ],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_inherit",
+      "scenario": "first_disabled",
+      "result": 0,
+      "inherit_calls": [
+        [
+          66,
+          18
+        ]
+      ],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_inherit",
+      "scenario": "all_disabled",
+      "result": 0,
+      "inherit_calls": [],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_inherit",
+      "scenario": "model_mismatch",
+      "result": 4294967295,
+      "inherit_calls": [],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_inherit",
+      "scenario": "missing_target",
+      "result": 4294967295,
+      "inherit_calls": [],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_inherit",
+      "scenario": "inherit_failure",
+      "result": 4294967295,
+      "inherit_calls": [
+        [
+          65,
+          17
+        ]
+      ],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_copy",
+      "scenario": "enabled",
+      "result": 0,
+      "inherit_calls": [
+        [
+          65,
+          17
+        ],
+        [
+          66,
+          18
+        ]
+      ],
+      "db_updates": [
+        [
+          17,
+          2
+        ],
+        [
+          18,
+          2
+        ]
+      ]
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_copy",
+      "scenario": "first_disabled",
+      "result": 0,
+      "inherit_calls": [
+        [
+          66,
+          18
+        ]
+      ],
+      "db_updates": [
+        [
+          18,
+          2
+        ]
+      ]
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_copy",
+      "scenario": "all_disabled",
+      "result": 0,
+      "inherit_calls": [],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_copy",
+      "scenario": "model_mismatch",
+      "result": 4294967295,
+      "inherit_calls": [],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_copy",
+      "scenario": "missing_target",
+      "result": 4294967295,
+      "inherit_calls": [],
+      "db_updates": []
+    },
+    {
+      "callback": "rdmngr_api_for_apmngr_copy",
+      "scenario": "inherit_failure",
+      "result": 4294967295,
+      "inherit_calls": [
+        [
+          65,
+          17
+        ]
+      ],
+      "db_updates": []
+    }
+  ],
+  "template_role_gate": [
+    {
+      "role": 0,
+      "template_lookups": [
+        123
+      ],
+      "events": [
+        0,
+        4,
+        2,
+        0,
+        4,
+        2
+      ],
+      "inherit_snapshots": [
+        {
+          "child_id": 5,
+          "peer_id": 5
+        },
+        {
+          "child_id": 7,
+          "peer_id": 5
+        }
+      ],
+      "result": 5
+    },
+    {
+      "role": 1,
+      "template_lookups": [
+        123
+      ],
+      "events": [
+        0,
+        4,
+        2,
+        0,
+        4,
+        2
+      ],
+      "inherit_snapshots": [
+        {
+          "child_id": 5,
+          "peer_id": 5
+        },
+        {
+          "child_id": 7,
+          "peer_id": 5
+        }
+      ],
+      "result": 5
+    },
+    {
+      "role": 2,
+      "template_lookups": [
+        123
+      ],
+      "events": [
+        0,
+        4,
+        2,
+        0,
+        4,
+        2
+      ],
+      "inherit_snapshots": [
+        {
+          "child_id": 5,
+          "peer_id": 5
+        },
+        {
+          "child_id": 7,
+          "peer_id": 5
+        }
+      ],
+      "result": 5
+    },
+    {
+      "role": 3,
+      "template_lookups": [
+        123
+      ],
+      "events": [
+        0,
+        4,
+        2,
+        0,
+        4,
+        2
+      ],
+      "inherit_snapshots": [
+        {
+          "child_id": 5,
+          "peer_id": 5
+        },
+        {
+          "child_id": 7,
+          "peer_id": 5
+        }
+      ],
+      "result": 5
+    },
+    {
+      "role": 4,
+      "template_lookups": [],
+      "events": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "inherit_snapshots": [],
+      "result": 5
+    },
+    {
+      "role": 5,
+      "template_lookups": [],
+      "events": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "inherit_snapshots": [],
+      "result": 5
+    },
+    {
+      "role": 6,
+      "template_lookups": [],
+      "events": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "inherit_snapshots": [],
+      "result": 5
+    },
+    {
+      "role": 7,
+      "template_lookups": [],
+      "events": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "inherit_snapshots": [],
+      "result": 5
+    },
+    {
+      "role": 8,
+      "template_lookups": [],
+      "events": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "inherit_snapshots": [],
+      "result": 5
+    }
+  ],
+  "copy_gate": [
+    {
+      "role": 0,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source_01"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source_01"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source_01"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source_01"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": true,
+      "requested_name": [
+        "Source"
+      ],
+      "events": [
+        8
+      ],
+      "reboots": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 2,
+      "own_name": "Target_02",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 2,
+      "own_name": "X",
+      "source_name": "Source_01",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "X",
+      "model_matches": true,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 1,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": false,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "kind": 2,
+      "own_name": "Target_01",
+      "source_name": "Source_01",
+      "model_matches": false,
+      "accepted": false,
+      "requested_name": [],
+      "events": [],
+      "reboots": [],
+      "result": 4294967295
+    }
+  ]
+}

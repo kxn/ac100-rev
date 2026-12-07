@@ -11221,6 +11221,258 @@
           "name": "TestVendorInventoryPreservesNativePeerZeroRolesAndBothOutputPaths"
         }
       ]
+    },
+    {
+      "id": "v4-hdap-rf-inherit",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "原厂RF继承复制目标完整配置行，再向同radio的HDAP对端选择性复制模式、带宽、DCS、人数、WMM、广播Probe和RSSI门限；不覆盖对端功率、启停和时序。信道1/11及149/161交替，2..13除11映射自动；目标缺对端射频时跳过。创建按low/high回调的最终RF结果规划并持久化，第二端重连不重套模板。当前Go提前计算完整最终RF，未证明原厂每个初始化监听器之间的中间记录状态等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_do_relativity",
+          "address": "0x61b9ec",
+          "size": 480,
+          "sha256": "c24f035f7edf7a0bb097ed41ff3c90d159d4d31793d47aec8e3cc7b7098df5a2",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_rd_inherit",
+          "address": "0x61c77c",
+          "size": 844,
+          "sha256": "d6d7b59a938d17656e301943e6ce4a32a72d3bd74c275b56f50181bbc3828a22",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_inherit",
+          "address": "0x6123f0",
+          "size": 592,
+          "sha256": "44452c4f6f84d7f621b2d8872e5e903ea8725c00c75049a091df29a0bd8ef52b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_copy",
+          "address": "0x612640",
+          "size": 664,
+          "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/hdap_radio.go",
+          "symbol": "hdapRelatedRadio"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio.go",
+          "symbol": "relateHDAPInheritedRadio"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio.go",
+          "symbol": "planHDAPCreationRadios"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestHDAPRelatedRadioCopiesOnlyNativeFields"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestHDAPTemplateRadioOrderAndDisabledParentSurviveReconnect"
+        }
+      ]
+    },
+    {
+      "id": "v4-template-role-and-active-radio-gates",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "创建模板的控制参数和分组只作用于角色0..3；普通RE允许借名称前缀，HDAP RE不查模板。RF继承和复制仅遍历目标射频数量并跳过源关闭的射频，保持目标既有值或型号默认。此合同不涵盖WServ绑定监听器。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_add",
+          "address": "0x52cf4c",
+          "size": 1092,
+          "sha256": "7f376e2590269905c961a14bec95b498664f10cae431d0cdec1d46ff02014eb9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_hdap_add",
+          "address": "0x52fdfc",
+          "size": 1564,
+          "sha256": "124a969299c8a4b4332cdce9ca676aafb251a02d9f83bb30cb09e210f0328826",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_get_rd_status",
+          "address": "0x61d330",
+          "size": 252,
+          "sha256": "3adcbe9820263e06e808a5ddfc461043031b897ecbbf40aa3f64450bb2ffea77",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_inherit",
+          "address": "0x6123f0",
+          "size": 592,
+          "sha256": "44452c4f6f84d7f621b2d8872e5e903ea8725c00c75049a091df29a0bd8ef52b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_copy",
+          "address": "0x612640",
+          "size": 664,
+          "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "initialTemplateOptions"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "initialAPProfileLocked"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "copyAPHTTP"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestCreationTemplateControlParametersApplyOnlyToRootRoles"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestHDAPTemplateRadioOrderAndDisabledParentSurviveReconnect"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestAPCopyRadioListenerUsesTargetCount"
+        }
+      ]
+    },
+    {
+      "id": "v4-hdap-channel-write-gates",
+      "feature": "rrm",
+      "origin": "firmware",
+      "behavior": "HDAP 2.4GHz公共默认带宽为20MHz，后续型号RRST覆盖仍有效。手动编辑和V4 RRM信道应用将2..13除11写为自动；RRM输出任务记录写后值，功率单独应用不改旧信道。恢复、master和共享高性能setter不作此归一化；V6 RRM未由此合同推定相同。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_init_comPara",
+          "address": "0x619f34",
+          "size": 1180,
+          "sha256": "9a6b4a874ef957d54e8cf7ffccc29af5a19c745eef39104b342e9a84b96d992d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_rdmngr_chnl_pwr_modify_by_rdid",
+          "address": "0x62f37c",
+          "size": 1964,
+          "sha256": "cefae1749c47e99b53d1603c4a7efe1f662509e9c5a769e3d0db93d537fd7dd4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_rd_chnl_bw_set",
+          "address": "0x6301e8",
+          "size": 976,
+          "sha256": "5c962ca4e748fd26fd529e1b93c0ead20dd4a085973d7fdcbbaff67ca7f7bbcb",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/hdap_radio.go",
+          "symbol": "hdapEditedChannel"
+        },
+        {
+          "path": "uacgo/admin/radio_inheritance.go",
+          "symbol": "defaultAPRadio"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "saveRadioHTTP"
+        },
+        {
+          "path": "uacgo/admin/rrm_runtime.go",
+          "symbol": "changes"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestHDAPRadioEditDoesNotRelatePeerAndRestoreIsNotAnEdit"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestHDAPV4RRMReportsTheStoredAutoChannelAndPowerOnlyKeepsIt"
+        }
+      ]
+    },
+    {
+      "id": "v4-ap-copy-selection-and-rf-gates",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "复制选择要求型号一致、目标角色0..3；kind2 HDAP要求源目标存储名称长于3字节且末字节方向相同。RF复制触发窄字段对端联动，关闭源RF不覆盖目标。这里只声明选择与RF处理；原厂完整复制还改源名称、通知event8并reboot，Go仍保留目标名称并热下发，该差异未完成。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_copy",
+          "address": "0x531ca8",
+          "size": 464,
+          "sha256": "3defa9ca40515345db63da836030dfbf39e1b20a3bea8e822242be1933a5adce",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_copy",
+          "address": "0x612640",
+          "size": 664,
+          "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "copyAPHTTP"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio.go",
+          "symbol": "relateHDAPInheritedRadio"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestHDAPCopyRadioRelatesOnlyPeerSubsetAndSkipsDisabledSource"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio_test.go",
+          "name": "TestAPCopyRadioListenerUsesTargetCount"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

@@ -1599,35 +1599,40 @@
           7,
           "0003"
         ]
-      ]
+      ],
+      "coordinator_snapshot_peer_id": 1
     },
     {
       "fault": "first_slot",
       "result": 4294967295,
       "records": [],
       "sqlite": [],
-      "callbacks": []
+      "callbacks": [],
+      "coordinator_snapshot_peer_id": 0
     },
     {
       "fault": "second_slot",
       "result": 4294967295,
       "records": [],
       "sqlite": [],
-      "callbacks": []
+      "callbacks": [],
+      "coordinator_snapshot_peer_id": 0
     },
     {
       "fault": "first_hash",
       "result": 4294967295,
       "records": [],
       "sqlite": [],
-      "callbacks": []
+      "callbacks": [],
+      "coordinator_snapshot_peer_id": 0
     },
     {
       "fault": "second_hash",
       "result": 4294967295,
       "records": [],
       "sqlite": [],
-      "callbacks": []
+      "callbacks": [],
+      "coordinator_snapshot_peer_id": 0
     },
     {
       "fault": "notify",
@@ -1662,14 +1667,16 @@
           744
         ]
       ],
-      "callbacks": []
+      "callbacks": [],
+      "coordinator_snapshot_peer_id": 1
     },
     {
       "fault": "invalid_id",
       "result": 4294967295,
       "records": [],
       "sqlite": [],
-      "callbacks": []
+      "callbacks": [],
+      "coordinator_snapshot_peer_id": 0
     }
   ],
   "creation_callbacks": [
