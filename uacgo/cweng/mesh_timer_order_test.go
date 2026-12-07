@@ -9,6 +9,7 @@ import (
 func TestMeshTemporaryRoamingRetriggerCannotBeOvertakenByExpiredRestore(t *testing.T) {
 	e, s, sent := requestTestSession(t)
 	s.apEntry.MAC = "02:00:00:00:00:01"
+	s.apEntry.MeshDevice = true
 	s.apEntry.GeneralCapabilities = []uint32{1 << 11, 1 << 12}
 	e.rememberMeshAP(s.statusLocked(), false)
 	e.MeshAutoSwitch = func() bool { return false }
@@ -55,5 +56,48 @@ func TestMeshTemporaryRoamingRetriggerCannotBeOvertakenByExpiredRestore(t *testi
 	case p = <-sent:
 		t.Fatal("expired callback queued OFF behind replacement ON", p)
 	case <-time.After(50 * time.Millisecond):
+	}
+}
+
+func TestMeshGlobalAutoSwitchEditCancelsTemporaryRestore(t *testing.T) {
+	e, s, sent := requestTestSession(t)
+	s.apEntry.MAC = "02:00:00:00:00:01"
+	s.apEntry.MeshDevice = true
+	s.apEntry.GeneralCapabilities = []uint32{1 << 11, 1 << 12}
+	e.rememberMeshAP(s.statusLocked(), false)
+	e.MeshAutoSwitch = func() bool { return false }
+	e.startMeshTemporaryRoaming(s.apEntry.MAC)
+	ackQueued(t, e, s, <-sent)
+	e.meshMu.Lock()
+	old := e.meshRoamGeneration[s.apEntry.MAC]
+	e.meshMu.Unlock()
+	e.CancelMeshTemporaryRoaming()
+	if e.MeshTemporaryRoaming(s.apEntry.MAC) {
+		t.Fatal("global switch left the temporary window open")
+	}
+	e.finishMeshTemporaryRoaming(s.apEntry.MAC, old)
+	select {
+	case packet := <-sent:
+		t.Fatal("canceled timer restored an obsolete policy", packet)
+	case <-time.After(20 * time.Millisecond):
+	}
+	e.startMeshTemporaryRoaming(s.apEntry.MAC)
+	ackQueued(t, e, s, <-sent)
+	e.finishMeshTemporaryRoaming(s.apEntry.MAC, old)
+	if !e.MeshTemporaryRoaming(s.apEntry.MAC) {
+		t.Fatal("old expiry removed a replacement after policy change")
+	}
+}
+
+func TestMeshTemporaryRoamingCannotRearmAfterEngineClose(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	s.apEntry.MeshDevice = true
+	e.MeshAutoSwitch = func() bool { return false }
+	if err := e.Close(); err != nil {
+		t.Fatal(err)
+	}
+	e.startMeshTemporaryRoaming(s.apEntry.MAC)
+	if e.MeshTemporaryRoaming(s.apEntry.MAC) {
+		t.Fatal("late callback armed an engine-lifetime timer after shutdown")
 	}
 }

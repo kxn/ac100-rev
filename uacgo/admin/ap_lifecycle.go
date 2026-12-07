@@ -11,6 +11,7 @@ import (
 func (m *Manager) observeAPState(ap cweng.APStatus) {
 	m.mu.Lock()
 	old, exists := m.known[ap.ID]
+	meshRoleChanged := exists && (roamingRole(old) != roamingRole(ap) || old.MeshParent != ap.MeshParent)
 	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
 		m.event("ap.lifecycle", "ap_id", ap.ID, "session", ap.ConnectedAt, "online", ap.Online, "state", ap.State, "previous_state", old.State, "model", ap.Model, "hardware", ap.HardwareVersion, "ip", ap.LocalIP, "remote", ap.Address, "entry_id", ap.EntryID, "capabilities", ap.GeneralCapabilities, "sub_capabilities", ap.SubCapabilities, "radios", ap.Capabilities)
 	}
@@ -21,11 +22,15 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	if exists && old.ConnectedAt != ap.ConnectedAt {
 		m.clearAPSessionLocked(ap.ID, old.ConnectedAt)
 	}
-	if exists && (old.ConnectedAt != ap.ConnectedAt || old.ConfigurationActive() && !ap.ConfigurationActive()) {
+	if exists && (old.ConnectedAt != ap.ConnectedAt || old.ConfigurationActive() && !ap.ConfigurationActive() || meshRoleChanged) {
 		m.invalidateMasterPolicyLocked(ap.ID)
 	}
 	revision := m.nextAPStateRevisionLocked(ap.ID)
 	m.known[ap.ID] = ap
+	if meshRoleChanged && ap.ConfigurationActive() {
+		m.wakeConfiguration()
+		m.wakeWorkingChannels()
+	}
 	if ap.ConfigurationActive() && (!exists || !old.ConfigurationActive()) && (ap.HasCapability(4) || ap.HasCapability(51)) {
 		m.wakeConfiguration()
 	}

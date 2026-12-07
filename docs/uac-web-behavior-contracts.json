@@ -6972,7 +6972,7 @@
       "id": "v4-mesh-callbacks",
       "feature": "mesh",
       "origin": "firmware",
-      "behavior": "Mesh enable/临时授权/成员变更走ACK FIFO；Join10字段指向父节点；16为13字节重操作记录；拓扑只修改已知同CAP节点，策略与身份跨连接保存，角色变化重建父子关系并启动临时漫游恢复。",
+      "behavior": "Mesh enable/临时授权/成员变更走ACK FIFO；Join10字段指向父节点；16为13字节重操作记录；拓扑只修改已知同CAP节点，策略与身份跨连接保存，角色变化重建父子关系并启动临时漫游恢复。 补齐WAN状态默认2、主节点限定的24下发及600秒续发；凭据Config与运行时分别按角色/字段变化发送；配对查询按kind1/全局auto/临时窗口判断，回复不依赖排队成功；全局auto修改取消旧临时窗口。 同连接Mesh角色/父CAP改变使旧批次失效；退出双链路保留子节点RD现值，状态随备份恢复，后续独立RF输入变化或硬件身份改变使旧保留值失效；V4回调不复制未处理的其它频段。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -7037,6 +7037,86 @@
           "size": 7156,
           "sha256": "0e389e7556b1392cdc8f8956f18b930ff6c24aaa18eabc98b2a30c8cc815adab",
           "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wtp_packet_send",
+          "address": "0x4bcc94",
+          "size": 1280,
+          "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_pkt_config_status_req_listen",
+          "address": "0x4c0628",
+          "size": 748,
+          "sha256": "e43970a8a95e60a0e97df856630f2e7126f022f240944bbcdc89fcf5f0316de3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wan_status_send_interval",
+          "address": "0x4bdac4",
+          "size": 148,
+          "sha256": "695c82945b7807c92d3bfe5456c6464a38c221e5bfbbf9ecf1d7dc04f3614922",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_wan_status_request_send",
+          "address": "0x4c4ff4",
+          "size": 764,
+          "sha256": "a2aba05c1b5c0e5a504643f162db3de42ea11199ce65b8f3d19c854daea90bc4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_wan_status_set",
+          "address": "0x4bb12c",
+          "size": 360,
+          "sha256": "5d336477dbbe601d2a3c8ee1871fe9b717078ba9f6e24ecaa7f126c977d00b1e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_global_set",
+          "address": "0x4bf6c0",
+          "size": 2400,
+          "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_global_config_init",
+          "address": "0x4ba47c",
+          "size": 1612,
+          "sha256": "22e9e912fef5019ee6c91551a7feebb72775874f9805d3d123aa5caee7663aa3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_web_password_request_send",
+          "address": "0x4c3aa8",
+          "size": 756,
+          "sha256": "0ff0ae6eb370a1193dfa8a0765b45f0a541526e72519e89b0ddfe4dc0a40e51d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_backhaul_request_send",
+          "address": "0x4c4084",
+          "size": 816,
+          "sha256": "ad2788db0b5a7c5cdc62516f1baa115c6d61c66fcf97ca55a7566f089e05ef44",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "FUN_004bde50",
+          "address": "0x4bde50",
+          "size": 632,
+          "sha256": "1aff94bf4ce468eb728048ab4f37581fa494c638d84b09d631f954e06503d956",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
         }
       ],
       "implementation": [
@@ -7055,6 +7135,38 @@
         {
           "path": "uacgo/cweng/mesh_reoperation.go",
           "symbol": "meshReoperationReport"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan.go",
+          "symbol": "queueMeshWANLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan.go",
+          "symbol": "refreshMeshWAN"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan.go",
+          "symbol": "meshWANRoutes"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "meshRuntimeCredentials"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "CancelMeshTemporaryRoaming"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "retainMeshRadioState"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "retainedMeshRadio"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "validateMeshRadioState"
         }
       ],
       "tests": [
@@ -7101,6 +7213,122 @@
         {
           "path": "uacgo/admin/mesh_test.go",
           "name": "TestMeshConfigCredentialsAndRUNCallbacksUseSeparateOriginalOrder"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshWANMasterOrderPeriodicAndRuntimeNotification"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshWANMasterGenerationAndCanceledRefresh"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshWANOnlyCAPRolesWithSubCapabilityTwo"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshDefaultBackhaulAndExplicitImportedByte"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshPasswordEditDoesNotReconfigureWirelessBackhaul"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshConfigStatusRoleGates"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshKnownCandidateQueryUsesNativeKindAndAutomaticPolicy"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshRouterAndXVRMainRolesFollowGlobalEnable"
+        },
+        {
+          "path": "uacgo/cweng/mesh_timer_order_test.go",
+          "name": "TestMeshTemporaryRoamingRetriggerCannotBeOvertakenByExpiredRestore"
+        },
+        {
+          "path": "uacgo/cweng/mesh_timer_order_test.go",
+          "name": "TestMeshGlobalAutoSwitchEditCancelsTemporaryRestore"
+        },
+        {
+          "path": "uacgo/cweng/mesh_timer_order_test.go",
+          "name": "TestMeshTemporaryRoamingCannotRearmAfterEngineClose"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshPairPolicyReplySurvivesTemporaryQueueFailure"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshConfigStatusDoesNotUseDiscoveryOnlyWTPName"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshJoinAddsWTPName"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshDiscoveryAcknowledgesSubtype11"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshPolicyDispatchesSubtype1b"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshChildJoinWithoutRunningAPIsRefused"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshEnableSubtype15UpdatesState"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshChildRunningDoesNotBlockOnHeldSession"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshEnableRequestDoesNotBlockOnSessionLock"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshChildRelationsPersistPerParent"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshEnableRejectsWrongWidthAndZero"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshEnableRequiresGlobalMatchAndRequestsACK"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan_test.go",
+          "name": "TestMeshRoleChangeInvalidatesPendingCAPBatch"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state_test.go",
+          "name": "TestMeshLeavingDualBackhaulRetainsNativeChildRFState"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state_test.go",
+          "name": "TestMeshRetainedRFYieldsToExplicitEditAndRejoinsDualMode"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state_test.go",
+          "name": "TestMeshModeWriterPersistsRetainedRadioState"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state_test.go",
+          "name": "TestMeshV4RFCallbackDoesNotCopyOtherFrequencyBands"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state_test.go",
+          "name": "TestMeshIndependentBandRetainsRFOnLaterCAPChanges"
         }
       ]
     },

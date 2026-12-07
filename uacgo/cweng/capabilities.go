@@ -98,6 +98,24 @@ func (a APStatus) SupportsMeshBackhaulMode() bool {
 	return a.HasCapability(44) && a.SubCapabilities[44]&2 != 0
 }
 
+// mesh_pkt_wan_status_request_send@4c4ff4 selects main44/sub2;
+// its role mask0xe0000 independently restricts recipients to CAP1/2/3.
+func (a APStatus) SupportsMeshWANStatus() bool {
+	return a.HasCapability(44) && a.SubCapabilities[44]&4 != 0
+}
+
+// mesh_pkt_auto_switch_request_send selects roles1/2/3/4/6/8 (0x15e0000).
+// Encapsulated routers are role5; encapsulated XVRs are role8.
+func (a APStatus) SupportsMeshAutoSwitch() bool {
+	if !a.HasCapability(44) {
+		return false
+	}
+	if a.Encapsulated {
+		return a.ProductType == 3
+	}
+	return a.MeshDevice && (a.ProductType == 0 || a.ProductType == 1 || a.ProductType == 3)
+}
+
 // V6 config-update@6119c4 and apmngr_ap_port_cfg_send@5ded4c read
 // sub98 bits1/14 directly. Without extended VLAN support the original full
 // configuration uses private30 for one LAN, or private43 for two to four.

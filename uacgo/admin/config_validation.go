@@ -17,6 +17,9 @@ func validateConfig(cfg Config) error {
 	if err := validateMesh(cfg.Mesh); err != nil {
 		return err
 	}
+	if err := validateMeshRadioState(cfg.MeshRadioState); err != nil {
+		return err
+	}
 	if err := validateStorm(cfg.Storm); err != nil {
 		return err
 	}

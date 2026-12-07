@@ -376,6 +376,10 @@ func (e *Engine) startMeshTemporaryRoaming(root string) {
 		return
 	}
 	e.meshMu.Lock()
+	if e.meshStopped {
+		e.meshMu.Unlock()
+		return
+	}
 	if e.meshRoamTimers == nil {
 		e.meshRoamTimers = map[string]*time.Timer{}
 		e.meshRoamGeneration = map[string]uint64{}
@@ -419,7 +423,7 @@ func (e *Engine) queueMeshAutoSwitchLocked(root string, on bool) {
 		v = 1
 	}
 	for _, ap := range targets {
-		if !ap.Online || !ap.HasCapability(44) {
+		if !ap.Online || !ap.SupportsMeshAutoSwitch() {
 			continue
 		}
 		_, err := e.QueueAP(context.Background(), ap, 7, []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 14, Value: []byte{v, 1}}})})
@@ -433,4 +437,17 @@ func (e *Engine) MeshTemporaryRoaming(root string) bool {
 	e.meshMu.Lock()
 	defer e.meshMu.Unlock()
 	return e.meshRoamTimers[root] != nil
+}
+
+// mesh_jcs_global_set@4bf6c0 closes every CAP's temporary window when the
+// global re_auto_switch changes. Invalidate ownership too: an already-ready
+// old expiry must not restore a policy over a later window.
+func (e *Engine) CancelMeshTemporaryRoaming() {
+	e.meshMu.Lock()
+	defer e.meshMu.Unlock()
+	for root, timer := range e.meshRoamTimers {
+		timer.Stop()
+		delete(e.meshRoamTimers, root)
+		e.meshRoamGeneration[root]++
+	}
 }

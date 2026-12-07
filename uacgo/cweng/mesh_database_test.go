@@ -136,6 +136,7 @@ func TestMeshCAPBecomingREDisconnectsDescendantsAndRejectsLateState(t *testing.T
 func TestMeshTemporaryRoamingTimerRestoresOffAndRejectsOldGeneration(t *testing.T) {
 	e, s, sent := requestTestSession(t)
 	s.apEntry.MAC = "02:00:00:00:00:01"
+	s.apEntry.MeshDevice = true
 	s.apEntry.GeneralCapabilities = []uint32{1 << 11, 1 << 12}
 	e.rememberMeshAP(s.statusLocked(), false)
 	e.MeshAutoSwitch = func() bool { return false }

@@ -12,7 +12,7 @@ import (
 
 func TestMeshPairTemporaryAdmissionPrecedesPermission(t *testing.T) {
 	e, s, sent := requestTestSession(t)
-	s.apEntry = &APEntry{MAC: "02:00:00:00:00:01", GeneralCapabilities: []uint32{0, 1 << 12}}
+	s.apEntry = &APEntry{MAC: "02:00:00:00:00:01", MeshDevice: true, GeneralCapabilities: []uint32{0, 1 << 12}}
 	permit := true
 	e.RegisterMeshControl(nil, func(ap string, c time.Time, mac string, k uint8) bool {
 		return permit && ap == s.apEntry.MAC && c == s.Created && mac == "02:00:00:00:00:02" && k == 1
@@ -57,6 +57,32 @@ func TestMeshPairTemporaryAdmissionPrecedesPermission(t *testing.T) {
 		t.Fatal(rows, err)
 	}
 	ackQueued(t, e, s, p)
+}
+
+func TestMeshPairPolicyReplySurvivesTemporaryQueueFailure(t *testing.T) {
+	e, s, sent := requestTestSession(t)
+	s.apEntry = &APEntry{MAC: "02:00:00:00:00:01", MeshDevice: true, GeneralCapabilities: []uint32{0, 1 << 12}}
+	e.SetResourceLimits(16, 1)
+	e.RegisterMeshControl(nil, func(string, time.Time, string, uint8) bool { return true })
+	if _, err := e.QueueAP(context.Background(), s.statusLocked(), 7, nil); err != nil {
+		t.Fatal(err)
+	}
+	first := <-sent
+	if _, err := e.QueueAP(context.Background(), s.statusLocked(), 7, nil); err != nil {
+		t.Fatal(err)
+	}
+	req, _ := capwap.NewParsedPacket(9)
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 12, Value: []byte{2, 0, 0, 0, 0, 2, 1}}})}
+	rsp, _ := capwap.NewParsedPacket(10)
+	s.mu.Lock()
+	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
+	s.mu.Unlock()
+	rows, err := capwap.ParseVendorList(rsp.Elements[0].Value[10:])
+	if err != nil || len(rows) != 1 || rows[0].Type != 13 || binary.BigEndian.Uint32(rows[0].Value[6:]) != 0 {
+		t.Fatal("native policy result was replaced by queue completion", rows, err)
+	}
+	ackQueued(t, e, s, first)
+	ackQueued(t, e, s, <-sent)
 }
 
 func TestMeshConfigStatusDoesNotUseDiscoveryOnlyWTPName(t *testing.T) {

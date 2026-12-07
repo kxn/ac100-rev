@@ -123,6 +123,7 @@ func TestMeshMembershipIsPersistentPolicyNotTopologyQuery(t *testing.T) {
 func TestMeshConfigCredentialsAndRUNCallbacksUseSeparateOriginalOrder(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
+	ap.MeshDevice = true
 	ap.GeneralCapabilities = []uint32{0, 1 << 12}
 	ap.SubCapabilities = map[uint16]uint32{44: 2 | (1 << 5)}
 	m.config.Mesh = meshFixture()

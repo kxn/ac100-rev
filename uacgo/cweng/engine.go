@@ -101,6 +101,7 @@ type Engine struct {
 	meshAPs            map[string]meshAPState
 	meshRoamTimers     map[string]*time.Timer
 	meshRoamGeneration map[string]uint64
+	meshStopped        bool
 	MeshAutoSwitch     func() bool
 	// MeshChildJoin gates the V4 msg3 private 0x76/0x10 child-join branch.
 	MeshChildJoin func(parent, child [6]byte) bool
@@ -353,6 +354,7 @@ func (e *Engine) Close() error {
 	e.standby = nil
 	e.multiMu.Unlock()
 	e.meshMu.Lock()
+	e.meshStopped = true
 	for id, timer := range e.meshRoamTimers {
 		timer.Stop()
 		delete(e.meshRoamTimers, id)

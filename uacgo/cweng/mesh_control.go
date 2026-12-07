@@ -191,8 +191,13 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		return true
 	})
 	e.Register(9, 120, "mesh_pair_query", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		if ctx.Session.apEntry == nil || !ctx.Session.apEntry.HasCapability(44) {
+		if ctx.Session.apEntry == nil || !ctx.Session.statusLocked().SupportsMeshAutoSwitch() {
 			return true
+		}
+		if e.MeshSettings != nil {
+			if global, _ := e.MeshSettings(ctx.Session.statusLocked()); !global {
+				return true
+			}
 		}
 		privateElements(req, func(typ uint16, b []byte) {
 			if typ != 0x76 {
@@ -216,14 +221,20 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 					tmp = binary.BigEndian.AppendUint32(tmp, 60)
 					_, err := e.QueueAP(context.Background(), s.statusLocked(), 7,
 						[]capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 20, Value: tmp}})})
-					permit = err == nil
-					if permit && s.apEntry.MeshParent != "" {
+					if err != nil {
+						e.Events.Event("mesh.temporary_admission_queue_failed", "ap_id", sessionID(s), "error", err.Error())
+					}
+					// The native listener ignores both send returns. Query result
+					// reports policy eligibility, not completion of either ACK.
+					if s.apEntry.MeshParent != "" {
 						e.meshMu.Lock()
 						owner := e.meshAPs[e.meshRootLocked(sessionID(s))].AP
 						e.meshMu.Unlock()
 						if owner.ID != sessionID(s) && owner.Online {
 							_, err = e.QueueAP(context.Background(), owner, 7, []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 20, Value: tmp}})})
-							permit = err == nil
+							if err != nil {
+								e.Events.Event("mesh.temporary_admission_queue_failed", "ap_id", owner.ID, "error", err.Error())
+							}
 						}
 					}
 				}

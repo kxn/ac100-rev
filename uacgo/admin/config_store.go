@@ -19,6 +19,9 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 		return err
 	}
 	next = m.prepareV4ModeSelectionLocked(next, source)
+	if source != managementRestore {
+		next = retainMeshRadioState(m.config, next, m.known)
+	}
 	priorKey := wirelessConfigKey(m.config)
 	wirelessChanged := wirelessConfigKey(next) != priorKey
 	channels := m.highPerformance.Channels
@@ -52,6 +55,11 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 	}
 	previousMode := actualMobilityMode(m.config)
 	v4Transition := usesV4Modes(m.config) || usesV4Modes(next)
+	oldAuto := m.config.Mesh != nil && m.config.Mesh.AutoAdd
+	newAuto := next.Mesh != nil && next.Mesh.AutoAdd
+	if oldAuto != newAuto {
+		m.engine.CancelMeshTemporaryRoaming()
+	}
 	next.meshInventory = m.known
 	m.config = next
 	m.highPerformance.Channels = channels
@@ -154,6 +162,8 @@ func wirelessConfigKey(cfg Config) string {
 	return configurationKey(struct {
 		Policy            string
 		Mode              int
+		MeshBackhaul      uint8
+		MeshRF            []MeshRadioState
 		Services          []Service
 		Radios            []RadioSetting
 		Defaults          rfOptions
@@ -161,7 +171,7 @@ func wirelessConfigKey(cfg Config) string {
 		Groups, Templates []group
 		EDCARules         []EDCARule
 		EDCAState         map[string]EDCABindingState
-	}{mobilityPolicyVersion(cfg), actualMobilityMode(cfg), cfg.Services, cfg.Radios, rf(cfg.APDefaults), profiles, groups, templates, cfg.EDCARules, cfg.EDCAState}, time.Time{})
+	}{mobilityPolicyVersion(cfg), actualMobilityMode(cfg), meshBackhaulMode(cfg.Mesh), cfg.MeshRadioState, cfg.Services, cfg.Radios, rf(cfg.APDefaults), profiles, groups, templates, cfg.EDCARules, cfg.EDCAState}, time.Time{})
 }
 
 // Web RF writes are forbidden during RRM, but incoming AP lifecycle facts

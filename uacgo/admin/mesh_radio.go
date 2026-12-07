@@ -70,10 +70,7 @@ func meshRadioConfig(cfg Config, ap cweng.APStatus) Config {
 	for _, c := range ap.Capabilities {
 		caps[c.RadioID] = c
 	}
-	mode := uint8(0)
-	if cfg.Mesh != nil {
-		mode = cfg.Mesh.BackhaulMode
-	}
+	mode := meshBackhaulMode(cfg.Mesh)
 	cfg.Radios = append([]RadioSetting(nil), cfg.Radios...)
 	for i, r := range cfg.Radios {
 		if r.AP != ap.ID {
@@ -84,6 +81,11 @@ func meshRadioConfig(cfg Config, ap cweng.APStatus) Config {
 			continue
 		}
 		r = cloneRadio(r)
+		// V4 handles frequency0/1 only. A newer AP's other bands retain
+		// their independent RF state rather than copying a 5 GHz slot.
+		if c.Band != "2.4 GHz" && c.Band != "5 GHz" {
+			continue
+		}
 		// Enable/disable uses the independent per-frequency callback mapping.
 		if p, ok := byID[meshParentRadio(c, parent, ap)]; ok && p.Enabled != nil {
 			on := *p.Enabled

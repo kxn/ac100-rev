@@ -14,7 +14,7 @@ function renderMesh() {
     enabled: false,
     auto_add: false,
     ssid: "",
-    backhaul_mode: 0,
+    backhaul_mode: 1,
   };
   const apRows = data.aps
     .filter((a) => a.features?.mesh)
@@ -92,7 +92,7 @@ document.addEventListener("click", (e) => {
     enabled: false,
     auto_add: false,
     ssid: "",
-    backhaul_mode: 0,
+    backhaul_mode: 1,
   };
   let body;
   if (id) {
@@ -170,9 +170,9 @@ document.addEventListener("submit", async (e) => {
 
 function meshSettingsFields(p) {
   return `<div class="full">${toggle("enabled", "启用 Mesh 组网", p.enabled)}</div>
-      <div class="full">${toggle("auto_add", "自动接入已知 AP", p.auto_add)}</div>
+      <div class="full">${toggle("auto_add", "子节点自动切换上联", p.auto_add)}</div>
       ${field("ssid", "回传名称", p.ssid, "text", 'maxlength="32"')}
-      ${select("backhaul_mode", "回传模式", { 0: "设备默认", 1: "高带机量（5 GHz）", 2: "双链路（2.4 / 5 GHz）" }, p.backhaul_mode)}
+      ${select("backhaul_mode", "回传模式", { 1: "高带机量（5 GHz）", 2: "双链路（2.4 / 5 GHz）" }, p.backhaul_mode || 1)}
       <label><span>回传密钥</span><input type="password" name="key" minlength="8" maxlength="63" autocomplete="new-password" placeholder="${p.has_key ? "留空不修改密钥" : "8–63 字节"}"></label>
       <label><span>Mesh 管理密码</span><input type="password" name="web_password" minlength="6" maxlength="15" autocomplete="new-password" placeholder="${p.has_web_password ? "留空不修改密码" : "6–15 字节"}"></label>`;
 }
@@ -181,11 +181,11 @@ function renderMeshSettings() {
     enabled: false,
     auto_add: false,
     ssid: "",
-    backhaul_mode: 0,
+    backhaul_mode: 1,
   };
   return panel(
     "高级设置",
-    `<form id="mesh-form" data-inline="1" novalidate><div class="form-grid">${meshSettingsFields(p)}</div><p class="help">全局开关与单台 AP 的开关共同生效；AP 模板、分组或单台设置停用时，该 AP 不启用组网。支持易展能力不代表已启用。</p>${formEnd("保存")}</form>`,
+    `<form id="mesh-form" data-inline="1" novalidate><div class="form-grid">${meshSettingsFields(p)}</div><p class="help">普通 AP 的组网由全局开关和单台 AP 设置共同控制；作为主节点的易展路由器或 XVR 由全局开关统一控制。自动切换上联用于易展子节点漫游。支持易展能力不代表已启用。</p>${formEnd("保存")}</form>`,
   );
 }
 function renderMeshTopology() {

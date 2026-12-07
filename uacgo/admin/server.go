@@ -68,6 +68,7 @@ type Config struct {
 	EDCAState           map[string]EDCABindingState `json:"edca_state,omitempty"`
 	ReportedClientNames map[string]string           `json:"reported_client_names,omitempty"`
 	Mesh                *MeshConfig                 `json:"mesh,omitempty"`
+	MeshRadioState      []MeshRadioState            `json:"mesh_radio_state,omitempty"`
 	Storm               *StormConfig                `json:"storm,omitempty"`
 	Protection          *ProtectionConfig           `json:"protection,omitempty"`
 	RRM                 []RRMRule                   `json:"rrm"`
@@ -106,6 +107,11 @@ type Manager struct {
 	highPerformance         highPerformanceState
 	meshJobs                map[string]MeshJob
 	meshCredentialVersions  map[string]string
+	meshBackhaulVersions    map[string]string
+	meshPasswordVersions    map[string]string
+	meshWANStatus           uint8
+	meshWANSequence         uint64
+	meshWANDispatched       map[string]meshWANDispatch
 	history                 WirelessHistory
 	historySamples          map[string]time.Time
 	historyClientSamples    map[string]time.Time
@@ -156,7 +162,7 @@ type Manager struct {
 }
 
 func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Manager, error) {
-	m := &Manager{engine: engine, clients: clients, path: filepath.Join(dataDir, "controller.json"), known: map[string]cweng.APStatus{}, applied: map[string]string{}, status: map[string]ApplyStatus{}, owned: map[string]map[uint8]map[uint8]bool{}}
+	m := &Manager{engine: engine, clients: clients, path: filepath.Join(dataDir, "controller.json"), known: map[string]cweng.APStatus{}, applied: map[string]string{}, status: map[string]ApplyStatus{}, owned: map[string]map[uint8]map[uint8]bool{}, meshWANStatus: 2}
 	m.assignments = WLANAssignments{}
 	m.pendingDeletes = map[string]map[string]map[uint8]uint8{}
 	m.settling = map[string]commitSettlement{}
@@ -485,6 +491,9 @@ func (m *Manager) Run(ctx context.Context) {
 	}()
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
+	meshWANTicker := time.NewTicker(meshWANRefreshInterval)
+	defer meshWANTicker.Stop()
+	m.refreshMeshWAN(ctx)
 	// One worker per AP; a stalled AP never serializes all other controllers.
 	running := map[string]bool{}
 	type completedBatch struct {
@@ -528,6 +537,8 @@ func (m *Manager) Run(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
+		case <-meshWANTicker.C:
+			m.refreshMeshWAN(ctx)
 		case <-m.workingChannelWake:
 			m.syncWorkingChannels(ctx)
 		case <-m.configurationWake:

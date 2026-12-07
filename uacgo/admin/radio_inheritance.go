@@ -100,6 +100,16 @@ func inheritedRadioSettings(cfg Config, ap string) []RadioSetting {
 	return out
 }
 func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
+	base := effectiveRadioConfigBase(cfg, ap)
+	for i, r := range base.Radios {
+		if r.AP == ap.ID {
+			base.Radios[i] = retainedMeshRadio(base.MeshRadioState, r, ap)
+		}
+	}
+	return meshRadioConfig(base, ap)
+}
+
+func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {
 	// Program budgets don't belong to an AP's desired configuration or
 	// commit identity. Resource-only edits must not reconfigure the radios.
 	cfg.Resources = nil
@@ -163,7 +173,7 @@ func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
 	}
 
 	cfg.Radios = out
-	return meshRadioConfig(cfg, ap)
+	return cfg
 }
 
 // rdmngr_db_init_comPara @726b98 initializes controller-owned RF state for

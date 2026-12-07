@@ -1,0 +1,3858 @@
+{
+  "scope": "Bounded original Mesh callback execution, with explicit synthetic services.\n\nExecute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN\ntimer registration, pair-query eligibility and child RF copy flags; execute the AP's wired-uplink\ngate in ARM. DBs, addresses, packet allocation/assembly, timers and sends are\nsubstituted. No firmware service, kernel driver, device or socket is used.\n",
+  "ac_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "ac_anchors": [
+    {
+      "name": "mesh_wtp_packet_send",
+      "address": "0x4bcc94",
+      "size": 1280,
+      "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9"
+    },
+    {
+      "name": "mesh_wan_status_send_interval",
+      "address": "0x4bdac4",
+      "size": 148,
+      "sha256": "695c82945b7807c92d3bfe5456c6464a38c221e5bfbbf9ecf1d7dc04f3614922"
+    },
+    {
+      "name": "mesh_pkt_wan_status_request_send",
+      "address": "0x4c4ff4",
+      "size": 764,
+      "sha256": "a2aba05c1b5c0e5a504643f162db3de42ea11199ce65b8f3d19c854daea90bc4"
+    },
+    {
+      "name": "_mesh_pkt_config_status_req_listen",
+      "address": "0x4c0628",
+      "size": 748,
+      "sha256": "e43970a8a95e60a0e97df856630f2e7126f022f240944bbcdc89fcf5f0316de3"
+    },
+    {
+      "name": "_mesh_pkt_wtp_event_req_listen",
+      "address": "0x4c2520",
+      "size": 3216,
+      "sha256": "99e2445d2735f7d572457c02bdf140667d1649954513435e591aa96a582236f1"
+    },
+    {
+      "name": "mesh_global_config_init",
+      "address": "0x4ba47c",
+      "size": 1612,
+      "sha256": "22e9e912fef5019ee6c91551a7feebb72775874f9805d3d123aa5caee7663aa3"
+    },
+    {
+      "name": "mesh_jcs_global_set",
+      "address": "0x4bf6c0",
+      "size": 2400,
+      "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817"
+    },
+    {
+      "name": "mesh_jcs_wan_status_set",
+      "address": "0x4bb12c",
+      "size": 360,
+      "sha256": "5d336477dbbe601d2a3c8ee1871fe9b717078ba9f6e24ecaa7f126c977d00b1e"
+    },
+    {
+      "name": "mesh_pkt_backhaul_request_send",
+      "address": "0x4c4084",
+      "size": 816,
+      "sha256": "ad2788db0b5a7c5cdc62516f1baa115c6d61c66fcf97ca55a7566f089e05ef44"
+    },
+    {
+      "name": "mesh_pkt_web_password_request_send",
+      "address": "0x4c3aa8",
+      "size": 756,
+      "sha256": "0ff0ae6eb370a1193dfa8a0765b45f0a541526e72519e89b0ddfe4dc0a40e51d"
+    },
+    {
+      "name": "mesh_pkt_auto_switch_request_send",
+      "address": "0x4c34d4",
+      "size": 700,
+      "sha256": "822c04859218cb3ca43658997f0fc20a7e5d286578d9a74f920bb4e66b566762"
+    },
+    {
+      "name": "mesh_cb_for_ap_cap_change",
+      "address": "0x4bd49c",
+      "size": 244,
+      "sha256": "6cc619d1a82862b176907654460421835b53650fb079c5c5f48823a56f6071e5"
+    },
+    {
+      "name": "mesh_cb_for_ap_role_change",
+      "address": "0x4bd194",
+      "size": 776,
+      "sha256": "d094757e42a0112afefad3e504f35719a5cc25efcb6d0d7c3e8836d97f58883f"
+    },
+    {
+      "name": "_mesh_sync_rf_entry_to_re_cb",
+      "address": "0x4bf094",
+      "size": 224,
+      "sha256": "4c2019910246db2b9c97710d60cd3c9dfb28d419bdaf6ec658f961e4b763562a"
+    },
+    {
+      "name": "mesh_set_rd_cfg_to_re_handle",
+      "address": "0x4bea34",
+      "size": 1468,
+      "sha256": "79df9d52148746dc07ade1ade8e3360603dac498c64bc8439432fbe7979de8ab"
+    },
+    {
+      "name": "mesh_pkt_tmp_re_roam_timer_start",
+      "address": "0x4c115c",
+      "size": 168,
+      "sha256": "680d055ab963a999087923cdf48b76f575453c23fb4b8e0c7ab6d17797b47521"
+    },
+    {
+      "name": "_mesh_tmp_re_roam_timer_timeout",
+      "address": "0x4c1018",
+      "size": 164,
+      "sha256": "1d56193c814b6f0bdd0b40ab7aa41e612f478a98cc971dcf2e913e229d91ed6c"
+    }
+  ],
+  "rf_leaf": {
+    "address": "0x4bde50",
+    "size": 632,
+    "sha256": "1aff94bf4ce468eb728048ab4f37581fa494c638d84b09d631f954e06503d956"
+  },
+  "ap_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+  "ap_wired_gate_address": "0x14aad0",
+  "master": [
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": []
+    }
+  ],
+  "wan": [
+    {
+      "status": 0,
+      "eligible": false,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 0,
+      "eligible": true,
+      "records": [
+        [
+          24,
+          0
+        ]
+      ],
+      "expect_reply": [
+        1
+      ]
+    },
+    {
+      "status": 1,
+      "eligible": false,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 1,
+      "eligible": true,
+      "records": [
+        [
+          24,
+          1
+        ]
+      ],
+      "expect_reply": [
+        1
+      ]
+    },
+    {
+      "status": 2,
+      "eligible": false,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 2,
+      "eligible": true,
+      "records": [
+        [
+          24,
+          2
+        ]
+      ],
+      "expect_reply": [
+        1
+      ]
+    },
+    {
+      "status": 3,
+      "eligible": false,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 3,
+      "eligible": true,
+      "records": [
+        [
+          24,
+          3
+        ]
+      ],
+      "expect_reply": [
+        1
+      ]
+    },
+    {
+      "status": 4,
+      "eligible": false,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 4,
+      "eligible": true,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 255,
+      "eligible": false,
+      "records": [],
+      "expect_reply": []
+    },
+    {
+      "status": 255,
+      "eligible": true,
+      "records": [],
+      "expect_reply": []
+    }
+  ],
+  "wan_timer": {
+    "sent": [
+      2
+    ],
+    "timers": [
+      [
+        600,
+        4971204
+      ]
+    ]
+  },
+  "config": [
+    {
+      "role": 0,
+      "records": []
+    },
+    {
+      "role": 1,
+      "records": [
+        15,
+        10
+      ]
+    },
+    {
+      "role": 2,
+      "records": [
+        15,
+        10
+      ]
+    },
+    {
+      "role": 3,
+      "records": [
+        15,
+        10
+      ]
+    },
+    {
+      "role": 4,
+      "records": [
+        15,
+        10
+      ]
+    },
+    {
+      "role": 5,
+      "records": []
+    },
+    {
+      "role": 6,
+      "records": [
+        15,
+        10
+      ]
+    },
+    {
+      "role": 7,
+      "records": []
+    },
+    {
+      "role": 8,
+      "records": [
+        15,
+        10
+      ]
+    }
+  ],
+  "pair_queries": [
+    {
+      "role": 0,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 0,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 5,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 7,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": false,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 0,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 0,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 1,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 1,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          1
+        ]
+      ],
+      "temporary_grants": []
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 7,
+      "automatic": false,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": false,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "known": true,
+      "kind": 7,
+      "automatic": true,
+      "temporary": true,
+      "reply": [
+        [
+          13,
+          0
+        ]
+      ],
+      "temporary_grants": [
+        [
+          1,
+          60
+        ],
+        [
+          2,
+          60
+        ]
+      ]
+    }
+  ],
+  "rf_copy_flags": [
+    {
+      "band": 0,
+      "copy_rf": false,
+      "ax": false,
+      "before": "000000000000000000060000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "000000000000000000060000000100000000000000000000000a00400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 0,
+      "copy_rf": false,
+      "ax": true,
+      "before": "000000000000000000060000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "000000000000000000060000000100000000000000000000000a00400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 0,
+      "copy_rf": true,
+      "ax": false,
+      "before": "000000000000000000060000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "000000000000000000060200002800000000000000000000000300400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 0,
+      "copy_rf": true,
+      "ax": true,
+      "before": "000000000000000000060000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "0000000000000000000a0200002800000000000000000000000300400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 1,
+      "copy_rf": false,
+      "ax": false,
+      "before": "000000000000000001070000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "000000000000000001070000000100000000000000000000000a00400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 1,
+      "copy_rf": false,
+      "ax": true,
+      "before": "000000000000000001070000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "000000000000000001070000000100000000000000000000000a00400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 1,
+      "copy_rf": true,
+      "ax": false,
+      "before": "000000000000000001070000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "000000000000000001070200002800000000000000000000000300400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "band": 1,
+      "copy_rf": true,
+      "ax": true,
+      "before": "000000000000000001070000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "0000000000000000010b0200002800000000000000000000000300400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "ap_wired": [
+    {
+      "wired": false,
+      "band": 0,
+      "build_wireless_backhaul": true
+    },
+    {
+      "wired": false,
+      "band": 1,
+      "build_wireless_backhaul": true
+    },
+    {
+      "wired": false,
+      "band": 2,
+      "build_wireless_backhaul": false
+    },
+    {
+      "wired": false,
+      "band": 255,
+      "build_wireless_backhaul": false
+    },
+    {
+      "wired": true,
+      "band": 0,
+      "build_wireless_backhaul": false
+    },
+    {
+      "wired": true,
+      "band": 1,
+      "build_wireless_backhaul": false
+    },
+    {
+      "wired": true,
+      "band": 2,
+      "build_wireless_backhaul": false
+    },
+    {
+      "wired": true,
+      "band": 255,
+      "build_wireless_backhaul": false
+    }
+  ]
+}
