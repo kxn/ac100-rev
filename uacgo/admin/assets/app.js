@@ -1119,7 +1119,8 @@ function serviceEditor(s, showBindings = false) {
     ${check("mlo", "MLO多链路", o.mlo, 'id="mlo-check"')}
     </div>
     <details class="advanced-section" data-service-bindings ${showBindings ? "open" : ""}><summary>AP绑定与VLAN池 · ${esc(targetSummary(s || {}))}</summary><div class="form-grid">
-      ${s?.ap_bindings?.length ? `<div class="full">${check("keep_ap_bindings", "保留已有的独立绑定", true)}<p class="help">这些 AP 使用下列绑定；取消勾选后，改用本页的默认绑定规则。</p>${s.ap_bindings.map((b) => `<p>${esc(apName(b.ap_id))}：${b.radios?.length ? b.radios.map((r) => `射频 ${r.radio_id} / WLAN ${r.wlan_id} / VLAN ${r.vlan}`).join("；") : "未绑定"}</p>`).join("")}</div>` : ""}
+      ${s?.ap_bindings?.length ? `<div class="full">${check("keep_ap_bindings", "保留已有的独立绑定", true)}<p class="help">这些 AP 当前使用下列绑定；取消勾选后改用默认规则。修改自动绑定频段或默认 VLAN 时，会重新计算已有记录。</p>${s.ap_bindings.map((b) => `<p>${esc(apName(b.ap_id))}：${b.radios?.length ? b.radios.map((r) => `射频 ${r.radio_id} / WLAN ${r.wlan_id} / VLAN ${r.vlan}`).join("；") : "未绑定"}</p>`).join("")}</div>` : ""}
+      ${s?.binding_refresh_pending?.length ? `<p class="help full">绑定待更新：${s.binding_refresh_pending.length} 项。取得 AP 射频资料后会自动继续。</p>` : ""}
       ${targetPicker(s?.aps || [], s?.groups || [])}
       <fieldset><legend>按射频编号绑定</legend><div class="switch-list">${radios.map((n) => check("radio_" + n, "射频 " + n, s ? (s.radios || []).includes(n) : n <= 2)).join("")}</div></fieldset>
       ${select("vlan_pool", "VLAN池", { 0: "不使用", ...Object.fromEntries((data.config.vlan_pools || []).filter((p) => !p.deleting).map((p) => [p.id, p.name + " · " + p.vlans])) }, o.vlan_pool || 0)}

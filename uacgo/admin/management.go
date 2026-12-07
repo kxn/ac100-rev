@@ -319,6 +319,11 @@ func validateManagement(cfg Config) error {
 		}
 	}
 	for _, s := range cfg.Services {
+		for _, p := range s.BindingRefreshPending {
+			if p.Template != "" && !templates[p.Template] {
+				return fmt.Errorf("无线绑定待办引用不存在的模板")
+			}
+		}
 		for _, g := range s.Groups {
 			if !groups[g] {
 				return fmt.Errorf("无线服务引用不存在的 AP 分组")
@@ -357,6 +362,7 @@ func publicManagement(cfg Config) Config {
 }
 
 func serviceVersion(s Service, ap cweng.APStatus, cfg Config) string {
+	s.BindingRefreshPending = nil
 	return configurationKey(struct {
 		Service      Service
 		Target       bool

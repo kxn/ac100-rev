@@ -196,7 +196,7 @@ function renderServices() {
         </td>
         <td><span class="pill ${s.enabled ? "online" : ""}">${s.deleting ? "删除中" : s.enabled ? "启用" : "停用"}</span></td>
         <td>${esc(securityNames[s.security] || s.security)}<small>${[options?.isolate ? "终端隔离" : "", options?.mlo ? "MLO" : ""].filter(Boolean).join(" · ")}</small></td>
-        <td>${esc(scope)}<small>${esc(serviceBands(s))}</small></td>
+        <td>${esc(scope)}<small>${esc(serviceBands(s))}</small>${s.binding_refresh_pending?.length ? `<small>绑定待更新：${s.binding_refresh_pending.length} 项</small>` : ""}</td>
         <td class="num">${options?.vlan_pool ? "VLAN 池 " + options.vlan_pool : options?.vlan ? "VLAN " + options.vlan : "不打标签"}</td>
         <td>${s.deleting ? statePill("applying") : statePill(state?.state)}${state?.error || state?.reason ? `<small>${esc(state.error || state.reason)}</small>` : ""}</td>
         <td>

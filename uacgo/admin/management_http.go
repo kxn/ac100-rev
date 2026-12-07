@@ -298,6 +298,10 @@ func (m *Manager) templateHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		next.Templates = append(next.Templates[:idx], next.Templates[idx+1:]...)
+		next.Services = append([]Service{}, next.Services...)
+		for i := range next.Services {
+			next.Services[i].BindingRefreshPending = withoutWLANRefreshTarget(next.Services[i].BindingRefreshPending, WLANRefreshTarget{Template: t.ID})
+		}
 	} else if idx < 0 {
 		next.Templates = append(next.Templates, t)
 	} else {
@@ -636,6 +640,11 @@ func (m *Manager) replaceAPHTTP(w http.ResponseWriter, r *http.Request) {
 		for j, x := range s.APBindings {
 			if x.AP == old.ID {
 				s.APBindings[j].AP = target.ID
+			}
+		}
+		for j, x := range s.BindingRefreshPending {
+			if x.AP == old.ID {
+				s.BindingRefreshPending[j].AP = target.ID
 			}
 		}
 	}

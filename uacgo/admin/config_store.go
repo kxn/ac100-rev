@@ -120,6 +120,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 // omitted from wirelessConfigKey's RRM guard. Controller-only labels, budgets,
 // and future RRM schedules must not interrupt an in-flight RF operation.
 func configurationDispatchKey(cfg Config) string {
+	cfg.Services = wlanPolicyServices(cfg.Services)
 	cfg.Version, cfg.Resources, cfg.RRM = 0, nil, nil
 	cfg.ClientLabels, cfg.ReportedClientNames, cfg.Labels = nil, nil, nil
 	if cfg.Mobility != nil {
@@ -200,7 +201,7 @@ func wirelessConfigKey(cfg Config) string {
 		Groups, Templates []group
 		EDCARules         []EDCARule
 		EDCAState         map[string]EDCABindingState
-	}{mobilityPolicyVersion(cfg), actualMobilityMode(cfg), meshBackhaulMode(cfg.Mesh), cfg.MeshRadioState, cfg.Services, cfg.Radios, rf(cfg.APDefaults), profiles, groups, templates, cfg.EDCARules, cfg.EDCAState}, time.Time{})
+	}{mobilityPolicyVersion(cfg), actualMobilityMode(cfg), meshBackhaulMode(cfg.Mesh), cfg.MeshRadioState, wlanPolicyServices(cfg.Services), cfg.Radios, rf(cfg.APDefaults), profiles, groups, templates, cfg.EDCARules, cfg.EDCAState}, time.Time{})
 }
 
 // Web RF writes are forbidden during RRM, but incoming AP lifecycle facts

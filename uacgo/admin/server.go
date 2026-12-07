@@ -33,23 +33,24 @@ import (
 var assets embed.FS
 
 type Service struct {
-	APBindings          []ServiceAPBinding `json:"ap_bindings,omitempty"`
-	BindingsExplicit    bool               `json:"bindings_explicit,omitempty"`
-	AutoBindFrequencies *uint16            `json:"auto_bind_frequencies,omitempty"`
-	Groups              []string           `json:"groups,omitempty"`
-	Deleting            bool               `json:"deleting,omitempty"`
-	Bindings            []ServiceBinding   `json:"bindings,omitempty"`
-	Options             *WirelessOptions   `json:"options,omitempty"`
-	ID                  string             `json:"id"`
-	WLAN                uint8              `json:"wlan_id"`
-	SSID                string             `json:"ssid"`
-	Security            string             `json:"security"`
-	Passphrase          string             `json:"passphrase,omitempty"`
-	HasPassword         bool               `json:"has_password,omitempty"`
-	Enabled             bool               `json:"enabled"`
-	Hidden              bool               `json:"hidden"`
-	Radios              RadioList          `json:"radios"`
-	APs                 []string           `json:"aps"`
+	BindingRefreshPending []WLANRefreshTarget `json:"binding_refresh_pending,omitempty"`
+	APBindings            []ServiceAPBinding  `json:"ap_bindings,omitempty"`
+	BindingsExplicit      bool                `json:"bindings_explicit,omitempty"`
+	AutoBindFrequencies   *uint16             `json:"auto_bind_frequencies,omitempty"`
+	Groups                []string            `json:"groups,omitempty"`
+	Deleting              bool                `json:"deleting,omitempty"`
+	Bindings              []ServiceBinding    `json:"bindings,omitempty"`
+	Options               *WirelessOptions    `json:"options,omitempty"`
+	ID                    string              `json:"id"`
+	WLAN                  uint8               `json:"wlan_id"`
+	SSID                  string              `json:"ssid"`
+	Security              string              `json:"security"`
+	Passphrase            string              `json:"passphrase,omitempty"`
+	HasPassword           bool                `json:"has_password,omitempty"`
+	Enabled               bool                `json:"enabled"`
+	Hidden                bool                `json:"hidden"`
+	Radios                RadioList           `json:"radios"`
+	APs                   []string            `json:"aps"`
 }
 type RadioList []uint8
 
@@ -967,9 +968,13 @@ func (m *Manager) saveService(s Service) (Service, error) {
 		}
 	}
 	idx := -1
+	var previous *Service
 	for i, old := range m.config.Services {
 		if old.ID == s.ID && s.ID != "" {
 			idx = i
+			p := old
+			previous = &p
+			s.BindingRefreshPending = append([]WLANRefreshTarget{}, old.BindingRefreshPending...)
 			if old.Deleting {
 				return s, errors.New("此服务正在删除，等待设备应答")
 			}
@@ -1005,6 +1010,7 @@ func (m *Manager) saveService(s Service) (Service, error) {
 		return s, err
 	}
 	if idx < 0 {
+		s.BindingRefreshPending = nil
 		used := map[uint8]bool{}
 		for _, v := range m.config.Services {
 			used[v.WLAN] = true
@@ -1035,8 +1041,14 @@ func (m *Manager) saveService(s Service) (Service, error) {
 	} else {
 		next.Services[idx] = s
 	}
+	m.refreshServiceWLANsLocked(&next, previous, s.ID)
 	if err := m.persistConfigLocked(next, managementUser); err != nil {
 		return s, err
+	}
+	for _, saved := range m.config.Services {
+		if saved.ID == s.ID {
+			return saved, nil
+		}
 	}
 	return s, nil
 }
@@ -1314,6 +1326,10 @@ func (m *Manager) HandlerWithOptions(options HTTPOptions) http.Handler {
 }
 
 func configurationKey(v any, connected time.Time) string {
+	if cfg, ok := v.(Config); ok {
+		cfg.Services = wlanPolicyServices(cfg.Services)
+		v = cfg
+	}
 	b, _ := json.Marshal(v)
 	sum := sha256.Sum256(b)
 	return fmt.Sprintf("%x/%s", sum, connected.Format(time.RFC3339Nano))

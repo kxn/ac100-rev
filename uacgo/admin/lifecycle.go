@@ -171,6 +171,13 @@ func (m *Manager) radioDefaultsHTTP(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, 404, map[string]string{"error": "设备尚未上报此射频能力"})
 }
 func validateBindings(s Service) error {
+	pending := map[WLANRefreshTarget]bool{}
+	for _, p := range s.BindingRefreshPending {
+		if (p.AP == "") == (p.Template == "") || (p.Kind != "refresh" && p.Kind != "sync") || (p.Template != "" && p.Kind != "refresh") || pending[p] {
+			return fmt.Errorf("无线绑定待办目标无效或重复")
+		}
+		pending[p] = true
+	}
 	aps := map[string]bool{}
 	for _, b := range s.APBindings {
 		if b.AP == "" || aps[b.AP] {

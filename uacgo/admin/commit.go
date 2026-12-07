@@ -11,6 +11,7 @@ import (
 // caches radio/WLAN/rate changes and applies them only after a changed 0x41
 // marker (DMS FUN_000bec50 -> effectCacheCfg). Commit the complete batch.
 func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	cfg.Services = wlanPolicyServices(cfg.Services)
 	ctx, generation, current := m.masterPolicyContext(ctx, ap)
 	if !current {
 		return

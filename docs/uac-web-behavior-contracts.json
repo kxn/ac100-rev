@@ -11939,6 +11939,237 @@
           "name": "TestTemplateWLANCreationFailureNeverPublishesPartialRows"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-default-and-mask-refresh",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "自动绑定新开启或默认VLAN/频段掩码变化时，按原refresh顺序先移除该服务频段不再匹配或VLAN不同的旧绑定，再对根角色0..3（含已建模模板）自动绑定，最后按根CAP角色1..3同步全部后代。VLAN变化也可改变WLAN编号，不能原地改VLAN冒充原重绑。普通服务变更也重算子节点列表；role5公共前缀与普通节点对关闭服务的DB保留不同。关闭自动绑定本身不清空原绑定。原JCS modify本体仅静态追踪，执行证据为删除与协调函数；Go AP/分组选择器属既有扩展，原厂导入没有这些额外限制。物理RF变化、CAP/型号回调及手工绑定入口未由此合同宣称完成。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_rd_unbind_with_freq_vlan",
+          "address": "0x5f237c",
+          "size": 776,
+          "sha256": "b7fc8ab4f8ae8529d582f8214ea10d08bea2fa924209e3deb357f8644dbfacf8",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_refresh_bind_list",
+          "address": "0x5db5ec",
+          "size": 88,
+          "sha256": "33cf5ac32e6cb722190aa0e099b8f99a750fd5d2cf2d92c6346d27a5b6cdf990",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_sync_all_wlan_to_re",
+          "address": "0x5daf4c",
+          "size": 44,
+          "sha256": "08e6d62a409ea787ae0e76796d7b067a9b4e8980181e83b8384f6b6f230dfbcc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_bind_ap_to_wserv",
+          "address": "0x5dbe60",
+          "size": 192,
+          "sha256": "c36c667b6a8bf41938e09689c7e7244bbc49edfb20575bf983f324bb2eeb450c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_sync_wlan_to_re",
+          "address": "0x5d82a8",
+          "size": 256,
+          "sha256": "f3d5ad7191ab4f1aa878107cd5c6ca607c273a90fcfebe9dbff5e5ed04d0f633",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_get_freq_band_idx",
+          "address": "0x61d6ac",
+          "size": 608,
+          "sha256": "a1df1b2bfa65e7cea620e4bc9bbee41791983b07639092861516883350bf082a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_jcs_modify",
+          "address": "0x5e13b8",
+          "size": 9188,
+          "sha256": "be7bff455b587b5b3f88ed57b77eebb5a74aa836d4f83239a50a4d9781363338",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_rd_change",
+          "address": "0x5dc1d0",
+          "size": 812,
+          "sha256": "8dbde462674775862c50831fb8fdd37ee2e0f4fcad3eaf68884be7f7113cedbf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_cap_change_cb",
+          "address": "0x5d8588",
+          "size": 496,
+          "sha256": "174fd71c5a8f51bdaf8cb18b54cc80c08d6edad1d3418463703d3ceb1ebea2d6",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_model_update_cb",
+          "address": "0x5d83a8",
+          "size": 480,
+          "sha256": "9084397d537e957cbd46c6446c6e1131fdcbac97c62e1f770b0e9abab111a0fd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_foreach_proc_by_group",
+          "address": "0x537ff4",
+          "size": 752,
+          "sha256": "89549055be3db6da4eff82670c43dd4ea97a333df24552355685a9f94e2166aa",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "nativeRefreshBindingInvalid"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "nativeRefreshRadioPositions"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "refreshWLANSlots"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "seedRefreshRowsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "refreshServiceWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "refreshTemplateWLANLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "wlanRefreshRoot"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "saveService"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestWLANRefreshRemovalMatchesOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestServiceAutoRefreshReassignsVLANSlotsAndSyncsDescendants"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestServiceRefreshPreservesOldLegacyVLANUntilPlanningAndIsAtomic"
+        }
+      ]
+    },
+    {
+      "id": "wlan-refresh-durable-facts-and-standby-retry",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "在Config中保留AP/模板重算与子节点同步待办，未知容量不猜编号。已知旧逻辑槽位/VLAN在新默认发布前快照，避免用新默认解释旧预留。Join、有效状态和已通过epoch/revision门禁的库存快照获得资料后重试；待机/离线逻辑DB可更新，网络下发继续独立受主链路/RUN门禁限制。子节点每次重试重新解析当前上联，不把旧CAP数据应用到新拓扑；全部根待办完成后才复制其完整列表。保存失败保留原配置/待办和物理预留，后续轮询继续处理；备份/恢复及删除/替换清理待办。待办字段本身不进入RRM/master/service与提交/升级摘要，重复业务保存不重放绑定。此为Go恢复并发保证，不声称原厂有同样持久化任务或失败时序。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "resolvePendingWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "addWLANRefresh"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "withoutWLANRefreshTarget"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "wlanPolicyServices"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "configurationDispatchKey"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "wirelessConfigKey"
+        },
+        {
+          "path": "uacgo/admin/management.go",
+          "symbol": "serviceVersion"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "configurationKey"
+        },
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "commitAP"
+        },
+        {
+          "path": "uacgo/admin/lifecycle.go",
+          "symbol": "validateBindings"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "pruneRemovedAPConfig"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestPendingWLANRefreshSurvivesRestoreAndFreshStateCallbacks"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestPendingWLANSyncUsesCurrentParentAfterReconnect"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestPendingWLANMetadataDoesNotChangePolicyOrAllowMalformedJobs"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestPendingWLANRefreshUsesAcceptedSnapshotsAndRetriesFailedSave"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestServiceRefreshPreservesOldLegacyVLANUntilPlanningAndIsAtomic"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

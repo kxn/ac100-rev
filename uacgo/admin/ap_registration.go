@@ -46,6 +46,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 			return err
 		}
 	}
+	changed = m.resolvePendingWLANsLocked(&next, ap) || changed
 	if changed {
 		if err := m.saveAPEventConfig(next); err != nil {
 			return err
