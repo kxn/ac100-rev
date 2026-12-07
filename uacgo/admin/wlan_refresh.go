@@ -224,6 +224,14 @@ func templateRefreshAP(t APTemplate, known map[string]cweng.APStatus) (cweng.APS
 		return fallback, false
 	}
 	fallback.ID = t.ID
+	// A model template owns its RF rows too. Service refresh must rank its
+	// stored physical frequencies, not whichever default band a live AP of
+	// that model currently advertises.
+	view, err := radioFrequencyAP(Config{APProfiles: []APProfile{{AP: t.ID, Options: t.Options}}}, fallback)
+	if err != nil {
+		return cweng.APStatus{}, false
+	}
+	fallback = view
 	return fallback, true
 }
 func (m *Manager) refreshTemplateWLANLocked(cfg *Config, s Service, target WLANRefreshTarget, known map[string]cweng.APStatus) bool {

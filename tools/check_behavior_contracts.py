@@ -47,6 +47,7 @@ def main():
         ref = source_review[original_function['name']]
         assert (ref['address'], ref['size'], ref['sha256']) == (original_function['address'], original_function['size'], original_function['bytes_sha256']), ref
     binaries = {}
+    ap_binaries = {b['id']: b for b in json.loads((ROOT / 'docs/ap-reporting-evidence.json').read_text())['binaries']}
     if args.verify_firmware:
         from audit_mobility_firmware import ELF32BE
         for path, digest in firmware['inputs'].items():
@@ -94,6 +95,16 @@ def main():
                         binaries[key] = ELF32BE(path, src['binary_sha256'])
                     elf = binaries[key]
                     assert hashlib.sha256(elf.read(int(src['address'],16),src['size'])).hexdigest() == src['sha256'],src
+            elif src['kind'] == 'ap-binary':
+                original_ap = ap_binaries[src['binary_id']]
+                assert src['binary_sha256'] == original_ap['sha256'], src
+                if args.verify_firmware:
+                    from audit_ap_reporting import ELF32
+                    key = 'ap-binary:' + src['binary_id']
+                    if key not in binaries:
+                        binaries[key] = ELF32(ROOT / original_ap['path'])
+                        assert hashlib.sha256(binaries[key].data).hexdigest() == original_ap['sha256'], src
+                    assert hashlib.sha256(binaries[key].read(int(src['address'], 16), src['size'])).hexdigest() == src['sha256'], src
             elif src['kind'] in ('uac', 'rrm', 'dhcpd'):
                 if args.verify_firmware:
                     path = 'usr/sbin/uac' if src['kind'] == 'uac' else src['path']

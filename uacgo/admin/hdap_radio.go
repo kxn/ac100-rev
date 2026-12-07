@@ -90,7 +90,11 @@ func planHDAPCreationRadios(cfg *Config, entries []*cweng.APEntry, inherited map
 	initial.Radios = append([]RadioSetting{}, cfg.Radios...)
 	inventory := map[string]cweng.APStatus{}
 	for _, entry := range entries {
-		inventory[entry.MAC] = entry.OfflineStatus()
+		ap, err := radioFrequencyAP(*cfg, entry.OfflineStatus())
+		if err != nil {
+			return err
+		}
+		inventory[entry.MAC] = ap
 	}
 	for _, entry := range entries {
 		if !inherited[entry.MAC] {

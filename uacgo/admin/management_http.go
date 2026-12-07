@@ -42,6 +42,7 @@ const (
 	managementAPEvent
 	managementRestore
 	managementMesh
+	managementCopy // Event8 inherits RF directly, without the JCS change listener.
 )
 
 func (m *Manager) saveManagementFrom(next Config, source managementWrite) error {
@@ -305,8 +306,17 @@ func (m *Manager) templateHTTP(w http.ResponseWriter, r *http.Request) {
 			next.Services[i].BindingRefreshPending = withoutWLANRefreshTarget(next.Services[i].BindingRefreshPending, WLANRefreshTarget{Template: t.ID})
 		}
 	} else if idx < 0 {
+		initial := APTemplate{ID: t.ID, ModelID: t.ModelID, Hardware: t.Hardware}
+		if err := m.templateFrequencyWLANsLocked(next, initial, &t); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
 		next.Templates = append(next.Templates, t)
 	} else {
+		if err := m.templateFrequencyWLANsLocked(next, next.Templates[idx], &t); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
 		next.Templates[idx] = t
 	}
 	if err := m.saveManagement(next); err != nil {
@@ -460,6 +470,28 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 					jsonReply(w, 400, map[string]string{"error": "目标 AP 缺少对应射频能力"})
 					return
 				}
+				// rd_inherit copies the selected frequency together with the
+				// source common block. Validate against that profile, not the
+				// target's old band. The separate WLAN copy listener follows.
+				for _, c := range sourceAP.Capabilities {
+					if c.RadioID == radio.Radio {
+						if band := radioBandCode(c.Band); band >= 0 {
+							radio.Frequency = &band
+							var ok bool
+							target, ok = target.WithRadioBand(radio.Radio, c.Band)
+							if !ok {
+								jsonReply(w, 400, map[string]string{"error": "目标 AP 未提供源射频的频段能力"})
+								return
+							}
+						}
+					}
+				}
+				for _, c := range target.Capabilities {
+					if c.RadioID == radio.Radio {
+						copy := c
+						capability = &copy
+					}
+				}
 				if err := validateAdvanced(radio, target, *capability); err != nil {
 					jsonReply(w, 400, map[string]string{"error": err.Error()})
 					return
@@ -506,7 +538,7 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if err := m.saveManagement(next); err != nil {
+	if err := m.saveManagementFrom(next, managementCopy); err != nil {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}

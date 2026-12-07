@@ -12880,7 +12880,7 @@
       "id": "radio-frequency-observation-and-atomic-save",
       "feature": "controller-core",
       "origin": "standalone-go",
-      "behavior": "频段能力投影保留原始APDB profile，后续原始能力上报、Join与库存轮询不覆盖控制器选择；只有配置编辑发WLAN变频回调，观察不重放。配置和投影库存仅在持久化成功后发布，恢复已存WLAN行不重放编辑回调，关闭/非法输入/失败保存不发布新绑定，旧物理DELETE/commit保留槽位。转换原AC备份时保留每AP rdmngrTable.freq_band；继承模板频段编辑尚未实现并明确拒绝。此为Go管理/并发持久化边界，不声称原厂同样使用投影或事务。",
+      "behavior": "频段能力投影保留原始APDB profile，后续原始能力上报、Join与库存轮询不覆盖控制器选择；只有配置编辑发WLAN变频回调，观察不重放。配置和投影库存仅在持久化成功后发布，恢复已存WLAN行不重放编辑回调，关闭/非法输入/失败保存不发布新绑定，旧物理DELETE/commit保留槽位。转换原AC备份时保留每AP rdmngrTable.freq_band；已补已知型号的模板频段与角色0 WLAN编辑；配置复制和首次继承独立于JCS频段编辑，不重放其清理。此为Go管理/并发持久化边界，不声称原厂同样使用投影或事务。",
       "sources": [],
       "implementation": [
         {
@@ -12920,6 +12920,290 @@
         {
           "path": "uacgo/admin/radio_frequency_test.go",
           "name": "TestRadioFrequencyModelFactsDoNotReplayTheWebEditListener"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyCopyFailurePreservesTargetProfileAndWLANs"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyTemplateEditFailureDoesNotPublishPlannedBindings"
+        }
+      ]
+    },
+    {
+      "id": "v4-frequency-inherit-and-copy-entries",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "模板首次继承及event8配置复制按源enable跳过关闭的radio，直接复制72字节common（含所选物理频段）并改写目标RD id，运行态尾部不复制；copy再按radio顺序发DB update2，未经过RF JCS callback2。Go用源频段profile校验目标，复制后独立WLAN监听器能保留相同的关闭服务行；模板common保留所选频段，首次创建后冻结；型号更新使用新model默认频段并先于WLAN model listener投影。原指令128场景实际串行执行两个监听器及真实get_status/rd_inherit/rd_update共5函数，索引/容量/型号/锁/队列为替身；Go逐场景比较frequency/enable并检查请求common继承，不声称重现所有72字节的内部格式或异常DB/混合HW路径。多radio编辑按物理ID逐条推进CAP可见频段并执行回调，不能先投影全部最终频段；否则关闭的相同行在中间失配后本应不能重新加入。完整bulk setter只作静态顺序依据，未声称已执行。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_inherit",
+          "address": "0x6123f0",
+          "size": 592,
+          "sha256": "44452c4f6f84d7f621b2d8872e5e903ea8725c00c75049a091df29a0bd8ef52b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_copy",
+          "address": "0x612640",
+          "size": 664,
+          "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_get_rd_status",
+          "address": "0x61d330",
+          "size": 252,
+          "sha256": "3adcbe9820263e06e808a5ddfc461043031b897ecbbf40aa3f64450bb2ffea77",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_rd_inherit",
+          "address": "0x61c77c",
+          "size": 844,
+          "sha256": "d6d7b59a938d17656e301943e6ce4a32a72d3bd74c275b56f50181bbc3828a22",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_rd_update",
+          "address": "0x620834",
+          "size": 536,
+          "sha256": "8449bd4e8643f160bfa2ef218d9f67b4255c7a59ea9965837c92bc1c2f0f236e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_ap_model_update",
+          "address": "0x61dd98",
+          "size": 664,
+          "sha256": "cc776e6a8f17d4ef48959fb38672c39f78a7683665119cea2eb4b8fea5d27c43",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_copy",
+          "address": "0x5d76c4",
+          "size": 112,
+          "sha256": "32ecc571353eee81c60bdc04a7890e935263760539473760f4fe81aa2719d0f5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_multi_modify",
+          "address": "0x62c010",
+          "size": 11756,
+          "sha256": "0592ee965e037f14a140dc582d6b84b19abfeb19f3d2a700269b4120e94b26d4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio_frequency.go",
+          "symbol": "radioFrequencyAP"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "copyAPHTTP"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/hdap_radio.go",
+          "symbol": "planHDAPCreationRadios"
+        },
+        {
+          "path": "uacgo/admin/model_radio.go",
+          "symbol": "resetModelJoinRadiosLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyInheritanceMatchesOriginalListenerAndRowWrites"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyCopyDoesNotReplayJCSRemovalOnIdenticalDisabledWLAN"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyTemplateIsFrozenAtCreationAndSkipsDisabledSource"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyModelResetUsesDefaultInsteadOfInheritedAlternate"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyModelResetPublishesDefaultBeforeWLANModelCallback"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyMultipleEditsExposeEachCAPStateToDescendantCallbacks"
+        }
+      ]
+    },
+    {
+      "id": "template-frequency-and-wlan-refresh",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "已知型号模板保存物理频段，变频先按新profile重置common并覆盖实际请求；OFF保留旧频段。其独立逻辑WLAN DB以角色0复用变频清理/自动绑定，不对已创建AP重放首次模板。后续无线服务自动绑定刷新也按模板存储的频段序号及容量，不能借用库存AP的初始频段。原指令角色0与common重置边界来自wserv-frequency隔离场景；完整模板JCS及校验中间状态不作为已执行证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_rd_change",
+          "address": "0x5dc1d0",
+          "size": 812,
+          "sha256": "8dbde462674775862c50831fb8fdd37ee2e0f4fcad3eaf68884be7f7113cedbf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_para_adjust_by_freq",
+          "address": "0x626ff4",
+          "size": 192,
+          "sha256": "732db133cbadd614ee66d541da163fc3c06fc64e38d3e9de39e73d982dea445b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/template_frequency.go",
+          "symbol": "templateFrequencyWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "templateRefreshAP"
+        },
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "ConvertVendorBackup"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyTemplateServiceRefreshUsesStoredRadioBands"
+        },
+        {
+          "path": "uacgo/admin/frequency_inheritance_test.go",
+          "name": "TestFrequencyTemplateEditReplaysNativeRoleZeroListener"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_test.go",
+          "name": "TestVendorModelDefaultsComeFromTemplateTableNotAPSnapshots"
+        }
+      ]
+    },
+    {
+      "id": "ap-radio-indirect-cache-commit-input",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "XAP3007 private08表type8的间接apply指针为0x91f30。隔离执行原ARM parser/apply/mode/width/get_cache/set_method/effectCacheCfg共7函数288场景：16/20字节输入、网络序人数、模式/带宽转换、RSSI缺省与AC capability25覆盖、两个AC capability word1分支；apply只改RF cache并置method1，显式调用effectCacheCfg后RF modelWrite/notify、reload、配置通知、MD5、flush按原顺序。Go编码逐场景与执行输入比较。模型/分配/协议读取/列表/锁/最终通知为替身；未执行private9c入口调度、paired RE分支、真实模型服务/驱动/硬件，不能据此声称频段物理切换或完整控制器commit等价。",
+      "sources": [
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "private08_apply_indirect",
+          "address": "0x91f30",
+          "size": 1056,
+          "sha256": "075af8cc294105ed6ed6e06a98193c325a350974fc4209bbef812b8548c60faf"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "cwvendor_info_custom_radio_param_parse",
+          "address": "0x911ac",
+          "size": 316,
+          "sha256": "ddb8b4926db39ac5c15376d0a4c47dda6e9faf01e45d5364e47505d975645315"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "ac_mode_convert_to_ap",
+          "address": "0x91ee8",
+          "size": 32,
+          "sha256": "8dea8d6e6bf0459dfad1f54437704721f6df7113d4a42964484aee4dcfafb4a2"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "ac_channelwidth_convert_to_ap",
+          "address": "0x91f0c",
+          "size": 32,
+          "sha256": "d108d8ea9bbf18d5e4ee4c07bcf823ff38e69921a5a12536cb248dd7f3da52bf"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "CWGetCacheRadioCfgByRdId",
+          "address": "0x695ac",
+          "size": 224,
+          "sha256": "ec368b860bf2b0763411d50b3fc97f84af831b18260ba53467302dcc159a03c4"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "CWSetCacheRadioCfgMethod",
+          "address": "0x69698",
+          "size": 84,
+          "sha256": "54e5083ea5ff24bfaf0cf2ebd65684d9f30b3ce7b3b121b9b00e176585e65271"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "effectCacheCfg",
+          "address": "0x69aec",
+          "size": 1276,
+          "sha256": "490a9145a62b24252325bae59877ec7b02d2a619b5bf899e19f81ea2dbbe93c0"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "private08_indirect_table",
+          "address": "0x3cff90",
+          "size": 96,
+          "sha256": "aac6ba696be8aac92719816a40baa52847f0af521aae8b03eec1ff96ccfaec40"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio_advanced.go",
+          "symbol": "advancedRadioElements"
+        },
+        {
+          "path": "uacgo/capwap/elem_priv.go",
+          "symbol": "AssembleValue"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/ap_radio_cache_test.go",
+          "name": "TestRadioAdvancedWireMatchesOriginalAPIndirectCacheExecution"
         }
       ]
     }

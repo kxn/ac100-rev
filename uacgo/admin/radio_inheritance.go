@@ -103,6 +103,9 @@ func inheritedRadioSettings(cfg Config, ap string) []RadioSetting {
 	return out
 }
 func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
+	if view, err := radioFrequencyAP(cfg, ap); err == nil {
+		ap = view
+	}
 	base := effectiveRadioConfigBase(cfg, ap)
 	for i, r := range base.Radios {
 		if r.AP == ap.ID {
@@ -113,6 +116,9 @@ func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
 }
 
 func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {
+	if view, err := radioFrequencyAP(cfg, ap); err == nil {
+		ap = view
+	}
 	// Program budgets don't belong to an AP's desired configuration or
 	// commit identity. Resource-only edits must not reconfigure the radios.
 	cfg.Resources = nil

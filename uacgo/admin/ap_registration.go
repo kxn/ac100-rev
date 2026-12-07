@@ -40,6 +40,13 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	// Original Join applies IP strategies after creating/finding the entry.
 	// Encapsulated children inherit their parent group and skip that IP pass.
 	changed = m.groupAPJoined(&next, ap) || changed
+	// Creation's RF inherit listener copies the template's stored frequency
+	// before its WLAN listener reads the new entry. It is not a JCS edit.
+	var err error
+	ap, err = radioFrequencyAP(next, ap)
+	if err != nil {
+		return err
+	}
 	if first && created {
 		if err := m.initializeTemplateWLANsLocked(&next, ap, template); err != nil {
 			return err
@@ -49,6 +56,10 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		}
 	}
 	changed = m.resetModelJoinRadiosLocked(&next, m.known[ap.ID], ap) || changed
+	ap, err = radioFrequencyAP(next, ap)
+	if err != nil {
+		return err
+	}
 	changed = m.refreshModelJoinWLANsLocked(&next, m.known[ap.ID], ap) || changed
 	changed = resumeMeshRFJoin(&next, ap) || changed
 	changed = m.prepareMeshRFFactsLocked(&next, ap) || changed

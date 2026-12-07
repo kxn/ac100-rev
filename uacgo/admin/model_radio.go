@@ -45,6 +45,9 @@ func modelRadioEnables(target, parent []cweng.RadioCapability, enabled map[uint8
 func modelResetRadio(ap cweng.APStatus, c cweng.RadioCapability, enabled bool, previous RadioSetting) RadioSetting {
 	ap.RadioLinkage = nil
 	r := defaultAPRadio(ap, c)
+	if band := radioBandCode(c.Band); band >= 0 {
+		r.Frequency = &band
+	}
 	r.Enabled = &enabled
 	a := r.Advanced
 	a.Mode, a.Bandwidth = 7, 2
@@ -99,6 +102,11 @@ func (m *Manager) resetModelJoinRadiosLocked(cfg *Config, old, ap cweng.APStatus
 			m.event("ap.radio_model_reset_unavailable", "ap_id", ap.ID, "reason", "model_lookup")
 			return false
 		}
+	}
+	// apdb_get_dft_radio_freq_by_id selects the model default, even when
+	// the former entry/template had selected an alternate physical band.
+	if initial, err := radioFrequencyAP(Config{}, view); err == nil {
+		view = initial
 	}
 	parent, known := m.known[old.MeshParent]
 	values := map[uint8]bool{}

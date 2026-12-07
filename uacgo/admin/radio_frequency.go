@@ -24,8 +24,8 @@ func radioBandCode(band string) int {
 // own listeners in the original controller.
 func radioFrequencyAP(cfg Config, ap cweng.APStatus) (cweng.APStatus, error) {
 	wanted := map[uint8]int{}
-	for _, r := range cfg.Radios {
-		if r.AP == ap.ID && r.Frequency != nil {
+	for _, r := range inheritedRadioSettings(cfg, ap.ID) {
+		if r.Frequency != nil {
 			wanted[r.Radio] = *r.Frequency
 		}
 	}
@@ -82,16 +82,27 @@ func (m *Manager) prepareRadioFrequenciesLocked(cfg Config, source managementWri
 		// changing their capability view is not a Web RF edit callback.
 		return cfg, known, nil
 	}
+	// The bulk RF editor stores each RD and invokes callback2 inside its
+	// radio loop. Descendants must see that intermediate CAP state, not all
+	// requested frequencies at once (disabled identical rows can be lost).
+	current := maps.Clone(m.known)
 	for _, id := range ids {
-		old, ap := m.known[id], known[id]
+		old, ap := current[id], known[id]
 		caps := slices.Clone(ap.Capabilities)
 		sort.Slice(caps, func(i, j int) bool { return caps[i].RadioID < caps[j].RadioID })
 		for _, c := range caps {
 			for _, previous := range old.Capabilities {
 				if previous.RadioID == c.RadioID && previous.Band != c.Band {
-					if err := m.frequencyWLANsLocked(&cfg, old, ap, c.RadioID, known); err != nil {
+					step, ok := old.WithRadioBand(c.RadioID, c.Band)
+					if !ok {
+						return cfg, nil, fmt.Errorf("AP %s 的中间频段能力不可用", id)
+					}
+					current[id] = step
+					if err := m.frequencyWLANsLocked(&cfg, old, step, c.RadioID, current); err != nil {
 						return cfg, nil, err
 					}
+					old = step
+					break
 				}
 			}
 		}

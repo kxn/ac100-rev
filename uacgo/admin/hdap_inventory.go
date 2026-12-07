@@ -127,7 +127,11 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 		if _, created := inherited[entry.MAC]; !created {
 			continue
 		}
-		ap := entry.OfflineStatus()
+		ap, err := radioFrequencyAP(cfg, entry.OfflineStatus())
+		if err != nil {
+			m.mu.Unlock()
+			return err
+		}
 		for _, p := range cfg.APProfiles {
 			if p.AP == entry.MAC {
 				if err := m.initializeTemplateWLANsLocked(&cfg, ap, p.InitialTemplate); err != nil {

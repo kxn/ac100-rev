@@ -260,7 +260,7 @@ func TestVendorModelDefaultsComeFromTemplateTableNotAPSnapshots(t *testing.T) {
  INSERT INTO ApTemplate_table VALUES(10,0,'Model default',123,'1.0',1,600);`)
 	radios := vendorTestDatabase(t, `CREATE TABLE rdmngrTable(rf_id INTEGER,freq_band INTEGER,mode INTEGER,bandwidth INTEGER,channel INTEGER,power_level INTEGER,max_usr INTEGER,antenna INTEGER,frag_thr INTEGER,rts_thr INTEGER,bcn_intvl INTEGER,dtim_prd INTEGER,manage_frame_rate INTEGER,wmm TEXT,rf_state TEXT,gi_mode INTEGER,rf_check_circle INTEGER,rf_chnl_occup_threshold INTEGER,rf_chnl_tolerance INTEGER,reject_limit INTEGER,reject_diff INTEGER);
  INSERT INTO rdmngrTable VALUES(17,0,6,2,6,6,100,0,2346,2346,100,1,11,'on','on',-1,8,50,20,-60,6);
- INSERT INTO rdmngrTable VALUES(161,0,6,2,11,8,80,0,2346,2346,100,1,11,'on','on',-1,8,50,20,-60,6);`)
+ INSERT INTO rdmngrTable VALUES(161,1,9,2,149,8,80,0,2346,2346,100,1,12,'on','on',-1,8,50,20,-60,6);`)
 	bindings := vendorTestDatabase(t, `CREATE TABLE bind_tbl(radio_id INTEGER,wserv1 INTEGER,vlan1 INTEGER,wserv2 INTEGER,vlan2 INTEGER);
  INSERT INTO bind_tbl VALUES(17,3,0,0,200);
  INSERT INTO bind_tbl VALUES(161,3,42,0,77);`)
@@ -275,7 +275,7 @@ func TestVendorModelDefaultsComeFromTemplateTableNotAPSnapshots(t *testing.T) {
 	if len(source.WLANBindings) != 2 || source.WLANBindings[0].VLAN != 42 || source.WLANBindings[1].WLAN != 2 {
 		t.Fatal("source model WLAN bindings missing", source.WLANBindings)
 	}
-	if !source.ApplyOnJoin || source.ModelID != 123 || source.Options.LED == nil || !*source.Options.LED || source.Options.ClientIdle == nil || *source.Options.ClientIdle != 600 || len(source.Options.Radios) != 1 || source.Options.Radios[0].AP != "" || *source.Options.Radios[0].Channel != 11 {
+	if !source.ApplyOnJoin || source.ModelID != 123 || source.Options.LED == nil || !*source.Options.LED || source.Options.ClientIdle == nil || *source.Options.ClientIdle != 600 || len(source.Options.Radios) != 1 || source.Options.Radios[0].AP != "" || *source.Options.Radios[0].Channel != 149 || source.Options.Radios[0].Frequency == nil || *source.Options.Radios[0].Frequency != 1 {
 		t.Fatal(source)
 	}
 	if snapshot.ApplyOnJoin || snapshot.Options.LED == nil || *snapshot.Options.LED || out.Config.APProfiles[0].Template != snapshot.ID {

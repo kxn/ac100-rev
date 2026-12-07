@@ -40,7 +40,7 @@ func (m *Manager) prepareV4ModeSelectionLocked(next Config, source managementWri
 	p := *next.Mobility
 	if p.NetworkMode != 0 {
 		p.CurrentMode = 0
-	} else if source == managementUser || source == managementMesh {
+	} else if source == managementUser || source == managementMesh || source == managementCopy {
 		changed := !usesV4Modes(m.config) || configuredMobilityMode(m.config) != 0
 		if changed {
 			aps, stations := m.automaticCountsLocked()
