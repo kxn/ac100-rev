@@ -83,7 +83,8 @@
         "uacgo/admin/master_interleave_review_test.go",
         "uacgo/admin/policy_transition_review_test.go",
         "uacgo/cweng/ap_delete_test.go",
-        "uacgo/cweng/hdap_test.go"
+        "uacgo/cweng/hdap_test.go",
+        "uacgo/admin/checksum_commit_test.go"
       ],
       "basis": "CAPWAP/FSM 与型号能力；FIFO 提交和 ACK 分开，会话 epoch 防止旧事件覆盖。设备固定容量/主机告警不移植。",
       "evidence_contracts": [
@@ -102,7 +103,8 @@
         "callback-priority-and-initialization-order",
         "master-send-phase-order",
         "master-policy-generation-and-wakeup",
-        "v4-hdap-join-direction-gate"
+        "v4-hdap-join-direction-gate",
+        "v4-checksum-recipient-capability-gate"
       ]
     },
     {
@@ -301,7 +303,8 @@
         "uacgo/admin/radio_frequency_test.go",
         "uacgo/cweng/radio_frequency_test.go",
         "uacgo/admin/frequency_inheritance_test.go",
-        "uacgo/admin/ap_radio_cache_test.go"
+        "uacgo/admin/ap_radio_cache_test.go",
+        "uacgo/cweng/checksum_commit_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
@@ -318,7 +321,8 @@
         "v4-radio-frequency-wlan-callback",
         "v4-frequency-inherit-and-copy-entries",
         "template-frequency-and-wlan-refresh",
-        "ap-radio-indirect-cache-commit-input"
+        "ap-radio-indirect-cache-commit-input",
+        "ap-private41-indirect-cache-commit"
       ]
     },
     {
@@ -816,7 +820,8 @@
         "uacgo/admin/vendor_import_inventory_test.go",
         "uacgo/admin/vendor_import_wlan_test.go",
         "uacgo/admin/wlan_refresh_test.go",
-        "uacgo/admin/cap_radio_test.go"
+        "uacgo/admin/cap_radio_test.go",
+        "uacgo/admin/checksum_commit_test.go"
       ],
       "basis": "Go 程序架构对应；持久化、脱敏、导入校验和原Web RRM修改门禁。HTTP/JSON外观重新设计，不声称和原UI像素/API路径一致。 正式启动不再注册旧 SQLite WLAN/RF 或 JCS；AP 身份编号单独持久化。",
       "evidence_contracts": [
@@ -832,7 +837,8 @@
         "wlan-cap-callback-durable-retry",
         "join-new-model-validation-snapshot",
         "mesh-detach-observation-and-durable-rf-freeze",
-        "radio-frequency-observation-and-atomic-save"
+        "radio-frequency-observation-and-atomic-save",
+        "configuration-settlement-durable-retry"
       ]
     },
     {

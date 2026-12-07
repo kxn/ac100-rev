@@ -13,7 +13,7 @@ func sendTimingFixture(t *testing.T) (*Manager, *cweng.Engine, *deferredAP, cwen
 	t.Helper()
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
-	ap.GeneralCapabilities = []uint32{1<<24 | 1<<25}
+	ap.GeneralCapabilities = []uint32{1<<4 | 1<<24 | 1<<25} // Multi-link AP uses the checksum transport.
 	ap.Capabilities = []cweng.RadioCapability{{RadioID: 1, MaxSSID: 1, Channels: []int{1, 6, 11}}}
 	p := defaultMobility()
 	p.ModeSource, p.NetworkMode, p.CurrentMode = v4ModeSource, 2, 2

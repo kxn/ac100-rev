@@ -7,9 +7,9 @@ import (
 	"uacgo/cweng"
 )
 
-// AC capability 51 selects deferred configuration on this AP family. The AP
-// caches radio/WLAN/rate changes and applies them only after a changed 0x41
-// marker (DMS FUN_000bec50 -> effectCacheCfg). Commit the complete batch.
+// Only AP capability4/51 selects the checksum transport. On the XAP3007
+// family AC capability51 independently selects deferred cache application.
+// Legacy APs finish on command ACKs without a private41 marker or cache delay.
 func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 	cfg.Services = wlanPolicyServices(cfg.Services)
 	ctx, generation, current := m.masterPolicyContext(ctx, ap)
@@ -73,7 +73,7 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 		m.mu.Unlock()
 		if refresh {
 			m.mu.Lock()
-			if !m.masterPolicyCurrentLocked(ap, generation) {
+			if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
 				m.mu.Unlock()
 				return
 			}
@@ -88,7 +88,8 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 				m.settledVersions = map[string]uint64{}
 			}
 			m.settledVersions[ap.ID] = cfg.Version
-			m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "commit_ack_and_settlement_timer_elapsed; requesting fresh telemetry")
+			m.status[key] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
+			m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "acknowledged_batch_and_local_reservation_hold_elapsed; requesting fresh telemetry")
 			m.mu.Unlock()
 			if ap.SupportsTDCP() {
 				_ = m.reportAction(ctx, ap.ID, "off", "stop_report")
@@ -97,7 +98,11 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 		}
 		return
 	}
-	err := m.checkpoint(m.itemContext(ctx, "configuration-commit"), ap.ID, snapshot, ap)
+	var err error
+	checksum := ap.SupportsConfigurationChecksum()
+	if checksum {
+		err = m.checkpoint(m.itemContext(ctx, "configuration-commit"), ap.ID, snapshot, ap)
+	}
 	state := ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
 	if err != nil {
 		state.State = "failed"
@@ -111,7 +116,27 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 	m.applied[key] = version
 	m.status[key] = state
 	if err == nil {
-		m.settling[ap.ID] = commitSettlement{version, ap.ConnectedAt, time.Now().Add(12 * time.Second)}
+		ready := time.Now()
+		if checksum {
+			// This local reservation hold is not the native AP timer. XAP3007
+			// private41 schedules ~330ms before applying the cache; physical
+			// slot deletion/driver completion still needs separate evidence.
+			ready = ready.Add(12 * time.Second)
+		}
+		m.settling[ap.ID] = commitSettlement{version, ap.ConnectedAt, ready}
+		if !checksum {
+			if err := m.settleWLANsLocked(ap.ID, version, ap.ConnectedAt, ready); err != nil {
+				state.State, state.Error = "failed", err.Error()
+				m.status[key] = state
+			} else {
+				m.settled[ap.ID] = configurationKey(cfg, ap.ConnectedAt)
+				if m.settledVersions == nil {
+					m.settledVersions = map[string]uint64{}
+				}
+				m.settledVersions[ap.ID] = cfg.Version
+				m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "commands_acknowledged; AP_has_no_checksum_transport")
+			}
+		}
 	}
 	m.mu.Unlock()
 }

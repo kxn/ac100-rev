@@ -147,8 +147,9 @@ func (m *Manager) stageWLANLocked(ap, sid string, radio, slot uint8, enabled boo
 	return nil
 }
 
-// Called only after the matching whole-batch commit ACK and deferred-apply
-// interval. Changes/reconnection reset settlement; no goroutine releases slots.
+// Checksum APs require a matching batch commit ACK and local reservation hold;
+// legacy APs finish after their command ACKs. Changes/reconnection reset
+// settlement; no independent goroutine releases slots.
 func (m *Manager) settleWLANs(ap, version string, connection time.Time, now time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

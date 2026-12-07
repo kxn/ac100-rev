@@ -40,11 +40,10 @@ func TestMeshRuntimePartialEditAndIdenticalSaveDoNotReplayMaster(t *testing.T) {
 			t.Fatal("unchanged setter's mode notification polluted configuration identity")
 		}
 	}
-	cfg := m.snapshot()
-	on := true
-	cfg.APDefaults.LED = &on
-	if err := m.saveManagement(cfg); err != nil {
-		t.Fatal(err)
+	// Exercise the real configuration boundary while async Mesh ACKs may
+	// still finish. Calling the locked helper directly bypasses its mutex.
+	if w := callManagement(t, m, "POST", "ap-defaults", map[string]any{"led": true}); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
 	}
 	m.applyMesh(context.Background(), ap, m.snapshot())
 	if rows := meshWireRecords(t, f, 8); len(rows) != 8 {
@@ -251,11 +250,10 @@ func TestMeshRuntimeUnrelatedEditKeepsPendingWANACKValid(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("WAN refresh did not reach AP")
 	}
-	cfg := m.snapshot()
-	on := true
-	cfg.APDefaults.LED = &on
-	if err := m.saveManagement(cfg); err != nil {
-		t.Fatal(err)
+	// Exercise the real configuration boundary while async Mesh ACKs may
+	// still finish. Calling the locked helper directly bypasses its mutex.
+	if w := callManagement(t, m, "POST", "ap-defaults", map[string]any{"led": true}); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
 	}
 	m.applyMesh(context.Background(), ap, m.snapshot())
 	release(packet)

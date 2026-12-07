@@ -20,6 +20,7 @@ import (
 type deferredAP struct {
 	responses     chan *capwap.ParsedPacket
 	onCommand     func(*capwap.ParsedPacket)
+	immediate     bool
 	conn          *net.UDPConn
 	mu            sync.Mutex
 	active        map[[2]byte]string
@@ -37,6 +38,14 @@ type deferredAP struct {
 }
 
 func newDeferredAP(t *testing.T, e *cweng.Engine, joinOptions ...func(*capwap.ParsedPacket)) (*deferredAP, cweng.APStatus) {
+	return newModeledAP(t, e, true, joinOptions...)
+}
+
+func newImmediateAP(t *testing.T, e *cweng.Engine) (*deferredAP, cweng.APStatus) {
+	return newModeledAP(t, e, false)
+}
+
+func newModeledAP(t *testing.T, e *cweng.Engine, deferred bool, joinOptions ...func(*capwap.ParsedPacket)) (*deferredAP, cweng.APStatus) {
 	t.Helper()
 	c, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: e.LocalPort()})
 	if err != nil {
@@ -94,9 +103,19 @@ func newDeferredAP(t *testing.T, e *cweng.Engine, joinOptions ...func(*capwap.Pa
 	if !ap.Online {
 		t.Fatalf("fake AP did not reach RUN: %+v", ap)
 	}
+	// This loopback model supplies a synthetic controller-facing capability
+	// view, as it does radio capacities below. Full master negotiation lives
+	// in separate Engine tests; explicit cap4/51 fixtures keep their state.
+	if deferred && !ap.SupportsConfigurationChecksum() {
+		for len(ap.GeneralCapabilities) < 1 {
+			ap.GeneralCapabilities = append(ap.GeneralCapabilities, 0)
+		}
+		ap.GeneralCapabilities[0] |= 1 << 4
+		ap.MultiLinkSet, ap.MultiLink = true, 1
+	}
 	ap.Radios = 2
 	ap.Capabilities = []cweng.RadioCapability{{RadioID: 1, MaxSSID: 1}, {RadioID: 2, MaxSSID: 1}}
-	f := &deferredAP{conn: c, responses: make(chan *capwap.ParsedPacket, 8), active: map[[2]byte]string{}, staged: map[[2]byte]string{}, seen: map[string]bool{}}
+	f := &deferredAP{conn: c, immediate: !deferred, responses: make(chan *capwap.ParsedPacket, 8), active: map[[2]byte]string{}, staged: map[[2]byte]string{}, seen: map[string]bool{}}
 	go func() {
 		var fragments capwap.Reassembler
 		for {
@@ -177,7 +196,7 @@ func newDeferredAP(t *testing.T, e *cweng.Engine, joinOptions ...func(*capwap.Pa
 						}
 					}
 				}
-				if marker {
+				if marker || f.immediate {
 					for k, v := range f.staged {
 						if v == "" {
 							delete(f.active, k)
@@ -186,7 +205,9 @@ func newDeferredAP(t *testing.T, e *cweng.Engine, joinOptions ...func(*capwap.Pa
 						}
 					}
 					f.staged = map[[2]byte]string{}
-					f.commits++
+					if marker {
+						f.commits++
+					}
 				}
 			}
 			hook := f.onCommand
@@ -298,14 +319,14 @@ func TestTelemetrySubscriptionRetriesAfterFailure(t *testing.T) {
 
 func TestUnresponsiveAPDoesNotBlockAnotherAP(t *testing.T) {
 	m, e := testController(t)
-	slow, _ := newDeferredAP(t, e)
-	fast, _ := newDeferredAP(t, e)
+	slow, _ := newImmediateAP(t, e)
+	fast, fastAP := newImmediateAP(t, e)
 	slow.mu.Lock()
 	slow.dropAll = true
 	slow.mu.Unlock()
 	m.config.Services = []Service{{ID: "office", SSID: "Office", Enabled: true, Security: "open", Radios: []uint8{1}}}
-	// The fixture has no radio capability advertisement: a basic reporting
-	// subscription still exercises independent AP command timeouts/workers.
+	// This sparse fixture has no radio capacity advertisement. Check that
+	// the healthy AP completes its batch, without requiring a checksum marker.
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() { m.Run(ctx); close(done) }()
@@ -313,9 +334,12 @@ func TestUnresponsiveAPDoesNotBlockAnotherAP(t *testing.T) {
 	deadline := time.Now().Add(4 * time.Second)
 	for time.Now().Before(deadline) {
 		fast.mu.Lock()
-		committed := fast.commits > 0
+		received := fast.commands > 0
 		fast.mu.Unlock()
-		if committed {
+		m.mu.Lock()
+		completed := m.status[fastAP.ID+"/configuration-commit"].State == "acknowledged"
+		m.mu.Unlock()
+		if received && completed {
 			return
 		}
 		time.Sleep(20 * time.Millisecond)
@@ -507,7 +531,7 @@ func TestBasicRadioReenableRecreatesVAP(t *testing.T) {
 func TestUnsupportedIGMPDoesNotBlockWirelessService(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
-	ap.GeneralCapabilities = nil
+	ap.GeneralCapabilities = []uint32{0, 1 << 19} // Cache support remains; IGMP capability43 is absent.
 	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1, 2}}
 	o := serviceOptions(s)
 	o.Multicast = &MulticastOptions{ConfigureGlobal: true, GlobalSnooping: true, Snooping: true, Query: true, ToUnicast: true, Rate2G: 1, Rate5G: 6, QueryInterval: 60, MaxResponse: 10}

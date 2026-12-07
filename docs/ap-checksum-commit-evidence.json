@@ -1,0 +1,1049 @@
+{
+  "scope": "Execute XAP3007 private41 -> short timer -> event subscriber -> cache commit.\n\nThe original private41/apply, checksum comparison/cache setter, event publisher,\nsubscriber registration, Mapd dispatch, legacy timer setup and RF cache commit\nexecute. Timer scheduling/delivery, event queue, clock, protocol reads, model\nstorage and terminal reload/notify calls are explicit substitutes. Drivers,\nthreads, sockets, packet framing and physical hardware do not execute.\n",
+  "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+  "table": {
+    "address": "0x3cf264",
+    "type": 65,
+    "apply": "0x83290",
+    "sha256": "1fff12e88fb37f9abf00d305f704c9bf3e35bba0ff3b9c911fdc076d21ac60b2"
+  },
+  "anchors": [
+    {
+      "name": "private08_apply_indirect",
+      "address": "0x91f30",
+      "size": 1056,
+      "sha256": "075af8cc294105ed6ed6e06a98193c325a350974fc4209bbef812b8548c60faf"
+    },
+    {
+      "name": "cwvendor_info_custom_radio_param_parse",
+      "address": "0x911ac",
+      "size": 316,
+      "sha256": "ddb8b4926db39ac5c15376d0a4c47dda6e9faf01e45d5364e47505d975645315"
+    },
+    {
+      "name": "ac_mode_convert_to_ap",
+      "address": "0x91ee8",
+      "size": 32,
+      "sha256": "8dea8d6e6bf0459dfad1f54437704721f6df7113d4a42964484aee4dcfafb4a2"
+    },
+    {
+      "name": "ac_channelwidth_convert_to_ap",
+      "address": "0x91f0c",
+      "size": 32,
+      "sha256": "d108d8ea9bbf18d5e4ee4c07bcf823ff38e69921a5a12536cb248dd7f3da52bf"
+    },
+    {
+      "name": "CWGetCacheRadioCfgByRdId",
+      "address": "0x695ac",
+      "size": 224,
+      "sha256": "ec368b860bf2b0763411d50b3fc97f84af831b18260ba53467302dcc159a03c4"
+    },
+    {
+      "name": "CWSetCacheRadioCfgMethod",
+      "address": "0x69698",
+      "size": 84,
+      "sha256": "54e5083ea5ff24bfaf0cf2ebd65684d9f30b3ce7b3b121b9b00e176585e65271"
+    },
+    {
+      "name": "effectCacheCfg",
+      "address": "0x69aec",
+      "size": 1276,
+      "sha256": "490a9145a62b24252325bae59877ec7b02d2a619b5bf899e19f81ea2dbbe93c0"
+    },
+    {
+      "name": "private41_apply_indirect",
+      "address": "0x83290",
+      "size": 164,
+      "sha256": "3feac09578b394de8e1d25dc379421fd8029c0c1ac463511fa7b767954ba7fd4"
+    },
+    {
+      "name": "checkIsMd5Changed",
+      "address": "0x83204",
+      "size": 132,
+      "sha256": "295205b78caa7b96ebb1c4f5e8f39d74d9f84cde8a7b44ad16356400d8719c46"
+    },
+    {
+      "name": "CWSetCacheAcCfgMd5",
+      "address": "0x69978",
+      "size": 84,
+      "sha256": "badbf7876754365e894ac0664db7e3f3532dbcf8ff3af36fb6f82b05d454bda7"
+    },
+    {
+      "name": "notifyMapdToEffectCacheCfg",
+      "address": "0x699d4",
+      "size": 148,
+      "sha256": "d4b75c0ab466f803ea318c556a5e84ecc540f7515d1d989042b2f75d251d517e"
+    },
+    {
+      "name": "mapdCapwapRegister",
+      "address": "0x15177c",
+      "size": 308,
+      "sha256": "f9183e73e1bb37850ec7aa199244e8cd7287269c4bea52e74abc41419509f9f1"
+    },
+    {
+      "name": "mapdCapwapMsgCallBk",
+      "address": "0x153404",
+      "size": 8824,
+      "sha256": "62bc756d0e33de639bb5477883e35c226e874fa152ca810f67603dc88d5b9daa"
+    },
+    {
+      "name": "MapdStartEffectCacheCfgTimer",
+      "address": "0x151714",
+      "size": 92,
+      "sha256": "cd42dc3dc6642837aaa79e267a45d48edd36d41ed60958105c359c497b699b26"
+    }
+  ],
+  "rows": [
+    {
+      "kind": "private41",
+      "support": false,
+      "same": false,
+      "ticks": 60,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": false,
+      "ticks": 60,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": false,
+      "ticks": 100,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": false,
+      "ticks": 100,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": false,
+      "ticks": 1000,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": false,
+      "ticks": 1000,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": true,
+      "ticks": 60,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": true,
+      "ticks": 60,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": true,
+      "ticks": 100,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": true,
+      "ticks": 100,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": true,
+      "ticks": 1000,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": false,
+      "same": true,
+      "ticks": 1000,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": false,
+      "ticks": 60,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [
+        [
+          333,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": false,
+      "ticks": 60,
+      "timer_failure": true,
+      "result": 4294967295,
+      "short_timers": [
+        [
+          333,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": false,
+      "ticks": 100,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [
+        [
+          330,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": false,
+      "ticks": 100,
+      "timer_failure": true,
+      "result": 4294967295,
+      "short_timers": [
+        [
+          330,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": false,
+      "ticks": 1000,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [
+        [
+          333,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": false,
+      "ticks": 1000,
+      "timer_failure": true,
+      "result": 4294967295,
+      "short_timers": [
+        [
+          333,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": true,
+      "ticks": 60,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": true,
+      "ticks": 60,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": true,
+      "ticks": 100,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": true,
+      "ticks": 100,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": true,
+      "ticks": 1000,
+      "timer_failure": false,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "private41",
+      "support": true,
+      "same": true,
+      "ticks": 1000,
+      "timer_failure": true,
+      "result": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": []
+    },
+    {
+      "kind": "event6",
+      "support": false,
+      "publish_failures": 0,
+      "short_timers": [],
+      "mapd_timers": [
+        [
+          4990692,
+          432876,
+          0,
+          10000,
+          0,
+          1
+        ]
+      ],
+      "trace": [
+        [
+          "mapd_cancel",
+          4990692
+        ],
+        [
+          "mapd_setup",
+          10000
+        ],
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "event6",
+      "support": false,
+      "publish_failures": 1,
+      "short_timers": [],
+      "mapd_timers": [
+        [
+          4990692,
+          432876,
+          0,
+          10000,
+          0,
+          1
+        ]
+      ],
+      "trace": [
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "mapd_cancel",
+          4990692
+        ],
+        [
+          "mapd_setup",
+          10000
+        ],
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "event6",
+      "support": false,
+      "publish_failures": 3,
+      "short_timers": [],
+      "mapd_timers": [
+        [
+          4990692,
+          432876,
+          0,
+          10000,
+          0,
+          1
+        ]
+      ],
+      "trace": [
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "mapd_cancel",
+          4990692
+        ],
+        [
+          "mapd_setup",
+          10000
+        ],
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "event6",
+      "support": true,
+      "publish_failures": 0,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "event6",
+      "support": true,
+      "publish_failures": 1,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "event6",
+      "support": true,
+      "publish_failures": 3,
+      "short_timers": [],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "task_delay",
+          10
+        ],
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "repeated_marker",
+      "different": false,
+      "short_timers": [
+        [
+          330,
+          432596,
+          0,
+          1
+        ],
+        [
+          330,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "repeated_marker",
+      "different": true,
+      "short_timers": [
+        [
+          330,
+          432596,
+          0,
+          1
+        ],
+        [
+          330,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [],
+      "trace": [
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    },
+    {
+      "kind": "changed_ac_before_event",
+      "short_timers": [
+        [
+          330,
+          432596,
+          0,
+          1
+        ]
+      ],
+      "mapd_timers": [
+        [
+          4990692,
+          432876,
+          0,
+          10000,
+          0,
+          1
+        ]
+      ],
+      "trace": [
+        [
+          "mapd_cancel",
+          4990692
+        ],
+        [
+          "mapd_setup",
+          10000
+        ],
+        [
+          "start_cache"
+        ],
+        [
+          "immediate",
+          0,
+          0
+        ],
+        [
+          "write_radio",
+          8
+        ],
+        [
+          "notify_table",
+          1
+        ],
+        [
+          "immediate",
+          0,
+          1
+        ],
+        [
+          "reload",
+          0,
+          1
+        ],
+        [
+          "notify_config"
+        ],
+        [
+          "md5",
+          16
+        ],
+        [
+          "flush_cache"
+        ]
+      ]
+    }
+  ]
+}

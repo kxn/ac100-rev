@@ -13115,7 +13115,7 @@
       "id": "ap-radio-indirect-cache-commit-input",
       "feature": "radio",
       "origin": "firmware",
-      "behavior": "XAP3007 private08表type8的间接apply指针为0x91f30。隔离执行原ARM parser/apply/mode/width/get_cache/set_method/effectCacheCfg共7函数288场景：16/20字节输入、网络序人数、模式/带宽转换、RSSI缺省与AC capability25覆盖、两个AC capability word1分支；apply只改RF cache并置method1，显式调用effectCacheCfg后RF modelWrite/notify、reload、配置通知、MD5、flush按原顺序。Go编码逐场景与执行输入比较。模型/分配/协议读取/列表/锁/最终通知为替身；未执行private9c入口调度、paired RE分支、真实模型服务/驱动/硬件，不能据此声称频段物理切换或完整控制器commit等价。",
+      "behavior": "XAP3007 private08表type8的间接apply指针为0x91f30。隔离执行原ARM parser/apply/mode/width/get_cache/set_method/effectCacheCfg共7函数288场景：16/20字节输入、网络序人数、模式/带宽转换、RSSI缺省与AC capability25覆盖、两个AC capability word1分支；apply只改RF cache并置method1，显式调用effectCacheCfg后RF modelWrite/notify、reload、配置通知、MD5、flush按原顺序。Go编码逐场景与执行输入比较。模型/分配/协议读取/列表/锁/最终通知为替身；未执行private41入口调度、paired RE分支、真实模型服务/驱动/硬件，不能据此声称频段物理切换或完整控制器commit等价。",
       "sources": [
         {
           "kind": "ap-binary",
@@ -13204,6 +13204,235 @@
         {
           "path": "uacgo/admin/ap_radio_cache_test.go",
           "name": "TestRadioAdvancedWireMatchesOriginalAPIndirectCacheExecution"
+        }
+      ]
+    },
+    {
+      "id": "v4-checksum-recipient-capability-gate",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "V4 sender先取master/cap4地址，无接收者再查cap51；两者皆无时成功返回且不发送。存在接收者时为message7/private41、16字节、ACK模式1。隔离执行三个原始MIPS函数128场景，含timer回调发送后stop/reset和查址/发送失败；Go只直接对照8个正常能力/主备组合，UDP模型另证无checksum能力的AP不收marker且命令ACK后完成、支持能力的AP仍等批次提交。查址、容器、网络与计时为替身，未证明失败调度或完整原厂MD5一致。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_pkt_checksum_pkt_send_by_id",
+          "address": "0x55b500",
+          "size": 604,
+          "sha256": "c22dbcecdff2f559ef125efb640a59e49b5b1433e4e9b2a925a3da2aa12f5a12"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_pkt_checksum_pkt_send",
+          "address": "0x55b3b8",
+          "size": 328,
+          "sha256": "351673a8fd6501bb7211c3387082927d08967a12972c7bec03d2c1672aa61140"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_ap_entry_timer_send_md5_handler",
+          "address": "0x52a3e8",
+          "size": 244,
+          "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/capabilities.go",
+          "symbol": "SupportsConfigurationChecksum"
+        },
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "commitAP"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/checksum_commit_test.go",
+          "name": "TestChecksumCapabilitySelectionMatchesOriginalSender"
+        },
+        {
+          "path": "uacgo/admin/checksum_commit_test.go",
+          "name": "TestImmediateAPDoesNotReceiveChecksumOrWaitForCacheSettlement"
+        },
+        {
+          "path": "uacgo/admin/checksum_commit_test.go",
+          "name": "TestChecksumAPStillWaitsForDeferredCommitSettlement"
+        }
+      ]
+    },
+    {
+      "id": "configuration-settlement-durable-retry",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "无checksum transport的AP命令确认后直接完成槽位结算，不等待marker；失败生产器/过期master不能释放预留。落盘失败继续持有预留，同批重试成功后恢复acknowledged，不凭空发送不支持的提交。已支持checksum的AP继续保留Go现有12秒本地槽位等待；这不是原厂AP执行定时器的等价实现。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "commitAP"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "settleWLANsLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/checksum_commit_test.go",
+          "name": "TestImmediateAPFailureAndStaleContextCannotReleaseReservations"
+        },
+        {
+          "path": "uacgo/admin/checksum_commit_test.go",
+          "name": "TestImmediateSettlementPersistenceFailureRetriesWithoutMarker"
+        }
+      ]
+    },
+    {
+      "id": "ap-private41-indirect-cache-commit",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "XAP3007 private41 apply经表指针0x83290、AC capability51门禁和ACTIVE MD5比较，写缓存摘要并安排约330–333ms通知；真实注册的event0x2c Mapd callback按当前AC51直接effectCacheCfg，否则重装10s旧分支定时器。14个原始ARM函数隔离执行33场景，含事件发布重试、重复/不同pending marker和排队后AC能力变化。Go Join实际响应的AC51对照三个正常时钟场景；RF cache callee由原指令执行，model/clock/queue/timer delivery及最终reload/notify为替身，不证明真实驱动、线程或Go12秒槽位等待等价，也未补完整原厂MD5。",
+      "sources": [
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "private08_apply_indirect",
+          "address": "0x91f30",
+          "size": 1056,
+          "sha256": "075af8cc294105ed6ed6e06a98193c325a350974fc4209bbef812b8548c60faf"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "cwvendor_info_custom_radio_param_parse",
+          "address": "0x911ac",
+          "size": 316,
+          "sha256": "ddb8b4926db39ac5c15376d0a4c47dda6e9faf01e45d5364e47505d975645315"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "ac_mode_convert_to_ap",
+          "address": "0x91ee8",
+          "size": 32,
+          "sha256": "8dea8d6e6bf0459dfad1f54437704721f6df7113d4a42964484aee4dcfafb4a2"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "ac_channelwidth_convert_to_ap",
+          "address": "0x91f0c",
+          "size": 32,
+          "sha256": "d108d8ea9bbf18d5e4ee4c07bcf823ff38e69921a5a12536cb248dd7f3da52bf"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "CWGetCacheRadioCfgByRdId",
+          "address": "0x695ac",
+          "size": 224,
+          "sha256": "ec368b860bf2b0763411d50b3fc97f84af831b18260ba53467302dcc159a03c4"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "CWSetCacheRadioCfgMethod",
+          "address": "0x69698",
+          "size": 84,
+          "sha256": "54e5083ea5ff24bfaf0cf2ebd65684d9f30b3ce7b3b121b9b00e176585e65271"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "effectCacheCfg",
+          "address": "0x69aec",
+          "size": 1276,
+          "sha256": "490a9145a62b24252325bae59877ec7b02d2a619b5bf899e19f81ea2dbbe93c0"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "private41_apply_indirect",
+          "address": "0x83290",
+          "size": 164,
+          "sha256": "3feac09578b394de8e1d25dc379421fd8029c0c1ac463511fa7b767954ba7fd4"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "checkIsMd5Changed",
+          "address": "0x83204",
+          "size": 132,
+          "sha256": "295205b78caa7b96ebb1c4f5e8f39d74d9f84cde8a7b44ad16356400d8719c46"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "CWSetCacheAcCfgMd5",
+          "address": "0x69978",
+          "size": 84,
+          "sha256": "badbf7876754365e894ac0664db7e3f3532dbcf8ff3af36fb6f82b05d454bda7"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "notifyMapdToEffectCacheCfg",
+          "address": "0x699d4",
+          "size": 148,
+          "sha256": "d4b75c0ab466f803ea318c556a5e84ecc540f7515d1d989042b2f75d251d517e"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "mapdCapwapRegister",
+          "address": "0x15177c",
+          "size": 308,
+          "sha256": "f9183e73e1bb37850ec7aa199244e8cd7287269c4bea52e74abc41419509f9f1"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "mapdCapwapMsgCallBk",
+          "address": "0x153404",
+          "size": 8824,
+          "sha256": "62bc756d0e33de639bb5477883e35c226e874fa152ca810f67603dc88d5b9daa"
+        },
+        {
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+          "name": "MapdStartEffectCacheCfgTimer",
+          "address": "0x151714",
+          "size": 92,
+          "sha256": "cd42dc3dc6642837aaa79e267a45d48edd36d41ed60958105c359c497b699b26"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/attach.go",
+          "symbol": "RegisterAttachHandlers"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/checksum_commit_test.go",
+          "name": "TestJoinACChecksumFeatureMatchesOriginalAPCommitDispatch"
         }
       ]
     }
