@@ -9527,6 +9527,202 @@
           "name": "TestPolicyTransitionGlobalModeTargetsMatchNativeAddressFilter"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-discovery-and-known-node-recovery",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "全局恢复等待60秒、扫描120秒、每秒仅向原CAP恢复已知idle候选；恢复期下发空RE表。扫描结束idle转expired4，30秒pairing转failed3，300秒清表。扫描中的sub1（含空表）优先于普通sub16重操作；同MAC允许多路径，同CAP有线优先、否则取更强RSSI，弱路径不改元数据。停止、恢复配置和CAP离线清理运行时状态；保留程序显式成员拒绝策略。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_start_re_auto_add_proc",
+          "address": "0x4bf514",
+          "size": 236,
+          "sha256": "12a6900417ac412bf53003a05b48d9e3f3078d0509c6abccc2a0cac7caaddc27",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_re_auto_add_wait_time_out",
+          "address": "0x4bf384",
+          "size": 212,
+          "sha256": "5462abbc31e909237ad01bcb3e72d4598349e9a92a96a42641f600ecd2ac6563",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_start_discover",
+          "address": "0x4bf1a4",
+          "size": 320,
+          "sha256": "1dcf3053a4a46c8ad28cbd5d4db6277b0d375f4ee7296a06c753b1d2ea634a6a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_stop_discover_time",
+          "address": "0x4bd8f4",
+          "size": 320,
+          "sha256": "4538c790651246d849139c7a92a5584ebbedd804165e0a349c7d47ad2bf2c01f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_clear_pairing_discover_list",
+          "address": "0x4bda34",
+          "size": 16,
+          "sha256": "a450c179e78ce4ecc3e69a184733067e5832a10fbec56f073bf4ee19675b01b8",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_clear_discover_list",
+          "address": "0x4bd8cc",
+          "size": 40,
+          "sha256": "0eeaf744ea9bdec816cfee7880d4fdfd10d133bfeaf02a9a24e6dd91e0380bcc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_trigger_discover",
+          "address": "0x4bf2e4",
+          "size": 160,
+          "sha256": "c83a4f6bcda79b0c6b2a3f12988e05824a3671ec671fc78fc0c45ba9619d33d7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_stop_discover",
+          "address": "0x4bf67c",
+          "size": 68,
+          "sha256": "45193cba1572018aed26178fd16eee8eccccfc4278ed1901c37037a72acef82e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_auto_pair_task",
+          "address": "0x4baec0",
+          "size": 620,
+          "sha256": "efd3081e654210787496c1743ecc0d79807ad4f4f10f34fa26259fcee27ed2f6",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_list_get",
+          "address": "0x4b99ec",
+          "size": 660,
+          "sha256": "aea2e9d11319977fc86109dc7e3d2363e68b57e82940362a734bb5736b97e049",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_list_add",
+          "address": "0x4b9528",
+          "size": 1020,
+          "sha256": "dff1b8d5f29c8b6192b12bbe743f0ddcc23a2cf0ab0f89688936f2d5323e5e04",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_db_discover_link_info_compare",
+          "address": "0x4b68a0",
+          "size": 112,
+          "sha256": "a04180583493d659d59b028d9727f1e2b626e3e76e9e8ef362a31eb4a0bf30d4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+          "address": "0x4b9e78",
+          "size": 128,
+          "sha256": "b324d998138eda2b28e19b87fb1f3db940f3d4b522f834e2f9b046cc18aa4de0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+          "address": "0x4b9ef8",
+          "size": 140,
+          "sha256": "466f8c235130446e6b1a0484461136a4f1c852beacacc03c4edfae016497949e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_global_set",
+          "address": "0x4bf6c0",
+          "size": 2400,
+          "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_pkt_wtp_event_req_listen",
+          "address": "0x4c2520",
+          "size": 3216,
+          "sha256": "99e2445d2735f7d572457c02bdf140667d1649954513435e591aa96a582236f1",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "startMeshRecoveryLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "startMeshDiscoveryLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "tickMeshDiscovery"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "observeMeshDiscovery"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "dropMeshDiscoveryCAPLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "stopMeshDiscoveryLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "meshDiscoveryRoutes"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control.go",
+          "symbol": "meshDiscoveryReport"
+        },
+        {
+          "path": "uacgo/cweng/mesh_reoperation.go",
+          "symbol": "meshReoperationReport"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_discovery_test.go",
+          "name": "TestMeshDiscoveryNativeDeadlinesAndRestartedWindow"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery_test.go",
+          "name": "TestMeshRecoveryWaitAndKnownFormerCAPSelection"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery_test.go",
+          "name": "TestMeshDiscoveryWiredPreferenceWeakReportAndCAPLeave"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery_test.go",
+          "name": "TestMeshDiscoveryHTTPRecoveryFlagAndRuntimeReset"
+        },
+        {
+          "path": "uacgo/cweng/mesh_reoperation_test.go",
+          "name": "TestMeshDiscoveryMixedReportTakesDiscoveryBranchBeforeReoperation"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

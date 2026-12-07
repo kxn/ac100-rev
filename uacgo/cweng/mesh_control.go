@@ -15,6 +15,7 @@ import (
 // explicitly permit the candidate; a discovery or a transport ACK is no grant.
 func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, authorize func(string, time.Time, string, uint8) bool) {
 	e.meshChildAuthorize = authorize
+	e.Register(9, 120, "mesh_discovery_database", e.meshDiscoveryReport)
 	e.Register(9, 120, "mesh_reoperation", e.meshReoperationReport)
 	e.Register(9, 120, "mesh_topology_database", e.meshTopologyReport)
 	// _multi_link_pkt_discover_or_join_req_listen@663500 adds WTP Name
@@ -249,6 +250,41 @@ func (e *Engine) RegisterMeshControl(configure func(APStatus) []capwap.Element, 
 		})
 		return true
 	})
+}
+
+func (e *Engine) meshDiscoveryReport(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	s := ctx.Session
+	if s == nil || s.apEntry == nil || e.OnMeshDiscovery == nil {
+		return true
+	}
+	b, ok := firstPrivateElement(req, 0x76)
+	if !ok {
+		return true
+	}
+	records, err := capwap.ParseVendorList(b)
+	if err != nil {
+		return true
+	}
+	var discoveries []MeshDiscovery
+	var operations []MeshOperationStatus
+	have, statuses := false, false
+	for _, record := range records {
+		switch record.Type {
+		case 1:
+			discoveries, err = parseMeshDiscoveries(record.Value)
+			have = true
+		case 0x16:
+			operations, err = parseMeshOperationStatus(record.Value)
+			statuses = true
+		}
+		if err != nil {
+			return true
+		}
+	}
+	if have && statuses {
+		e.OnMeshDiscovery(s.statusLocked(), discoveries, operations)
+	}
+	return true
 }
 
 func meshControlElement(rows []capwap.VendorRecord) capwap.Element {

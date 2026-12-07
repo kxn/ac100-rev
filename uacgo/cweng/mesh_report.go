@@ -10,12 +10,13 @@ import (
 )
 
 type MeshDiscovery struct {
-	MAC      string `json:"mac"`
-	Parent   string `json:"parent"`
-	Wireless bool   `json:"wireless"`
-	RSSI     int8   `json:"rssi"`
-	Model    string `json:"model"`
-	Hardware string `json:"hardware_version"`
+	MAC        string `json:"mac"`
+	Parent     string `json:"parent"`
+	Wireless   bool   `json:"wireless"`
+	UplinkType uint8  `json:"uplink_type"`
+	RSSI       int8   `json:"rssi"`
+	Model      string `json:"model"`
+	Hardware   string `json:"hardware_version"`
 }
 type MeshNode struct {
 	MAC      string `json:"mac"`
@@ -42,7 +43,6 @@ func parseMeshDiscoveries(b []byte) ([]MeshDiscovery, error) {
 		return nil, capwap.ErrLenMismatch
 	}
 	rows := []MeshDiscovery{}
-	seen := map[string]bool{}
 	if binary.BigEndian.Uint16(b) > 512 {
 		return nil, fmt.Errorf("too many Mesh discoveries")
 	}
@@ -50,12 +50,9 @@ func parseMeshDiscoveries(b []byte) ([]MeshDiscovery, error) {
 		if b[8]&1 != 0 || net.HardwareAddr(b[8:14]).String() == "00:00:00:00:00:00" {
 			return nil, fmt.Errorf("invalid Mesh AP MAC")
 		}
-		mac := meshMAC(b[8:14])
-		if seen[mac] {
-			return nil, fmt.Errorf("duplicate Mesh discovery")
-		}
-		seen[mac] = true
-		rows = append(rows, MeshDiscovery{MAC: meshMAC(b[8:14]), Parent: meshMAC(b[:6]), Wireless: b[6] == 2, RSSI: int8(b[7]), Model: strings.TrimRight(string(b[14:79]), "\x00"), Hardware: fmt.Sprintf("%d.%d", b[79], b[80])})
+		// Multiple paths for one AL-MAC are valid. The original database
+		// compares and retains the best link; do not reject the whole report.
+		rows = append(rows, MeshDiscovery{MAC: meshMAC(b[8:14]), Parent: meshMAC(b[:6]), Wireless: b[6] == 2, UplinkType: b[6], RSSI: int8(b[7]), Model: strings.TrimRight(string(b[14:79]), "\x00"), Hardware: fmt.Sprintf("%d.%d", b[79], b[80])})
 	}
 	return rows, nil
 }

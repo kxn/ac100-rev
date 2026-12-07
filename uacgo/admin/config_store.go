@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"context"
 	"fmt"
 	"reflect"
 	"time"
@@ -59,6 +60,9 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 	newAuto := next.Mesh != nil && next.Mesh.AutoAdd
 	if oldAuto != newAuto {
 		m.engine.CancelMeshTemporaryRoaming()
+	}
+	if source == managementRestore || next.Mesh == nil || !next.Mesh.Enabled {
+		m.stopMeshDiscoveryLocked(context.Background(), false)
 	}
 	next.meshInventory = m.known
 	m.config = next

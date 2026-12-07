@@ -112,6 +112,7 @@ type Manager struct {
 	meshWANStatus           uint8
 	meshWANSequence         uint64
 	meshWANDispatched       map[string]meshWANDispatch
+	meshDiscovery           meshDiscoveryState
 	history                 WirelessHistory
 	historySamples          map[string]time.Time
 	historyClientSamples    map[string]time.Time
@@ -361,6 +362,8 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		return m.config.Mesh != nil && m.config.Mesh.Enabled, meshPolicyEnabled(m.config.Mesh, ap, m.config)
 	}
 	engine.MeshAutoSwitch = func() bool { m.mu.Lock(); defer m.mu.Unlock(); return m.config.Mesh != nil && m.config.Mesh.AutoAdd }
+	engine.MeshDiscoveryActive = m.meshDiscoveryActive
+	engine.OnMeshDiscovery = m.observeMeshDiscovery
 	engine.RegisterMeshControl(m.meshConfigure, m.meshAuthorize)
 	engine.RegisterWserviceHandlers(nil)
 	// Same V6 upgrade boundary as36_roam_cfg_sync.sh; old Go prototypes
@@ -493,6 +496,8 @@ func (m *Manager) Run(ctx context.Context) {
 	defer ticker.Stop()
 	meshWANTicker := time.NewTicker(meshWANRefreshInterval)
 	defer meshWANTicker.Stop()
+	meshDiscoveryTicker := time.NewTicker(time.Second)
+	defer meshDiscoveryTicker.Stop()
 	m.refreshMeshWAN(ctx)
 	// One worker per AP; a stalled AP never serializes all other controllers.
 	running := map[string]bool{}
@@ -539,6 +544,8 @@ func (m *Manager) Run(ctx context.Context) {
 			return
 		case <-meshWANTicker.C:
 			m.refreshMeshWAN(ctx)
+		case now := <-meshDiscoveryTicker.C:
+			m.tickMeshDiscovery(ctx, now)
 		case <-m.workingChannelWake:
 			m.syncWorkingChannels(ctx)
 		case <-m.configurationWake:

@@ -19,6 +19,10 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 		m.mu.Unlock()
 		return
 	}
+	oldRole, newRole := roamingRole(old), roamingRole(ap)
+	if exists && (old.Online && !ap.Online || oldRole >= 1 && oldRole <= 3 && (newRole < 1 || newRole > 3)) {
+		m.dropMeshDiscoveryCAPLocked(ap.ID)
+	}
 	if exists && old.ConnectedAt != ap.ConnectedAt {
 		m.clearAPSessionLocked(ap.ID, old.ConnectedAt)
 	}

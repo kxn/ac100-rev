@@ -1,5 +1,5 @@
 {
-  "scope": "Bounded original Mesh callback execution, with explicit synthetic services.\n\nExecute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN\ntimer registration, pair-query eligibility and child RF copy flags; execute the AP's wired-uplink\ngate in ARM. DBs, addresses, packet allocation/assembly, timers and sends are\nsubstituted. No firmware service, kernel driver, device or socket is used.\n",
+  "scope": "Bounded original Mesh callback execution, with explicit synthetic services.\n\nExecute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN\ntimer registration, pair-query eligibility, discovery/recovery and child RF copy flags; execute the AP's wired-uplink\ngate in ARM. DBs, addresses, packet allocation/assembly, timers and sends are\nsubstituted. No firmware service, kernel driver, device or socket is used.\n",
   "ac_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
   "ac_anchors": [
     {
@@ -103,6 +103,90 @@
       "address": "0x4c1018",
       "size": 164,
       "sha256": "1d56193c814b6f0bdd0b40ab7aa41e612f478a98cc971dcf2e913e229d91ed6c"
+    },
+    {
+      "name": "mesh_start_re_auto_add_proc",
+      "address": "0x4bf514",
+      "size": 236,
+      "sha256": "12a6900417ac412bf53003a05b48d9e3f3078d0509c6abccc2a0cac7caaddc27"
+    },
+    {
+      "name": "mesh_re_auto_add_wait_time_out",
+      "address": "0x4bf384",
+      "size": 212,
+      "sha256": "5462abbc31e909237ad01bcb3e72d4598349e9a92a96a42641f600ecd2ac6563"
+    },
+    {
+      "name": "mesh_start_discover",
+      "address": "0x4bf1a4",
+      "size": 320,
+      "sha256": "1dcf3053a4a46c8ad28cbd5d4db6277b0d375f4ee7296a06c753b1d2ea634a6a"
+    },
+    {
+      "name": "mesh_stop_discover_time",
+      "address": "0x4bd8f4",
+      "size": 320,
+      "sha256": "4538c790651246d849139c7a92a5584ebbedd804165e0a349c7d47ad2bf2c01f"
+    },
+    {
+      "name": "mesh_clear_pairing_discover_list",
+      "address": "0x4bda34",
+      "size": 16,
+      "sha256": "a450c179e78ce4ecc3e69a184733067e5832a10fbec56f073bf4ee19675b01b8"
+    },
+    {
+      "name": "mesh_clear_discover_list",
+      "address": "0x4bd8cc",
+      "size": 40,
+      "sha256": "0eeaf744ea9bdec816cfee7880d4fdfd10d133bfeaf02a9a24e6dd91e0380bcc"
+    },
+    {
+      "name": "mesh_jcs_trigger_discover",
+      "address": "0x4bf2e4",
+      "size": 160,
+      "sha256": "c83a4f6bcda79b0c6b2a3f12988e05824a3671ec671fc78fc0c45ba9619d33d7"
+    },
+    {
+      "name": "mesh_jcs_stop_discover",
+      "address": "0x4bf67c",
+      "size": 68,
+      "sha256": "45193cba1572018aed26178fd16eee8eccccfc4278ed1901c37037a72acef82e"
+    },
+    {
+      "name": "_mesh_auto_pair_task",
+      "address": "0x4baec0",
+      "size": 620,
+      "sha256": "efd3081e654210787496c1743ecc0d79807ad4f4f10f34fa26259fcee27ed2f6"
+    },
+    {
+      "name": "mesh_db_discover_list_get",
+      "address": "0x4b99ec",
+      "size": 660,
+      "sha256": "aea2e9d11319977fc86109dc7e3d2363e68b57e82940362a734bb5736b97e049"
+    },
+    {
+      "name": "mesh_db_discover_list_add",
+      "address": "0x4b9528",
+      "size": 1020,
+      "sha256": "dff1b8d5f29c8b6192b12bbe743f0ddcc23a2cf0ab0f89688936f2d5323e5e04"
+    },
+    {
+      "name": "_mesh_db_discover_link_info_compare",
+      "address": "0x4b68a0",
+      "size": 112,
+      "sha256": "a04180583493d659d59b028d9727f1e2b626e3e76e9e8ef362a31eb4a0bf30d4"
+    },
+    {
+      "name": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "address": "0x4b9e78",
+      "size": 128,
+      "sha256": "b324d998138eda2b28e19b87fb1f3db940f3d4b522f834e2f9b046cc18aa4de0"
+    },
+    {
+      "name": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "address": "0x4b9ef8",
+      "size": 140,
+      "sha256": "466f8c235130446e6b1a0484461136a4f1c852beacacc03c4edfae016497949e"
     }
   ],
   "rf_leaf": {
@@ -3811,6 +3895,860 @@
       "ax": true,
       "before": "000000000000000001070000000100000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
       "after": "0000000000000000010b0200002800000000000000000000000300400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "discovery_timers": [
+    {
+      "path": "recovery_wait",
+      "previous": -1,
+      "events": [
+        [
+          "recovery",
+          1
+        ],
+        [
+          "timer",
+          60,
+          4977540
+        ]
+      ]
+    },
+    {
+      "path": "recovery_wait",
+      "previous": 7,
+      "events": [
+        [
+          "recovery",
+          1
+        ],
+        [
+          "cancel",
+          7
+        ],
+        [
+          "timer",
+          60,
+          4977540
+        ]
+      ]
+    },
+    {
+      "path": "wait_callback",
+      "enabled": 0,
+      "start": false
+    },
+    {
+      "path": "wait_callback",
+      "enabled": 1,
+      "start": true
+    },
+    {
+      "path": "start_scan",
+      "previous": 0,
+      "count": 0,
+      "events": [
+        [
+          "discover",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "start_scan",
+      "previous": 0,
+      "count": 1,
+      "events": [
+        [
+          "discover",
+          1
+        ],
+        [
+          "timer",
+          120,
+          4970740
+        ],
+        [
+          "state",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "start_scan",
+      "previous": 1,
+      "count": 0,
+      "events": [
+        [
+          "state",
+          0
+        ],
+        [
+          "clear"
+        ],
+        [
+          "discover",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "start_scan",
+      "previous": 1,
+      "count": 1,
+      "events": [
+        [
+          "state",
+          0
+        ],
+        [
+          "clear"
+        ],
+        [
+          "discover",
+          1
+        ],
+        [
+          "timer",
+          120,
+          4970740
+        ],
+        [
+          "state",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "start_scan",
+      "previous": 2,
+      "count": 0,
+      "events": [
+        [
+          "state",
+          0
+        ],
+        [
+          "clear"
+        ],
+        [
+          "discover",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "start_scan",
+      "previous": 2,
+      "count": 1,
+      "events": [
+        [
+          "state",
+          0
+        ],
+        [
+          "clear"
+        ],
+        [
+          "discover",
+          1
+        ],
+        [
+          "timer",
+          120,
+          4970740
+        ],
+        [
+          "state",
+          1
+        ]
+      ]
+    },
+    {
+      "path": "scan_expiry",
+      "events": [
+        [
+          "state",
+          2
+        ],
+        [
+          "idle_expired"
+        ],
+        [
+          "timer",
+          30,
+          4971060
+        ],
+        [
+          "timer",
+          300,
+          4970700
+        ],
+        [
+          "recovery",
+          0
+        ]
+      ]
+    }
+  ],
+  "discovery_states": [
+    {
+      "path": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "before": 0,
+      "after": 4
+    },
+    {
+      "path": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "path": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "path": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "path": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "path": "mesh_db_discover_list_idle_state_refresh_by_timeout",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "path": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "path": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "before": 1,
+      "after": 3
+    },
+    {
+      "path": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "before": 2,
+      "after": 2
+    },
+    {
+      "path": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "path": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "path": "mesh_db_discover_list_pair_state_refresh_by_timeout",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -90
+      ],
+      "b": [
+        0,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -90
+      ],
+      "b": [
+        0,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -50
+      ],
+      "b": [
+        0,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -50
+      ],
+      "b": [
+        0,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -90
+      ],
+      "b": [
+        1,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -90
+      ],
+      "b": [
+        1,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -50
+      ],
+      "b": [
+        1,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -50
+      ],
+      "b": [
+        1,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -90
+      ],
+      "b": [
+        2,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -90
+      ],
+      "b": [
+        2,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -50
+      ],
+      "b": [
+        2,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        0,
+        -50
+      ],
+      "b": [
+        2,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -90
+      ],
+      "b": [
+        0,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -90
+      ],
+      "b": [
+        0,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -50
+      ],
+      "b": [
+        0,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -50
+      ],
+      "b": [
+        0,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -90
+      ],
+      "b": [
+        1,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -90
+      ],
+      "b": [
+        1,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -50
+      ],
+      "b": [
+        1,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -50
+      ],
+      "b": [
+        1,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -90
+      ],
+      "b": [
+        2,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -90
+      ],
+      "b": [
+        2,
+        -40
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -50
+      ],
+      "b": [
+        2,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        1,
+        -50
+      ],
+      "b": [
+        2,
+        -40
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -90
+      ],
+      "b": [
+        0,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -90
+      ],
+      "b": [
+        0,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -50
+      ],
+      "b": [
+        0,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -50
+      ],
+      "b": [
+        0,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -90
+      ],
+      "b": [
+        1,
+        -90
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -90
+      ],
+      "b": [
+        1,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -50
+      ],
+      "b": [
+        1,
+        -90
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -50
+      ],
+      "b": [
+        1,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -90
+      ],
+      "b": [
+        2,
+        -90
+      ],
+      "result": 0
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -90
+      ],
+      "b": [
+        2,
+        -40
+      ],
+      "result": -1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -50
+      ],
+      "b": [
+        2,
+        -90
+      ],
+      "result": 1
+    },
+    {
+      "path": "link_compare",
+      "a": [
+        2,
+        -50
+      ],
+      "b": [
+        2,
+        -40
+      ],
+      "result": -1
+    }
+  ],
+  "recovery_auto_pair": [
+    {
+      "recovery": 0,
+      "state": 0,
+      "sends": [],
+      "pair_updates": []
+    },
+    {
+      "recovery": 0,
+      "state": 1,
+      "sends": [],
+      "pair_updates": []
+    },
+    {
+      "recovery": 0,
+      "state": 2,
+      "sends": [],
+      "pair_updates": []
+    },
+    {
+      "recovery": 1,
+      "state": 0,
+      "sends": [],
+      "pair_updates": []
+    },
+    {
+      "recovery": 1,
+      "state": 1,
+      "sends": [
+        [
+          42,
+          1,
+          "020000000011",
+          0
+        ]
+      ],
+      "pair_updates": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "recovery": 1,
+      "state": 2,
+      "sends": [],
+      "pair_updates": []
+    }
+  ],
+  "discovery_event_branch": [
+    {
+      "state": 0,
+      "discovery_present": false,
+      "sends": [
+        [
+          42,
+          1,
+          "020000000011",
+          0
+        ]
+      ]
+    },
+    {
+      "state": 0,
+      "discovery_present": true,
+      "sends": [
+        [
+          42,
+          1,
+          "020000000011",
+          0
+        ]
+      ]
+    },
+    {
+      "state": 1,
+      "discovery_present": false,
+      "sends": [
+        [
+          42,
+          1,
+          "020000000011",
+          0
+        ]
+      ]
+    },
+    {
+      "state": 1,
+      "discovery_present": true,
+      "sends": []
+    },
+    {
+      "state": 2,
+      "discovery_present": false,
+      "sends": [
+        [
+          42,
+          1,
+          "020000000011",
+          0
+        ]
+      ]
+    },
+    {
+      "state": 2,
+      "discovery_present": true,
+      "sends": [
+        [
+          42,
+          1,
+          "020000000011",
+          0
+        ]
+      ]
+    }
+  ],
+  "recovery_candidate_filter": [
+    {
+      "known": false,
+      "former_cap_link": false,
+      "state": 0,
+      "selected": 0
+    },
+    {
+      "known": false,
+      "former_cap_link": false,
+      "state": 1,
+      "selected": 0
+    },
+    {
+      "known": false,
+      "former_cap_link": true,
+      "state": 0,
+      "selected": 0
+    },
+    {
+      "known": false,
+      "former_cap_link": true,
+      "state": 1,
+      "selected": 0
+    },
+    {
+      "known": true,
+      "former_cap_link": false,
+      "state": 0,
+      "selected": 0
+    },
+    {
+      "known": true,
+      "former_cap_link": false,
+      "state": 1,
+      "selected": 0
+    },
+    {
+      "known": true,
+      "former_cap_link": true,
+      "state": 0,
+      "selected": 1
+    },
+    {
+      "known": true,
+      "former_cap_link": true,
+      "state": 1,
+      "selected": 0
     }
   ],
   "ap_wired": [

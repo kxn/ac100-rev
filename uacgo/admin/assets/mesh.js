@@ -39,7 +39,7 @@ function renderMesh() {
   return (
     panel(
       "设备列表",
-      table(["父 AP", "发现节点", "已接入节点", "操作"], apRows),
+      `<div class="actions"><button type="button" data-mesh-discovery="start" ${p.enabled ? "" : "disabled"}>全网扫描</button><button type="button" data-mesh-discovery="stop">停止全网扫描</button></div>${table(["父 AP", "最近发现节点", "已接入节点", "操作"], apRows)}`,
     ) +
     panel(
       "节点授权记录",
@@ -58,7 +58,9 @@ async function loadMeshJobs() {
   try {
     const p = await api("mesh");
     if (!el.isConnected) return;
-    el.innerHTML = table(
+    const scan = p.discovery || {};
+    const scanText = scan.recovery && scan.state !== 1 ? "等待恢复扫描" : ({0: "空闲", 1: "扫描中", 2: "扫描结束，保留结果"}[scan.state || 0]);
+    el.innerHTML = `<p class="help">易展扫描：${esc(scanText)} · 发现 ${Object.keys(scan.candidates || {}).length} 个候选节点${scan.error ? " · " + esc(scan.error) : ""}</p>` + table(
       ["父 AP", "操作", "节点", "状态", "说明"],
       Object.values(p.jobs || {})
         .sort((a, b) => b.started.localeCompare(a.started))
@@ -75,6 +77,15 @@ async function loadMeshJobs() {
 }
 
 document.addEventListener("click", (e) => {
+  const scan = e.target.closest("[data-mesh-discovery]");
+  if (scan) {
+    scan.disabled = true;
+    api("mesh/discovery", {action: scan.dataset.meshDiscovery})
+      .then(() => loadMeshJobs())
+      .catch((err) => toast(err.message))
+      .finally(() => { if (scan.isConnected) scan.disabled = false; });
+    return;
+  }
   const pick = e.target.closest("[data-mesh-pick-mac]");
   if (pick) {
     const f = $("#mesh-form");
@@ -151,6 +162,7 @@ document.addEventListener("submit", async (e) => {
       await api("mesh", {
         enabled: f.elements.enabled.checked,
         auto_add: f.elements.auto_add.checked,
+        recover_known: !!f.elements.recover_known?.checked,
         ssid: f.elements.ssid.value,
         key: f.elements.key.value,
         web_password: f.elements.web_password.value,
@@ -170,6 +182,7 @@ document.addEventListener("submit", async (e) => {
 
 function meshSettingsFields(p) {
   return `<div class="full">${toggle("enabled", "启用 Mesh 组网", p.enabled)}</div>
+      <div class="full">${toggle("recover_known", "启用时恢复已知子节点", false)}<p class="help">仅在从关闭切换到开启时生效，等待 60 秒后扫描并恢复已知节点。</p></div>
       <div class="full">${toggle("auto_add", "子节点自动切换上联", p.auto_add)}</div>
       ${field("ssid", "回传名称", p.ssid, "text", 'maxlength="32"')}
       ${select("backhaul_mode", "回传模式", { 1: "高带机量（5 GHz）", 2: "双链路（2.4 / 5 GHz）" }, p.backhaul_mode || 1)}

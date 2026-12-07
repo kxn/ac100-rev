@@ -584,7 +584,8 @@
         "uacgo/cweng/mesh_report.go",
         "uacgo/cweng/mesh_transport.go",
         "uacgo/admin/mesh_wan.go",
-        "uacgo/admin/mesh_radio_state.go"
+        "uacgo/admin/mesh_radio_state.go",
+        "uacgo/admin/mesh_discovery.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -600,7 +601,8 @@
         "uacgo/cweng/mesh_transport_test.go",
         "uacgo/cweng/mesh_timer_order_test.go",
         "uacgo/admin/mesh_wan_test.go",
-        "uacgo/admin/mesh_radio_state_test.go"
+        "uacgo/admin/mesh_radio_state_test.go",
+        "uacgo/admin/mesh_discovery_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -610,7 +612,8 @@
         "v4-mesh-radio-callbacks",
         "v4-mesh-transport-and-master",
         "v4-mesh-private-join-lifecycle",
-        "v4-mesh-temporary-roaming-callback-order"
+        "v4-mesh-temporary-roaming-callback-order",
+        "v4-mesh-discovery-and-known-node-recovery"
       ]
     },
     {

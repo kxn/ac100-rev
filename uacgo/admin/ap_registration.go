@@ -83,6 +83,9 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	m.event("ap.registration", "ap_id", ap.ID, "session", ap.ConnectedAt,
 		"first", first && !exists, "model_id", ap.ModelID, "initial_template", template,
 		"group", apGroup(next, ap.ID), "encapsulated", ap.Encapsulated)
+	if row := m.meshDiscovery.Candidates[ap.ID]; row != nil && row.State == 1 {
+		row.State = 2
+	}
 	return nil
 }
 

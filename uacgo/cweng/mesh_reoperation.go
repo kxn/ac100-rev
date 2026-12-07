@@ -8,12 +8,14 @@ import (
 
 // private76/subtype16 is NOT a discovery row. The wire is count16 followed
 // by 13-byte entries, expanded by V4 57bd6c into 16-byte C structs.
-type meshOperationStatus struct {
+type MeshOperationStatus struct {
 	MAC              [6]byte
 	Product, Enabled uint8
 	Policy           uint32
 	State            uint8
 }
+
+type meshOperationStatus = MeshOperationStatus
 
 func parseMeshOperationStatus(b []byte) ([]meshOperationStatus, error) {
 	if len(b) < 2 || len(b) != 2+int(binary.BigEndian.Uint16(b))*13 {
@@ -42,9 +44,9 @@ func meshReoperations(rows []meshOperationStatus) (pair, unpair [][6]byte) {
 	return
 }
 
-// _mesh_pkt_wtp_event_req_listen@4c2520 independently handles subtype16
-// whether or not a subtype1 discovery list is present. It sends pair(type2)
-// before unpair(type9), both through serv_packet_send(...,1).
+// _mesh_pkt_wtp_event_req_listen@4c2520 handles subtype16 outside the
+// active discovery-list branch. It sends pair(type2) before unpair(type9),
+// both through serv_packet_send(...,1).
 func (e *Engine) meshReoperationReport(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 	s := ctx.Session
 	if s == nil || s.apEntry == nil || s.meshParent != nil || s.apEntry.MeshParent != "" || !s.apEntry.HasCapability(44) || e.MeshSettings == nil {
@@ -61,6 +63,15 @@ func (e *Engine) meshReoperationReport(ctx *Ctx, req, rsp *capwap.ParsedPacket) 
 	records, err := capwap.ParseVendorList(b)
 	if err != nil {
 		return true
+	}
+	// In 4c2520 a discovery list during the global scanning stage takes
+	// the discovery-DB branch instead of ordinary subtype16 reoperations.
+	if e.MeshDiscoveryActive != nil && e.MeshDiscoveryActive(sessionID(s)) {
+		for _, record := range records {
+			if record.Type == 1 {
+				return true
+			}
+		}
 	}
 	for _, record := range records {
 		if record.Type != 0x16 {

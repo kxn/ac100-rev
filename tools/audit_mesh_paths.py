@@ -2,7 +2,7 @@
 """Bounded original Mesh callback execution, with explicit synthetic services.
 
 Execute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN
-timer registration, pair-query eligibility and child RF copy flags; execute the AP's wired-uplink
+timer registration, pair-query eligibility, discovery/recovery and child RF copy flags; execute the AP's wired-uplink
 gate in ARM. DBs, addresses, packet allocation/assembly, timers and sends are
 substituted. No firmware service, kernel driver, device or socket is used.
 """
@@ -14,7 +14,7 @@ import struct
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
 from unicorn.arm_const import (UC_ARM_REG_PC, UC_ARM_REG_SP, UC_ARM_REG_LR,
                               UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2)
-from unicorn.mips_const import UC_MIPS_REG_A3, UC_MIPS_REG_SP
+from unicorn.mips_const import UC_MIPS_REG_A3, UC_MIPS_REG_SP, UC_MIPS_REG_PC
 from audit_ap_reporting import ELF32
 from audit_four_round_paths import Machine, IMAGES
 from audit_master_send_order import symbols
@@ -300,6 +300,190 @@ def rf_copy_flags(elf):
     return vectors
 
 
+def stub_tail(m, name, handler):
+    at = SYM[name][0]
+    m.calls.add(at)
+    m.u.mem_write(at, bytes.fromhex('03e0000800000000'))
+    m.handlers[at] = handler
+
+
+def discovery_timers(elf):
+    results = []
+    for old in (-1, 7):
+        m = machine(elf, 'mesh_start_re_auto_add_proc')
+        events = []
+        m.word(0x731a90, old & 0xffffffff)
+        install(m, 'mesh_db_re_auto_add_state_set', lambda: (events.append(['recovery', m.arg(0)]), m.ret(0)))
+        m.handlers[0x408060] = lambda: (events.append(['cancel', m.arg(0)]), m.ret(0))
+        m.handlers[0x408340] = lambda: (events.append(['timer', m.arg(0), m.arg(2)]), m.ret(9))
+        assert run(m, 'mesh_start_re_auto_add_proc') == 0
+        expected = [['recovery', 1]] + ([] if old == -1 else [['cancel', 7]]) + [['timer', 60, SYM['mesh_re_auto_add_wait_time_out'][0]]]
+        assert events == expected and m.word(0x731a90) == 9, events
+        results.append(dict(path='recovery_wait', previous=old, events=events))
+    for enabled in (0, 1):
+        m = machine(elf, 'mesh_re_auto_add_wait_time_out')
+        starts = []
+        install(m, 'mesh_db_re_auto_add_state_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+        install(m, 'mesh_start_discover', lambda: (starts.append(True), m.ret(0)))
+        run(m, 'mesh_re_auto_add_wait_time_out')
+        assert bool(starts) == bool(enabled)
+        results.append(dict(path='wait_callback', enabled=enabled, start=bool(starts)))
+    for previous in (0, 1, 2):
+        for count in (0, 1):
+            m = machine(elf, 'mesh_start_discover')
+            events = []
+            for at in (0x731a94, 0x731a98, 0x731a9c):
+                m.word(at, 0xffffffff)
+            install(m, 'mesh_db_discover_state_get', lambda: m.ret(previous))
+            install(m, 'mesh_db_discover_state_set', lambda: (events.append(['state', m.arg(0)]), m.ret(0)))
+            install(m, 'mesh_db_discover_list_clear', lambda: (events.append(['clear']), m.ret(0)))
+            install(m, 'mesh_pkt_discover_request_send_with_check', lambda: (m.word(m.arg(1), count), events.append(['discover', m.arg(0)]), m.ret(0)))
+            m.handlers[0x408060] = lambda: m.ret(0)
+            m.handlers[0x408340] = lambda: (events.append(['timer', m.arg(0), m.arg(2)]), m.ret(9))
+            result = run(m, 'mesh_start_discover')
+            expected = ([['state', 0], ['clear']] if previous else []) + [['discover', 1]]
+            if count:
+                expected += [['timer', 120, SYM['mesh_stop_discover_time'][0]], ['state', 1]]
+            assert events == expected and result == (0 if count else 0xfffffffe), (events, result)
+            results.append(dict(path='start_scan', previous=previous, count=count, events=events))
+    m = machine(elf, 'mesh_stop_discover_time')
+    events = []
+    install(m, 'mesh_db_discover_state_set', lambda: (events.append(['state', m.arg(0)]), m.ret(0)))
+    install(m, 'mesh_db_discover_list_idle_state_refresh_by_timeout', lambda: (events.append(['idle_expired']), m.ret(0)))
+    install(m, 'mesh_db_discover_list_pair_state_refresh_by_timeout', lambda: m.ret(0))
+    install(m, 'mesh_db_discover_list_clear', lambda: m.ret(0))
+    m.handlers[0x408060] = lambda: m.ret(0)
+    m.handlers[0x408340] = lambda: (events.append(['timer', m.arg(0), m.arg(2)]), m.ret(9))
+    stub_tail(m, 'mesh_db_re_auto_add_state_set', lambda: (events.append(['recovery', m.arg(0)]), m.ret(0)))
+    run(m, 'mesh_stop_discover_time')
+    assert events == [['state', 2], ['idle_expired'], ['timer', 30, SYM['mesh_clear_pairing_discover_list'][0]], ['timer', 300, SYM['mesh_clear_discover_list'][0]], ['recovery', 0]], events
+    results.append(dict(path='scan_expiry', events=events))
+    return results
+
+
+def discovery_states_and_links(elf):
+    results = []
+    for name, source, target in [('mesh_db_discover_list_idle_state_refresh_by_timeout', 0, 4),
+                                  ('mesh_db_discover_list_pair_state_refresh_by_timeout', 1, 3)]:
+        m = machine(elf, name)
+        m.handlers[0x4082d0] = lambda: m.ret(0)
+        m.handlers[0x407f30] = lambda: m.ret(0)
+        m.handlers[0x4081b0] = lambda: m.ret(0x100000)
+        m.handlers[0x408680] = lambda: m.ret(0)
+        for state in range(6):
+            m.word(0x100064, state)
+            run(m, name)
+            actual = m.word(0x100064)
+            assert actual == (target if state == source else state)
+            results.append(dict(path=name, before=state, after=actual))
+    m = machine(elf, '_mesh_db_discover_link_info_compare')
+    for atype in (0, 1, 2):
+        for btype in (0, 1, 2):
+            for arssi in (-90, -50):
+                for brssi in (-90, -40):
+                    m.u.mem_write(0x100004, bytes([atype, arssi & 255]))
+                    m.u.mem_write(0x101004, bytes([btype, brssi & 255]))
+                    actual = run(m, '_mesh_db_discover_link_info_compare', 0x100000, 0x101000)
+                    expected = 1 if atype == 1 and btype == 2 else -1 if atype == 2 and btype == 1 else (arssi > brssi) - (arssi < brssi)
+                    assert actual == expected & 0xffffffff
+                    results.append(dict(path='link_compare', a=[atype, arssi], b=[btype, brssi], result=expected))
+    return results
+
+
+def recovery_auto_pair(elf):
+    results = []
+    for recovery in (0, 1):
+        for state in (0, 1, 2):
+            m = machine(elf, '_mesh_auto_pair_task')
+            sleeps, sent, paired = [], [], []
+            def sleep():
+                assert m.arg(0) == 1
+                sleeps.append(1)
+                if len(sleeps) == 2:
+                    m.u.reg_write(UC_MIPS_REG_PC, 0x1ffff0)
+            m.handlers[0x407b10] = sleep
+            install(m, 'mesh_db_re_auto_add_state_get', lambda: (m.word(m.arg(0), recovery), m.ret(0)))
+            install(m, 'mesh_db_discover_state_get', lambda: m.ret(state))
+            def candidates():
+                assert m.arg(2) == 0 and arg(m, 3) == 1
+                m.u.mem_write(m.arg(0), bytes.fromhex('020000000011'))
+                m.word(m.arg(1), 1)
+                m.ret(0)
+            install(m, 'mesh_db_discover_list_get', candidates)
+            install(m, 'apmngr_db_entry_get_by_mac', lambda: (m.u.mem_write(m.arg(1) + 0x18, bytes.fromhex('002a')), m.ret(0)))
+            install(m, 'mesh_pkt_re_operation_request_send', lambda: (sent.append([m.arg(0), m.arg(1), bytes(m.u.mem_read(m.arg(2), 6)).hex(), arg(m, 3)]), m.ret(0)))
+            install(m, 'mesh_db_discover_pair_state_update', lambda: (paired.append([m.arg(1), m.arg(2)]), m.ret(0)))
+            run(m, '_mesh_auto_pair_task')
+            active = recovery == state == 1
+            assert sent == ([[42, 1, '020000000011', 0]] if active else [])
+            assert paired == ([[1, 1]] if active else [])
+            results.append(dict(recovery=recovery, state=state, sends=sent, pair_updates=paired))
+    return results
+
+
+def discovery_event_branch(elf):
+    results = []
+    for state in (0, 1, 2):
+        for present in (False, True):
+            m = machine(elf, '_mesh_pkt_wtp_event_req_listen')
+            def unexpected():
+                raise AssertionError('unreviewed service in discovery event branch')
+            for at in m.calls - m.handlers.keys():
+                m.handlers[at] = unexpected
+            source, discovery, statuses, row = 0x101000, 0x103000, 0x104000, 0x105000
+            # Empty discovery list still selects the discovery branch. The
+            # ordinary status independently requests pairing when not scanning.
+            m.u.mem_write(statuses, bytes.fromhex('00010000') + struct.pack('>I', row))
+            m.u.mem_write(row, bytes.fromhex('02000000001101000000000001000000'))
+            sent = []
+            install(m, 'cw_msg_ele_priv_val_get_from_pkt', lambda: m.ret(0x106000))
+            install(m, 'mesh_pkt_dump', lambda: m.ret(0))
+            install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), 1), m.ret(0)))
+            install(m, 'mesh_db_discover_state_get', lambda: m.ret(state))
+            def entry():
+                assert m.arg(0) == source
+                m.word(m.arg(1) + 0x14, 1)
+                m.u.mem_write(m.arg(1) + 0x10, bytes.fromhex('002a'))
+                m.ret(0)
+            install(m, 'apmngr_db_entry_get_by_mac', entry)
+            install(m, 'cw_priv_mesh_private_control_get', lambda: m.ret(
+                discovery if m.arg(1) == 1 and present else statuses if m.arg(1) == 0x16 else 0))
+            install(m, 'mesh_pkt_re_operation_request_send', lambda: (
+                sent.append([m.arg(0), m.arg(1), bytes(m.u.mem_read(m.arg(2), 6)).hex(), arg(m, 3)]), m.ret(0)))
+            run(m, '_mesh_pkt_wtp_event_req_listen', 0x100000, source, 0x102000)
+            expected = [] if state == 1 and present else [[42, 1, '020000000011', 0]]
+            assert sent == expected, (state, present, sent)
+            results.append(dict(state=state, discovery_present=present, sends=sent))
+    return results
+
+
+def recovery_candidate_filter(elf):
+    results = []
+    for known in (False, True):
+        for same_cap in (False, True):
+            for state in (0, 1):
+                m = machine(elf, 'mesh_db_discover_list_get')
+                node, link, out, count = 0x100000, 0x101000, 0x102000, 0x103000
+                m.u.mem_write(node + 12, bytes.fromhex('020000000011'))
+                m.word(node + 100, state)
+                m.u.mem_write(link + 12, struct.pack('>H', 42 if same_cap else 43))
+                m.handlers[0x4082d0] = lambda: m.ret(0)
+                m.handlers[0x407f30] = lambda: m.ret(0)
+                m.handlers[0x407fe0] = lambda: m.ret(1)
+                m.handlers[0x4081b0] = lambda: m.ret(link if m.arg(0) == node + 0x58 else node)
+                m.handlers[0x408680] = lambda: m.ret(0)
+                install(m, 'apmngr_db_entry_get_by_mac', lambda: (
+                    m.u.mem_write(m.arg(1) + 0x18, bytes.fromhex('002a')), m.ret(0 if known else -1)))
+                m.u.reg_write(UC_MIPS_REG_A3, 1)
+                run(m, 'mesh_db_discover_list_get', out, count, 0)
+                selected = m.word(count)
+                assert selected == int(known and same_cap and state == 0)
+                if selected:
+                    assert bytes(m.u.mem_read(out, 6)).hex() == '020000000011'
+                results.append(dict(known=known, former_cap_link=same_cap, state=state, selected=selected))
+    return results
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -310,7 +494,15 @@ def main():
                 'mesh_pkt_auto_switch_request_send', 'mesh_cb_for_ap_cap_change',
                 'mesh_cb_for_ap_role_change', '_mesh_sync_rf_entry_to_re_cb',
                 'mesh_set_rd_cfg_to_re_handle', 'mesh_pkt_tmp_re_roam_timer_start',
-                '_mesh_tmp_re_roam_timer_timeout']
+                '_mesh_tmp_re_roam_timer_timeout', 'mesh_start_re_auto_add_proc',
+                'mesh_re_auto_add_wait_time_out', 'mesh_start_discover',
+                'mesh_stop_discover_time', 'mesh_clear_pairing_discover_list',
+                'mesh_clear_discover_list', 'mesh_jcs_trigger_discover',
+                'mesh_jcs_stop_discover', '_mesh_auto_pair_task',
+                'mesh_db_discover_list_get', 'mesh_db_discover_list_add',
+                '_mesh_db_discover_link_info_compare',
+                'mesh_db_discover_list_idle_state_refresh_by_timeout',
+                'mesh_db_discover_list_pair_state_refresh_by_timeout']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -324,6 +516,11 @@ def main():
                 wan_timer=wan_timer(elf), config=config_roles(elf),
                 pair_queries=pair_query_vectors(elf),
                 rf_copy_flags=rf_copy_flags(elf),
+                discovery_timers=discovery_timers(elf),
+                discovery_states=discovery_states_and_links(elf),
+                recovery_auto_pair=recovery_auto_pair(elf),
+                discovery_event_branch=discovery_event_branch(elf),
+                recovery_candidate_filter=recovery_candidate_filter(elf),
                 ap_wired=ap_wired_gate())
 
 

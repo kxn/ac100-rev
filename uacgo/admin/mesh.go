@@ -245,6 +245,10 @@ func (m *Manager) meshConfigure(ap cweng.APStatus) []capwap.Element {
 func (m *Manager) meshAuthorize(parent string, connection time.Time, child string, kind uint8) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.meshAuthorizeLocked(parent, connection, child, kind)
+}
+
+func (m *Manager) meshAuthorizeLocked(parent string, connection time.Time, child string, kind uint8) bool {
 	p := m.config.Mesh
 	if p == nil || !p.Enabled {
 		return false
@@ -312,6 +316,10 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 	}
 	m.mu.Lock()
 	members := m.meshMembersLocked(ap.ID)
+	recovery := m.meshDiscovery.Recovery
+	if recovery {
+		members = []string{}
+	}
 	previousBackhaul := m.meshBackhaulVersions[ap.ID]
 	previousPassword := m.meshPasswordVersions[ap.ID]
 	m.mu.Unlock()
@@ -343,7 +351,8 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 		Automatic bool
 		Role      uint8
 		Parent    string
-	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44], automatic, role, ap.MeshParent}, elements)
+		Recovery  bool
+	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44], automatic, role, ap.MeshParent, recovery}, elements)
 	m.mu.Lock()
 	acknowledged := m.masterPolicyCurrentLocked(ap, generation) && m.status[ap.ID+"/mesh-network"].State == "acknowledged"
 	if acknowledged {
@@ -450,8 +459,24 @@ func (m *Manager) meshAction(ctx context.Context, ap cweng.APStatus, action stri
 		m.mu.Unlock()
 		return MeshJob{}, err
 	}
+	ticket, err := m.engine.QueueAP(cweng.PinAP(ctx, ap), ap, 7, []capwap.Element{meshSetting(rows...)})
+	if err == nil {
+		if action == "discover" {
+			_ = m.startMeshDiscoveryLocked(ctx, at, map[string]bool{ap.ID: true}, false)
+		} else if action == "stop-discovery" {
+			m.stopMeshDiscoveryLocked(ctx, false)
+		} else if action == "pair" {
+			for _, mac := range macs {
+				if row := m.meshDiscovery.Candidates[mac]; row != nil {
+					row.State = 1
+				}
+			}
+		}
+	}
 	m.mu.Unlock()
-	_, err = m.engine.Request(cweng.PinAP(ctx, ap), ap.ID, 7, []capwap.Element{meshSetting(rows...)})
+	if err == nil {
+		_, err = ticket.Wait(ctx)
+	}
 	job.Updated = time.Now()
 	job.State = "waiting_report"
 	if action == "stop-discovery" {
@@ -539,19 +564,25 @@ func (m *Manager) observeMeshJobs(aps []cweng.APStatus, now time.Time) {
 }
 func (m *Manager) meshRoutes(mux *http.ServeMux) {
 	m.meshWANRoutes(mux)
+	m.meshDiscoveryRoutes(mux)
 	mux.HandleFunc("GET /api/mesh", func(w http.ResponseWriter, r *http.Request) {
 		m.mu.Lock()
 		defer m.mu.Unlock()
-		jsonReply(w, 200, map[string]any{"config": publicMesh(m.config.Mesh), "jobs": m.meshJobs, "wan_status": m.meshWANStatus})
+		jsonReply(w, 200, map[string]any{"config": publicMesh(m.config.Mesh), "jobs": m.meshJobs, "wan_status": m.meshWANStatus, "discovery": m.meshDiscovery})
 	})
 	mux.HandleFunc("POST /api/mesh", func(w http.ResponseWriter, r *http.Request) {
-		var p MeshConfig
-		if err := decodeManagement(w, r, &p); err != nil {
+		var request struct {
+			MeshConfig
+			Recover bool `json:"recover_known,omitempty"`
+		}
+		if err := decodeManagement(w, r, &request); err != nil {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
+		p := request.MeshConfig
+		previouslyEnabled := m.config.Mesh != nil && m.config.Mesh.Enabled
 		if p.Members == nil {
 			if old := m.config.Mesh; old != nil && old.Members != nil {
 				p.Members = append([]MeshMemberPolicy{}, old.Members...)
@@ -583,6 +614,9 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 		if err := m.saveManagement(next); err != nil {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
 			return
+		}
+		if !previouslyEnabled && p.Enabled && request.Recover {
+			m.startMeshRecoveryLocked(time.Now())
 		}
 		jsonReply(w, 202, map[string]string{"status": "saved"})
 	})
