@@ -1,0 +1,9244 @@
+{
+  "scope": "Execute isolated V4 model RF reset selection and common-parameter writes.\n\nOriginal instructions select old-CAP enable bits and default-frequency\nordinals, stop at missing RD records, and write common RF defaults. Model/RD\nlookup, allocation/locks and init callees are explicit substitutes as noted.\nNo controller, AP, driver, SQLite or radio transmission runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "rdmngr_api_for_ap_model_update",
+      "address": "0x6128d8",
+      "size": 308,
+      "sha256": "50bc0e49fab5c35048f67e9e115457901d52e9b831e2e94059e6de5640fc7fc0"
+    },
+    {
+      "name": "rdmngr_db_ap_model_update",
+      "address": "0x61dd98",
+      "size": 664,
+      "sha256": "cc776e6a8f17d4ef48959fb38672c39f78a7683665119cea2eb4b8fea5d27c43"
+    },
+    {
+      "name": "rdmngr_db_init_comPara",
+      "address": "0x619f34",
+      "size": 1180,
+      "sha256": "9a6b4a874ef957d54e8cf7ffccc29af5a19c745eef39104b342e9a84b96d992d"
+    },
+    {
+      "name": "rdmngr_init",
+      "address": "0x617ee8",
+      "size": 1060,
+      "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88"
+    },
+    {
+      "name": "apmngr_callback_register",
+      "address": "0x52aaec",
+      "size": 248,
+      "sha256": "ecbe03a93eebddfb31e0cbe8faf0acc3f22bf575ff55e2549328ec15aa23cb64"
+    },
+    {
+      "name": "main",
+      "address": "0x40a2c0",
+      "size": 3396,
+      "sha256": "3a626c3a27712487fb8b5d52331718704e419366a661bc14f4df371162c5f52c"
+    },
+    {
+      "name": "uac_wservice_init",
+      "address": "0x5e01a0",
+      "size": 3584,
+      "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278"
+    },
+    {
+      "name": "apmngr_callback_proc",
+      "address": "0x52a504",
+      "size": 540,
+      "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355"
+    },
+    {
+      "name": "rdmngr_packet_create",
+      "address": "0x614988",
+      "size": 7232,
+      "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a"
+    }
+  ],
+  "reset_selection": [
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [],
+      "parent_enabled": [],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        1
+      ],
+      "parent_enabled": [
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          1
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        0,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        1,
+        0,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ],
+        [
+          333,
+          2,
+          0,
+          0
+        ],
+        [
+          333,
+          3,
+          1,
+          1
+        ],
+        [
+          333,
+          4,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 0,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ],
+        [
+          333,
+          2,
+          1,
+          0
+        ],
+        [
+          333,
+          3,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "parent_bands": [
+        0,
+        1,
+        1
+      ],
+      "parent_enabled": [
+        0,
+        1,
+        0
+      ],
+      "target_bands": [
+        2,
+        1,
+        0
+      ],
+      "missing": 2,
+      "calls": [
+        [
+          333,
+          1,
+          2,
+          1
+        ]
+      ],
+      "result": 4294967295
+    }
+  ],
+  "common_defaults": [
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003100060055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003100060255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031000a0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031000a0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031000a0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031000a0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031000a0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031000a0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031000a0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031000a0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031000a0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031000a0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031000a0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031000a0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031000c0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031000c0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031000c0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031000c0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031000c0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031000c0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031000c0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031000c0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031000c0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031000c0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031000c0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 0,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031000c0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003101070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003101070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003101070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003101070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003101070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003101090055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003101090055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003101090055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003101090055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003101090255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031010b0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031010b0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031010b0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031010b0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031010b0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031010d0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031010d0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "00000031010d0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "00000031010d0055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 1,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "00000031010d0255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 0,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 0,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 0,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 0,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a00005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": -1,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 0,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 0,
+      "hdap": 1,
+      "raw": "0000003102070055ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 0,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    },
+    {
+      "band": 2,
+      "ac": 1,
+      "ax": 1,
+      "be": 1,
+      "enabled": 1,
+      "bandwidth": 2,
+      "hdap": 1,
+      "raw": "0000003102070255ffff00550008003200000014000a00400055092a00640000092a010101000155555555c40106ffffffffffffffff555555555555550000000055000a01005555555555555555555555555555"
+    }
+  ],
+  "model_callbacks": [
+    {
+      "hardware": 0,
+      "count": -1,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "hardware": 0,
+      "count": -1,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "hardware": 0,
+      "count": 0,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          0
+        ],
+        [
+          "reset",
+          0,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 0,
+      "count": 0,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          0
+        ],
+        [
+          "reset",
+          0,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 0,
+      "count": 2,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          0
+        ],
+        [
+          "reset",
+          2,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 0,
+      "count": 2,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          0
+        ],
+        [
+          "reset",
+          2,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 65536,
+      "count": -1,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          65536
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "hardware": 65536,
+      "count": -1,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          65536
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "hardware": 65536,
+      "count": 0,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          65536
+        ],
+        [
+          "reset",
+          0,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 65536,
+      "count": 0,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          65536
+        ],
+        [
+          "reset",
+          0,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 65536,
+      "count": 2,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          65536
+        ],
+        [
+          "reset",
+          2,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 65536,
+      "count": 2,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          65536
+        ],
+        [
+          "reset",
+          2,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 131075,
+      "count": -1,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          131075
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "hardware": 131075,
+      "count": -1,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          131075
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "hardware": 131075,
+      "count": 0,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          131075
+        ],
+        [
+          "reset",
+          0,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 131075,
+      "count": 0,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          131075
+        ],
+        [
+          "reset",
+          0,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 131075,
+      "count": 2,
+      "reset_failure": false,
+      "trace": [
+        [
+          "lookup",
+          333,
+          131075
+        ],
+        [
+          "reset",
+          2,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "hardware": 131075,
+      "count": 2,
+      "reset_failure": true,
+      "trace": [
+        [
+          "lookup",
+          333,
+          131075
+        ],
+        [
+          "reset",
+          2,
+          333
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "null_entry": true,
+      "result": 4294967295
+    }
+  ]
+}

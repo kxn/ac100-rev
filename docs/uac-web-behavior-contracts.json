@@ -12433,6 +12433,157 @@
           "name": "TestModelJoinSkipsOtherRolesSameModelAndStaleOrUnknownCAP"
         }
       ]
+    },
+    {
+      "id": "v4-model-radio-reset-callback",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "已接受的型号变化role5到6 Join内，先运行RF型号监听器再处理WLAN与新CAP。按新型号与事件旧HW/FW键查能力；查不到则忽略该监听器失败，不借用其他修订。重置已有物理RD的common字段，按旧直接CAP同频序号继承enable，超过源数量取最后一条，未知频率也推进高频序号但自身默认开启；缺失目标RD停止保留此前重置。初始化按BE/AX/AC功能位优先级，auto信道与HDAP/型号默认带宽覆盖顺序，不继承旧Beacon/DTIM/功率等common覆盖。Go保留独立EDCA块（按新能力过滤）并清理已重置RD的Mesh保留覆盖。403个原指令隔离场景含240选择、144common写入、19协调器HW/错误边界；只执行三个原函数，全部DB及模型数据为替身。common写入向量固定默认功率0而未执行FP分支；完整包/AX二阶段/所有异常硬件未由此合同证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_ap_model_update",
+          "address": "0x6128d8",
+          "size": 308,
+          "sha256": "50bc0e49fab5c35048f67e9e115457901d52e9b831e2e94059e6de5640fc7fc0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_ap_model_update",
+          "address": "0x61dd98",
+          "size": 664,
+          "sha256": "cc776e6a8f17d4ef48959fb38672c39f78a7683665119cea2eb4b8fea5d27c43",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_init_comPara",
+          "address": "0x619f34",
+          "size": 1180,
+          "sha256": "9a6b4a874ef957d54e8cf7ffccc29af5a19c745eef39104b342e9a84b96d992d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_init",
+          "address": "0x617ee8",
+          "size": 1060,
+          "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_callback_register",
+          "address": "0x52aaec",
+          "size": 248,
+          "sha256": "ecbe03a93eebddfb31e0cbe8faf0acc3f22bf575ff55e2549328ec15aa23cb64",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "main",
+          "address": "0x40a2c0",
+          "size": 3396,
+          "sha256": "3a626c3a27712487fb8b5d52331718704e419366a661bc14f4df371162c5f52c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_init",
+          "address": "0x5e01a0",
+          "size": 3584,
+          "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_callback_proc",
+          "address": "0x52a504",
+          "size": 540,
+          "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_packet_create",
+          "address": "0x614988",
+          "size": 7232,
+          "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/model_radio.go",
+          "symbol": "modelRadioEnables"
+        },
+        {
+          "path": "uacgo/admin/model_radio.go",
+          "symbol": "modelResetRadio"
+        },
+        {
+          "path": "uacgo/admin/model_radio.go",
+          "symbol": "resetModelJoinRadiosLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/cweng/model_database.go",
+          "symbol": "ModelRadioView"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/model_radio_test.go",
+          "name": "TestModelRadioEnableSelectionMatchesOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/model_radio_test.go",
+          "name": "TestModelRadioDefaultsMatchOriginalCommonWrites"
+        },
+        {
+          "path": "uacgo/admin/model_radio_test.go",
+          "name": "TestModelRadioJoinResetsOverridesAndRetainsIndependentEDCA"
+        },
+        {
+          "path": "uacgo/admin/model_radio_test.go",
+          "name": "TestModelRadioMissingRecordStopsAndClearsOnlyResetRetainedRows"
+        },
+        {
+          "path": "uacgo/cweng/model_database_test.go",
+          "name": "TestModelRadioViewUsesOldHardwareKeyWithoutChangingReportedSnapshot"
+        },
+        {
+          "path": "uacgo/cweng/model_database_test.go",
+          "name": "TestNegotiatedModelSelectionUsesFirmwareAndHardwareIdentity"
+        }
+      ]
+    },
+    {
+      "id": "join-new-model-validation-snapshot",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "Join中保存配置时在Manager锁内用新接受AP能力校验RF/WLAN，离开保存边界后还原观察快照；正式epoch/revision和在线状态仍由状态回调发布。这样新模型RF默认模式不被旧能力拒绝，写入失败不发布部分RF或新的观察状态；成功RF行可恢复。该临时校验视图是Go并发实现，不声称原厂有同样保存事务。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "saveAPJoinConfig"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/model_radio_test.go",
+          "name": "TestModelRadioJoinUsesNewCapabilitiesAndIsAtomic"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

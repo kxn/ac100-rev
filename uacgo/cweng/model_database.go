@@ -13,6 +13,25 @@ func (db *APDB) Models() []APDBModel {
 	return append(models, db.MultiAPList...)
 }
 
+// Model callbacks can query a new model through the old entry's HW/FW key
+// before Join replaces the rest of the entry. Resolve a detached view; never
+// borrow the current report's radios for a different hardware revision.
+func (e *Engine) ModelRadioView(ap APStatus, hardware, firmware string) (APStatus, bool) {
+	if e.apdb == nil {
+		return APStatus{}, false
+	}
+	entry := &APEntry{ModelID: ap.ModelID, HardwareVersion: hardware, FirmwareID: firmware, HardwareID: ap.HardwareID}
+	e.apdb.ResolveCapabilities(entry)
+	e.apdb.ResolveHDAP(entry)
+	if len(entry.Capabilities) == 0 {
+		return APStatus{}, false
+	}
+	ap.HardwareVersion, ap.FirmwareID = hardware, firmware
+	ap.Capabilities, ap.HDAPModel = entry.Capabilities, entry.HDAPModel
+	ap.Radios = len(entry.Capabilities)
+	return ap, true
+}
+
 // The original apdb.lua fwids_k_v selects ap_index (zero based), never the
 // newest or most capable entry. AX and BE versions can share a model/HW ID.
 func (db *APDB) negotiatedModel(id uint32, firmware string) (APDBModel, bool) {

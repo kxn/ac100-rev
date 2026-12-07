@@ -47,6 +47,27 @@ func TestEntireFirmwareLibraryIncludesMultiAPModels(t *testing.T) {
 	}
 }
 
+func TestModelRadioViewUsesOldHardwareKeyWithoutChangingReportedSnapshot(t *testing.T) {
+	db, err := LoadAPDB("../data/apdb.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	model := db.Models()[0]
+	e := &Engine{}
+	e.UseAPDB(db)
+	ap := APStatus{ID: "synthetic", ModelID: uint32(model.ID), HardwareVersion: "different-live-hardware", FirmwareID: "live-firmware", Capabilities: []RadioCapability{{RadioID: 9, Band: "6 GHz"}}}
+	view, ok := e.ModelRadioView(ap, model.Models[0].HWVer, "old-firmware")
+	if !ok || view.ID != ap.ID || view.HardwareVersion != model.Models[0].HWVer || len(view.Capabilities) != len(model.Models[0].Radios) || view.Capabilities[0].RadioID != 1 {
+		t.Fatal("callback model query did not use the old hardware key", view)
+	}
+	if ap.Capabilities[0].RadioID != 9 || ap.FirmwareID != "live-firmware" || ap.HardwareVersion != "different-live-hardware" {
+		t.Fatal("model query changed the reported snapshot")
+	}
+	if _, ok := e.ModelRadioView(ap, "missing-revision", "old-firmware"); ok {
+		t.Fatal("borrowed another hardware revision for a model callback")
+	}
+}
+
 func TestNegotiatedModelSelectionUsesFirmwareAndHardwareIdentity(t *testing.T) {
 	dir := t.TempDir()
 	base := []byte(`{"ap_list":[],"multi_ap_list":[]}`)
@@ -74,6 +95,12 @@ func TestNegotiatedModelSelectionUsesFirmwareAndHardwareIdentity(t *testing.T) {
 		db.ResolveCapabilities(ap)
 		if len(ap.Capabilities) != v.radios || ap.Capabilities[len(ap.Capabilities)-1].SupportBE != v.be {
 			t.Fatal("wrong firmware variant", ap)
+		}
+		engine := &Engine{}
+		engine.UseAPDB(db)
+		view, ok := engine.ModelRadioView(APStatus{ModelID: 123, HardwareID: "DEVICE-HW", FirmwareID: "live-firmware", Capabilities: []RadioCapability{{RadioID: 9}}}, "1.0", v.fw)
+		if !ok || view.Radios != v.radios || view.Capabilities[len(view.Capabilities)-1].SupportBE != v.be {
+			t.Fatal("model callback borrowed the live firmware variant", view)
 		}
 		if !v.be && (ap.Capabilities[0].Band != "2.4 GHz" || ap.Capabilities[1].TxStreams != 2 || !ap.Capabilities[1].SupportWPA3 || !ap.Capabilities[1].Support80P80 || ap.Capabilities[1].FunctionType != 1 || len(ap.Capabilities[1].Channels) != 2) {
 			t.Fatal("lost negotiated metadata", ap.Capabilities)

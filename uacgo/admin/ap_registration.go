@@ -46,11 +46,12 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 			return err
 		}
 	}
+	changed = m.resetModelJoinRadiosLocked(&next, m.known[ap.ID], ap) || changed
 	changed = m.refreshModelJoinWLANsLocked(&next, m.known[ap.ID], ap) || changed
 	m.noteWLANCAPChangeLocked(m.known[ap.ID], ap)
 	changed = m.prepareWLANFactsLocked(&next, ap) || changed
 	if changed {
-		if err := m.saveAPEventConfig(next); err != nil {
+		if err := m.saveAPJoinConfig(next, ap); err != nil {
 			return err
 		}
 		m.wlanCAPEvents = nil

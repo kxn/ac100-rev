@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"time"
 	"uacgo/controllercfg"
+	"uacgo/cweng"
 )
 
 // radio_or_wserv_cfg_set_check in V6 apmng_rrm.lua protects the RF/WLAN
@@ -204,10 +205,25 @@ func wirelessConfigKey(cfg Config) string {
 	}{mobilityPolicyVersion(cfg), actualMobilityMode(cfg), meshBackhaulMode(cfg.Mesh), cfg.MeshRadioState, wlanPolicyServices(cfg.Services), cfg.Radios, rf(cfg.APDefaults), profiles, groups, templates, cfg.EDCARules, cfg.EDCAState}, time.Time{})
 }
 
-// Web RF writes are forbidden during RRM, but incoming AP lifecycle facts
-// are not Web writes. Original Join still performs automatic group assignment.
-// RRM's frozen measurement participants remain unchanged; refresh the config
-// guard after this controller-owned mutation instead of aborting the job.
+// Join validation needs the newly accepted model metadata, before OnAPState
+// publishes the new session. Keep observation/revision publication separate.
+// m.mu is held across this temporary validation view and the durable save.
+func (m *Manager) saveAPJoinConfig(next Config, ap cweng.APStatus) error {
+	old, exists := m.known[ap.ID]
+	m.known[ap.ID] = ap
+	defer func() {
+		if exists {
+			m.known[ap.ID] = old
+		} else {
+			delete(m.known, ap.ID)
+		}
+	}()
+	return m.saveAPEventConfig(next)
+}
+
+// Lifecycle facts are not Web writes. Original Join still performs automatic
+// group assignment. RRM's frozen measurement participants remain unchanged;
+// refresh the config guard after the mutation instead of aborting the job.
 func (m *Manager) saveAPEventConfig(next Config) error {
 	if err := m.saveManagementFrom(next, managementAPEvent); err != nil {
 		return err
