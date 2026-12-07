@@ -2,9 +2,58 @@ package admin
 
 import (
 	"context"
+	"sort"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
+
+// mesh_db_init restores CAP rows before other roles. Its restore visitor
+// forces roles2/3 on and enables the stored CAP of an existing RE. This is
+// a startup database pass, not mesh_cb_for_ap_join or a reconnect action.
+// New has not published this Manager yet; saved APs have no live transport.
+func (m *Manager) initializeStoredMeshSwitches() bool {
+	if m.config.Mesh == nil || !m.config.Mesh.Enabled {
+		return false
+	}
+	targets := map[string]bool{}
+	for id, ap := range m.known {
+		switch roamingRole(ap) {
+		case 2, 3:
+			targets[id] = true
+		case 4, 5, 6, 8:
+			if _, exists := m.known[ap.MeshParent]; exists {
+				targets[ap.MeshParent] = true
+			}
+		}
+	}
+	ids := make([]string, 0, len(targets))
+	for id := range targets {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	m.config.APProfiles = append([]APProfile{}, m.config.APProfiles...)
+	changed := false
+	for _, id := range ids {
+		idx := -1
+		for i := range m.config.APProfiles {
+			if m.config.APProfiles[i].AP == id {
+				idx = i
+				break
+			}
+		}
+		if idx >= 0 && m.config.APProfiles[idx].Options.Mesh != nil && *m.config.APProfiles[idx].Options.Mesh {
+			continue
+		}
+		if idx < 0 {
+			m.config.APProfiles = append(m.config.APProfiles, APProfile{AP: id})
+			idx = len(m.config.APProfiles) - 1
+		}
+		on := true
+		m.config.APProfiles[idx].Options.Mesh = &on
+		changed = true
+	}
+	return changed
+}
 
 // This is the DB byte update within mesh_wtp_packet_send, after successful
 // RE-list submission. It is not a new management operation or master event.

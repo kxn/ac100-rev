@@ -325,6 +325,66 @@
       "address": "0x53cde8",
       "size": 448,
       "sha256": "7acc960cd2da551b20ae2021bbf555796cced51542aba9fc067b7eadd05a70d7"
+    },
+    {
+      "name": "mesh_db_init",
+      "address": "0x4bacb4",
+      "size": 524,
+      "sha256": "a13cec3726cab0be1ec2de7dd992b33e2449594a109269cba261df78d6703d42"
+    },
+    {
+      "name": "_mesh_ap_entry_init_from_ap_entry",
+      "address": "0x4b8a2c",
+      "size": 452,
+      "sha256": "3ae8907426aa06cee18c00cb758a118dced93f9f922c215af47d06dfb3dfc371"
+    },
+    {
+      "name": "close_ap_mesh_switch_cb",
+      "address": "0x4be838",
+      "size": 508,
+      "sha256": "09bd13882bf6ef3c5a64aaf3861af459a1518d667800a462da12363b2b1b4345"
+    },
+    {
+      "name": "mesh_re_entry_delete",
+      "address": "0x4bc5c8",
+      "size": 104,
+      "sha256": "a627ec34cd4546d877d0ab19754c1ded92d15a37cdf1ad0d7ce12652ba32a6be"
+    },
+    {
+      "name": "mesh_cb_for_ap_delete",
+      "address": "0x4bd6f8",
+      "size": 468,
+      "sha256": "9b1b6d819d38728eaa43b3279a850e385d559aa6fa8a630e48835026f351bd34"
+    },
+    {
+      "name": "mesh_db_ap_entry_delete",
+      "address": "0x4b7620",
+      "size": 604,
+      "sha256": "8079351d563563d699a5c48b772757983a0d14573311552a73a3edd9906622a0"
+    },
+    {
+      "name": "apmngr_db_entry_delete",
+      "address": "0x53f260",
+      "size": 1324,
+      "sha256": "1b9e9f356079d0a181b0581efb042b40771c2b59a6a962d6210cf40d35a03afb"
+    },
+    {
+      "name": "apmngr_db_get_cap_addr",
+      "address": "0x5377fc",
+      "size": 1152,
+      "sha256": "7a889ae8d653dba37b5f29b865bcc8ea0ea5b1cebfbb9b53fb30c28875f3abcb"
+    },
+    {
+      "name": "apmngr_pkt_reset_pkt_send",
+      "address": "0x55ad74",
+      "size": 336,
+      "sha256": "45fd58e63f53647c1f5373defae6bbc0ec7425dc953c88774148827cfa544b3d"
+    },
+    {
+      "name": "apmngr_callback_proc",
+      "address": "0x52a504",
+      "size": 540,
+      "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355"
     }
   ],
   "rf_leaf": {
@@ -12980,6 +13040,3860 @@
           "payload": "00110100",
           "stored_before_notify": 1
         }
+      ]
+    }
+  ],
+  "mesh_startup_restore": [
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          1,
+          0
+        ],
+        [
+          "local_setter",
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ],
+        [
+          "local_setter",
+          23,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ],
+        [
+          "local_setter",
+          23,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ],
+        [
+          "local_setter",
+          23,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 0,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ],
+        [
+          "local_setter",
+          23,
+          1
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": false,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": false,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "parent_enabled": 1,
+      "parent_exists": true,
+      "mesh_add_succeeded": true,
+      "trace": [
+        [
+          "add_mesh",
+          17,
+          0,
+          1507351
+        ],
+        [
+          "lookup_parent",
+          23
+        ]
+      ]
+    },
+    {
+      "path": "startup_db_passes",
+      "passes": [
+        [
+          917504,
+          "0x4b8a2c"
+        ],
+        [
+          4285595647,
+          "0x4b8a2c"
+        ]
+      ],
+      "repeated_init_rejected": true
+    }
+  ],
+  "local_mesh_close_callback": [
+    {
+      "child_role": 0,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 0,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 1,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 2,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 3,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 4,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 5,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 6,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 7,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 0,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 0,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": false,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 1,
+      "discovering": false,
+      "linked_exists": true,
+      "trace": [
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": false,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ]
+      ]
+    },
+    {
+      "child_role": 8,
+      "global_enabled": 1,
+      "discovering": true,
+      "linked_exists": true,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "re_operation",
+          17,
+          1,
+          "020000000011",
+          1
+        ],
+        [
+          "delete_entry",
+          23
+        ],
+        [
+          "lookup_linked",
+          29
+        ],
+        [
+          "delete_entry",
+          29
+        ]
       ]
     }
   ],

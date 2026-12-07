@@ -202,6 +202,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	if err := m.loadAPIdentities(); err != nil {
 		return nil, err
 	}
+	meshStoredSwitchesChanged := m.initializeStoredMeshSwitches()
 	engine.UseStore(m)
 	engine.OnDiscoveryAP = m.registerDiscoveryAP
 	var restoredAPs []cweng.APStatus
@@ -392,7 +393,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	if err := m.validateResourceUsage(m.config); err != nil {
 		return nil, err
 	}
-	if resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized {
+	if resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}

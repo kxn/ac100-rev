@@ -10308,6 +10308,62 @@
           "name": "TestMeshLocalOldNegativeACKCannotOverwriteRepeatedValue"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-startup-local-switch-restoration",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "原mesh_db_init在初始化阶段先恢复CAP、再恢复其它角色；全局开启时role2/3的本地Mesh位置1，已有RE角色4/5/6/8的父CAP存在且本地位为0时置1。关闭global不改存储位；未知父CAP不凭空创建。Go启动读取库存后、创建运行时回调前恢复这些位并持久化；重复启动不重写已满足的状态，不恢复在线会话或执行master。普通Join只新增Mesh关系，不执行启动恢复的父CAP开关setter。此合同不包含实体回传切换或主动删除路径。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_init",
+          "address": "0x4bacb4",
+          "size": 524,
+          "sha256": "a13cec3726cab0be1ec2de7dd992b33e2449594a109269cba261df78d6703d42",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_ap_entry_init_from_ap_entry",
+          "address": "0x4b8a2c",
+          "size": 452,
+          "sha256": "3ae8907426aa06cee18c00cb758a118dced93f9f922c215af47d06dfb3dfc371",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_ap_join",
+          "address": "0x4bd590",
+          "size": 320,
+          "sha256": "80f58e41bfdc3493c1d0dda7fcbe7f6f84672d3dd22d88b4646b92b62aec79f5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_local.go",
+          "symbol": "initializeStoredMeshSwitches"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "New"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_restore_test.go",
+          "name": "TestMeshStartupRestoresLocalBitsFromStoredRolesAndParents"
+        },
+        {
+          "path": "uacgo/admin/mesh_restore_test.go",
+          "name": "TestMeshOrdinaryJoinDoesNotRunStartupParentSwitchVisitor"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

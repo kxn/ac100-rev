@@ -1062,6 +1062,122 @@ def local_mesh_database_write(elf):
     return vectors
 
 
+def mesh_startup_restore(elf):
+    vectors = []
+    for role in range(9):
+        for enabled in (0, 1):
+            for parent_enabled in (0, 1):
+                for parent_exists in (False, True):
+                    for add_ok in (False, True):
+                        m = machine(elf, '_mesh_ap_entry_init_from_ap_entry')
+                        trace = []
+                        m.u.mem_write(0x110010, bytes.fromhex('0011'))
+                        m.word(0x110014, role)
+                        m.u.mem_write(0x110018, bytes.fromhex('0017'))
+                        def add():
+                            trace.append(['add_mesh', m.arg(0), m.arg(1), m.word(m.arg(2))])
+                            m.ret(0 if add_ok else -1)
+                        install(m, 'mesh_db_ap_entry_add', add)
+                        install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+                        def get():
+                            assert m.arg(0) == 23
+                            trace.append(['lookup_parent', 23])
+                            m.u.mem_write(m.arg(1) + 0x207, bytes([parent_enabled]))
+                            m.ret(0 if parent_exists else -1)
+                        install(m, 'apmngr_db_entry_get_by_id', get)
+                        install(m, 'apmngr_set_ap_mesh_switch', lambda: (trace.append(['local_setter', m.arg(0), m.arg(1)]), m.ret(0)))
+                        result = run(m, '_mesh_ap_entry_init_from_ap_entry', 0x110000)
+                        child = role in (4, 5, 6, 8)
+                        expected = [['add_mesh', 17, int(role in (1, 2, 3)), 0x170017 if child else 0]]
+                        if add_ok and enabled:
+                            if role in (2, 3):
+                                expected += [['local_setter', 17, 1]]
+                            elif child:
+                                expected += [['lookup_parent', 23]]
+                                if parent_exists and not parent_enabled:
+                                    expected += [['local_setter', 23, 1]]
+                        assert result == (0 if add_ok else 1)
+                        assert trace == expected, (role, enabled, parent_enabled, parent_exists, add_ok, trace, expected)
+                        vectors.append(dict(role=role, global_enabled=enabled, parent_enabled=parent_enabled,
+                                            parent_exists=parent_exists, mesh_add_succeeded=add_ok, trace=trace))
+    # Verify which lifecycle calls this visitor: startup has two DB passes,
+    # and the separately executed Join callback never invokes the setter.
+    m = machine(elf, 'mesh_db_init')
+    passes = []
+    m.handlers[0x407f00] = lambda: m.ret(0x120000)  # mutex
+    m.handlers[0x4080a0] = lambda: m.ret(0x121000)  # discovery hash
+    m.handlers[0x408450] = lambda: m.ret(0x122000)  # mesh entry array
+    m.handlers[0x51ad88] = lambda: m.ret(0)  # empty list init
+    install(m, 'mesh_global_config_init', lambda: m.ret(0))
+    install(m, 'apmngr_db_get_ap_max', lambda: m.ret(64))
+    install(m, 'mesh_db_uninit', lambda: (_ for _ in ()).throw(AssertionError('unexpected startup failure cleanup')))
+    def foreach():
+        passes.append([m.arg(0), hex(m.arg(1))])
+        assert m.arg(1) == SYM['_mesh_ap_entry_init_from_ap_entry'][0]
+        m.ret(0)
+    install(m, 'apmngr_db_foreach_proc', foreach)
+    assert run(m, 'mesh_db_init') == 0
+    assert passes == [[0xe0000, '0x4b8a2c'], [0xff70ffff, '0x4b8a2c']]
+    assert run(m, 'mesh_db_init') == 0xffffffff
+    assert len(passes) == 2
+    vectors.append(dict(path='startup_db_passes', passes=passes, repeated_init_rejected=True))
+    return vectors
+
+
+def local_mesh_close_callback(elf):
+    vectors = []
+    for child_role in range(9):
+        for enabled in (0, 1):
+            for discovering in (False, True):
+                for linked_exists in (False, True):
+                    m = machine(elf, 'close_ap_mesh_switch_cb')
+                    trace = []
+                    def get():
+                        ap_id, out = m.arg(0), m.arg(1)
+                        if ap_id == 17:
+                            m.word(out + 0x14, 1)
+                            m.u.mem_write(out + 0x10, bytes.fromhex('0011'))
+                            m.u.mem_write(out + 0x48, bytes.fromhex('020000000011'))
+                            m.ret(0)
+                        elif ap_id == 23:
+                            m.word(out + 0x14, child_role)
+                            m.u.mem_write(out + 0x48, bytes.fromhex('020000000017'))
+                            m.u.mem_write(out + 0x298, bytes.fromhex('001d'))
+                            m.ret(0)
+                        else:
+                            trace.append(['lookup_linked', ap_id])
+                            m.ret(0 if ap_id == 29 and linked_exists else -1)
+                    install(m, 'apmngr_db_entry_get_by_id', get)
+                    install(m, 'mesh_db_discover_state_get', lambda: m.ret(int(discovering)))
+                    install(m, 'mesh_db_discover_list_delete_by_capid', lambda: (trace.append(['clear_discovery_CAP', m.arg(0)]), m.ret(0)))
+                    def collect():
+                        assert m.arg(0) == 17 and m.arg(1) == 0
+                        assert m.arg(2) == SYM['_mesh_cb_child_collect'][0]
+                        m.word(arg(m, 3), 1)
+                        m.u.mem_write(arg(m, 3) + 4, bytes.fromhex('0017'))
+                        m.ret(0)
+                    install(m, 'mesh_db_ap_entry_child_foreach_proc', collect)
+                    install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+                    def unpair():
+                        trace.append(['re_operation', m.arg(0), m.arg(1), bytes(m.u.mem_read(m.arg(2), 6)).hex(), arg(m, 3)])
+                        m.ret(0)
+                    install(m, 'mesh_pkt_re_operation_request_send', unpair)
+                    install(m, 'mesh_re_entry_delete', lambda: (trace.append(['delete_entry', m.arg(0)]), m.ret(0)))
+                    assert run(m, 'close_ap_mesh_switch_cb', 17) == 0
+                    expected = [['clear_discovery_CAP', 17]] if discovering else []
+                    if enabled and child_role in (4, 5, 6, 8):
+                        # The original callback copies the CAP entry's MAC,
+                        # not the child's MAC, into its initial unpair call.
+                        expected += [['re_operation', 17, 1, '020000000011', 1]]
+                    expected += [['delete_entry', 23], ['lookup_linked', 29]]
+                    if linked_exists:
+                        expected += [['delete_entry', 29]]
+                    assert trace == expected, (child_role, enabled, discovering, linked_exists, trace, expected)
+                    vectors.append(dict(child_role=child_role, global_enabled=enabled,
+                                        discovering=discovering, linked_exists=linked_exists, trace=trace))
+    return vectors
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -1092,6 +1208,10 @@ def main():
     reviewed += ['apmngr_ap_edit_mesh_switch', 'apmngr_set_ap_mesh_switch', 'uac_mesh_init']
     reviewed += ['handle_global_mesh_switch', 'mesh_switch_set', 'mesh_switch_send']
     reviewed += ['apmngr_db_ap_mesh_switch_update']
+    reviewed += ['mesh_db_init', '_mesh_ap_entry_init_from_ap_entry']
+    reviewed += ['close_ap_mesh_switch_cb', 'mesh_re_entry_delete', 'mesh_cb_for_ap_delete',
+                 'mesh_db_ap_entry_delete', 'apmngr_db_entry_delete', 'apmngr_db_get_cap_addr',
+                 'apmngr_pkt_reset_pkt_send', 'apmngr_callback_proc']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -1122,6 +1242,8 @@ def main():
                 global_mesh_switch_database=global_mesh_switch_database(elf),
                 ap_delete_order=ap_delete_order(elf),
                 local_mesh_database_write=local_mesh_database_write(elf),
+                mesh_startup_restore=mesh_startup_restore(elf),
+                local_mesh_close_callback=local_mesh_close_callback(elf),
                 ap_wired=ap_wired_gate())
 
 
