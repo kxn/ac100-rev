@@ -64,16 +64,26 @@ type APGroup struct {
 	Strategy *APGroupStrategy `json:"strategy,omitempty"`
 }
 type APTemplate struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Model    string `json:"model"`
-	Hardware string `json:"hardware_version"`
+	// nil is a legacy template without a modeled WLAN DB. An explicit empty
+	// list is the native empty binding row and must survive JSON round trips.
+	WLANBindings []TemplateWLANBinding `json:"wlan_bindings"`
+	ID           string                `json:"id"`
+	Name         string                `json:"name"`
+	Model        string                `json:"model"`
+	Hardware     string                `json:"hardware_version"`
 	// Model defaults are a separate role from manually assigned templates and
 	// imported per-AP snapshots. Original template_get is keyed by model ID.
 	ApplyOnJoin bool      `json:"apply_on_join,omitempty"`
 	ModelID     uint32    `json:"model_id,omitempty"`
 	Group       string    `json:"group_id,omitempty"`
 	Options     APOptions `json:"options"`
+}
+
+type TemplateWLANBinding struct {
+	Service string `json:"service_id"`
+	Radio   uint8  `json:"radio_id"`
+	WLAN    uint8  `json:"wlan_id"`
+	VLAN    int    `json:"vlan"`
 }
 
 // Standalone startup choices for settings whose factory values lived in the
@@ -284,6 +294,9 @@ func validateManagement(cfg Config) error {
 		templates[t.ID] = true
 		templateNames[t.Name] = true
 		if err := validateAPOptions(t.Options); err != nil {
+			return err
+		}
+		if err := validateTemplateWLANBindings(t.WLANBindings, cfg.Services); err != nil {
 			return err
 		}
 		if t.ApplyOnJoin {

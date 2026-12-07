@@ -157,6 +157,11 @@ func (m *Manager) copyAPWLANBindingsLocked(cfg *Config, source, target cweng.APS
 			dst[c.RadioID] = syncWLANCopySlots(src[sourceID], dst[c.RadioID], enabled)
 		}
 	}
+	setAPWLANRows(cfg, target.ID, dst)
+	return nil
+}
+
+func setAPWLANRows(cfg *Config, ap string, dst map[uint8][]wlanCopySlot) {
 	cfg.Services = slices.Clone(cfg.Services)
 	radios := make([]int, 0, len(dst))
 	for radio := range dst {
@@ -173,8 +178,7 @@ func (m *Manager) copyAPWLANBindingsLocked(cfg *Config, source, target cweng.APS
 				}
 			}
 		}
-		s.APBindings = slices.DeleteFunc(slices.Clone(s.APBindings), func(b ServiceAPBinding) bool { return b.AP == target.ID })
-		s.APBindings = append(s.APBindings, ServiceAPBinding{target.ID, rows})
+		s.APBindings = slices.DeleteFunc(slices.Clone(s.APBindings), func(b ServiceAPBinding) bool { return b.AP == ap })
+		s.APBindings = append(s.APBindings, ServiceAPBinding{ap, rows})
 	}
-	return nil
 }

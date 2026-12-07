@@ -23,6 +23,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		exists = exists || p.AP == ap.ID
 	}
 	changed := false
+	created := false
 	template := ""
 	if !exists && !slices.Contains(next.RetiredAPs, ap.ID) {
 		p, matched, err := m.initialAPProfileLocked(next, ap, first)
@@ -32,10 +33,19 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		template = matched
 		next.APProfiles = append(next.APProfiles, p)
 		changed = true
+		created = true
 	}
 	// Original Join applies IP strategies after creating/finding the entry.
 	// Encapsulated children inherit their parent group and skip that IP pass.
 	changed = m.groupAPJoined(&next, ap) || changed
+	if first && created {
+		if err := m.initializeTemplateWLANsLocked(&next, ap, template); err != nil {
+			return err
+		}
+		if err := m.initializeChildWLANsLocked(&next, ap); err != nil {
+			return err
+		}
+	}
 	if changed {
 		if err := m.saveAPEventConfig(next); err != nil {
 			return err

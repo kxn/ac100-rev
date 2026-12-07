@@ -739,10 +739,17 @@ with sync_playwright() as p:
         page.locator('#management-form [name="management_name"]').fill("UI template")
         page.locator('#management-form [name="management_apply_on_join"]').check()
         page.locator('#management-form [name="management_model_id"]').fill("123")
+        page.locator('#management-form [name="template_wlans_enabled"]').check()
+        page.locator('[data-template-wlan-add]').click()
+        template_row = page.locator('[data-template-wlan-row]')
+        template_row.locator('[name="template_wlan_service"]').select_option(conf["config"]["services"][0]["id"])
+        template_row.locator('[name="template_wlan_slot"]').fill("3")
+        template_row.locator('[name="template_wlan_vlan"]').fill("42")
         template_write = submit("#management-form")
         assert template_write["path"] == "templates"
         assert template_write["body"]["apply_on_join"] is True
         assert template_write["body"]["model_id"] == 123
+        assert template_write["body"]["wlan_bindings"] == [{"service_id": conf["config"]["services"][0]["id"], "radio_id": 1, "wlan_id": 3, "vlan": 42}]
         visit("apdefaults")
         expand("#management-form")
         assert submit("#management-form")["path"] == "ap-defaults"

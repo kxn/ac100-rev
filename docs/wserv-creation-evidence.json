@@ -1,0 +1,2825 @@
+{
+  "scope": "Execute V4 WLAN creation inheritance, firm routing and automatic binding.\n\nOriginal MIPS owns the row copy, RF mask/count/role gates and slot selection.\nIndexes, capacity/model queries, hashes, allocators, notifications and callback\nbodies are synthetic. No SQLite engine, driver, socket or firmware service runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "wserv_db_rd_inherit",
+      "address": "0x5f1024",
+      "size": 1020,
+      "sha256": "14489ecc0d5f87bced9724902e3dd2d8d1cb5318e0af9b08d3350482885c5b6a"
+    },
+    {
+      "name": "_uac_wserv_ap_firm_cb",
+      "address": "0x5dcb98",
+      "size": 488,
+      "sha256": "2e504e1739535e9c402a977252b258d99c8143bf061b1ccae5ea1869ecc2b0c3"
+    },
+    {
+      "name": "_uac_wserv_ap_connect_cb",
+      "address": "0x5dca28",
+      "size": 368,
+      "sha256": "fc21b3cd3edc8c430e9506f432ca37ed24f3674c223ed083af9217a879fc3439"
+    },
+    {
+      "name": "_wserv_db_entry_auto_bind",
+      "address": "0x5dbb2c",
+      "size": 820,
+      "sha256": "f8214eb027533c655869b12f5c91e2f87f2daba9b88df5361a61ed3c3b6bce35"
+    },
+    {
+      "name": "wserv_db_rd_bind",
+      "address": "0x5ef7f4",
+      "size": 1692,
+      "sha256": "29dd52fdea36bd26bb5ebe6774273ccf1f5fb86a23a710fe32dd39cbdd5effef"
+    },
+    {
+      "name": "wserv_db_ap_connect",
+      "address": "0x5f1420",
+      "size": 388,
+      "sha256": "c446b28f848deb51d831a6372bf26f3362f2090bc3310b15326ac3c261080bc6"
+    },
+    {
+      "name": "wserv_db_ap_firm",
+      "address": "0x5f17a8",
+      "size": 640,
+      "sha256": "77f6e0acae5307c3be31564fffc13b38f97795ea6ef594b2e2c7aee9172da83b"
+    },
+    {
+      "name": "_wserv_rd_add",
+      "address": "0x5e8dd0",
+      "size": 352,
+      "sha256": "e58322f75df785e3e5e85e957d7993207a9c540cb2d7b20fb1775b84bfed0a57"
+    },
+    {
+      "name": "apmngr_ap_firm",
+      "address": "0x52dfd8",
+      "size": 312,
+      "sha256": "cda6dadc60ebd430b524954eba1047ab787d515d01ac39414a445976cb94c5fe"
+    },
+    {
+      "name": "wserv_db_entry_for_each",
+      "address": "0x5f5768",
+      "size": 380,
+      "sha256": "5d14e9c621eeb46514a09c5e69ee607cba04649fa8c1c826acbe64f11ec8d8f9"
+    },
+    {
+      "name": "_wserv_sqlite_do_bind",
+      "address": "0x5f675c",
+      "size": 216,
+      "sha256": "37791c62cb18ac89807859f7639696321160c408759e7cfbffd114015d97d013"
+    },
+    {
+      "name": "wserv_sqlite_load_rd",
+      "address": "0x5f8b20",
+      "size": 704,
+      "sha256": "fc6607785ce1dd5b72196705a725d51ec1476c9229892ea636e5b68dc30df341"
+    }
+  ],
+  "inheritance": [
+    {
+      "count": 1,
+      "fault": "none",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [
+        [
+          20,
+          33,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "count": 1,
+      "fault": "parent_unused",
+      "copied": false,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 1,
+      "fault": "child_unused",
+      "copied": false,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 1,
+      "fault": "malloc",
+      "copied": true,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 1,
+      "fault": "hash",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 1,
+      "fault": "vlan",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [
+        [
+          20,
+          33,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "count": 4,
+      "fault": "none",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ],
+        [
+          33,
+          3
+        ]
+      ],
+      "vlan_updates": [
+        [
+          20,
+          33,
+          1,
+          1
+        ],
+        [
+          22,
+          33,
+          3,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "count": 4,
+      "fault": "parent_unused",
+      "copied": false,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 4,
+      "fault": "child_unused",
+      "copied": false,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 4,
+      "fault": "malloc",
+      "copied": true,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 4,
+      "fault": "hash",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 4,
+      "fault": "vlan",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [
+        [
+          20,
+          33,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "count": 16,
+      "fault": "none",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ],
+        [
+          33,
+          3
+        ],
+        [
+          33,
+          5
+        ],
+        [
+          33,
+          7
+        ],
+        [
+          33,
+          9
+        ],
+        [
+          33,
+          11
+        ],
+        [
+          33,
+          13
+        ],
+        [
+          33,
+          15
+        ]
+      ],
+      "vlan_updates": [
+        [
+          20,
+          33,
+          1,
+          1
+        ],
+        [
+          22,
+          33,
+          3,
+          1
+        ],
+        [
+          24,
+          33,
+          5,
+          1
+        ],
+        [
+          26,
+          33,
+          7,
+          1
+        ],
+        [
+          28,
+          33,
+          9,
+          1
+        ],
+        [
+          30,
+          33,
+          11,
+          1
+        ],
+        [
+          32,
+          33,
+          13,
+          1
+        ],
+        [
+          34,
+          33,
+          15,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "count": 16,
+      "fault": "parent_unused",
+      "copied": false,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 16,
+      "fault": "child_unused",
+      "copied": false,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 16,
+      "fault": "malloc",
+      "copied": true,
+      "hash_inserts": [],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 16,
+      "fault": "hash",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [],
+      "result": 4294967295
+    },
+    {
+      "count": 16,
+      "fault": "vlan",
+      "copied": true,
+      "hash_inserts": [
+        [
+          33,
+          1
+        ]
+      ],
+      "vlan_updates": [
+        [
+          20,
+          33,
+          1,
+          1
+        ]
+      ],
+      "result": 4294967295
+    }
+  ],
+  "firm_callbacks": [
+    {
+      "role": 0,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "auto",
+          6142764,
+          1048576,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "failure": "none",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "failure": "model",
+      "trace": [],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "failure": "firm",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "failure": "sync",
+      "trace": [
+        [
+          "firm",
+          2,
+          2
+        ],
+        [
+          "sync",
+          1,
+          2
+        ]
+      ],
+      "result": 0
+    }
+  ],
+  "auto_masks": [
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        2
+      ],
+      "binds": [
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        2
+      ],
+      "binds": [
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        2
+      ],
+      "binds": [
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        2
+      ],
+      "binds": [
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        1,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        3
+      ],
+      "binds": [
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        3
+      ],
+      "binds": [
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        3
+      ],
+      "binds": [
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        3
+      ],
+      "binds": [
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        2,
+        0,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 1,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 1,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        3
+      ],
+      "binds": [
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 256,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        3
+      ],
+      "binds": [
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 256,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 257,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ],
+        [
+          35,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 257,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 513,
+      "enabled": 0,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": false,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [
+        [
+          33,
+          3,
+          200,
+          0
+        ],
+        [
+          34,
+          3,
+          200,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "bands": [
+        0,
+        2,
+        1
+      ],
+      "mask": 513,
+      "enabled": 1,
+      "full": true,
+      "selected": [
+        1,
+        2
+      ],
+      "binds": [],
+      "result": 0
+    }
+  ],
+  "bind_slots": [
+    {
+      "scenario": "empty",
+      "initial": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "service": 3,
+      "vlan": 200,
+      "result_slots": [
+        [
+          3,
+          200
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "scenario": "gap",
+      "initial": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "service": 3,
+      "vlan": 200,
+      "result_slots": [
+        [
+          0,
+          10
+        ],
+        [
+          3,
+          200
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "scenario": "same",
+      "initial": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          3,
+          77
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "service": 3,
+      "vlan": 77,
+      "result_slots": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          3,
+          77
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "scenario": "vlan_change",
+      "initial": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          3,
+          77
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "service": 3,
+      "vlan": 200,
+      "result_slots": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          3,
+          200
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "scenario": "full",
+      "initial": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          40
+        ]
+      ],
+      "service": 3,
+      "vlan": 200,
+      "result_slots": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          40
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "scenario": "service_unused",
+      "initial": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "service": 3,
+      "vlan": 200,
+      "result_slots": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "scenario": "unfirm",
+      "initial": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "service": 3,
+      "vlan": 200,
+      "result_slots": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "result": 4294967295
+    }
+  ]
+}

@@ -210,6 +210,33 @@ function managementOptions(o, ap) {
   };
 }
 
+function templateWLANRow(row = {}) {
+  const services = Object.fromEntries((data.config.services || []).filter((s) => !s.deleting).map((s) => [s.id, s.ssid]));
+  return `<tr data-template-wlan-row><td>${select("template_wlan_service", "", services, row.service_id || Object.keys(services)[0] || "", 'aria-label="无线服务"')}</td>
+    <td>${field("template_wlan_radio", "", row.radio_id || 1, "number", 'min="1" max="31" aria-label="射频编号"')}</td>
+    <td>${field("template_wlan_slot", "", row.wlan_id || 1, "number", 'min="1" max="16" aria-label="WLAN编号"')}</td>
+    <td>${field("template_wlan_vlan", "", row.vlan ?? 0, "number", 'min="0" max="4094" aria-label="VLAN"')}</td>
+    <td><button type="button" class="text-button danger" data-template-wlan-delete="1">移除</button></td></tr>`;
+}
+
+function updateTemplateWLANEditor(form) {
+  const panel = form?.querySelector("[data-template-wlan-panel]");
+  if (!panel) return;
+  const enabled = form.elements.template_wlans_enabled.checked;
+  panel.hidden = !enabled;
+  for (const input of panel.querySelectorAll("input,select,button")) input.disabled = !enabled;
+  panel.querySelector("[data-template-wlan-add]").disabled = !enabled || !(data.config.services || []).some((s) => !s.deleting);
+}
+
+function readTemplateWLANBindings(form) {
+  return [...form.querySelectorAll("[data-template-wlan-row]")].map((row) => ({
+    service_id: row.querySelector('[name="template_wlan_service"]').value,
+    radio_id: Number(row.querySelector('[name="template_wlan_radio"]').value),
+    wlan_id: Number(row.querySelector('[name="template_wlan_slot"]').value),
+    vlan: Number(row.querySelector('[name="template_wlan_vlan"]').value),
+  }));
+}
+
 function managementEditor(kind, item) {
   const cfg = data.config;
   managementEditing = { kind, item };
@@ -228,7 +255,13 @@ function managementEditor(kind, item) {
       ${field("management_name", kind === "group" ? "分组名称" : "模板名称", item?.name || "", "text", 'required maxlength="52"')}
       ${kind === "template" ? field("management_model", "适用 AP 型号", item?.model || "", "text", 'placeholder="留空为通用"') + field("management_hardware", "硬件版本", item?.hardware_version || "", "text", 'placeholder="留空为全部版本"') : ""}
       ${kind === "template" ? toggle("management_apply_on_join", "新 AP 按型号自动使用", item?.apply_on_join || false) + field("management_model_id", "型号 ID", item?.model_id || "", "number", 'min="1" max="4294967295"', "按 AP 上报的型号 ID 精确匹配，与名称或测试机型无关。") + select("management_template_group", "新 AP 初始分组", { "": "未分组", ...Object.fromEntries((cfg.groups || []).map((g) => [g.id, g.name])) }, item?.group_id || "") : ""}
-    </div>${kind === "template" ? '<p class="help">自动模板只在首次登记时复制参数，已有 AP 和重连设备不会重新套用。型号 ID 是匹配键；硬件版本用于手动关联校验。备份中的单台 AP 快照默认仅供手动关联。</p>' : ""}`;
+    </div>${kind === "template" ? `<p class="help">自动模板只在首次登记时复制参数，已有 AP 和重连设备不会重新套用。型号 ID 是匹配键；硬件版本用于手动关联校验。备份中的单台 AP 快照默认仅供手动关联。</p>
+      <fieldset><legend>初始无线服务</legend>${check("template_wlans_enabled", "设置初始无线服务绑定", item?.wlan_bindings != null)}
+        <div data-template-wlan-panel><p class="help">只影响首次接入的 AP。无线服务的自动绑定规则随后仍会生效；关闭的模板射频不继承这些绑定。</p>
+          <div class="table-wrap"><table><thead><tr><th>无线服务</th><th>射频编号</th><th>WLAN编号</th><th>VLAN</th><th>操作</th></tr></thead><tbody data-template-wlan-rows>${(item?.wlan_bindings || []).map(templateWLANRow).join("")}</tbody></table></div>
+          <button type="button" class="btn secondary sm" data-template-wlan-add="1">添加绑定</button>
+        </div>
+      </fieldset>` : ""}`;
   }
   if (kind === "group") {
     const strategy = item?.strategy;
@@ -268,6 +301,7 @@ function managementEditor(kind, item) {
       ${formEnd("确定", '<button type="button" class="btn secondary" data-close="1">取消</button>')}
     </form>`,
   );
+  updateTemplateWLANEditor($("#management-form"));
 }
 
 function readPlan(f, prefix, enabled) {
@@ -403,6 +437,13 @@ function readManagementOptions(f) {
 }
 
 document.addEventListener("click", async (event) => {
+  const wlanButton = event.target.closest("[data-template-wlan-add],[data-template-wlan-delete]");
+  if (wlanButton) {
+    wlanButton.closest("form").dataset.dirty = "1";
+    if (wlanButton.dataset.templateWlanAdd) $("[data-template-wlan-rows]").insertAdjacentHTML("beforeend", templateWLANRow());
+    else wlanButton.closest("[data-template-wlan-row]").remove();
+    return;
+  }
   const b = event.target.closest("button");
   if (!b) return;
   try {
@@ -597,6 +638,7 @@ document.addEventListener("submit", async (event) => {
         });
       else
         await api("templates", {
+          ...(f.elements.template_wlans_enabled.checked ? { wlan_bindings: readTemplateWLANBindings(f) } : edit.item?.wlan_bindings != null ? { wlan_bindings: [] } : {}),
           id: edit.item?.id || "",
           name: value("management_name"),
           model: value("management_model"),
@@ -770,4 +812,8 @@ function readGlobalReboot(f) {
 document.addEventListener("change", (event) => {
   if (event.target.name === "reboot_format")
     $("[data-reboot-full]").hidden = event.target.value !== "full";
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.name === "template_wlans_enabled") updateTemplateWLANEditor(event.target.form);
 });

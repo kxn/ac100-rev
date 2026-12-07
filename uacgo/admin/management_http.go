@@ -284,6 +284,9 @@ func (m *Manager) templateHTTP(w http.ResponseWriter, r *http.Request) {
 		if old.ID == t.ID {
 			idx = i
 			t.Options = keepAccount(t.Options, old.Options)
+			if t.WLANBindings == nil {
+				t.WLANBindings = old.WLANBindings
+			}
 		}
 	}
 	if t.ID == "" {

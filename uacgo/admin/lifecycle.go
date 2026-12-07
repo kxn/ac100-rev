@@ -124,6 +124,20 @@ func (m *Manager) finishDeletions() {
 	if len(removed) == 0 {
 		return
 	}
+	next.Templates = append([]APTemplate{}, next.Templates...)
+	for i := range next.Templates {
+		rows := next.Templates[i].WLANBindings
+		if rows == nil {
+			continue
+		}
+		kept := []TemplateWLANBinding{}
+		for _, row := range rows {
+			if !hasString(removed, row.Service) {
+				kept = append(kept, row)
+			}
+		}
+		next.Templates[i].WLANBindings = kept
+	}
 	next.Version++
 	if m.persistConfigLocked(next, managementUser) != nil {
 		return

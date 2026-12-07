@@ -145,6 +145,7 @@ func configurationDispatchKey(cfg Config) string {
 	cfg.Templates = append([]APTemplate(nil), cfg.Templates...)
 	for i := range cfg.Templates {
 		cfg.Templates[i].Name = ""
+		cfg.Templates[i].WLANBindings = nil // Creation-only DB rows do not change existing APs.
 	}
 	return configurationKey(cfg, time.Time{})
 }

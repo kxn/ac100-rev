@@ -123,6 +123,25 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 		m.mu.Unlock()
 		return err
 	}
+	for _, entry := range entries {
+		if _, created := inherited[entry.MAC]; !created {
+			continue
+		}
+		ap := entry.OfflineStatus()
+		for _, p := range cfg.APProfiles {
+			if p.AP == entry.MAC {
+				if err := m.initializeTemplateWLANsLocked(&cfg, ap, p.InitialTemplate); err != nil {
+					m.mu.Unlock()
+					return err
+				}
+				break
+			}
+		}
+		if err := m.initializeChildWLANsLocked(&cfg, ap); err != nil {
+			m.mu.Unlock()
+			return err
+		}
+	}
 	if changed {
 		if err := m.saveAPEventConfig(cfg); err != nil {
 			m.mu.Unlock()

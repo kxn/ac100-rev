@@ -210,7 +210,7 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		}
 		id := r.n("entry_id")
 		sourceTemplates[id] = len(cfg.Templates)
-		cfg.Templates = append(cfg.Templates, APTemplate{ID: importID("model-template", id), Name: r.s("entry_name"), ModelID: uint32(r.n("model_id")), Hardware: r.s("hardware_ver"), Group: groups[r.n("group_id")], ApplyOnJoin: true, Options: options})
+		cfg.Templates = append(cfg.Templates, APTemplate{ID: importID("model-template", id), Name: r.s("entry_name"), ModelID: uint32(r.n("model_id")), Hardware: r.s("hardware_ver"), Group: groups[r.n("group_id")], ApplyOnJoin: true, Options: options, WLANBindings: []TemplateWLANBinding{}})
 		return nil
 	}); err != nil {
 		return nil, err
@@ -322,11 +322,20 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 	}); err != nil {
 		return nil, err
 	}
+	bindAPs := map[string]bool{}
+	bindRows := map[string]map[string][]ServiceRadioBinding{}
 	if err := rd.table("wserv_rd.db", "bind_tbl", nil, func(r vendorRow) error {
 		id := r.n("radio_id")
 		ap, exists := aps[id>>4]
-		if !exists {
-			return fmt.Errorf("unknown binding AP")
+		templateIndex, templateExists := sourceTemplates[id>>4]
+		if exists == templateExists {
+			return fmt.Errorf("unknown or ambiguous binding AP/template %d", id>>4)
+		}
+		if id&15 == 0 {
+			return fmt.Errorf("invalid binding radio %d", id)
+		}
+		if exists {
+			bindAPs[ap] = true
 		}
 		for i := 1; i <= 16; i++ {
 			key := fmt.Sprintf("wserv%d", i)
@@ -339,6 +348,14 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 				continue
 			}
 			s := &cfg.Services[index]
+			if templateExists {
+				cfg.Templates[templateIndex].WLANBindings = append(cfg.Templates[templateIndex].WLANBindings, TemplateWLANBinding{s.ID, uint8(id & 15), uint8(i), vlan})
+				continue
+			}
+			if bindRows[s.ID] == nil {
+				bindRows[s.ID] = map[string][]ServiceRadioBinding{}
+			}
+			bindRows[s.ID][ap] = append(bindRows[s.ID][ap], ServiceRadioBinding{uint8(id & 15), uint8(i), vlan})
 			s.Bindings = append(s.Bindings, ServiceBinding{AP: ap, Radio: uint8(id & 15), VLAN: vlan})
 			if s.AutoBindFrequencies == nil && !hasString(s.APs, ap) {
 				s.APs = append(s.APs, ap)
@@ -348,17 +365,27 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 	}); err != nil {
 		return nil, err
 	}
+	boundAPIDs := []string{}
+	for ap := range bindAPs {
+		boundAPIDs = append(boundAPIDs, ap)
+	}
+	sort.Strings(boundAPIDs)
+	for i := range cfg.Services {
+		s := &cfg.Services[i]
+		for _, ap := range boundAPIDs {
+			rows := bindRows[s.ID][ap]
+			if rows == nil {
+				rows = []ServiceRadioBinding{}
+			}
+			s.APBindings = append(s.APBindings, ServiceAPBinding{ap, rows})
+		}
+	}
 	for i := range cfg.Services {
 		s := &cfg.Services[i]
 		if s.AutoBindFrequencies != nil {
-			// Redundant rows from wserv_rd are the result of automatic
-			// binding, not an allowlist for all future APs. Keeping them
-			// as an explicit allowlist would stop new APs being bound.
-			for _, b := range s.Bindings {
-				if b.VLAN != serviceOptions(*s).VLAN {
-					return nil, fmt.Errorf("service %s has automatic binding with per-AP VLAN overrides; cannot convert to an explicit-only binding model without changing future AP behavior", s.ID)
-				}
-			}
+			// Keep the actual slots/VLANs in APBindings while retaining the
+			// automatic policy for future APs. A stored override is not an AP
+			// allowlist and does not erase the original default VLAN.
 			s.Bindings = nil
 		}
 		// Preserve the service's native global switch independently of its

@@ -11716,6 +11716,229 @@
           "name": "TestAPCopyWLANBindingsPreserveSlotsVLANAndDescendants"
         }
       ]
+    },
+    {
+      "id": "v4-template-wlan-creation-and-first-firm",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "具有显式WLAN DB的型号模板在首次创建时复制同radio槽位/VLAN，包括关闭的服务；关闭的父RF整行跳过。随后确认阶段自动绑定服务，不以服务总开关作门禁，已存在服务保留WLAN编号并改默认VLAN，新服务占首个空槽，容量满则跳过。V4物理频段计数按radioID，未知频段沿用上一个掩码位。HDAP两端先持久化最终WLAN再进入Go初始化回调；第二端Join、旧库存及重连不重套模板。原厂逐回调的中间记录/hash/失败回滚未由Go原子快照证明相同。nil模板WLAN保持旧Go未建模语义；无模板/未建模模板的全部自动绑定仍待后续审计。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_rd_inherit",
+          "address": "0x5f1024",
+          "size": 1020,
+          "sha256": "14489ecc0d5f87bced9724902e3dd2d8d1cb5318e0af9b08d3350482885c5b6a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_firm_cb",
+          "address": "0x5dcb98",
+          "size": 488,
+          "sha256": "2e504e1739535e9c402a977252b258d99c8143bf061b1ccae5ea1869ecc2b0c3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wserv_db_entry_auto_bind",
+          "address": "0x5dbb2c",
+          "size": 820,
+          "sha256": "f8214eb027533c655869b12f5c91e2f87f2daba9b88df5361a61ed3c3b6bce35",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_rd_bind",
+          "address": "0x5ef7f4",
+          "size": 1692,
+          "sha256": "29dd52fdea36bd26bb5ebe6774273ccf1f5fb86a23a710fe32dd39cbdd5effef",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_ap_connect",
+          "address": "0x5f1420",
+          "size": 388,
+          "sha256": "c446b28f848deb51d831a6372bf26f3362f2090bc3310b15326ac3c261080bc6",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_ap_firm",
+          "address": "0x5f17a8",
+          "size": 640,
+          "sha256": "77f6e0acae5307c3be31564fffc13b38f97795ea6ef594b2e2c7aee9172da83b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wserv_rd_add",
+          "address": "0x5e8dd0",
+          "size": 352,
+          "sha256": "e58322f75df785e3e5e85e957d7993207a9c540cb2d7b20fb1775b84bfed0a57",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_firm",
+          "address": "0x52dfd8",
+          "size": 312,
+          "sha256": "cda6dadc60ebd430b524954eba1047ab787d515d01ac39414a445976cb94c5fe",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_entry_for_each",
+          "address": "0x5f5768",
+          "size": 380,
+          "sha256": "5d14e9c621eeb46514a09c5e69ee607cba04649fa8c1c826acbe64f11ec8d8f9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_creation.go",
+          "symbol": "nativeAutoBindingRadios"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation.go",
+          "symbol": "autoBindWLANSlots"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation.go",
+          "symbol": "initializeTemplateWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory.go",
+          "symbol": "createHDAPLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestCreationWLANMasksAndSlotsMatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestTemplateWLANCreationCopiesOnceThenAutoBindsDisabledServices"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestHDAPTemplateWLANsInitializeBothHalvesBeforeCallbacks"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestTemplateWLANCreationFailureNeverPublishesPartialRows"
+        }
+      ]
+    },
+    {
+      "id": "v4-child-wlan-first-firm",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "角色4/5/6/8在首次创建确认后同步CAP绑定，源可为已持久化逻辑DB、不要求先完成物理WLAN下发；role5公共前缀沿用已核验复制算法。缺父级/能力或同步失败记录事件但不拒绝Join，对齐原确认监听器忽略sync返回值的边界；重连不重复firm。父资料不足时当前仍保留旧Go选择行为，非完整空DB或后续修复证明；既有AP确认变更、全部cap-change和主备路径未完成。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_firm_cb",
+          "address": "0x5dcb98",
+          "size": 488,
+          "sha256": "2e504e1739535e9c402a977252b258d99c8143bf061b1ccae5ea1869ecc2b0c3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_firm",
+          "address": "0x52dfd8",
+          "size": 312,
+          "sha256": "cda6dadc60ebd430b524954eba1047ab787d515d01ac39414a445976cb94c5fe",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_creation.go",
+          "symbol": "initializeChildWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy.go",
+          "symbol": "copyAPWLANBindingsLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestChildFirstFirmSyncUsesParentDBBeforePhysicalWLANs"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy_test.go",
+          "name": "TestAPCopyWLANBindingsPreserveSlotsVLANAndDescendants"
+        }
+      ]
+    },
+    {
+      "id": "template-wlan-import-and-future-only-edits",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "原备份bind_tbl保留普通AP和型号模板的radio/WLAN原编号及VLAN，自动服务的现有AP覆盖和未来默认规则同时保留，不因VLAN不同拒绝或展平。模板行单独保存服务引用，不误认未知AP；nil未知与显式空列表在JSON中区分。模板普通参数编辑保留未提交WLAN字段，显式空列表清除；校验服务/槽位引用，服务删除后清理模板。新AP初始化容量/保存失败不发布部分配置。创建专用WLAN模板编辑不改变已有AP dispatch/RRM签名；备份HTTP/CLI两种恢复保留槽位。转换与Go原子恢复保证不声称执行原SQLite全服务。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "ConvertVendorBackup"
+        },
+        {
+          "path": "uacgo/admin/management.go",
+          "symbol": "validateManagement"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation.go",
+          "symbol": "validateTemplateWLANBindings"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "templateHTTP"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "configurationDispatchKey"
+        },
+        {
+          "path": "uacgo/admin/lifecycle.go",
+          "symbol": "finishDeletions"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy.go",
+          "symbol": "setAPWLANRows"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestTemplateWLANEditsPreserveRowsAndDoNotReplayExistingAPs"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_wlan_test.go",
+          "name": "TestVendorWLANSlotsTemplatesAndVLANOverridesSurviveBothOutputs"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_test.go",
+          "name": "TestVendorModelDefaultsComeFromTemplateTableNotAPSnapshots"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestTemplateWLANCreationFailureNeverPublishesPartialRows"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [
