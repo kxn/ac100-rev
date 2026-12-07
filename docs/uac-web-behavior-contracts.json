@@ -10615,6 +10615,70 @@
           "name": "TestVendorConversionKeepsEnabledServiceWithExplicitEmptyBinding"
         }
       ]
+    },
+    {
+      "id": "v4-hdap-join-direction-gate",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "Join收到Board Data7 peer MAC和8 direction时按原厂六字节memcmp校验：本MAC较小为1，较大为2，相同或方向0/其它值拒绝；两个字段缺任一时不构成HDAP声明。门禁在AP库存和OnAPJoin初始化前执行，公有75和私有76子Join也经过同一门禁，失败不影响父CAP。长字段按原厂读取MAC6/direction32前缀；短字段安全拒绝，不模拟原厂越界读取。这里只覆盖入口校验，不证明HDAP双条目创建/恢复/联动删除已经实现。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_hdap_get_direct",
+          "address": "0x548264",
+          "size": 64,
+          "sha256": "543fec1bc21827bb41569352a4a1e3258a521cd3d680fd87fdba1febce13a62e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_hdap_check",
+          "address": "0x5482a4",
+          "size": 68,
+          "sha256": "77443e2cfa45383c755b1c913466d3ba7804d63d0893914f87aee8404603c680",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/apelem.go",
+          "symbol": "ParseAPEntry"
+        },
+        {
+          "path": "uacgo/cweng/hdap.go",
+          "symbol": "hdapDirection"
+        },
+        {
+          "path": "uacgo/cweng/hdap.go",
+          "symbol": "validateHDAPDeclaration"
+        },
+        {
+          "path": "uacgo/cweng/apstore.go",
+          "symbol": "registerAPJoin"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/hdap_test.go",
+          "name": "TestHDAPJoinDirectionRejectsBeforeInventoryAndCallbacks"
+        },
+        {
+          "path": "uacgo/cweng/hdap_test.go",
+          "name": "TestHDAPDeclarationRequiresBothBoardFieldsAndPreservesNativePrefixes"
+        },
+        {
+          "path": "uacgo/cweng/hdap_test.go",
+          "name": "TestHDAPDirectionGateAlsoAppliesToForwardedJoinForms"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

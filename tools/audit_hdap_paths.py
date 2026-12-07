@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.
+
+Original MIPS instructions own the comparisons and pair-record writes.
+Locks, hashes/lists, SQLite notification, events and libc are explicit mocks.
+This is not a complete Join, firmware service, driver or hardware run.
+"""
+import hashlib
+import json
+from pathlib import Path
+
+from audit_four_round_paths import IMAGES, Machine
+from audit_master_send_order import symbols
+from audit_mesh_paths import arg
+from audit_mobility_firmware import ELF32BE
+
+ROOT = Path(__file__).resolve().parents[1]
+SYM = symbols()
+
+
+def vm(elf, names):
+    m = Machine(elf, [SYM[n] for n in names])
+    m.handlers[0x407230] = lambda: (m.u.mem_write(m.arg(0), bytes(m.u.mem_read(m.arg(1), m.arg(2)))), m.ret(m.arg(0)))
+    m.handlers[0x4073c0] = lambda: (m.u.mem_write(m.arg(0), bytes([m.arg(1) & 255]) * m.arg(2)), m.ret(m.arg(0)))
+    m.handlers[0x4082d0] = lambda: m.ret(0)  # lock
+    m.handlers[0x407f30] = lambda: m.ret(0)  # unlock
+    m.handlers[0x406dd0] = lambda: m.ret(0)  # printf
+    m.handlers[0x589da8] = lambda: m.ret(0)  # debug predicate
+
+    def compare():
+        a = bytes(m.u.mem_read(m.arg(0), m.arg(2)))
+        b = bytes(m.u.mem_read(m.arg(1), m.arg(2)))
+        m.ret((a > b) - (a < b))
+
+    m.handlers[0x407930] = compare  # memcmp: JAL in apmngr_hdap_get_direct
+    return m
+
+
+def execute(m, name, *args):
+    external = {a for a in m.calls if not any(p <= a < p + n for p, n in m.ranges)}
+    assert not external - m.handlers.keys(), (name, [hex(a) for a in external - m.handlers.keys()])
+    return m.run(SYM[name][0], *args)
+
+
+def directions(elf):
+    rows = []
+    for a, b in [(b'\x02\0\0\0\0\1', b'\x02\0\0\0\0\3'),
+                 (b'\x02\0\0\0\0\3', b'\x02\0\0\0\0\1'),
+                 (b'\x02\0\0\0\0\1', b'\x02\0\0\0\0\1'),
+                 (b'\x02\0\0\0\1\xff', b'\x02\0\0\0\2\0')]:
+        for declared in (0, 1, 2, 3, 0xffffffff):
+            m = vm(elf, ['apmngr_hdap_get_direct', 'apmngr_hdap_check'])
+            m.u.mem_write(0x100000, a)
+            m.u.mem_write(0x101000, b)
+            direct = 1 if a < b else 2 if a > b else 0
+            assert execute(m, 'apmngr_hdap_get_direct', 0x100000, 0x101000) == direct
+            accepted = execute(m, 'apmngr_hdap_check', declared, 0x100000, 0x101000)
+            assert accepted == int(declared != 0 and declared == direct)
+            rows.append(dict(mac=a.hex(), peer=b.hex(), declared=declared, actual=direct, accepted=bool(accepted)))
+    for a, b in ((0, 0x101000), (0x100000, 0), (0, 0)):
+        m = vm(elf, ['apmngr_hdap_get_direct'])
+        assert execute(m, 'apmngr_hdap_get_direct', a, b) == 0
+        rows.append(dict(null_mac=a == 0, null_peer=b == 0, actual=0))
+    return rows
+
+
+def peer_mac(elf):
+    rows = []
+    for last in range(256):
+        m = vm(elf, ['apmngr_hdap_peer_mac_get'])
+        mac = bytes.fromhex('0200010203') + bytes([last])
+        m.u.mem_write(0x100000, mac)
+        result = execute(m, 'apmngr_hdap_peer_mac_get', 0x100000, 0x101000)
+        peer = bytes(m.u.mem_read(0x101000, 6))
+        assert peer == mac[:5] + bytes([last + 2 if last < 254 else last - 2])
+        assert result == (2 if last < 254 else 1)
+        rows.append(dict(mac=mac.hex(), peer=peer.hex(), return_direction=result))
+    return rows
+
+
+def pair_records(elf):
+    objects = {s[3]: int(s[0], 16) for line in (ROOT / 'firmware/usr/sbin/uac_symbol_obj').read_text().splitlines() if len(s := line.split()) == 4}
+    rows = []
+    for fault in ('none', 'first_slot', 'second_slot', 'first_hash', 'second_hash', 'notify', 'invalid_id'):
+        m = vm(elf, ['apmngr_db_hdap_add', 'apmngr_hdap_postfix_get'])
+        entry, ids, peer, table, groups = 0x100000, 0x101000, 0x102000, 0x110000, 0x120000
+        for name, value in [('apmngr_ap_num_max', 16), ('apmngr_template_num_max', 4), ('apmngr_sensor_num_max', 2),
+                            ('g_apmngr_entry_array', table), ('g_apmngr_group_array', groups)]:
+            m.word(objects[name], value)
+        m.u.mem_write(0x6cd69c, elf.read(0x6cd69c, 8))
+        m.u.mem_write(ids, bytes.fromhex('ffff0003') if fault == 'invalid_id' else bytes.fromhex('00010003'))
+        m.u.mem_write(entry + 0x10, bytes.fromhex('00010000'))
+        m.word(entry + 0xc, 2)
+        m.word(entry + 0x14, 4)
+        m.u.mem_write(entry + 0x48, bytes.fromhex('020000000001'))
+        m.u.mem_write(entry + 0x4e, b'NativeHDAP\0')
+        m.u.mem_write(peer, bytes.fromhex('020000000003'))
+        m.word(entry + 0x124, 123)
+        m.word(entry + 0x1b8, 456)
+        if fault in ('first_slot', 'second_slot'):
+            m.word(table + (1 if fault == 'first_slot' else 3) * 0x2d8 + 0x1c, 1)
+        before = bytes(m.u.mem_read(table, 20 * 0x2d8))
+        m.handlers[0x407fa0] = lambda: m.ret(int(fault == ('first_hash' if m.arg(1) == entry + 0x48 else 'second_hash')))
+        m.handlers[0x4086b0] = lambda: m.ret(0)  # list insert
+        m.handlers[0x408380] = lambda: m.ret(0)  # hash insert
+
+        def cstring(at):
+            return bytes(m.u.mem_read(at, 154)).split(b'\0', 1)[0]
+
+        def snprintf():
+            assert cstring(m.arg(2)) == b'%s%s'
+            value = cstring(arg(m, 3)) + cstring(arg(m, 4))
+            m.u.mem_write(m.arg(0), value[:m.arg(1) - 1] + b'\0')
+            m.ret(len(value))
+
+        m.handlers[0x4077b0] = snprintf
+        # Machine loads only functions, so load the actual format string used
+        # by the original instruction at the snprintf call.
+        m.u.mem_write(0x6980c4, elf.read(0x6980c4, 154))
+        notifications, callbacks = [], []
+        def notify():
+            notifications.append([m.arg(0), m.arg(2)])
+            m.ret(-1 if fault == 'notify' else 0)
+        m.handlers[SYM['apmngr_db_sqlite_notify_msg'][0]] = notify
+        # Event7 receives an 8-byte group-change prefix followed by APEntry.
+        m.handlers[SYM['apmngr_evt_notify'][0]] = lambda: (callbacks.append([m.arg(0), bytes(m.u.mem_read(m.arg(1) + 8 + 0x10, 2)).hex()]), m.ret(0))
+        result = execute(m, 'apmngr_db_hdap_add', entry, ids, peer)
+        created = fault in ('none', 'notify')
+        records = []
+        if created:
+            for own, other, mac, suffix in [(1, 3, '020000000001', '_01'), (3, 1, '020000000003', '_02')]:
+                at = table + own * 0x2d8
+                record = dict(id=int.from_bytes(m.u.mem_read(at + 0x10, 2), 'big'),
+                              peer_id=int.from_bytes(m.u.mem_read(at + 0x298, 2), 'big'),
+                              mac=bytes(m.u.mem_read(at + 0x48, 6)).hex(),
+                              name=cstring(at + 0x4e).decode(),
+                              used=m.word(at + 0x1c),
+                              parameters=[m.word(at + 0x124), m.word(at + 0x1b8)])
+                assert record == dict(id=own, peer_id=other, mac=mac, name='NativeHDAP' + suffix, used=1,
+                                      parameters=[123, 456] if own == 1 else [0xffffffff, 0xffffffff]), record
+                records.append(record)
+        else:
+            assert bytes(m.u.mem_read(table, 20 * 0x2d8)) == before, fault
+        assert result == (0 if fault == 'none' else 0xffffffff), (fault, result)
+        assert notifications == ([[17, 0x2e8]] if created else [])
+        assert callbacks == ([[7, '0001'], [7, '0003']] if fault == 'none' else [])
+        rows.append(dict(fault=fault, result=result, records=records, sqlite=notifications, callbacks=callbacks))
+    return rows
+
+
+def main():
+    path, digest = IMAGES['v4']
+    elf = ELF32BE(ROOT / path, digest)
+    names = ['apmngr_hdap_get_direct', 'apmngr_hdap_check', 'apmngr_hdap_peer_mac_get', 'apmngr_hdap_postfix_get',
+             'apmngr_db_hdap_add', 'apmngr_hdap_add', '_apmngr_pkt_join_req_listen', 'apdb_is_hdap_by_id', '_apdb_ap_list_parse']
+    anchors = [dict(name=n, address=hex(SYM[n][0]), size=SYM[n][1], sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in names]
+    report = dict(scope=__doc__, binary_sha256=digest, anchors=anchors,
+                  directions=directions(elf), proposed_peers=peer_mac(elf), pair_records=pair_records(elf))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,1615 @@
+{
+  "scope": "Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.\n\nOriginal MIPS instructions own the comparisons and pair-record writes.\nLocks, hashes/lists, SQLite notification, events and libc are explicit mocks.\nThis is not a complete Join, firmware service, driver or hardware run.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "apmngr_hdap_get_direct",
+      "address": "0x548264",
+      "size": 64,
+      "sha256": "543fec1bc21827bb41569352a4a1e3258a521cd3d680fd87fdba1febce13a62e"
+    },
+    {
+      "name": "apmngr_hdap_check",
+      "address": "0x5482a4",
+      "size": 68,
+      "sha256": "77443e2cfa45383c755b1c913466d3ba7804d63d0893914f87aee8404603c680"
+    },
+    {
+      "name": "apmngr_hdap_peer_mac_get",
+      "address": "0x5482e8",
+      "size": 112,
+      "sha256": "bcf9a107895887a52e827d212ac7ebb01451ea486d4094963ab4dabbd17418c3"
+    },
+    {
+      "name": "apmngr_hdap_postfix_get",
+      "address": "0x548358",
+      "size": 140,
+      "sha256": "642b86b2c2a1af5d8df429f33633a78ada08c73c1b0626571e2ce032fdb0288f"
+    },
+    {
+      "name": "apmngr_db_hdap_add",
+      "address": "0x5402a4",
+      "size": 1796,
+      "sha256": "ab4ca10a5f9f3c813fa2dc423bbe40c0d66c9b393c1e9bca44c4b9adcbc8f123"
+    },
+    {
+      "name": "apmngr_hdap_add",
+      "address": "0x52fdfc",
+      "size": 1564,
+      "sha256": "124a969299c8a4b4332cdce9ca676aafb251a02d9f83bb30cb09e210f0328826"
+    },
+    {
+      "name": "_apmngr_pkt_join_req_listen",
+      "address": "0x555d80",
+      "size": 8544,
+      "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+    },
+    {
+      "name": "apdb_is_hdap_by_id",
+      "address": "0x6098ec",
+      "size": 252,
+      "sha256": "72089adb4c18c1d86ad002cccf3487fa9fdac7f5dd7a96df5234c21d2fada63c"
+    },
+    {
+      "name": "_apdb_ap_list_parse",
+      "address": "0x600a58",
+      "size": 3468,
+      "sha256": "738a824d06bbc56878b16c57d2501bad57394345ffffe8f379cca135607dad90"
+    }
+  ],
+  "directions": [
+    {
+      "mac": "020000000001",
+      "peer": "020000000003",
+      "declared": 0,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000003",
+      "declared": 1,
+      "actual": 1,
+      "accepted": true
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000003",
+      "declared": 2,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000003",
+      "declared": 3,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000003",
+      "declared": 4294967295,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "020000000003",
+      "peer": "020000000001",
+      "declared": 0,
+      "actual": 2,
+      "accepted": false
+    },
+    {
+      "mac": "020000000003",
+      "peer": "020000000001",
+      "declared": 1,
+      "actual": 2,
+      "accepted": false
+    },
+    {
+      "mac": "020000000003",
+      "peer": "020000000001",
+      "declared": 2,
+      "actual": 2,
+      "accepted": true
+    },
+    {
+      "mac": "020000000003",
+      "peer": "020000000001",
+      "declared": 3,
+      "actual": 2,
+      "accepted": false
+    },
+    {
+      "mac": "020000000003",
+      "peer": "020000000001",
+      "declared": 4294967295,
+      "actual": 2,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000001",
+      "declared": 0,
+      "actual": 0,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000001",
+      "declared": 1,
+      "actual": 0,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000001",
+      "declared": 2,
+      "actual": 0,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000001",
+      "declared": 3,
+      "actual": 0,
+      "accepted": false
+    },
+    {
+      "mac": "020000000001",
+      "peer": "020000000001",
+      "declared": 4294967295,
+      "actual": 0,
+      "accepted": false
+    },
+    {
+      "mac": "0200000001ff",
+      "peer": "020000000200",
+      "declared": 0,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "0200000001ff",
+      "peer": "020000000200",
+      "declared": 1,
+      "actual": 1,
+      "accepted": true
+    },
+    {
+      "mac": "0200000001ff",
+      "peer": "020000000200",
+      "declared": 2,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "0200000001ff",
+      "peer": "020000000200",
+      "declared": 3,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "mac": "0200000001ff",
+      "peer": "020000000200",
+      "declared": 4294967295,
+      "actual": 1,
+      "accepted": false
+    },
+    {
+      "null_mac": true,
+      "null_peer": false,
+      "actual": 0
+    },
+    {
+      "null_mac": false,
+      "null_peer": true,
+      "actual": 0
+    },
+    {
+      "null_mac": true,
+      "null_peer": true,
+      "actual": 0
+    }
+  ],
+  "proposed_peers": [
+    {
+      "mac": "020001020300",
+      "peer": "020001020302",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020301",
+      "peer": "020001020303",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020302",
+      "peer": "020001020304",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020303",
+      "peer": "020001020305",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020304",
+      "peer": "020001020306",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020305",
+      "peer": "020001020307",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020306",
+      "peer": "020001020308",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020307",
+      "peer": "020001020309",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020308",
+      "peer": "02000102030a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020309",
+      "peer": "02000102030b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102030a",
+      "peer": "02000102030c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102030b",
+      "peer": "02000102030d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102030c",
+      "peer": "02000102030e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102030d",
+      "peer": "02000102030f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102030e",
+      "peer": "020001020310",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102030f",
+      "peer": "020001020311",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020310",
+      "peer": "020001020312",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020311",
+      "peer": "020001020313",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020312",
+      "peer": "020001020314",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020313",
+      "peer": "020001020315",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020314",
+      "peer": "020001020316",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020315",
+      "peer": "020001020317",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020316",
+      "peer": "020001020318",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020317",
+      "peer": "020001020319",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020318",
+      "peer": "02000102031a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020319",
+      "peer": "02000102031b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102031a",
+      "peer": "02000102031c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102031b",
+      "peer": "02000102031d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102031c",
+      "peer": "02000102031e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102031d",
+      "peer": "02000102031f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102031e",
+      "peer": "020001020320",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102031f",
+      "peer": "020001020321",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020320",
+      "peer": "020001020322",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020321",
+      "peer": "020001020323",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020322",
+      "peer": "020001020324",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020323",
+      "peer": "020001020325",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020324",
+      "peer": "020001020326",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020325",
+      "peer": "020001020327",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020326",
+      "peer": "020001020328",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020327",
+      "peer": "020001020329",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020328",
+      "peer": "02000102032a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020329",
+      "peer": "02000102032b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102032a",
+      "peer": "02000102032c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102032b",
+      "peer": "02000102032d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102032c",
+      "peer": "02000102032e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102032d",
+      "peer": "02000102032f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102032e",
+      "peer": "020001020330",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102032f",
+      "peer": "020001020331",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020330",
+      "peer": "020001020332",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020331",
+      "peer": "020001020333",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020332",
+      "peer": "020001020334",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020333",
+      "peer": "020001020335",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020334",
+      "peer": "020001020336",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020335",
+      "peer": "020001020337",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020336",
+      "peer": "020001020338",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020337",
+      "peer": "020001020339",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020338",
+      "peer": "02000102033a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020339",
+      "peer": "02000102033b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102033a",
+      "peer": "02000102033c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102033b",
+      "peer": "02000102033d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102033c",
+      "peer": "02000102033e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102033d",
+      "peer": "02000102033f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102033e",
+      "peer": "020001020340",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102033f",
+      "peer": "020001020341",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020340",
+      "peer": "020001020342",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020341",
+      "peer": "020001020343",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020342",
+      "peer": "020001020344",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020343",
+      "peer": "020001020345",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020344",
+      "peer": "020001020346",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020345",
+      "peer": "020001020347",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020346",
+      "peer": "020001020348",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020347",
+      "peer": "020001020349",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020348",
+      "peer": "02000102034a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020349",
+      "peer": "02000102034b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102034a",
+      "peer": "02000102034c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102034b",
+      "peer": "02000102034d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102034c",
+      "peer": "02000102034e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102034d",
+      "peer": "02000102034f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102034e",
+      "peer": "020001020350",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102034f",
+      "peer": "020001020351",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020350",
+      "peer": "020001020352",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020351",
+      "peer": "020001020353",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020352",
+      "peer": "020001020354",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020353",
+      "peer": "020001020355",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020354",
+      "peer": "020001020356",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020355",
+      "peer": "020001020357",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020356",
+      "peer": "020001020358",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020357",
+      "peer": "020001020359",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020358",
+      "peer": "02000102035a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020359",
+      "peer": "02000102035b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102035a",
+      "peer": "02000102035c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102035b",
+      "peer": "02000102035d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102035c",
+      "peer": "02000102035e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102035d",
+      "peer": "02000102035f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102035e",
+      "peer": "020001020360",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102035f",
+      "peer": "020001020361",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020360",
+      "peer": "020001020362",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020361",
+      "peer": "020001020363",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020362",
+      "peer": "020001020364",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020363",
+      "peer": "020001020365",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020364",
+      "peer": "020001020366",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020365",
+      "peer": "020001020367",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020366",
+      "peer": "020001020368",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020367",
+      "peer": "020001020369",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020368",
+      "peer": "02000102036a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020369",
+      "peer": "02000102036b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102036a",
+      "peer": "02000102036c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102036b",
+      "peer": "02000102036d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102036c",
+      "peer": "02000102036e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102036d",
+      "peer": "02000102036f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102036e",
+      "peer": "020001020370",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102036f",
+      "peer": "020001020371",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020370",
+      "peer": "020001020372",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020371",
+      "peer": "020001020373",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020372",
+      "peer": "020001020374",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020373",
+      "peer": "020001020375",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020374",
+      "peer": "020001020376",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020375",
+      "peer": "020001020377",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020376",
+      "peer": "020001020378",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020377",
+      "peer": "020001020379",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020378",
+      "peer": "02000102037a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020379",
+      "peer": "02000102037b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102037a",
+      "peer": "02000102037c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102037b",
+      "peer": "02000102037d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102037c",
+      "peer": "02000102037e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102037d",
+      "peer": "02000102037f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102037e",
+      "peer": "020001020380",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102037f",
+      "peer": "020001020381",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020380",
+      "peer": "020001020382",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020381",
+      "peer": "020001020383",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020382",
+      "peer": "020001020384",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020383",
+      "peer": "020001020385",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020384",
+      "peer": "020001020386",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020385",
+      "peer": "020001020387",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020386",
+      "peer": "020001020388",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020387",
+      "peer": "020001020389",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020388",
+      "peer": "02000102038a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020389",
+      "peer": "02000102038b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102038a",
+      "peer": "02000102038c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102038b",
+      "peer": "02000102038d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102038c",
+      "peer": "02000102038e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102038d",
+      "peer": "02000102038f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102038e",
+      "peer": "020001020390",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102038f",
+      "peer": "020001020391",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020390",
+      "peer": "020001020392",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020391",
+      "peer": "020001020393",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020392",
+      "peer": "020001020394",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020393",
+      "peer": "020001020395",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020394",
+      "peer": "020001020396",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020395",
+      "peer": "020001020397",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020396",
+      "peer": "020001020398",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020397",
+      "peer": "020001020399",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020398",
+      "peer": "02000102039a",
+      "return_direction": 2
+    },
+    {
+      "mac": "020001020399",
+      "peer": "02000102039b",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102039a",
+      "peer": "02000102039c",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102039b",
+      "peer": "02000102039d",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102039c",
+      "peer": "02000102039e",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102039d",
+      "peer": "02000102039f",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102039e",
+      "peer": "0200010203a0",
+      "return_direction": 2
+    },
+    {
+      "mac": "02000102039f",
+      "peer": "0200010203a1",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a0",
+      "peer": "0200010203a2",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a1",
+      "peer": "0200010203a3",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a2",
+      "peer": "0200010203a4",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a3",
+      "peer": "0200010203a5",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a4",
+      "peer": "0200010203a6",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a5",
+      "peer": "0200010203a7",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a6",
+      "peer": "0200010203a8",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a7",
+      "peer": "0200010203a9",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a8",
+      "peer": "0200010203aa",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203a9",
+      "peer": "0200010203ab",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203aa",
+      "peer": "0200010203ac",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ab",
+      "peer": "0200010203ad",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ac",
+      "peer": "0200010203ae",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ad",
+      "peer": "0200010203af",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ae",
+      "peer": "0200010203b0",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203af",
+      "peer": "0200010203b1",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b0",
+      "peer": "0200010203b2",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b1",
+      "peer": "0200010203b3",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b2",
+      "peer": "0200010203b4",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b3",
+      "peer": "0200010203b5",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b4",
+      "peer": "0200010203b6",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b5",
+      "peer": "0200010203b7",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b6",
+      "peer": "0200010203b8",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b7",
+      "peer": "0200010203b9",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b8",
+      "peer": "0200010203ba",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203b9",
+      "peer": "0200010203bb",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ba",
+      "peer": "0200010203bc",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203bb",
+      "peer": "0200010203bd",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203bc",
+      "peer": "0200010203be",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203bd",
+      "peer": "0200010203bf",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203be",
+      "peer": "0200010203c0",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203bf",
+      "peer": "0200010203c1",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c0",
+      "peer": "0200010203c2",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c1",
+      "peer": "0200010203c3",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c2",
+      "peer": "0200010203c4",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c3",
+      "peer": "0200010203c5",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c4",
+      "peer": "0200010203c6",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c5",
+      "peer": "0200010203c7",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c6",
+      "peer": "0200010203c8",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c7",
+      "peer": "0200010203c9",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c8",
+      "peer": "0200010203ca",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203c9",
+      "peer": "0200010203cb",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ca",
+      "peer": "0200010203cc",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203cb",
+      "peer": "0200010203cd",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203cc",
+      "peer": "0200010203ce",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203cd",
+      "peer": "0200010203cf",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ce",
+      "peer": "0200010203d0",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203cf",
+      "peer": "0200010203d1",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d0",
+      "peer": "0200010203d2",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d1",
+      "peer": "0200010203d3",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d2",
+      "peer": "0200010203d4",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d3",
+      "peer": "0200010203d5",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d4",
+      "peer": "0200010203d6",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d5",
+      "peer": "0200010203d7",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d6",
+      "peer": "0200010203d8",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d7",
+      "peer": "0200010203d9",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d8",
+      "peer": "0200010203da",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203d9",
+      "peer": "0200010203db",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203da",
+      "peer": "0200010203dc",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203db",
+      "peer": "0200010203dd",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203dc",
+      "peer": "0200010203de",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203dd",
+      "peer": "0200010203df",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203de",
+      "peer": "0200010203e0",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203df",
+      "peer": "0200010203e1",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e0",
+      "peer": "0200010203e2",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e1",
+      "peer": "0200010203e3",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e2",
+      "peer": "0200010203e4",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e3",
+      "peer": "0200010203e5",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e4",
+      "peer": "0200010203e6",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e5",
+      "peer": "0200010203e7",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e6",
+      "peer": "0200010203e8",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e7",
+      "peer": "0200010203e9",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e8",
+      "peer": "0200010203ea",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203e9",
+      "peer": "0200010203eb",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ea",
+      "peer": "0200010203ec",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203eb",
+      "peer": "0200010203ed",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ec",
+      "peer": "0200010203ee",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ed",
+      "peer": "0200010203ef",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ee",
+      "peer": "0200010203f0",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203ef",
+      "peer": "0200010203f1",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f0",
+      "peer": "0200010203f2",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f1",
+      "peer": "0200010203f3",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f2",
+      "peer": "0200010203f4",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f3",
+      "peer": "0200010203f5",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f4",
+      "peer": "0200010203f6",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f5",
+      "peer": "0200010203f7",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f6",
+      "peer": "0200010203f8",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f7",
+      "peer": "0200010203f9",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f8",
+      "peer": "0200010203fa",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203f9",
+      "peer": "0200010203fb",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203fa",
+      "peer": "0200010203fc",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203fb",
+      "peer": "0200010203fd",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203fc",
+      "peer": "0200010203fe",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203fd",
+      "peer": "0200010203ff",
+      "return_direction": 2
+    },
+    {
+      "mac": "0200010203fe",
+      "peer": "0200010203fc",
+      "return_direction": 1
+    },
+    {
+      "mac": "0200010203ff",
+      "peer": "0200010203fd",
+      "return_direction": 1
+    }
+  ],
+  "pair_records": [
+    {
+      "fault": "none",
+      "result": 0,
+      "records": [
+        {
+          "id": 1,
+          "peer_id": 3,
+          "mac": "020000000001",
+          "name": "NativeHDAP_01",
+          "used": 1,
+          "parameters": [
+            123,
+            456
+          ]
+        },
+        {
+          "id": 3,
+          "peer_id": 1,
+          "mac": "020000000003",
+          "name": "NativeHDAP_02",
+          "used": 1,
+          "parameters": [
+            4294967295,
+            4294967295
+          ]
+        }
+      ],
+      "sqlite": [
+        [
+          17,
+          744
+        ]
+      ],
+      "callbacks": [
+        [
+          7,
+          "0001"
+        ],
+        [
+          7,
+          "0003"
+        ]
+      ]
+    },
+    {
+      "fault": "first_slot",
+      "result": 4294967295,
+      "records": [],
+      "sqlite": [],
+      "callbacks": []
+    },
+    {
+      "fault": "second_slot",
+      "result": 4294967295,
+      "records": [],
+      "sqlite": [],
+      "callbacks": []
+    },
+    {
+      "fault": "first_hash",
+      "result": 4294967295,
+      "records": [],
+      "sqlite": [],
+      "callbacks": []
+    },
+    {
+      "fault": "second_hash",
+      "result": 4294967295,
+      "records": [],
+      "sqlite": [],
+      "callbacks": []
+    },
+    {
+      "fault": "notify",
+      "result": 4294967295,
+      "records": [
+        {
+          "id": 1,
+          "peer_id": 3,
+          "mac": "020000000001",
+          "name": "NativeHDAP_01",
+          "used": 1,
+          "parameters": [
+            123,
+            456
+          ]
+        },
+        {
+          "id": 3,
+          "peer_id": 1,
+          "mac": "020000000003",
+          "name": "NativeHDAP_02",
+          "used": 1,
+          "parameters": [
+            4294967295,
+            4294967295
+          ]
+        }
+      ],
+      "sqlite": [
+        [
+          17,
+          744
+        ]
+      ],
+      "callbacks": []
+    },
+    {
+      "fault": "invalid_id",
+      "result": 4294967295,
+      "records": [],
+      "sqlite": [],
+      "callbacks": []
+    }
+  ]
+}

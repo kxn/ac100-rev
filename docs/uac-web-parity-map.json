@@ -28,7 +28,8 @@
         "uacgo/cweng/time_sync.go",
         "uacgo/cweng/v4defaults.go",
         "uacgo/cweng/v6profile.go",
-        "uacgo/cweng/ap_delete.go"
+        "uacgo/cweng/ap_delete.go",
+        "uacgo/cweng/hdap.go"
       ],
       "regressions": [
         "uacgo/admin/time_sync_test.go",
@@ -81,7 +82,8 @@
         "uacgo/admin/send_timing_review_test.go",
         "uacgo/admin/master_interleave_review_test.go",
         "uacgo/admin/policy_transition_review_test.go",
-        "uacgo/cweng/ap_delete_test.go"
+        "uacgo/cweng/ap_delete_test.go",
+        "uacgo/cweng/hdap_test.go"
       ],
       "basis": "CAPWAP/FSM 与型号能力；FIFO 提交和 ACK 分开，会话 epoch 防止旧事件覆盖。设备固定容量/主机告警不移植。",
       "evidence_contracts": [
@@ -99,7 +101,8 @@
         "tdcp-signed-sequence-lifetime",
         "callback-priority-and-initialization-order",
         "master-send-phase-order",
-        "master-policy-generation-and-wakeup"
+        "master-policy-generation-and-wakeup",
+        "v4-hdap-join-direction-gate"
       ]
     },
     {

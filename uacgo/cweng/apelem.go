@@ -74,6 +74,9 @@ func WTPName(v []byte) string { return string(v) }
 // for the AP management table (the vendor's _apmngr_try_create_ap_entry...).
 type APEntry struct {
 	ConnectionTime       time.Time // supplied by the session, never accepted from wire metadata
+	HDAPPairReported     bool
+	HDAPPeerMAC          string
+	HDAPDirection        uint32
 	ProductType          uint8
 	MeshDevice           bool
 	EntryID              uint32
@@ -111,6 +114,7 @@ type APEntry struct {
 // ParseAPEntry extracts the identity fields from a parsed Join Request.
 func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 	e := &APEntry{}
+	var peer, direction []byte
 	var featureDefaults *RadioFeatureDefaults
 	for _, el := range req.Elements {
 		switch el.Type {
@@ -232,6 +236,12 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 			}
 			e.Serial = strings.TrimRight(SerialNumber(subs), "\x00")
 			for _, sub := range subs {
+				if sub.Type == 7 && peer == nil {
+					peer = sub.Value
+				}
+				if sub.Type == 8 && direction == nil {
+					direction = sub.Value
+				}
 				if sub.Type == 9 && len(sub.Value) > 0 && len(sub.Value) <= 65 && e.Model == "" {
 					e.Model = strings.TrimRight(string(sub.Value), "\x00")
 				}
@@ -270,6 +280,16 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 				e.RadioCount = 1
 			}
 		}
+	}
+	// _apmngr_pkt_join_req_listen only consumes these fields together.
+	// It reads MAC6 and direction32, allowing longer vendor subelements.
+	if peer != nil && direction != nil {
+		if len(peer) < 6 || len(direction) < 4 {
+			return nil, fmt.Errorf("truncated HDAP peer declaration")
+		}
+		e.HDAPPairReported = true
+		e.HDAPPeerMAC = net.HardwareAddr(peer[:6]).String()
+		e.HDAPDirection = binary.BigEndian.Uint32(direction)
 	}
 	e.radioFeatureDefaults = featureDefaults
 	e.finalizeRadioCapabilities()

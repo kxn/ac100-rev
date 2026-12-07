@@ -68,6 +68,9 @@ func (st *SQLiteAPStore) UpsertAP(ap *APEntry, initialize func(first bool) error
 func (e *Engine) registerAPJoin(s *Session) error {
 	if s.apEntry != nil {
 		s.apEntry.ConnectionTime = s.Created
+		if err := validateHDAPDeclaration(s.apEntry); err != nil {
+			return err
+		}
 	}
 	e.restoreMeshPolicy(s)
 	initialize := func(first bool) error {

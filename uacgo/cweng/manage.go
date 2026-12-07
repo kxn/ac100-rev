@@ -13,6 +13,9 @@ import (
 )
 
 type APStatus struct {
+	HDAPPairReported    bool   `json:"hdap_pair_reported,omitempty"`
+	HDAPPeerMAC         string `json:"hdap_peer_mac,omitempty"`
+	HDAPDirection       uint32 `json:"hdap_direction,omitempty"`
 	enteringRun         bool   // explicit ent1 publication, including DATA_CHECK recovery
 	ModelID             uint32 `json:"model_id"`
 	ProductType         uint8  `json:"product_type"`
@@ -601,6 +604,7 @@ func (s *Session) statusLocked() APStatus {
 	sort.Slice(v.RadioStatistics, func(i, j int) bool { return v.RadioStatistics[i].Radio < v.RadioStatistics[j].Radio })
 	v.ReportedSSIDs = append([]ReportedSSID{}, s.reportedSSIDs...)
 	if a := s.apEntry; a != nil {
+		v.HDAPPairReported, v.HDAPPeerMAC, v.HDAPDirection = a.HDAPPairReported, a.HDAPPeerMAC, a.HDAPDirection
 		v.ModelID = a.ModelID
 		v.ProductType, v.MeshDevice = a.ProductType, a.MeshDevice
 		if v.MeshParent == "" {
