@@ -259,7 +259,13 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		}
 		a.DCS = &DCSConfig{Mode: r.n("rf_chnl_dcs"), Reselect: r.on("rf_chnl_reselect"), Online: r.on("rf_online_switch"), Interval: r.n("rf_check_circle"), Occupancy: r.n("rf_chnl_occup_threshold"), Tolerance: r.n("rf_chnl_tolerance")}
 		a.Reject = &AdmissionControl{Enabled: r.on("reject_enable"), Threshold: r.n("reject_limit"), Difference: r.n("reject_diff")}
-		r.n("freq_band")
+		frequency := r.n("freq_band")
+		if !templateExists && r.has("freq_band") {
+			if frequency < 0 || frequency > 1 {
+				return fmt.Errorf("unsupported physical frequency %d for radio %d", frequency, id)
+			}
+			setting.Frequency = &frequency
+		}
 		if r.data["downlink_mumimo"] == "null" {
 			a.DownlinkMUMIMO = a.Mode >= 10
 		}

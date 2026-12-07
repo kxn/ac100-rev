@@ -1,0 +1,8262 @@
+{
+  "scope": "Execute V4 physical-frequency WLAN callback ordering and removal rules.\n\nOriginal instructions own changed-band gating, radio iteration, role paths,\nnotify/unbind order and ignored failures. Model/DB/container/allocation and\nchecksum/network callees are explicit substitutes. The frequency-adjustment wrapper also executes, with common initialization\nsubstituted (independently audited by audit_model_radio.py). Full JCS and AP driver\nfrequency selection are not executed by this tool.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_wserv_rd_change",
+      "address": "0x5dc1d0",
+      "size": 812,
+      "sha256": "8dbde462674775862c50831fb8fdd37ee2e0f4fcad3eaf68884be7f7113cedbf"
+    },
+    {
+      "name": "wserv_db_rd_unbind_due_to_freq_change",
+      "address": "0x5f3ec8",
+      "size": 580,
+      "sha256": "2a86f3a6499b05d54bf0d70e03d25334f26979da7fc66b0ae5df362a7f16cc3d"
+    },
+    {
+      "name": "_uac_rdmngr_jcs_modify",
+      "address": "0x62978c",
+      "size": 10372,
+      "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068"
+    },
+    {
+      "name": "_uac_rdmngr_jcs_multi_modify",
+      "address": "0x62c010",
+      "size": 11756,
+      "sha256": "0592ee965e037f14a140dc582d6b84b19abfeb19f3d2a700269b4120e94b26d4"
+    },
+    {
+      "name": "_uac_rdmngr_para_adjust_by_freq",
+      "address": "0x626ff4",
+      "size": 192,
+      "sha256": "732db133cbadd614ee66d541da163fc3c06fc64e38d3e9de39e73d982dea445b"
+    },
+    {
+      "name": "_wserv_db_entry_auto_bind",
+      "address": "0x5dbb2c",
+      "size": 820,
+      "sha256": "f8214eb027533c655869b12f5c91e2f87f2daba9b88df5361a61ed3c3b6bce35"
+    },
+    {
+      "name": "uac_wservice_init",
+      "address": "0x5e01a0",
+      "size": 3584,
+      "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278"
+    },
+    {
+      "name": "rdmngr_packet_create",
+      "address": "0x614988",
+      "size": 7232,
+      "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a"
+    }
+  ],
+  "callbacks": [
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 0,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 1,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 2,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "descendants",
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 3,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 4,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 5,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 6,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "auto_bind",
+          6142764
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 7,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          49,
+          1
+        ],
+        [
+          "remove",
+          50,
+          0
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "radio": 1,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          50,
+          1
+        ],
+        [
+          "remove",
+          51,
+          0
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "radio": 2,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": false,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": false,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ],
+        [
+          "remove",
+          51,
+          1
+        ],
+        [
+          "copy_cap",
+          2,
+          3
+        ],
+        [
+          "checksum",
+          8,
+          1
+        ],
+        [
+          "free"
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": false,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "role": 8,
+      "radio": 3,
+      "changed": true,
+      "allocation_error": true,
+      "sync_error": true,
+      "trace": [
+        [
+          "allocate"
+        ]
+      ],
+      "result": 4294967295
+    }
+  ],
+  "removals": [
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 0,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 1,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        -1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        -1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [],
+      "remaining": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 2,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        2
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 3,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 4,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 5,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 6,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": false,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": false,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": false,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": false,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          3
+        ],
+        [
+          "unbind",
+          1
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "auto_mask": 7,
+      "whole": true,
+      "lookup_error": true,
+      "notify_error": true,
+      "slot_error": true,
+      "trace": [
+        [
+          "notify",
+          3,
+          49,
+          2
+        ],
+        [
+          "unbind",
+          0
+        ],
+        [
+          "notify",
+          3,
+          49,
+          4
+        ],
+        [
+          "unbind",
+          2
+        ]
+      ],
+      "remaining": [
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    }
+  ],
+  "adjustments": [
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": false,
+      "calls": [
+        [
+          305419896,
+          1048580,
+          0,
+          0
+        ]
+      ],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6aff6affff6a6aff6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": false,
+      "calls": [
+        [
+          305419896,
+          1048580,
+          0,
+          1
+        ]
+      ],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6aff6affff6a6aff6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 0,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031006a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": false,
+      "calls": [
+        [
+          305419896,
+          1048580,
+          1,
+          0
+        ]
+      ],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6aff6affff6a6aff6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 0,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a006a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": false,
+      "calls": [
+        [
+          305419896,
+          1048580,
+          1,
+          1
+        ]
+      ],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6aff6affff6a6aff6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": false,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": false,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": false,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    },
+    {
+      "band": 1,
+      "enabled": 1,
+      "ap_error": true,
+      "profile_error": true,
+      "nil": true,
+      "calls": [],
+      "after": "6a6a6a6a00000031016a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a016a6a6a6a6a6a6a6a6a6a6a"
+    }
+  ]
+}

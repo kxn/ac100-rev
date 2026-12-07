@@ -21,6 +21,7 @@ type RadioCapability struct {
 	FunctionType     int                   `json:"function_type"`
 	RadioID          uint8                 `json:"radio_id"`
 	Band             string                `json:"band"`
+	DefaultBand      string                `json:"default_band,omitempty"`
 	MaxSSID          int                   `json:"max_ssid"`
 	MaxClients       int                   `json:"max_clients"`
 	MinPower         int                   `json:"min_power_dbm"`

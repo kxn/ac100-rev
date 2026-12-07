@@ -12759,6 +12759,169 @@
           "name": "TestMeshOrphanRFObservationSurvivesLateSameSessionState"
         }
       ]
+    },
+    {
+      "id": "v4-radio-frequency-wlan-callback",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "单AP物理freq_band切换以private51/sub15的对应频段能力为准；原RF编辑ON分支先init_comPara保留enable并重置common，再覆盖请求值；OFF忽略common编辑。RF callback2在频段不变时不清绑定，变频时清本radio全部及后续radio自动绑定；child4/5/6/8从直接CAP同步，其余role对所有radio重新auto-bind（含关闭服务），CAP1/2/3从原根源同步后代。原指令隔离376场景执行3函数：callback216、解绑128、变频重置wrapper32；DB/allocator/SQLite/网络和common初始化为替身，后者由独立model-radio审计。Go直接比较27个成功角色/射频场景和16个正常解绑场景，未模拟原SQLite/内存分配失败。JCS完整setter、bulk、AP驱动/硬件执行、模板变频和checksum不由本合同证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_rd_change",
+          "address": "0x5dc1d0",
+          "size": 812,
+          "sha256": "8dbde462674775862c50831fb8fdd37ee2e0f4fcad3eaf68884be7f7113cedbf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_rd_unbind_due_to_freq_change",
+          "address": "0x5f3ec8",
+          "size": 580,
+          "sha256": "2a86f3a6499b05d54bf0d70e03d25334f26979da7fc66b0ae5df362a7f16cc3d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_multi_modify",
+          "address": "0x62c010",
+          "size": 11756,
+          "sha256": "0592ee965e037f14a140dc582d6b84b19abfeb19f3d2a700269b4120e94b26d4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_para_adjust_by_freq",
+          "address": "0x626ff4",
+          "size": 192,
+          "sha256": "732db133cbadd614ee66d541da163fc3c06fc64e38d3e9de39e73d982dea445b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wserv_db_entry_auto_bind",
+          "address": "0x5dbb2c",
+          "size": 820,
+          "sha256": "f8214eb027533c655869b12f5c91e2f87f2daba9b88df5361a61ed3c3b6bce35",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_init",
+          "address": "0x5e01a0",
+          "size": 3584,
+          "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_packet_create",
+          "address": "0x614988",
+          "size": 7232,
+          "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "saveRadioHTTP"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency.go",
+          "symbol": "frequencyWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency.go",
+          "symbol": "prepareRadioFrequenciesLocked"
+        },
+        {
+          "path": "uacgo/cweng/radio_frequency.go",
+          "symbol": "WithRadioBand"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyHTTPResetsCommonAndRebindsBeforeCapacityValidation"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencySameBandAndDisableDoNotReplayWLANCallback"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyRolePathsMatchOriginalCallbackVectors"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyDisabledAutoBindingsAndRootDescendants"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyRemovalMatchesOriginalNominalDatabaseVectors"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyPayloadOverridesResetAndRetainsEDCA"
+        }
+      ]
+    },
+    {
+      "id": "radio-frequency-observation-and-atomic-save",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "频段能力投影保留原始APDB profile，后续原始能力上报、Join与库存轮询不覆盖控制器选择；只有配置编辑发WLAN变频回调，观察不重放。配置和投影库存仅在持久化成功后发布，恢复已存WLAN行不重放编辑回调，关闭/非法输入/失败保存不发布新绑定，旧物理DELETE/commit保留槽位。转换原AC备份时保留每AP rdmngrTable.freq_band；继承模板频段编辑尚未实现并明确拒绝。此为Go管理/并发持久化边界，不声称原厂同样使用投影或事务。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio_frequency.go",
+          "symbol": "radioFrequencyAP"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency.go",
+          "symbol": "observedRadioFrequencyLocked"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "ConvertVendorBackup"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyFailureDoesNotPublishInventoryOrBindings"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyRestoreKeepsSavedWLANRowsAndRemovalRestoresDefaultProfile"
+        },
+        {
+          "path": "uacgo/cweng/radio_frequency_test.go",
+          "name": "TestRadioFrequencyViewPreservesAdvertisedProfilesAndPhysicalPower"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_test.go",
+          "name": "TestVendorImportRetainsPhysicalFrequencyInExplicitAPRow"
+        },
+        {
+          "path": "uacgo/admin/radio_frequency_test.go",
+          "name": "TestRadioFrequencyModelFactsDoNotReplayTheWebEditListener"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

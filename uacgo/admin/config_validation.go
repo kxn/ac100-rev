@@ -91,6 +91,9 @@ func validateConfig(cfg Config) error {
 	}
 	radios := map[string]bool{}
 	for _, r := range cfg.Radios {
+		if r.Frequency != nil && (*r.Frequency < 0 || *r.Frequency > 1) {
+			return fmt.Errorf("射频频段必须为 0（2.4 GHz）或 1（5 GHz）")
+		}
 		key := fmt.Sprintf("%s/%d", r.AP, r.Radio)
 		if r.AP == "" || r.Radio == 0 || r.Radio > 31 || radios[key] {
 			return fmt.Errorf("射频绑定无效或重复")
@@ -182,6 +185,9 @@ func (m *Manager) validateConfigForAPs(cfg Config) error {
 func validateKnownRadio(r RadioSetting, ap cweng.APStatus) error {
 	for _, c := range ap.Capabilities {
 		if c.RadioID == r.Radio {
+			if r.Frequency != nil && radioBandCode(c.Band) != *r.Frequency {
+				return fmt.Errorf("AP %s 的射频频段能力尚未对齐", ap.ID)
+			}
 			if r.Power != nil && (*r.Power < c.MinPower || *r.Power > c.MaxPower) {
 				return fmt.Errorf("AP %s 的射频功率超出能力", ap.ID)
 			}

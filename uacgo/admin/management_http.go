@@ -81,9 +81,6 @@ func (m *Manager) saveManagementCommitFrom(next Config, source managementWrite, 
 		}
 		next.Mesh = &p
 	}
-	if err := m.validateConfigForAPs(next); err != nil {
-		return err
-	}
 	next.Version = m.config.Version + 1
 	if err := m.persistConfigCommitLocked(next, source, commit); err != nil {
 		return err

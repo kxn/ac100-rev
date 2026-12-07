@@ -14,6 +14,7 @@ import (
 type RadioSetting struct {
 	AP         string         `json:"ap_id"`
 	Radio      uint8          `json:"radio_id"`
+	Frequency  *int           `json:"frequency_band,omitempty"` // native freq_band: 0=2.4 GHz, 1=5 GHz
 	Enabled    *bool          `json:"enabled,omitempty"`
 	Channel    *int           `json:"channel,omitempty"`
 	Bandwidth  *int           `json:"bandwidth,omitempty"`
@@ -107,7 +108,9 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 	}
 	ctx = m.itemContext(ctx, fmt.Sprintf("radio:%d", r.Radio))
 	key := ap.ID + "/radio:" + strconv.Itoa(int(r.Radio))
-	version := configurationKey(r, ap.ConnectedAt)
+	wire := r
+	wire.Frequency = nil // The selected profile's mode/power carry the wire change.
+	version := configurationKey(wire, ap.ConnectedAt)
 	m.mu.Lock()
 	previous := m.status[key]
 	done := m.applied[key] == version && ((previous.State != "failed" && previous.State != "failed_recovered") || time.Since(previous.At) < 30*time.Second)
@@ -217,27 +220,52 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": "请求格式无效"})
 		return
 	}
+	// _uac_rdmngr_jcs_modify's OFF branch ignores all common-parameter
+	// edits, including frequency, before closing the retained RD record.
+	if r.Enabled != nil && !*r.Enabled {
+		r = RadioSetting{AP: r.AP, Radio: r.Radio, Enabled: r.Enabled}
+	}
 	manualChannel := r.Channel != nil
 	manualAdvanced := r.Advanced != nil
 	requestedAdvanced := r.Advanced
 	manualLinkage := manualChannel || r.Advanced != nil || r.Enabled != nil || r.Bandwidth != nil
+	_ = m.APs()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	selectedAP, exists := m.known[r.AP]
 	var capability *cweng.RadioCapability
-	var selectedAP cweng.APStatus
-	for _, ap := range m.APs() {
-		if ap.ID == r.AP {
-			selectedAP = ap
-			for _, c := range ap.Capabilities {
-				if c.RadioID == r.Radio {
-					copy := c
-					capability = &copy
-				}
-			}
+	for _, c := range selectedAP.Capabilities {
+		if c.RadioID == r.Radio {
+			copy := c
+			capability = &copy
 		}
 	}
-	if capability == nil {
+	if !exists || capability == nil {
 		jsonReply(w, 400, map[string]string{"error": "该 AP 尚未上报对应射频能力"})
 		return
 	}
+	frequencyChanged := false
+	if r.Frequency != nil {
+		if *r.Frequency < 0 || *r.Frequency > 1 {
+			jsonReply(w, 400, map[string]string{"error": "频段必须为 0（2.4 GHz）或 1（5 GHz）"})
+			return
+		}
+		frequencyChanged = radioBandCode(capability.Band) != *r.Frequency
+		band := []string{"2.4 GHz", "5 GHz"}[*r.Frequency]
+		var ok bool
+		selectedAP, ok = selectedAP.WithRadioBand(r.Radio, band)
+		if !ok {
+			jsonReply(w, 400, map[string]string{"error": "该射频未提供所选频段能力"})
+			return
+		}
+		for _, c := range selectedAP.Capabilities {
+			if c.RadioID == r.Radio {
+				copy := c
+				capability = &copy
+			}
+		}
+	}
+	manualLinkage = manualLinkage || frequencyChanged
 	if r.PowerLevel != nil {
 		if *r.PowerLevel < 1 || *r.PowerLevel > 10 {
 			jsonReply(w, 400, map[string]string{"error": "功率等级为 1–10"})
@@ -251,38 +279,34 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": fmt.Sprintf("设备上报的功率范围为 %d–%d dBm", capability.MinPower, capability.MaxPower)})
 		return
 	}
-	if r.Channel == nil && r.Power == nil && r.Enabled == nil && r.Advanced == nil && r.Bandwidth == nil {
+	if r.Frequency == nil && r.Channel == nil && r.Power == nil && r.Enabled == nil && r.Advanced == nil && r.Bandwidth == nil {
 		jsonReply(w, 400, map[string]string{"error": "没有需要修改的设置"})
 		return
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	next := m.config
 	next.Version++
 	next.Radios = append([]RadioSetting{}, m.config.Radios...)
 	idx := -1
+	var previous RadioSetting
 	for i, x := range next.Radios {
 		if x.AP == r.AP && x.Radio == r.Radio {
-			idx = i
-			old := x
-			if r.Enabled == nil {
-				r.Enabled = old.Enabled
-			}
-			if r.Channel == nil {
-				r.Channel = old.Channel
-			}
-			if r.Power == nil {
-				r.Power = old.Power
-				r.PowerLevel = old.PowerLevel
-			}
-			if r.Advanced == nil {
-				r.Advanced = old.Advanced
-				if r.Bandwidth == nil {
-					r.Bandwidth = old.Bandwidth
-				}
-			}
+			idx, previous = i, x
 			break
 		}
+	}
+	if frequencyChanged {
+		// init_comPara keeps the old enable state, then the JCS payload
+		// overlays the new band's defaults. Never merge old common fields
+		// such as channel/mode/client limit back across a frequency change.
+		for _, old := range effectiveRadioConfigBase(m.config, m.known[r.AP]).Radios {
+			if old.AP == r.AP && old.Radio == r.Radio {
+				previous = old
+			}
+		}
+		enabled := previous.Enabled == nil || *previous.Enabled
+		r = mergeRadio(modelResetRadio(selectedAP, *capability, enabled, previous), r)
+	} else {
+		r = mergeRadio(previous, r)
 	}
 	if err := validateAdvanced(r, selectedAP, *capability); err != nil {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
@@ -311,10 +335,6 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	if err := m.validateConfigForAPs(next); err != nil {
-		jsonReply(w, 400, map[string]string{"error": err.Error()})
-		return
-	}
 	if manualAdvanced {
 		markManualEDCA(&next, r.AP, r.Radio, requestedAdvanced)
 	}

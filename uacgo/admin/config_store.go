@@ -31,6 +31,18 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	if err := validateConfig(next); err != nil {
 		return err
 	}
+	next, inventory, err := m.prepareRadioFrequenciesLocked(next, source)
+	if err != nil {
+		return err
+	}
+	previousInventory := m.known
+	m.known = inventory
+	published := false
+	defer func() {
+		if !published {
+			m.known = previousInventory
+		}
+	}()
 	next = m.prepareV4ModeSelectionLocked(next, source)
 	if source != managementRestore {
 		next = retainMeshRadioState(m.config, next, m.known)
@@ -48,6 +60,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		wirelessChanged = wirelessConfigKey(next) != priorKey
 	}
 	if err := m.validateResourceUsage(next); err != nil {
+		return err
+	}
+	if err := m.validateConfigForAPs(next); err != nil {
 		return err
 	}
 	dispatchChanged := configurationDispatchKey(next) != configurationDispatchKey(m.config)
@@ -81,6 +96,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	next.meshInventory = m.known
 	m.config = next
+	published = true
 	m.highPerformance.Channels = channels
 	if previousMode != actualMobilityMode(next) || source == managementRestore {
 		m.highPerformance.ModeTargets = nil

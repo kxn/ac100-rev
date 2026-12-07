@@ -276,7 +276,9 @@
         "uacgo/cweng/radio_observation.go",
         "uacgo/admin/hdap_radio.go",
         "uacgo/admin/model_radio.go",
-        "uacgo/admin/cap_radio.go"
+        "uacgo/admin/cap_radio.go",
+        "uacgo/admin/radio_frequency.go",
+        "uacgo/cweng/radio_frequency.go"
       ],
       "regressions": [
         "uacgo/admin/band_navigation_test.go",
@@ -294,7 +296,9 @@
         "uacgo/cweng/radio_observation_test.go",
         "uacgo/admin/hdap_radio_test.go",
         "uacgo/admin/model_radio_test.go",
-        "uacgo/admin/cap_radio_test.go"
+        "uacgo/admin/cap_radio_test.go",
+        "uacgo/admin/radio_frequency_test.go",
+        "uacgo/cweng/radio_frequency_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
@@ -307,7 +311,8 @@
         "v4-radio-observation-validation",
         "v4-hdap-rf-inherit",
         "v4-model-radio-reset-callback",
-        "v4-cap-radio-enable-and-detach-retention"
+        "v4-cap-radio-enable-and-detach-retention",
+        "v4-radio-frequency-wlan-callback"
       ]
     },
     {
@@ -820,7 +825,8 @@
         "wlan-refresh-durable-facts-and-standby-retry",
         "wlan-cap-callback-durable-retry",
         "join-new-model-validation-snapshot",
-        "mesh-detach-observation-and-durable-rf-freeze"
+        "mesh-detach-observation-and-durable-rf-freeze",
+        "radio-frequency-observation-and-atomic-save"
       ]
     },
     {

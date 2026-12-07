@@ -282,3 +282,23 @@ func TestVendorModelDefaultsComeFromTemplateTableNotAPSnapshots(t *testing.T) {
 		t.Fatal("per-AP snapshot promoted to model default", snapshot)
 	}
 }
+
+func TestVendorImportRetainsPhysicalFrequencyInExplicitAPRow(t *testing.T) {
+	radio := vendorTestDatabase(t, `CREATE TABLE rdmngrTable(rf_id INTEGER,freq_band INTEGER,mode INTEGER,bandwidth INTEGER,channel INTEGER,power_level INTEGER,max_usr INTEGER,antenna INTEGER,frag_thr INTEGER,rts_thr INTEGER,bcn_intvl INTEGER,dtim_prd INTEGER,manage_frame_rate INTEGER,wmm TEXT,rf_state TEXT,gi_mode INTEGER,rf_check_circle INTEGER,rf_chnl_occup_threshold INTEGER,rf_chnl_tolerance INTEGER,reject_limit INTEGER,reject_diff INTEGER);
+INSERT INTO rdmngrTable VALUES(17,1,9,2,149,6,100,0,2346,2346,100,1,12,'on','on',-1,8,50,20,-60,6);`)
+	converted, err := ConvertVendorBackup(vendorTestExportFiles(t, 0, map[string][]byte{"rdmngr.db": radio}), "", -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := converted.Config
+	if len(cfg.Radios) != 1 || cfg.Radios[0].Frequency == nil || *cfg.Radios[0].Frequency != 1 || cfg.Radios[0].Advanced != nil {
+		t.Fatal("physical band was dropped or moved into the shared profile", cfg.Radios)
+	}
+	for _, template := range cfg.Templates {
+		for _, r := range template.Options.Radios {
+			if r.Frequency != nil {
+				t.Fatal("per-AP frequency leaked into inherited RF options")
+			}
+		}
+	}
+}

@@ -13,6 +13,7 @@ import (
 func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	ap = m.observedRadioFrequencyLocked(ap)
 	if _, known := m.known[ap.ID]; known {
 		first = false
 	}

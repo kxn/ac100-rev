@@ -25,6 +25,9 @@ func mergeRadio(base, over RadioSetting) RadioSetting {
 	out := base
 	// AP/radio identifiers were unconditional fields in the JSON overlay.
 	out.AP, out.Radio = over.AP, over.Radio
+	if over.Frequency != nil {
+		out.Frequency = over.Frequency
+	}
 	if over.Enabled != nil {
 		out.Enabled = over.Enabled
 	}

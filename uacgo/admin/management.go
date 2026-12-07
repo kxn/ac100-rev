@@ -214,6 +214,9 @@ func validLabel(s string, max int) bool {
 func validateAPOptions(o APOptions) error {
 	seenRadios := map[uint8]bool{}
 	for _, r := range o.Radios {
+		if r.Frequency != nil {
+			return fmt.Errorf("频段切换须在单 AP 射频设置中操作")
+		}
 		if r.AP != "" || r.Radio == 0 || r.Radio > 31 || seenRadios[r.Radio] {
 			return fmt.Errorf("继承射频编号无效或重复，模板中不能指定 AP")
 		}

@@ -14,6 +14,7 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 		m.mu.Unlock()
 		return
 	}
+	ap = m.observedRadioFrequencyLocked(ap)
 	old, exists := m.known[ap.ID]
 	meshRoleChanged := exists && (roamingRole(old) != roamingRole(ap) || old.MeshParent != ap.MeshParent)
 	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
@@ -177,6 +178,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		if m.apStateRevisions[ap.ID] != revisions[ap.ID] {
 			continue
 		}
+		ap = m.observedRadioFrequencyLocked(ap)
 		if old, ok := m.known[ap.ID]; ok {
 			if old.ConnectedAt.After(ap.ConnectedAt) && (!old.InventoryOnly || ap.InventoryOnly) {
 				continue
