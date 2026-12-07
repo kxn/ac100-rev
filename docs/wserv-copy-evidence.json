@@ -1,0 +1,7729 @@
+{
+  "scope": "Execute bounded V4 WLAN inheritance/copy callbacks and ordinary slot sync.\n\nOriginal MIPS owns branches, slot comparisons, frequency mapping and call order.\nModel/radio lookup, allocation, locks, binding mutation, notifications and child\niteration are explicit synthetic services. No SQLite, firmware service or AP runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "wserv_db_rd_entry_sync",
+      "address": "0x5f02f4",
+      "size": 1628,
+      "sha256": "a80ebcc64f90b82763e5b66a03402251fc7ee5e434e48ebb61a9127db0825023"
+    },
+    {
+      "name": "_uac_wserv_ap_inherit",
+      "address": "0x5dc4fc",
+      "size": 584,
+      "sha256": "3b4ad5a2acf4a6bc81a31115cbfc42978a32034678cb3c6e01e3c95958a0345a"
+    },
+    {
+      "name": "_uac_wserv_ap_copy",
+      "address": "0x5d76c4",
+      "size": 112,
+      "sha256": "32ecc571353eee81c60bdc04a7890e935263760539473760f4fe81aa2719d0f5"
+    },
+    {
+      "name": "wserv_db_rd_inherit",
+      "address": "0x5f1024",
+      "size": 1020,
+      "sha256": "14489ecc0d5f87bced9724902e3dd2d8d1cb5318e0af9b08d3350482885c5b6a"
+    },
+    {
+      "name": "wserv_db_ap_sync_bind_list",
+      "address": "0x5f0950",
+      "size": 1580,
+      "sha256": "6b9ff0607bb2cbdd8c0ba4624da3590e278b6351684caee6fc6fffa2078c5541"
+    },
+    {
+      "name": "wserv_db_sync_wlan_to_re",
+      "address": "0x5efe90",
+      "size": 48,
+      "sha256": "577c81b223f57f6e6bca6b28abac3eba3ca56509fb881665b332d30c89094afa"
+    },
+    {
+      "name": "_wserv_db_ap_sync",
+      "address": "0x5f0f7c",
+      "size": 168,
+      "sha256": "c1e3e9276a6762067f67b4c8b80a49ee73bb4c47e270b91d0d887d03b42669a5"
+    },
+    {
+      "name": "mesh_db_ap_entry_child_foreach_proc",
+      "address": "0x4b797c",
+      "size": 328,
+      "sha256": "587251b3cbd0696019bd4d8333f5fd6e53e8e1352f4c01bacfb7ff0be123efdc"
+    },
+    {
+      "name": "_mesh_db_foreach_add_child",
+      "address": "0x4b6a84",
+      "size": 436,
+      "sha256": "74954805e6f6c37045c28d4a03c22dae7ad8fabf46640d027d4121bf84fe3af1"
+    }
+  ],
+  "ordinary_slots": [
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ],
+        [
+          "bind",
+          3,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ],
+        [
+          "bind",
+          3,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": []
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": []
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          0
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          0
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ],
+        [
+          "bind",
+          3,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          1,
+          0,
+          10
+        ],
+        [
+          "bind",
+          3,
+          2,
+          30
+        ],
+        [
+          "bind",
+          4,
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          3,
+          40
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          3
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          4,
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          0
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": false,
+      "common": [],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          1,
+          0
+        ],
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    }
+  ],
+  "role5_slots": [
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": []
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          3,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": []
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ],
+        [
+          "bind",
+          3,
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          99
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 1,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 2,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 2,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 4,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ],
+        [
+          "bind",
+          2,
+          2,
+          30
+        ],
+        [
+          "bind",
+          3,
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 0,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "role5": true,
+      "common": [
+        0
+      ],
+      "parent": [
+        [
+          0,
+          10
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          1,
+          20
+        ]
+      ],
+      "old": [
+        [
+          0,
+          77
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          30
+        ],
+        [
+          4,
+          50
+        ]
+      ],
+      "parent_capacity": 0,
+      "target_capacity": 4,
+      "service1_enabled": 1,
+      "result": [
+        [
+          0,
+          77
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "changes": [
+        [
+          "unbind",
+          2,
+          1
+        ],
+        [
+          "unbind",
+          3,
+          2
+        ],
+        [
+          "unbind",
+          4,
+          4
+        ]
+      ]
+    }
+  ],
+  "callbacks": [
+    {
+      "kind": "inherit",
+      "count": 0,
+      "enabled_mask": 0,
+      "callee_failure": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 0,
+      "enabled_mask": 0,
+      "callee_failure": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 1,
+      "enabled_mask": 0,
+      "callee_failure": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 1,
+      "enabled_mask": 0,
+      "callee_failure": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 1,
+      "enabled_mask": 1,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 1,
+      "enabled_mask": 1,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 0,
+      "callee_failure": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 0,
+      "callee_failure": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 1,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 1,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 2,
+      "callee_failure": false,
+      "trace": [
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 2,
+      "callee_failure": true,
+      "trace": [
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 3,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ],
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 2,
+      "enabled_mask": 3,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 0,
+      "callee_failure": false,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 0,
+      "callee_failure": true,
+      "trace": [],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 1,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 1,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 2,
+      "callee_failure": false,
+      "trace": [
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 2,
+      "callee_failure": true,
+      "trace": [
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 3,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ],
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 3,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 4,
+      "callee_failure": false,
+      "trace": [
+        [
+          19,
+          35
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 4,
+      "callee_failure": true,
+      "trace": [
+        [
+          19,
+          35
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 5,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ],
+        [
+          19,
+          35
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 5,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 6,
+      "callee_failure": false,
+      "trace": [
+        [
+          18,
+          34
+        ],
+        [
+          19,
+          35
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 6,
+      "callee_failure": true,
+      "trace": [
+        [
+          18,
+          34
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 7,
+      "callee_failure": false,
+      "trace": [
+        [
+          17,
+          33
+        ],
+        [
+          18,
+          34
+        ],
+        [
+          19,
+          35
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "inherit",
+      "count": 3,
+      "enabled_mask": 7,
+      "callee_failure": true,
+      "trace": [
+        [
+          17,
+          33
+        ]
+      ],
+      "result": 4294967295
+    },
+    {
+      "kind": "copy",
+      "callee_failure": false,
+      "trace": [
+        [
+          "sync",
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "children",
+          2
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "kind": "copy",
+      "callee_failure": true,
+      "trace": [
+        [
+          "sync",
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "result": 4294967295
+    }
+  ],
+  "ap_mapping": [
+    {
+      "source_bands": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 35,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              77
+            ]
+          ]
+        },
+        {
+          "parent": 18,
+          "child": 35,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              77
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        1,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 18,
+          "child": 34,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              77
+            ]
+          ]
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              77
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 34,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        0,
+        0,
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 17,
+          "child": 33,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 19,
+          "child": 34,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              77
+            ]
+          ]
+        },
+        {
+          "parent": 19,
+          "child": 35,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [
+            0
+          ],
+          "prefix": [
+            [
+              0,
+              77
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 4294967295,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 17,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 17,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 0,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 4294967295,
+          "child": 33,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 17,
+          "child": 34,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 17,
+          "child": 35,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 0,
+          "common": [],
+          "prefix": []
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 0,
+      "calls": [
+        {
+          "parent": 4294967295,
+          "child": 33,
+          "role5": 1,
+          "common": [
+            1
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 17,
+          "child": 34,
+          "role5": 1,
+          "common": [
+            1
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 17,
+          "child": 35,
+          "role5": 1,
+          "common": [
+            1
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [
+            1
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "source_bands": [
+        1
+      ],
+      "target_bands": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "role": 5,
+      "common_enabled": 1,
+      "calls": [
+        {
+          "parent": 4294967295,
+          "child": 33,
+          "role5": 1,
+          "common": [
+            1,
+            0
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 17,
+          "child": 34,
+          "role5": 1,
+          "common": [
+            1,
+            0
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 17,
+          "child": 35,
+          "role5": 1,
+          "common": [
+            1,
+            0
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "parent": 4294967295,
+          "child": 36,
+          "role5": 1,
+          "common": [
+            1,
+            0
+          ],
+          "prefix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -215,7 +215,8 @@
         "uacgo/admin/service_advanced.go",
         "uacgo/admin/vlan_pool.go",
         "uacgo/admin/wlan_state.go",
-        "uacgo/capwap/elem_config_extension.go"
+        "uacgo/capwap/elem_config_extension.go",
+        "uacgo/admin/wlan_copy.go"
       ],
       "regressions": [
         "uacgo/admin/assignments_test.go",
@@ -228,7 +229,8 @@
         "uacgo/capwap/elem_priv_test.go",
         "uacgo/cweng/wservice_test.go",
         "uacgo/admin/mesh_delete_test.go",
-        "uacgo/admin/vendor_import_test.go"
+        "uacgo/admin/vendor_import_test.go",
+        "uacgo/admin/wlan_copy_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -238,7 +240,8 @@
         "durable-wlan-ownership",
         "v4-wservice-production-status",
         "v4-multicast-white-list",
-        "v4-ap-delete-preserves-enabled-unbound-service"
+        "v4-ap-delete-preserves-enabled-unbound-service",
+        "v4-ap-wlan-copy-db-slots"
       ]
     },
     {
@@ -616,7 +619,8 @@
         "uacgo/admin/hdap_inventory.go",
         "uacgo/admin/hdap_names.go",
         "uacgo/admin/config_backup.go",
-        "uacgo/admin/vendor_import_inventory.go"
+        "uacgo/admin/vendor_import_inventory.go",
+        "uacgo/admin/wlan_copy.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -645,7 +649,8 @@
         "uacgo/cweng/hdap_test.go",
         "uacgo/admin/hdap_names_test.go",
         "uacgo/admin/config_backup_test.go",
-        "uacgo/admin/vendor_import_inventory_test.go"
+        "uacgo/admin/vendor_import_inventory_test.go",
+        "uacgo/admin/wlan_copy_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -777,7 +782,8 @@
         "container-http-binding",
         "vendor-backup-offline-migration",
         "hdap-backup-merge-and-recovery-storage",
-        "ap-inventory-import-observation-and-join-order"
+        "ap-inventory-import-observation-and-join-order",
+        "copied-wlan-reservation-migration"
       ]
     },
     {

@@ -33,22 +33,23 @@ import (
 var assets embed.FS
 
 type Service struct {
-	BindingsExplicit    bool             `json:"bindings_explicit,omitempty"`
-	AutoBindFrequencies *uint16          `json:"auto_bind_frequencies,omitempty"`
-	Groups              []string         `json:"groups,omitempty"`
-	Deleting            bool             `json:"deleting,omitempty"`
-	Bindings            []ServiceBinding `json:"bindings,omitempty"`
-	Options             *WirelessOptions `json:"options,omitempty"`
-	ID                  string           `json:"id"`
-	WLAN                uint8            `json:"wlan_id"`
-	SSID                string           `json:"ssid"`
-	Security            string           `json:"security"`
-	Passphrase          string           `json:"passphrase,omitempty"`
-	HasPassword         bool             `json:"has_password,omitempty"`
-	Enabled             bool             `json:"enabled"`
-	Hidden              bool             `json:"hidden"`
-	Radios              RadioList        `json:"radios"`
-	APs                 []string         `json:"aps"`
+	APBindings          []ServiceAPBinding `json:"ap_bindings,omitempty"`
+	BindingsExplicit    bool               `json:"bindings_explicit,omitempty"`
+	AutoBindFrequencies *uint16            `json:"auto_bind_frequencies,omitempty"`
+	Groups              []string           `json:"groups,omitempty"`
+	Deleting            bool               `json:"deleting,omitempty"`
+	Bindings            []ServiceBinding   `json:"bindings,omitempty"`
+	Options             *WirelessOptions   `json:"options,omitempty"`
+	ID                  string             `json:"id"`
+	WLAN                uint8              `json:"wlan_id"`
+	SSID                string             `json:"ssid"`
+	Security            string             `json:"security"`
+	Passphrase          string             `json:"passphrase,omitempty"`
+	HasPassword         bool               `json:"has_password,omitempty"`
+	Enabled             bool               `json:"enabled"`
+	Hidden              bool               `json:"hidden"`
+	Radios              RadioList          `json:"radios"`
+	APs                 []string           `json:"aps"`
 }
 type RadioList []uint8
 
@@ -826,7 +827,11 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 			if err := validateServiceCapability(s, ap, capability.RadioID); err != nil {
 				return err
 			}
-			if _, err := m.allocate(ap.ID, s.ID, capability.RadioID, capability.MaxSSID); err != nil {
+			wanted := requestedWLAN(s, ap.ID, capability.RadioID)
+			if old := m.assigned(ap.ID, s.ID, capability.RadioID); wanted != 0 && old != 0 && old != wanted {
+				continue // Delete and settle the old reservation before moving slots.
+			}
+			if _, err := m.allocateRequested(ap.ID, s.ID, capability.RadioID, capability.MaxSSID, wanted); err != nil {
 				return err
 			}
 		}
@@ -838,6 +843,10 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 		slot := m.assignments[ap.ID][s.ID][radio]
 		owned := slot != 0
 		m.mu.Unlock()
+		wanted := requestedWLAN(s, ap.ID, radio)
+		if wanted != 0 && slot != 0 && slot != wanted {
+			enabled = false
+		}
 		if enabled && radioDisabled(cfg, ap.ID, radio) {
 			continue
 		}
@@ -852,7 +861,7 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 				}
 			}
 			var err error
-			slot, err = m.allocate(ap.ID, s.ID, radio, max)
+			slot, err = m.allocateRequested(ap.ID, s.ID, radio, max, wanted)
 			if err != nil {
 				return err
 			}
@@ -966,6 +975,9 @@ func (m *Manager) saveService(s Service) (Service, error) {
 			}
 			if s.Options == nil {
 				s.Options = old.Options
+			}
+			if s.APBindings == nil {
+				s.APBindings = old.APBindings
 			}
 			s.WLAN = old.WLAN
 			if s.Passphrase == "" {

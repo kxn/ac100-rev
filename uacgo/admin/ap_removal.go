@@ -66,6 +66,7 @@ func pruneRemovedAPConfig(cfg Config, removed map[string]bool) Config {
 		s := &cfg.Services[i]
 		wasBound, wasTargeted := len(s.Bindings) != 0, len(s.APs) != 0
 		s.Bindings = slices.DeleteFunc(slices.Clone(s.Bindings), func(b ServiceBinding) bool { return removed[b.AP] })
+		s.APBindings = slices.DeleteFunc(slices.Clone(s.APBindings), func(b ServiceAPBinding) bool { return removed[b.AP] })
 		s.APs = slices.DeleteFunc(slices.Clone(s.APs), func(id string) bool { return removed[id] })
 		if wasBound && len(s.Bindings) == 0 || wasTargeted && len(s.APs) == 0 && len(s.Groups) == 0 {
 			s.BindingsExplicit = true

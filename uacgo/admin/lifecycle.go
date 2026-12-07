@@ -12,7 +12,60 @@ type ServiceBinding struct {
 	VLAN  int    `json:"vlan"`
 }
 
+// An AP copy writes a concrete DB binding list, independently of the global
+// selectors used to bind future APs. An empty Radios list means unbound here.
+type ServiceAPBinding struct {
+	AP     string                `json:"ap_id"`
+	Radios []ServiceRadioBinding `json:"radios"`
+}
+
+type ServiceRadioBinding struct {
+	Radio uint8 `json:"radio_id"`
+	WLAN  uint8 `json:"wlan_id"`
+	VLAN  int   `json:"vlan"`
+}
+
+func apServiceBinding(s Service, ap string) (ServiceAPBinding, bool) {
+	for _, b := range s.APBindings {
+		if b.AP == ap {
+			return b, true
+		}
+	}
+	return ServiceAPBinding{}, false
+}
+
+func requestedWLAN(s Service, ap string, radio uint8) uint8 {
+	if b, ok := apServiceBinding(s, ap); ok {
+		for _, r := range b.Radios {
+			if r.Radio == radio {
+				return r.WLAN
+			}
+		}
+	}
+	return 0
+}
+
+func copiedWLANMatches(s Service, ap string, radio, slot uint8) bool {
+	if b, ok := apServiceBinding(s, ap); ok {
+		for _, r := range b.Radios {
+			if r.Radio == radio {
+				return r.WLAN == slot
+			}
+		}
+		return false
+	}
+	return true
+}
+
 func binding(s Service, ap string, radio uint8) (bool, int) {
+	if b, ok := apServiceBinding(s, ap); ok {
+		for _, r := range b.Radios {
+			if r.Radio == radio {
+				return true, r.VLAN
+			}
+		}
+		return false, 0
+	}
 	if len(s.Bindings) == 0 {
 		return !s.BindingsExplicit, serviceOptions(s).VLAN
 	}
@@ -104,6 +157,20 @@ func (m *Manager) radioDefaultsHTTP(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, 404, map[string]string{"error": "设备尚未上报此射频能力"})
 }
 func validateBindings(s Service) error {
+	aps := map[string]bool{}
+	for _, b := range s.APBindings {
+		if b.AP == "" || aps[b.AP] {
+			return fmt.Errorf("AP 独立绑定为空或重复")
+		}
+		aps[b.AP] = true
+		radios := map[uint8]bool{}
+		for _, r := range b.Radios {
+			if r.Radio < 1 || r.Radio > 31 || radios[r.Radio] || r.WLAN < 1 || r.WLAN > 16 || r.VLAN < 0 || r.VLAN > 4094 {
+				return fmt.Errorf("AP 独立射频 / WLAN / VLAN 绑定无效")
+			}
+			radios[r.Radio] = true
+		}
+	}
 	seen := map[string]bool{}
 	for _, b := range s.Bindings {
 		k := fmt.Sprintf("%s/%d", b.AP, b.Radio)

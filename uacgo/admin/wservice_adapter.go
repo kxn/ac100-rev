@@ -65,6 +65,9 @@ func (a adminWservice) WlanServices(st cweng.APStatus) []cweng.WlanService {
 // serviceTargetsAP applies the service's AP/group selectors. An empty AP list
 // and empty group list mean "all APs", matching the admin UI semantics.
 func serviceTargetsAP(cfg Config, s Service, st cweng.APStatus) bool {
+	if b, ok := apServiceBinding(s, st.ID); ok {
+		return len(b.Radios) > 0
+	}
 	if len(s.APs) > 0 {
 		match := false
 		for _, id := range s.APs {

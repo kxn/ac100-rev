@@ -185,6 +185,15 @@ func (m *Manager) settleWLANsLocked(ap, version string, connection time.Time, no
 		}
 	}
 	m.assignments, m.owned = next.Assignments, next.Owned
+	if len(m.pendingDeletes[ap]) > 0 {
+		// A copied slot can be waiting on another service's old reservation.
+		// Reconsider every service after durable release instead of retaining
+		// its cached failure or treating the temporary disable as final.
+		for _, s := range m.config.Services {
+			delete(m.applied, ap+"/"+s.ID)
+		}
+		m.wakeConfiguration()
+	}
 	delete(m.pendingDeletes, ap)
 	delete(m.settling, ap)
 	return nil

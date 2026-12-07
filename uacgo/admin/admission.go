@@ -110,7 +110,7 @@ func (m *Manager) admitStationLocked(ap string, radio, wlan uint8) bool {
 		return false
 	}
 	for _, s := range m.config.Services {
-		if s.Deleting || !s.Enabled || !serviceOptions(s).Schedule.active(time.Now()) || m.assignments[ap][s.ID][radio] != wlan {
+		if s.Deleting || !s.Enabled || !serviceOptions(s).Schedule.active(time.Now()) || m.assignments[ap][s.ID][radio] != wlan || !copiedWLANMatches(s, ap, radio, wlan) {
 			continue
 		}
 		target := serviceTargets(s, ap, m.config)

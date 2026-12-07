@@ -10,6 +10,19 @@ import (
 // radio IDs. A nil mask preserves older Go configurations using explicit IDs.
 func selectedServiceRadios(s Service, ap cweng.APStatus) map[uint8]bool {
 	out := map[uint8]bool{}
+	if b, ok := apServiceBinding(s, ap.ID); ok {
+		for _, r := range b.Radios {
+			for _, c := range ap.Capabilities {
+				if c.RadioID == r.Radio && c.FunctionType != 1 {
+					out[r.Radio] = true
+				}
+			}
+			if len(ap.Capabilities) == 0 && (ap.Radios == 0 || int(r.Radio) <= ap.Radios) {
+				out[r.Radio] = true
+			}
+		}
+		return out
+	}
 	if s.AutoBindFrequencies == nil {
 		for _, id := range s.Radios {
 			valid := len(ap.Capabilities) == 0 && (ap.Radios == 0 || int(id) <= ap.Radios)

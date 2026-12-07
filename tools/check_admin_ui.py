@@ -370,6 +370,10 @@ with sync_playwright() as p:
         unbound_service.pop("auto_bind_frequencies", None)
         unbound_service["options"]["rate_limit"] = {"enabled": False, "mode": "client", "upload_kbps": 0, "download_kbps": 0}
         conf["config"]["services"].append(unbound_service)
+        copied_service = copy.deepcopy(unbound_service)
+        copied_service.update(id="fixture-copied-service", ssid="Copied bindings",
+                              ap_bindings=[{"ap_id": profile[0]["id"], "radios": [{"radio_id": 1, "wlan_id": 3, "vlan": 42}]}])
+        conf["config"]["services"].append(copied_service)
 
         spare = copy.deepcopy(profile[0])
         spare.update(
@@ -755,6 +759,23 @@ with sync_playwright() as p:
         assert unbound_write["body"]["enabled"] is True
         assert unbound_write["body"]["bindings_explicit"] is True
         assert unbound_write["body"]["bindings"] == unbound_write["body"]["aps"] == []
+        copied_row = page.locator("tr").filter(has_text="Copied bindings")
+        assert "独立绑定" in copied_row.inner_text()
+        page.locator('[data-edit="fixture-copied-service"]').click()
+        binding_panel = page.locator("#service-form [data-service-bindings]")
+        if binding_panel.get_attribute("open") is None:
+            binding_panel.locator("summary").first.click()
+        assert page.locator('#service-form [name="keep_ap_bindings"]').is_checked()
+        assert "WLAN 3 / VLAN 42" in page.locator("#service-form").inner_text()
+        retained = submit("#service-form")
+        assert "ap_bindings" not in retained["body"]
+        page.locator('[data-edit="fixture-copied-service"]').click()
+        binding_panel = page.locator("#service-form [data-service-bindings]")
+        if binding_panel.get_attribute("open") is None:
+            binding_panel.locator("summary").first.click()
+        page.locator('#service-form [name="keep_ap_bindings"]').uncheck()
+        cleared = submit("#service-form")
+        assert cleared["body"]["ap_bindings"] == []
         group_row = page.locator("tr").filter(has_text="Group-only service")
         assert (
             "分组 Floor" in group_row.inner_text()

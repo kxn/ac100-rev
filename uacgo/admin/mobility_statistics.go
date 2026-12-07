@@ -216,7 +216,7 @@ func (m *Manager) observeRSSIStatistics(ap string, connection time.Time, stats c
 				continue
 			}
 			slot := m.assignments[ap][service.ID][radio]
-			if slot == 0 {
+			if slot == 0 || !copiedWLANMatches(*service, ap, radio, slot) {
 				continue
 			}
 			m.stationStatistics.UpdateNeighbor(mobility.MAC(r.MAC), mobility.RSSINeighbor{AP: ap, Radio: radio, WLAN: slot, RSSI: rssi, At: now}, age)
@@ -226,7 +226,7 @@ func (m *Manager) observeRSSIStatistics(ap string, connection time.Time, stats c
 func (m *Manager) serviceForSlotLocked(ap string, radio, wlan uint8) *Service {
 	for i := range m.config.Services {
 		s := &m.config.Services[i]
-		if wlan != 0 && m.assignments[ap][s.ID][radio] == wlan {
+		if wlan != 0 && m.assignments[ap][s.ID][radio] == wlan && copiedWLANMatches(*s, ap, radio, wlan) {
 			return s
 		}
 	}

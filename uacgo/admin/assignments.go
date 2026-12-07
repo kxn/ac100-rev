@@ -19,12 +19,22 @@ func (m *Manager) ownsService(ap, sid string) bool {
 	return len(m.assignments[ap][sid]) > 0
 }
 func (m *Manager) allocate(ap, sid string, radio uint8, max int) (uint8, error) {
+	return m.allocateRequested(ap, sid, radio, max, 0)
+}
+
+func (m *Manager) allocateRequested(ap, sid string, radio uint8, max int, wanted uint8) (uint8, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if max < 1 || max > 16 {
 		return 0, fmt.Errorf("AP 射频的 SSID 容量未知或无效")
 	}
+	if int(wanted) > max {
+		return 0, fmt.Errorf("指定 WLAN 编号 %d 超出射频容量 %d", wanted, max)
+	}
 	if slot := m.assignments[ap][sid][radio]; slot != 0 {
+		if wanted != 0 && wanted != slot {
+			return 0, fmt.Errorf("旧 WLAN 编号 %d 尚未完成移除", slot)
+		}
 		if int(slot) > max {
 			return 0, fmt.Errorf("原有 WLAN 编号 %d 超出 AP 当前容量 %d，须先移除旧绑定", slot, max)
 		}
@@ -42,6 +52,9 @@ func (m *Manager) allocate(ap, sid string, radio uint8, max int) (uint8, error) 
 		}
 	}
 	for slot := uint8(1); int(slot) <= max; slot++ {
+		if wanted != 0 && slot != wanted {
+			continue
+		}
 		if used[slot] {
 			continue
 		}

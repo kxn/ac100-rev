@@ -1,6 +1,9 @@
 "use strict";
 
 function targetSummary(target) {
+  if (target.ap_bindings?.length) {
+    return targetSummary({ ...target, ap_bindings: [] }) + "；独立绑定：" + target.ap_bindings.map((b) => apName(b.ap_id) + (b.radios?.length ? "" : "（未绑定）")).join("、");
+  }
   if (target.bindings_explicit && !target.bindings?.length) return "未绑定 AP";
   const aps = (target.aps || []).map(apName);
   const groups = (target.groups || []).map(
@@ -183,7 +186,7 @@ function renderServices() {
     .map((s) => {
       const state = serviceStates(s);
       const options = s.options;
-      const scope = s.bindings?.length
+      const scope = s.ap_bindings?.length ? targetSummary(s) : s.bindings?.length
         ? [...new Set(s.bindings.map((b) => apName(b.ap_id)))].join("、")
         : targetSummary(s);
       return `<tr>

@@ -88,7 +88,7 @@ func serviceWorkingChannels(aps []cweng.APStatus, cfg Config, assignments WLANAs
 				if !s.Enabled || s.Deleting || !serviceTargets(s, ap.ID, cfg) || assignments[ap.ID][s.ID][radio] == 0 {
 					continue
 				}
-				if len(s.Radios) > 0 && !containsRadio(s.Radios, radio) {
+				if !selectedServiceRadios(s, ap)[radio] || !copiedWLANMatches(s, ap.ID, radio, assignments[ap.ID][s.ID][radio]) {
 					continue
 				}
 				if ok, _ := binding(s, ap.ID, radio); !ok {
@@ -130,7 +130,7 @@ func perSSIDWorkingChannelElements(ap cweng.APStatus, cfg Config, assignments WL
 			if !s.Enabled || s.Deleting || slot == 0 || !serviceTargets(s, ap.ID, cfg) {
 				continue
 			}
-			if len(s.Radios) > 0 && !containsRadio(s.Radios, r.Radio) {
+			if !selectedServiceRadios(s, ap)[r.Radio] || !copiedWLANMatches(s, ap.ID, r.Radio, slot) {
 				continue
 			}
 			if ok, _ := binding(s, ap.ID, r.Radio); !ok {

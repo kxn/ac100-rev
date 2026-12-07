@@ -176,6 +176,9 @@ func serviceTargets(s Service, ap string, cfg Config) bool {
 			return false
 		}
 	}
+	if b, ok := apServiceBinding(s, ap); ok {
+		return len(b.Radios) > 0
+	}
 	if len(s.APs) == 0 && len(s.Groups) == 0 {
 		return true
 	}

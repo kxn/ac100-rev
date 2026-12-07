@@ -289,14 +289,17 @@ function serviceStates(s) {
 }
 
 function selectedAPs(s) {
-  return data.aps.filter(
-    (a) =>
+  return data.aps.filter((a) => {
+    const independent = s.ap_bindings?.find((b) => b.ap_id === a.id);
+    if (independent) return !!independent.radios?.length;
+    return (
       (!s.aps?.length && !s.groups?.length) ||
       s.aps?.includes(a.id) ||
       s.groups?.includes(
         (data.config.ap_profiles || []).find((p) => p.ap_id === a.id)?.group_id,
-      ),
-  );
+      )
+    );
+  });
 }
 
 function targetPicker(apsSelected = [], groupsSelected = [], opts = {}) {
@@ -1116,6 +1119,7 @@ function serviceEditor(s, showBindings = false) {
     ${check("mlo", "MLO多链路", o.mlo, 'id="mlo-check"')}
     </div>
     <details class="advanced-section" data-service-bindings ${showBindings ? "open" : ""}><summary>AP绑定与VLAN池 · ${esc(targetSummary(s || {}))}</summary><div class="form-grid">
+      ${s?.ap_bindings?.length ? `<div class="full">${check("keep_ap_bindings", "保留 AP 复制得到的独立绑定", true)}<p class="help">这些 AP 使用下列绑定；取消勾选后，改用本页的默认绑定规则。</p>${s.ap_bindings.map((b) => `<p>${esc(apName(b.ap_id))}：${b.radios?.length ? b.radios.map((r) => `射频 ${r.radio_id} / WLAN ${r.wlan_id} / VLAN ${r.vlan}`).join("；") : "未绑定"}</p>`).join("")}</div>` : ""}
       ${targetPicker(s?.aps || [], s?.groups || [])}
       <fieldset><legend>按射频编号绑定</legend><div class="switch-list">${radios.map((n) => check("radio_" + n, "射频 " + n, s ? (s.radios || []).includes(n) : n <= 2)).join("")}</div></fieldset>
       ${select("vlan_pool", "VLAN池", { 0: "不使用", ...Object.fromEntries((data.config.vlan_pools || []).filter((p) => !p.deleting).map((p) => [p.id, p.name + " · " + p.vlans])) }, o.vlan_pool || 0)}
@@ -1300,9 +1304,13 @@ function updateSecurity() {
     (x) => x.querySelector(".binding-check").checked,
   );
   const explicit = f.elements.binding_mode.value === "explicit";
+  const independent = f.elements.keep_ap_bindings?.checked ? currentService?.ap_bindings || [] : [];
   const targets = explicit
-    ? data.aps.filter((a) => bindings.some((b) => b.dataset.bindingAp === a.id))
-    : selectedAPs(picked);
+    ? data.aps.filter((a) => {
+        const own = independent.find((b) => b.ap_id === a.id);
+        return own ? !!own.radios?.length : bindings.some((b) => b.dataset.bindingAp === a.id);
+      })
+    : selectedAPs({ ...picked, ap_bindings: independent });
 
   const mcGlobal = targets.every((a) => a.features?.multicast);
   const mcSSID = targets.every((a) => a.features?.multicast_per_ssid);
@@ -1666,6 +1674,7 @@ async function submitService(f) {
   delete o.radius;
   const picked = readTargetPicker(f);
   await api("services", {
+    ...(f.elements.keep_ap_bindings && !checked("keep_ap_bindings") ? { ap_bindings: [] } : {}),
     ...(value("binding_mode") === "freq"
       ? { auto_bind_frequencies: frequencyRadioMask(f) }
       : {}),

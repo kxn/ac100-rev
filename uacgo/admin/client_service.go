@@ -12,7 +12,7 @@ func (m *Manager) resolveClientService(apID string, radio uint8, wlan uint32) (s
 	}
 	var id, ssid string
 	for _, s := range m.config.Services {
-		if !s.Enabled || s.Deleting || !serviceOptions(s).Schedule.active(time.Now()) || m.assignments[apID][s.ID][radio] != uint8(wlan) || !m.owned[apID][uint8(wlan)][radio] {
+		if !s.Enabled || s.Deleting || !serviceOptions(s).Schedule.active(time.Now()) || m.assignments[apID][s.ID][radio] != uint8(wlan) || !m.owned[apID][uint8(wlan)][radio] || !copiedWLANMatches(s, apID, radio, uint8(wlan)) {
 			continue
 		}
 		if id != "" {
@@ -36,7 +36,7 @@ func (m *Manager) resolveServiceVLAN(apID string, radio uint8, wlan uint32) (uin
 	var found bool
 	var vlan int
 	for _, s := range m.config.Services {
-		if !s.Enabled || s.Deleting || !serviceOptions(s).Schedule.active(time.Now()) || m.assignments[apID][s.ID][radio] != uint8(wlan) || !m.owned[apID][uint8(wlan)][radio] {
+		if !s.Enabled || s.Deleting || !serviceOptions(s).Schedule.active(time.Now()) || m.assignments[apID][s.ID][radio] != uint8(wlan) || !m.owned[apID][uint8(wlan)][radio] || !copiedWLANMatches(s, apID, radio, uint8(wlan)) {
 			continue
 		}
 		if found {

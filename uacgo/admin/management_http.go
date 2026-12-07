@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"uacgo/cweng"
 )
 
@@ -471,6 +472,30 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
+		if err := m.copyAPWLANBindingsLocked(&next, sourceAP, target); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		// The native copy listener iterates this CAP's child DB records after
+		// syncing its own list; each child maps the CAP's frequency ordinals.
+		children := []string{}
+		for childID, child := range m.known {
+			seen := map[string]bool{childID: true}
+			for parent := child.MeshParent; parent != "" && !seen[parent]; parent = m.known[parent].MeshParent {
+				if parent == target.ID {
+					children = append(children, childID)
+					break
+				}
+				seen[parent] = true
+			}
+		}
+		sort.Strings(children)
+		for _, childID := range children {
+			if err := m.copyAPWLANBindingsLocked(&next, target, m.known[childID]); err != nil {
+				jsonReply(w, 400, map[string]string{"error": err.Error()})
+				return
+			}
+		}
 	}
 	if err := m.saveManagement(next); err != nil {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
@@ -603,6 +628,11 @@ func (m *Manager) replaceAPHTTP(w http.ResponseWriter, r *http.Request) {
 		for j, x := range s.Bindings {
 			if x.AP == old.ID {
 				s.Bindings[j].AP = target.ID
+			}
+		}
+		for j, x := range s.APBindings {
+			if x.AP == old.ID {
+				s.APBindings[j].AP = target.ID
 			}
 		}
 	}

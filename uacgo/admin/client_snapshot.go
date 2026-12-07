@@ -83,6 +83,9 @@ func (m *Manager) mergeWirelessSnapshot(ap cweng.APStatus, started time.Time, st
 				continue
 			}
 			if n := owned[s.ID][uint8(radio)]; n != 0 {
+				if !copiedWLANMatches(s, ap.ID, uint8(radio), n) {
+					continue
+				}
 				wlan = n
 				matchedService = s.ID
 				matches++

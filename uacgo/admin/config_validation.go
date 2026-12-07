@@ -55,6 +55,7 @@ func validateConfig(cfg Config) error {
 		}
 	}
 	ids := map[string]bool{}
+	slots := map[string]string{}
 	for _, s := range cfg.Services {
 		if s.ID == "" || ids[s.ID] {
 			return fmt.Errorf("无线服务编号为空或重复")
@@ -62,6 +63,15 @@ func validateConfig(cfg Config) error {
 		ids[s.ID] = true
 		if err := validate(s); err != nil {
 			return err
+		}
+		for _, b := range s.APBindings {
+			for _, r := range b.Radios {
+				key := fmt.Sprintf("%s/%d/%d", b.AP, r.Radio, r.WLAN)
+				if other, exists := slots[key]; exists {
+					return fmt.Errorf("AP 独立 WLAN 槽位在服务 %s 与 %s 间冲突", other, s.ID)
+				}
+				slots[key] = s.ID
+			}
 		}
 	}
 	pools := map[uint16]bool{}
@@ -136,6 +146,24 @@ func (m *Manager) validateConfigForAPs(cfg Config) error {
 	for _, ap := range m.known {
 		if ap.InventoryOnly && !ap.ConfigurationActive() {
 			continue
+		}
+		for _, s := range cfg.Services {
+			if b, ok := apServiceBinding(s, ap.ID); ok {
+				for _, r := range b.Radios {
+					found := false
+					for _, c := range ap.Capabilities {
+						if c.RadioID == r.Radio {
+							found = true
+							if c.MaxSSID > 0 && int(r.WLAN) > c.MaxSSID {
+								return fmt.Errorf("AP %s 的独立 WLAN 编号超出射频容量", ap.ID)
+							}
+						}
+					}
+					if !found && (len(ap.Capabilities) > 0 || ap.Radios > 0 && int(r.Radio) > ap.Radios) {
+						return fmt.Errorf("AP %s 未声明独立 WLAN 绑定的射频", ap.ID)
+					}
+				}
+			}
 		}
 		if err := validateProtectionForAP(cfg.Protection, protectionFor(cfg.Protection, ap.ID, cfg), ap); err != nil {
 			return err
