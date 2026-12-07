@@ -46,6 +46,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 			return err
 		}
 	}
+	changed = m.refreshModelJoinWLANsLocked(&next, m.known[ap.ID], ap) || changed
 	m.noteWLANCAPChangeLocked(m.known[ap.ID], ap)
 	changed = m.prepareWLANFactsLocked(&next, ap) || changed
 	if changed {

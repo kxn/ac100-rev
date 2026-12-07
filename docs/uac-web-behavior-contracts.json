@@ -12313,6 +12313,126 @@
           "name": "TestWLANCAPRestoreDiscardsUnwrittenEventsOnlyAfterSuccess"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-model-join-old-role-order",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "在已接受的型号变化Join中，原厂仅旧角色5到新角色6时发射model event12；型号DB先更新，事件携带旧角色和旧CAP，之后才同步型号并更新角色。Go在Join内先按新型号能力、旧角色5及旧直接CAP同步WLAN，再处理新CAP变化。角色5公共前缀可能移除关闭服务，跳过它再按最终角色普通同步会错误保留同槽关闭行。同型号转换、其他旧角色及旧epoch不发该型号回调；未知CAP或复制错误按原监听器忽略，不伪造绑定、不因此拒绝Join。保存失败不发布中间绑定。144个原Join指令场景验证发射门禁及先后，数据/消息/DB/监听器为替身；Go谓词仅比较已通过型号解析的54场景，不由本合同声称整个APDB型号别名兼容/拒绝路径已移植。RF型号重置监听器、每AP checksum及完整物理频段变化另行核对。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_ap_hwver_and_model_update",
+          "address": "0x53ed34",
+          "size": 528,
+          "sha256": "42d6dbb0b7fe54e9958fe49942113e4faad6686411df8d511f09666d011253d7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_evt_notify",
+          "address": "0x52acdc",
+          "size": 156,
+          "sha256": "5a16d5330af7459a18a7e904a312c3128b84c034f07437bb2b0c84bef7ac055c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_ap_model_update",
+          "address": "0x6128d8",
+          "size": 308,
+          "sha256": "50bc0e49fab5c35048f67e9e115457901d52e9b831e2e94059e6de5640fc7fc0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_ap_model_update",
+          "address": "0x61dd98",
+          "size": 664,
+          "sha256": "cc776e6a8f17d4ef48959fb38672c39f78a7683665119cea2eb4b8fea5d27c43",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_init",
+          "address": "0x617ee8",
+          "size": 1060,
+          "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_callback_register",
+          "address": "0x52aaec",
+          "size": 248,
+          "sha256": "ecbe03a93eebddfb31e0cbe8faf0acc3f22bf575ff55e2549328ec15aa23cb64",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "main",
+          "address": "0x40a2c0",
+          "size": 3396,
+          "sha256": "3a626c3a27712487fb8b5d52331718704e419366a661bc14f4df371162c5f52c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_model_update_cb",
+          "address": "0x5d83a8",
+          "size": 480,
+          "sha256": "9084397d537e957cbd46c6446c6e1131fdcbac97c62e1f770b0e9abab111a0fd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "wlanModelJoinEvent"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "refreshModelJoinWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy.go",
+          "symbol": "copyAPWLANBindingsLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_model_join_test.go",
+          "name": "TestModelJoinEventMatchesOriginalJoinInstructions"
+        },
+        {
+          "path": "uacgo/admin/wlan_model_join_test.go",
+          "name": "TestModelJoinUsesOldRoleBeforePublishingNewRole"
+        },
+        {
+          "path": "uacgo/admin/wlan_model_join_test.go",
+          "name": "TestModelJoinPrecedesChangedCAPAndRemovesOldDisabledRows"
+        },
+        {
+          "path": "uacgo/admin/wlan_model_join_test.go",
+          "name": "TestModelJoinSaveFailureDoesNotPublishPartialPrefix"
+        },
+        {
+          "path": "uacgo/admin/wlan_model_join_test.go",
+          "name": "TestModelJoinSkipsOtherRolesSameModelAndStaleOrUnknownCAP"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

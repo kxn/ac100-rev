@@ -310,6 +310,34 @@ func nativeWLANChildRole(role uint8) bool {
 	return role == 4 || role == 5 || role == 6 || role == 8
 }
 
+// The Join listener emits model event12 only on a changed-model role5 -> 6
+// transition. The AP DB already has the new model/capacities, while its role
+// and CAP still belong to the old entry. It runs before the role/CAP edits.
+func wlanModelJoinEvent(old, ap cweng.APStatus) bool {
+	return old.ID != "" && old.ModelID != ap.ModelID && ap.ModelID != 0 && roamingRole(old) == 5 && roamingRole(ap) == 6 &&
+		(!old.ConnectedAt.After(ap.ConnectedAt) || old.InventoryOnly && !ap.InventoryOnly)
+}
+
+func (m *Manager) refreshModelJoinWLANsLocked(cfg *Config, old, ap cweng.APStatus) bool {
+	if !wlanModelJoinEvent(old, ap) || old.MeshParent == "" {
+		return false
+	}
+	parent, ok := m.known[old.MeshParent]
+	if !ok {
+		m.event("ap.wlan_model_sync_unavailable", "ap_id", ap.ID, "parent", old.MeshParent, "reason", "parent_unknown")
+		return false
+	}
+	intermediate := ap
+	intermediate.Encapsulated, intermediate.ProductType, intermediate.MeshParent = true, 1, old.MeshParent
+	before := cfg.Services
+	if err := m.copyAPWLANBindingsLocked(cfg, parent, intermediate); err != nil {
+		// Native model listeners ignore the sync return and Join proceeds.
+		m.event("ap.wlan_model_sync_unavailable", "ap_id", ap.ID, "parent", parent.ID, "error", eventError(err))
+		return false
+	}
+	return !reflect.DeepEqual(before, cfg.Services)
+}
+
 // apmngr_ap_capid_update emits event9 only after changing the CAP id. Its
 // WLAN listener reads the direct CAP, including an intermediate RE or role0;
 // this differs from the global sync's role1/2/3 root enumeration.

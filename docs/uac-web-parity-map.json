@@ -234,7 +234,8 @@
         "uacgo/admin/vendor_import_test.go",
         "uacgo/admin/wlan_copy_test.go",
         "uacgo/admin/wlan_creation_test.go",
-        "uacgo/admin/wlan_refresh_test.go"
+        "uacgo/admin/wlan_refresh_test.go",
+        "uacgo/admin/wlan_model_join_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -247,7 +248,8 @@
         "v4-ap-delete-preserves-enabled-unbound-service",
         "v4-ap-wlan-copy-db-slots",
         "v4-template-wlan-creation-and-first-firm",
-        "v4-wlan-default-and-mask-refresh"
+        "v4-wlan-default-and-mask-refresh",
+        "v4-wlan-model-join-old-role-order"
       ]
     },
     {
@@ -660,7 +662,8 @@
         "uacgo/admin/vendor_import_inventory_test.go",
         "uacgo/admin/wlan_copy_test.go",
         "uacgo/admin/wlan_creation_test.go",
-        "uacgo/admin/wlan_refresh_test.go"
+        "uacgo/admin/wlan_refresh_test.go",
+        "uacgo/admin/wlan_model_join_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [

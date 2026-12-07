@@ -1,0 +1,2967 @@
+{
+  "scope": "Execute a V4 Join listener with synthetic model/entry/message services.\n\nOriginal Join instructions decide model/role gates and event/update ordering.\nThe packet helpers, model library, AP DB, event listeners, session handling\nand reply builders are explicit substitutes. No whole controller/driver runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_apmngr_pkt_join_req_listen",
+      "address": "0x555d80",
+      "size": 8544,
+      "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+    },
+    {
+      "name": "apmngr_db_ap_hwver_and_model_update",
+      "address": "0x53ed34",
+      "size": 528,
+      "sha256": "42d6dbb0b7fe54e9958fe49942113e4faad6686411df8d511f09666d011253d7"
+    },
+    {
+      "name": "apmngr_evt_notify",
+      "address": "0x52acdc",
+      "size": 156,
+      "sha256": "5a16d5330af7459a18a7e904a312c3128b84c034f07437bb2b0c84bef7ac055c"
+    },
+    {
+      "name": "rdmngr_api_for_ap_model_update",
+      "address": "0x6128d8",
+      "size": 308,
+      "sha256": "50bc0e49fab5c35048f67e9e115457901d52e9b831e2e94059e6de5640fc7fc0"
+    },
+    {
+      "name": "rdmngr_db_ap_model_update",
+      "address": "0x61dd98",
+      "size": 664,
+      "sha256": "cc776e6a8f17d4ef48959fb38672c39f78a7683665119cea2eb4b8fea5d27c43"
+    },
+    {
+      "name": "rdmngr_init",
+      "address": "0x617ee8",
+      "size": 1060,
+      "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88"
+    },
+    {
+      "name": "apmngr_callback_register",
+      "address": "0x52aaec",
+      "size": 248,
+      "sha256": "ecbe03a93eebddfb31e0cbe8faf0acc3f22bf575ff55e2549328ec15aa23cb64"
+    },
+    {
+      "name": "main",
+      "address": "0x40a2c0",
+      "size": 3396,
+      "sha256": "3a626c3a27712487fb8b5d52331718704e419366a661bc14f4df371162c5f52c"
+    }
+  ],
+  "joins": [
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          0,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          0,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          0,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          0,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          0,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          0,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 0,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          1,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          1,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          1,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          1,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          1,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          1,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 1,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          2,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          2,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          2,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          2,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          2,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          2,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 2,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          3,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          3,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          3,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          3,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          3,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          3,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 3,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "event",
+          0,
+          4,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "event",
+          0,
+          4,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "event",
+          0,
+          4,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          4,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          4,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          4,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 4,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          5,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          5,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          5,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          5,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          5,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "event",
+          12,
+          5,
+          2,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          5,
+          2,
+          333
+        ]
+      ],
+      "model_event": true
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 5,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          6,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          6,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          6,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "event",
+          0,
+          6,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "event",
+          0,
+          6,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "event",
+          0,
+          6,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 6,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          7,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          7,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          7,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          7,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          7,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          7,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 7,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          8,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          8,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          4
+        ],
+        [
+          "event",
+          0,
+          8,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 4,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          8,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          8,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": false,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "errno",
+          1
+        ],
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": false,
+      "alias_match": true,
+      "result": 0,
+      "trace": [
+        [
+          "model",
+          3,
+          333
+        ],
+        [
+          "model_sync",
+          3,
+          333
+        ],
+        [
+          "model_datasync",
+          3,
+          333
+        ],
+        [
+          "role",
+          3,
+          6
+        ],
+        [
+          "event",
+          0,
+          8,
+          2,
+          222
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    },
+    {
+      "old_role": 8,
+      "new_role": 6,
+      "model_changed": true,
+      "lookup_failure": true,
+      "alias_match": true,
+      "result": 4294967295,
+      "trace": [
+        [
+          "result_error",
+          1
+        ]
+      ],
+      "model_event": false
+    }
+  ]
+}
