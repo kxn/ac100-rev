@@ -85,6 +85,30 @@
       "address": "0x4be838",
       "size": 508,
       "sha256": "09bd13882bf6ef3c5a64aaf3861af459a1518d667800a462da12363b2b1b4345"
+    },
+    {
+      "name": "apmngr_db_entry_cfg_set",
+      "address": "0x53abd0",
+      "size": 1092,
+      "sha256": "f73322b48bb5fe5a5528cb6eb0eab41e7fe8bfe2b97a0e67bc494ca720d5406b"
+    },
+    {
+      "name": "apmngr_ap_cfg_edit",
+      "address": "0x53192c",
+      "size": 892,
+      "sha256": "062cfe3f0832b018ec53468a4b808a78e38fccc673457daff515d39a1755bf80"
+    },
+    {
+      "name": "_apmngr_jcs_entry_set",
+      "address": "0x54f094",
+      "size": 5144,
+      "sha256": "fb941d91e600cb0f42463a2fe502473dd6efef60be09f5652e5a74326a4ccc00"
+    },
+    {
+      "name": "apmngr_hdap_get_direct_by_name",
+      "address": "0x5481f0",
+      "size": 116,
+      "sha256": "15fadae318e456376fd89b956fc80ccb4b8757fd1735eabc1e58d4b1951bc82e"
     }
   ],
   "directions": [
@@ -2012,6 +2036,148 @@
           7
         ]
       ]
+    }
+  ],
+  "name_edits": [
+    {
+      "case": "left",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Old_02",
+      "requested": "New",
+      "names": [
+        "New_01",
+        "New_02"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "right",
+      "own_id": 3,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_02",
+      "peer_before": "Old_01",
+      "requested": "New",
+      "names": [
+        "New_02",
+        "New_01"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "same-base",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Old_02",
+      "requested": "Old",
+      "names": [
+        "Old_01",
+        "Old_02"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "same-base-stale-peer",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Different_02",
+      "requested": "Old",
+      "names": [
+        "Old_01",
+        "Different_02"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "empty",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Old_02",
+      "requested": "",
+      "names": [
+        "_01",
+        "_02"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "raw-full-name",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Old_02",
+      "requested": "New_01",
+      "names": [
+        "New_01_01",
+        "New_01_02"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "peer-suffix-decides",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Old_01",
+      "requested": "New",
+      "names": [
+        "New_02",
+        "New_01"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "nonstandard-peer-suffix",
+      "own_id": 1,
+      "kind": 2,
+      "used": true,
+      "own_before": "Old_01",
+      "peer_before": "Old_xy",
+      "requested": "New",
+      "names": [
+        "New_x1",
+        "New_xy"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "ordinary",
+      "own_id": 1,
+      "kind": 1,
+      "used": true,
+      "own_before": "Old",
+      "peer_before": "Other",
+      "requested": "New",
+      "names": [
+        "New",
+        "Other"
+      ],
+      "peer_led_unchanged": true
+    },
+    {
+      "case": "unused",
+      "own_id": 1,
+      "kind": 2,
+      "used": false,
+      "own_before": "Old_01",
+      "peer_before": "Old_02",
+      "requested": "New",
+      "names": [
+        "Old_01",
+        "Old_02"
+      ],
+      "peer_led_unchanged": true
     }
   ]
 }

@@ -146,7 +146,7 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 				break
 			}
 		}
-		if !validAPName(p.Name) && (idx < 0 || p.Name != next.APProfiles[idx].Name) {
+		if !m.validAPRenameLocked(next, p.AP, p.Name) && (idx < 0 || p.Name != next.APProfiles[idx].Name) {
 			jsonReply(w, 400, map[string]string{"error": "AP名称最多50个字符"})
 			return
 		}
@@ -154,6 +154,20 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 			next.APProfiles = append(next.APProfiles, p)
 		} else {
 			next.APProfiles[idx] = p
+		}
+		// Resolve the incoming display name against the previous stored
+		// name, before replacing it with the new profile above.
+		if ap, ok := m.known[p.AP]; ok && ap.HDAPPeerID != nil {
+			base, err := m.hdapRenameBaseLocked(before, p.AP, p.Name)
+			if err != nil {
+				jsonReply(w, 400, map[string]string{"error": err.Error()})
+				return
+			}
+			setAPName(&next, p.AP, configuredAPName(before, ap))
+			if err := m.setAPBaseNameLocked(&next, p.AP, base); err != nil {
+				jsonReply(w, 400, map[string]string{"error": err.Error()})
+				return
+			}
 		}
 		for _, ap := range aps {
 			if ap.ID == p.AP {

@@ -97,6 +97,8 @@ func (m *Manager) importAPNamesHTTP(w http.ResponseWriter, r *http.Request) {
 	// Original ap_calibrate_load validates rows separately, skips unknown MACs
 	// and unchanged names, and applies only entry_name; address is not copied.
 	aps := m.APs()
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	byMAC := map[string]string{}

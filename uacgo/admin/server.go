@@ -1196,14 +1196,23 @@ func (m *Manager) HandlerWithOptions(options HTTPOptions) http.Handler {
 			Name string `json:"name"`
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 1024)
-		if err := decodeManagement(w, r, &v); err != nil || !validAPName(v.Name) {
+		if err := decodeManagement(w, r, &v); err != nil {
 			jsonReply(w, 400, map[string]string{"error": "名称最多 50 个字符"})
 			return
 		}
+		m.inventoryMu.Lock()
+		defer m.inventoryMu.Unlock()
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		next := m.config
-		setAPName(&next, r.PathValue("id"), v.Name)
+		if !m.validAPRenameLocked(next, r.PathValue("id"), v.Name) {
+			jsonReply(w, 400, map[string]string{"error": "名称最多 50 个字符，HDAP 后缀需与原设备相同"})
+			return
+		}
+		if err := m.setAPNameLocked(&next, r.PathValue("id"), v.Name); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
 		if err := m.persistConfigLocked(next, managementUser); err != nil {
 			jsonReply(w, 500, map[string]string{"error": err.Error()})
 			return

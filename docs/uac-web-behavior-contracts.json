@@ -10850,6 +10850,115 @@
           "name": "TestHDAPPairCommitFailureSkipsCallbacksAndInterruptedKnownWriteRecovers"
         }
       ]
+    },
+    {
+      "id": "v4-hdap-name-config-propagation",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "HDAP数据库改名接收基础名：与本端存储名去末3字节一致时保留本端全名，不修复对端；否则取对端末3字节组成对端新名，并翻转最后的1/2作为本端新名，不由MAC重新推导后缀，也不复制对端其它参数。Go label/settings接受基础名或带原方向后缀的展示名，仅去一次展示后缀；拒绝方向变化及派生超长名。两端名称在同一控制配置提交，单AP设置修改的心跳等参数只作用自身；改名入口与注册共用inventoryMu顺序。CSV的原有独立名字导入未据此改成双端传播。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_entry_cfg_set",
+          "address": "0x53abd0",
+          "size": 1092,
+          "sha256": "f73322b48bb5fe5a5528cb6eb0eab41e7fe8bfe2b97a0e67bc494ca720d5406b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_cfg_edit",
+          "address": "0x53192c",
+          "size": 892,
+          "sha256": "062cfe3f0832b018ec53468a4b808a78e38fccc673457daff515d39a1755bf80",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_jcs_entry_set",
+          "address": "0x54f094",
+          "size": 5144,
+          "sha256": "fb941d91e600cb0f42463a2fe502473dd6efef60be09f5652e5a74326a4ccc00",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_hdap_get_direct_by_name",
+          "address": "0x5481f0",
+          "size": 116,
+          "sha256": "15fadae318e456376fd89b956fc80ccb4b8757fd1735eabc1e58d4b1951bc82e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-file",
+          "path": "usr/lib/lua/luci/controller/admin/apmng_set.lua",
+          "sha256": "f5f8dc61ece999182ce0d2f76a845d6afb7d7c64451545794a1ad9a9dcef1bb8"
+        },
+        {
+          "kind": "v4-file",
+          "path": "usr/lib/lua/luci/torchlight/uac/ac_util.lua",
+          "sha256": "b4347758854bb5d64a55614d8bfe0b120432bd45b96dc3f1925c2670c2c274ac"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/hdap_names.go",
+          "symbol": "hdapConfigNames"
+        },
+        {
+          "path": "uacgo/admin/hdap_names.go",
+          "symbol": "hdapRenameBaseLocked"
+        },
+        {
+          "path": "uacgo/admin/hdap_names.go",
+          "symbol": "setAPBaseNameLocked"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "managementRoutes"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_names_test.go",
+          "name": "TestHDAPRenameHTTPUpdatesPeerAndPreservesOtherConfiguration"
+        },
+        {
+          "path": "uacgo/admin/hdap_names_test.go",
+          "name": "TestHDAPRenameUnchangedBasePreservesNativeStalePeerBranch"
+        },
+        {
+          "path": "uacgo/admin/hdap_names_test.go",
+          "name": "TestHDAPRenameValidatesSuffixAndDerivedLengthBeforeSavingEitherHalf"
+        }
+      ]
+    },
+    {
+      "id": "ap-edit-empty-lists-policy-identity",
+      "feature": "rrm",
+      "origin": "standalone-go",
+      "behavior": "HTTP省略空AP射频列表与内存中的空slice是同一控制输入。无线签名归一化空radio，静态调度签名归一化空APOptions列表，避免改名/心跳保存被误判RF修改而在RRM运行时拒绝，或让空表单保存失效已有master代次。持有AP ACK期间，label及完整settings保存仍能完成，旧命令继续消费自己的ACK；真正的参数变化仍走原策略代次。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "wirelessConfigKey"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "configurationDispatchKey"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_names_test.go",
+          "name": "TestHDAPRenameHTTPUpdatesPeerAndPreservesOtherConfiguration"
+        },
+        {
+          "path": "uacgo/admin/hdap_names_test.go",
+          "name": "TestHDAPRenameFinishesDuringHeldACKWithoutInvalidatingSessionWork"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

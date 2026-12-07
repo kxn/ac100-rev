@@ -41,6 +41,12 @@ def vm(elf, names):
 def execute(m, name, *args):
     external = {a for a in m.calls if not any(p <= a < p + n for p, n in m.ranges)}
     assert not external - m.handlers.keys(), (name, [hex(a) for a in external - m.handlers.keys()])
+    # Some original routines tail-jump to unlock/libc rather than JAL.
+    # Install explicit return stubs for those reviewed callees as well.
+    for at in m.handlers:
+        if not any(p <= at < p + n for p, n in m.ranges):
+            m.u.mem_write(at, bytes.fromhex('03e0000800000000'))
+            m.calls.add(at)
     return m.run(SYM[name][0], *args)
 
 
@@ -220,17 +226,68 @@ def creation_callbacks(elf):
     return rows
 
 
+def name_edits(elf):
+    objects = {s[3]: int(s[0], 16) for line in (ROOT / 'firmware/usr/sbin/uac_symbol_obj').read_text().splitlines() if len(s := line.split()) == 4}
+    rows = []
+    cases = [
+        ('left', 1, 'Old_01', 'Old_02', 'New', 'New_01', 'New_02', 2, True),
+        ('right', 3, 'Old_02', 'Old_01', 'New', 'New_02', 'New_01', 2, True),
+        ('same-base', 1, 'Old_01', 'Old_02', 'Old', 'Old_01', 'Old_02', 2, True),
+        ('same-base-stale-peer', 1, 'Old_01', 'Different_02', 'Old', 'Old_01', 'Different_02', 2, True),
+        ('empty', 1, 'Old_01', 'Old_02', '', '_01', '_02', 2, True),
+        ('raw-full-name', 1, 'Old_01', 'Old_02', 'New_01', 'New_01_01', 'New_01_02', 2, True),
+        ('peer-suffix-decides', 1, 'Old_01', 'Old_01', 'New', 'New_02', 'New_01', 2, True),
+        ('nonstandard-peer-suffix', 1, 'Old_01', 'Old_xy', 'New', 'New_x1', 'New_xy', 2, True),
+        ('ordinary', 1, 'Old', 'Other', 'New', 'New', 'Other', 1, True),
+        ('unused', 1, 'Old_01', 'Old_02', 'New', 'Old_01', 'Old_02', 2, False),
+    ]
+    for name, own_id, own, peer, requested, want_own, want_peer, kind, used in cases:
+        m = vm(elf, ['apmngr_db_entry_cfg_set'])
+        table, cfg = 0x110000, 0x100000
+        peer_id = 3 if own_id == 1 else 1
+        own_at, peer_at = table + own_id * 0x2d8, table + peer_id * 0x2d8
+        for key, value in [('apmngr_ap_num_max', 16), ('apmngr_template_num_max', 4), ('apmngr_sensor_num_max', 2), ('g_apmngr_entry_array', table)]:
+            m.word(objects[key], value)
+        m.word(own_at + 0x1c, int(used))
+        m.word(own_at + 0xc, kind)
+        m.u.mem_write(own_at + 0x298, peer_id.to_bytes(2, 'big'))
+        for at, value in [(own_at + 0x4e, own), (peer_at + 0x4e, peer), (cfg + 0xe, requested)]:
+            m.u.mem_write(at, value.encode() + b'\0')
+        m.word(own_at + 0x1b8, 0x03040506)
+        m.word(peer_at + 0x1b8, 0x05060708)
+        m.word(cfg + 0x178, 0x10203040)
+        def text(at):
+            return bytes(m.u.mem_read(at, 256)).split(b'\0', 1)[0]
+        m.handlers[0x407b90] = lambda: m.ret(len(text(m.arg(0))))
+        def strncmp():
+            a = text(m.arg(0))[:m.arg(2)]
+            b = text(m.arg(1))[:m.arg(2)]
+            m.ret((a > b) - (a < b))
+        m.handlers[0x407010] = strncmp
+        m.handlers[0x407920] = lambda: (m.u.mem_write(m.arg(0), (text(m.arg(1)) + bytes(m.arg(2)))[:m.arg(2)]), m.ret(m.arg(0)))
+        m.handlers[0x407be0] = lambda: (m.u.mem_write(m.arg(0) + len(text(m.arg(0))), text(m.arg(1))[:m.arg(2)] + b'\0'), m.ret(m.arg(0)))
+        execute(m, 'apmngr_db_entry_cfg_set', own_id, cfg)
+        actual = [text(own_at + 0x4e).decode(), text(peer_at + 0x4e).decode()]
+        assert actual == [want_own, want_peer], (name, actual)
+        assert m.word(own_at + 0x1b8) == (0x10203040 if used else 0x03040506)
+        assert m.word(peer_at + 0x1b8) == 0x05060708
+        rows.append(dict(case=name, own_id=own_id, kind=kind, used=used, own_before=own, peer_before=peer,
+                         requested=requested, names=actual, peer_led_unchanged=True))
+    return rows
+
+
 def main():
     path, digest = IMAGES['v4']
     elf = ELF32BE(ROOT / path, digest)
     names = ['apmngr_hdap_get_direct', 'apmngr_hdap_check', 'apmngr_hdap_peer_mac_get', 'apmngr_hdap_postfix_get',
              'apmngr_db_hdap_add', 'apmngr_hdap_add', '_apmngr_pkt_join_req_listen', 'apdb_is_hdap_by_id', '_apdb_ap_list_parse',
              '_apdb_pkt_manage', '_apmngr_ap_cfg_insert_sql_gene', 'apmngr_db_sqlite_ap_cfg_restore',
-             '_apmngr_pkt_discover_req_listen', 'close_ap_mesh_switch_cb']
+             '_apmngr_pkt_discover_req_listen', 'close_ap_mesh_switch_cb', 'apmngr_db_entry_cfg_set',
+             'apmngr_ap_cfg_edit', '_apmngr_jcs_entry_set', 'apmngr_hdap_get_direct_by_name']
     anchors = [dict(name=n, address=hex(SYM[n][0]), size=SYM[n][1], sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in names]
     report = dict(scope=__doc__, binary_sha256=digest, anchors=anchors,
                   directions=directions(elf), proposed_peers=peer_mac(elf), pair_records=pair_records(elf),
-                  creation_callbacks=creation_callbacks(elf))
+                  creation_callbacks=creation_callbacks(elf), name_edits=name_edits(elf))
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

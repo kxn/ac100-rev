@@ -120,6 +120,7 @@ func configurationDispatchKey(cfg Config) string {
 	cfg.APProfiles = nil
 	for _, p := range profiles {
 		p.Name, p.Location, p.InitialTemplate = "", "", ""
+		p.Options = cloneOptions(p.Options)
 		if p.Group != "" || p.Template != "" || !reflect.DeepEqual(p.Options, APOptions{}) {
 			cfg.APProfiles = append(cfg.APProfiles, p)
 		}
@@ -144,7 +145,16 @@ func wirelessConfigKey(cfg Config) string {
 		Mode   *APRFMode
 		Region *uint8
 	}
-	rf := func(o APOptions) rfOptions { return rfOptions{o.Radios, o.RFMode, o.RegionCode} }
+	rf := func(o APOptions) rfOptions {
+		// Empty RF lists disappear in the HTTP/storage representation.
+		// They must have the same identity as nil, so a name/Echo edit
+		// cannot become a spurious RF change during an active RRM job.
+		radios := o.Radios
+		if len(radios) == 0 {
+			radios = nil
+		}
+		return rfOptions{radios, o.RFMode, o.RegionCode}
+	}
 	type profile struct {
 		AP, Group, Template string
 		RF                  rfOptions

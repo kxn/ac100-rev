@@ -1,3 +1,5 @@
+> 2026-12-08 HDAP名称续查：按原厂setter补双端名称传播与不变基础名分支，label/settings只去一次展示后缀；修正空RF列表经HTTP变nil导致RRM/控制签名误判。原始隔离执行308场景，全量普通/race各990项通过，源码未部署。另已离线复现：新目录恢复Config保留两条档案，但丢失HDAP关联库存；备份补齐及RF/WLAN/完整Leave仍在继续，见[复查记录](hdap-lifecycle-review-20261208.md)。
+
 > 2026-12-08 HDAP续查第二批：已补双身份的MAC/ID/名称顺序、模板初值、提交后创建回调、离线peer恢复及本地Mesh关闭关联删除；第二端Join复用身份，私有peer保留CAP和封装角色，Discovery不猜peer。HDAP原始隔离执行增至298场景；全量普通/race各986项通过，源码未部署。关联RF/WLAN、命名修改、完整Leave/迁移仍待核对，见[复查记录](hdap-lifecycle-review-20261208.md)。
 
 > 2026-12-08 HDAP第一批记录：修正Join忽略Board7/8对端方向的遗漏，直连及两种转发入口均在库存/初始化前拒绝错误方向。新增286组原始指令隔离场景，核实双记录写入及失败分支；全量Go/race各974项通过。该门禁当时不代表关联身份已创建，双条目后续进展见上，见[复查记录](hdap-lifecycle-review-20261208.md)。

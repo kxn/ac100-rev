@@ -562,7 +562,8 @@
         "uacgo/admin/rrm_v4_test.go",
         "uacgo/cweng/capabilities_test.go",
         "uacgo/rrm/firmware_test.go",
-        "uacgo/rrm/v4_test.go"
+        "uacgo/rrm/v4_test.go",
+        "uacgo/admin/hdap_names_test.go"
       ],
       "basis": "527c70/52763c→librrm_business.so+ab44→5094/677c；原有向图、局部枚举和第三入边功率；90s、低高5G/两轮/冻结集合/基线与平滑图/按顺序提交。 每条规则独立选择strategy_version；V4按4aef30→4b07f8/4b0180与4b1750，分组、收集、失败保留、量化上下界和新一轮邻居单列v4-rrm-evidence.json，不以V6库代替。",
       "evidence_contracts": [
@@ -571,7 +572,8 @@
         "measurement-round-triggers",
         "rrm-write-gate-and-time-conflicts",
         "v4-independent-rrm-policy",
-        "component-policy-selection"
+        "component-policy-selection",
+        "ap-edit-empty-lists-policy-identity"
       ]
     },
     {
@@ -601,7 +603,8 @@
         "uacgo/admin/ap_removal.go",
         "uacgo/admin/mesh_delete.go",
         "uacgo/cweng/ap_delete.go",
-        "uacgo/admin/hdap_inventory.go"
+        "uacgo/admin/hdap_inventory.go",
+        "uacgo/admin/hdap_names.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -627,7 +630,8 @@
         "uacgo/admin/mesh_delete_test.go",
         "uacgo/cweng/ap_delete_test.go",
         "uacgo/admin/hdap_inventory_test.go",
-        "uacgo/cweng/hdap_test.go"
+        "uacgo/cweng/hdap_test.go",
+        "uacgo/admin/hdap_names_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -647,7 +651,8 @@
         "v4-mesh-active-delete-and-reset-order",
         "mesh-deletion-durable-epoch-recovery",
         "v4-hdap-paired-registration-and-local-close",
-        "hdap-pair-identity-image-recovery"
+        "hdap-pair-identity-image-recovery",
+        "v4-hdap-name-config-propagation"
       ]
     },
     {
