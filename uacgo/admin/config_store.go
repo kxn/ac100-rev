@@ -16,6 +16,7 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 	defer func() {
 		m.event("configuration.persist", "source", source, "previous_version", priorVersion, "requested_version", next.Version, "stored_version", m.config.Version, "interface", next.Interface, "services", len(next.Services), "radios", len(next.Radios), "policy", mobilityPolicyVersion(next), "configured_mode", configuredMobilityMode(next), "actual_mode", actualMobilityMode(next), "error", eventError(err))
 	}()
+	next = m.prepareMeshGlobalSwitchLocked(next, source)
 	if err := validateConfig(next); err != nil {
 		return err
 	}

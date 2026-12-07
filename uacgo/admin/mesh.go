@@ -226,6 +226,63 @@ func meshPolicyEnabled(p *MeshConfig, ap cweng.APStatus, cfg Config) bool {
 	}
 	return enabled
 }
+
+// handle_global_mesh_switch walks the CAP database, including offline entries.
+// Closing clears their stored local bit. Reopening only forces roles2/3 on;
+// an ordinary CAP must not recover its old true bit from before the closure.
+// Keep this in the same durable write as the global transition so restart and
+// a later master callback see the same database state as the native setter.
+func (m *Manager) prepareMeshGlobalSwitchLocked(next Config, source managementWrite) Config {
+	if source != managementMesh || next.Mesh == nil {
+		return next
+	}
+	oldEnabled := m.config.Mesh != nil && m.config.Mesh.Enabled
+	if oldEnabled == next.Mesh.Enabled {
+		return next
+	}
+	next.APProfiles = append([]APProfile{}, next.APProfiles...)
+	ids := make([]string, 0, len(m.known))
+	for id, ap := range m.known {
+		role := roamingRole(ap)
+		if role >= 1 && role <= 3 && (!next.Mesh.Enabled || role == 2 || role == 3) {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		idx := -1
+		for i := range next.APProfiles {
+			if next.APProfiles[i].AP == id {
+				idx = i
+				break
+			}
+		}
+		if idx < 0 {
+			next.APProfiles = append(next.APProfiles, APProfile{AP: id})
+			idx = len(next.APProfiles) - 1
+		}
+		enabled := next.Mesh.Enabled
+		next.APProfiles[idx].Options.Mesh = &enabled
+	}
+	return next
+}
+
+func meshEditedLocalSwitch(cfg Config, ap cweng.APStatus, old, requested *bool) *bool {
+	// apmngr_ap_edit_mesh_switch exits before the setter while global is
+	// off; an omitted field otherwise starts from the stored entry byte.
+	if cfg.Mesh == nil || !cfg.Mesh.Enabled {
+		return old
+	}
+	if role := roamingRole(ap); role == 2 || role == 3 {
+		on := true
+		return &on
+	}
+	if requested == nil {
+		return old
+	}
+	return requested
+}
+
 func meshCredentials(p *MeshConfig, ap cweng.APStatus, policy bool) []capwap.Element {
 	if p == nil {
 		return nil

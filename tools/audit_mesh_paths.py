@@ -872,20 +872,28 @@ def local_mesh_switch_gates(elf):
                 results.append(dict(path='local_switch', global_enabled=enabled, old=old, requested=requested, trace=trace))
     for enabled in (0, 1):
         for role in range(9):
-            m = machine(elf, 'apmngr_ap_edit_mesh_switch')
-            sent = []
-            install(m, 'is_target_debug_ap', lambda: m.ret(0))
-            install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
-            install(m, 'apmngr_db_entry_get_by_id', lambda: (m.word(m.arg(1)+0x14, role), m.ret(0)))
-            install(m, 'apmngr_set_ap_mesh_switch', lambda: (sent.append(m.arg(1)), m.ret(0)))
-            m.u.mem_write(0x110000, b'0\0')
-            m.handlers[0x407ab0] = lambda: m.ret(0x101000)
-            m.handlers[0x406ff0] = lambda: m.ret(6)
-            m.handlers[0x407190] = lambda: m.ret(0x110000)
-            m.handlers[0x4076d0] = lambda: m.ret(0)
-            assert run(m, 'apmngr_ap_edit_mesh_switch', 1, 0x100000) == 0
-            assert sent == ([int(role in (2, 3))] if enabled else [])
-            results.append(dict(path='AP_edit', global_enabled=enabled, role=role, requested=0, setter_values=sent))
+            for old in (0, 1):
+                for requested in (None, 0, 1):
+                    m = machine(elf, 'apmngr_ap_edit_mesh_switch')
+                    sent = []
+                    install(m, 'is_target_debug_ap', lambda: m.ret(0))
+                    install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+                    def get():
+                        m.word(m.arg(1)+0x14, role)
+                        m.u.mem_write(m.arg(1)+0x207, bytes([old]))
+                        m.ret(0)
+                    install(m, 'apmngr_db_entry_get_by_id', get)
+                    install(m, 'apmngr_set_ap_mesh_switch', lambda: (sent.append(m.arg(1)), m.ret(0)))
+                    m.u.mem_write(0x110000, b'0\0')
+                    m.handlers[0x407ab0] = lambda: m.ret(0 if requested is None else 0x101000)
+                    m.handlers[0x406ff0] = lambda: m.ret(6)
+                    m.handlers[0x407190] = lambda: m.ret(0x110000)
+                    m.handlers[0x4076d0] = lambda: m.ret(requested)
+                    assert run(m, 'apmngr_ap_edit_mesh_switch', 1, 0x100000) == 0
+                    wanted = 1 if role in (2, 3) else old if requested is None else requested
+                    assert sent == ([wanted] if enabled else [])
+                    results.append(dict(path='AP_edit', global_enabled=enabled, role=role, old=old,
+                                        requested=requested, setter_values=sent))
     return results
 
 
@@ -916,6 +924,102 @@ def mesh_callback_registration(elf):
     return dict(callbacks=callbacks, jcs=jcs, threads=threads)
 
 
+def global_mesh_switch_database(elf):
+    vectors = []
+    for enabled in (0, 1):
+        for role in range(9):
+            m = machine(elf, 'mesh_switch_set')
+            updates = []
+            install(m, 'apmngr_db_ap_mesh_switch_update',
+                    lambda: (updates.append([m.arg(0), m.arg(1)]), m.ret(0)))
+            m.u.mem_write(0x110010, bytes.fromhex('0011'))
+            m.word(0x110014, role)
+            m.word(0x111000, enabled)
+            assert run(m, 'mesh_switch_set', 0x110000, 0x111000) == 0
+            assert updates == ([[17, enabled]] if not enabled or role in (2, 3) else [])
+            vectors.append(dict(path='database_callback', global_enabled=enabled,
+                                role=role, updates=updates))
+        m = machine(elf, 'handle_global_mesh_switch')
+        trace = []
+        def foreach():
+            callback = m.arg(1)
+            if callback == SYM['mesh_switch_set'][0]:
+                trace.append(['database', m.arg(0), m.word(m.arg(2))])
+            else:
+                assert callback == SYM['mesh_switch_send'][0]
+                trace.append(['send_each_local', m.arg(0)])
+            m.ret(0)
+        install(m, 'apmngr_db_foreach_proc', foreach)
+        install(m, 'mesh_pkt_enable_request_send_to_all',
+                lambda: (trace.append(['send_all', m.arg(0)]), m.ret(0)))
+        assert run(m, 'handle_global_mesh_switch', enabled) == 0
+        assert trace == [['database', 0xe0000, enabled],
+                         ['send_each_local', 0xe0000] if enabled else ['send_all', 0]]
+        vectors.append(dict(path='global_dispatch', global_enabled=enabled, trace=trace))
+    return vectors
+
+
+def ap_delete_order(elf):
+    """Execute the real delete coordinator; DB bodies and transports are stubs.
+
+    This proves its selected reset mode and callback order, not that the Go
+    implementation already deletes the native inventory or AP session.
+    """
+    vectors = []
+    for role, online, delete_ok in ([(r, o, True) for r in range(9) for o in (False, True)] +
+                                     [(4, True, False), (5, False, False)]):
+        m = machine(elf, 'apmngr_ap_delete')
+        trace, addresses = [], {}
+        def init():
+            addresses[m.arg(0)] = []
+            m.ret(0)
+        def get():
+            assert m.arg(0) == 17
+            out = m.arg(1)
+            m.u.mem_write(out + 0x10, bytes.fromhex('0011'))
+            m.word(out + 0x14, role)
+            m.word(out + 0x2ac, int(online))
+            m.ret(0)
+        def add():
+            addresses[m.arg(0)].append('direct')
+            m.ret(0)
+        def via_cap():
+            assert m.arg(0) == 17 and m.arg(2) == 1
+            addresses[m.arg(1)].append('via_master_CAP')
+            m.ret(0)
+        install(m, 'serv_wtp_address_arg_init', init)
+        install(m, 'serv_wtp_address_arg_add', add)
+        install(m, 'serv_wtp_address_arg_destroy', lambda: m.ret(0))
+        install(m, 'apmngr_db_entry_get_by_id', get)
+        install(m, 'apmngr_db_get_cap_addr', via_cap)
+        install(m, 'apmngr_db_active_ap_dec', lambda: (trace.append(['active_dec', m.arg(0)]), m.ret(0)))
+        install(m, 'apmngr_db_entry_delete', lambda: (trace.append(['database_delete', m.arg(0)]), m.ret(0 if delete_ok else -1)))
+        install(m, 'apmngr_evt_notify', lambda: (trace.append(['callback', m.arg(0)]), m.ret(0)))
+        install(m, 'apmngr_db_id_free', lambda: (trace.append(['free_id', m.arg(1)]), m.ret(0)))
+        install(m, 'apmngr_db_sync_ap_entry_del', lambda: (trace.append(['sync_delete']), m.ret(0)))
+        install(m, 'apmngr_db_datasync_ap_entry_del', lambda: (trace.append(['datasync_delete']), m.ret(0)))
+        install(m, 'apmngr_pkt_reset_pkt_send',
+                lambda: (trace.append(['reset', m.arg(1), addresses[m.arg(0)]]), m.ret(0)))
+        for name in ('is_target_debug_ap', 'apmngr_db_product_type_str_by_ap_role'):
+            install(m, name, lambda: m.ret(0))
+        m.handlers[0x408190] = lambda: m.ret(0)  # address formatting, logging only
+        m.handlers[0x4077b0] = lambda: m.ret(0)  # snprintf, logging only
+        m.handlers[0x4073e0] = lambda: m.ret(0)  # loggerk_reg, logging only
+        m.u.mem_write(0x110000, bytes.fromhex('0011'))
+        m.u.reg_write(UC_MIPS_REG_A3, 0)
+        m.word(0x1f0010, 1)  # fifth argument: synchronize the deletion
+        assert run(m, 'apmngr_ap_delete', 0x110000, 1, 0) == 0
+        normal = ['via_master_CAP'] if role == 5 else ['direct'] if online and role not in (2, 3) else []
+        router = ['direct'] if online and role in (2, 3) else []
+        expected = [['active_dec', 17], ['database_delete', 17]]
+        if delete_ok:
+            expected += [['callback', 1], ['callback', 3], ['free_id', 17]]
+        expected += [['sync_delete'], ['datasync_delete'], ['reset', 1, normal], ['reset', 3, router]]
+        assert trace == expected, (role, online, delete_ok, trace, expected)
+        vectors.append(dict(role=role, online=online, database_delete_succeeded=delete_ok, trace=trace))
+    return vectors
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -944,6 +1048,7 @@ def main():
     reviewed += ['_mesh_del_all_re_router', '_mesh_cb_all_child_collect', 'apmngr_ap_delete',
                  'local_serv_packet_send_single', 'serv_packet_send']
     reviewed += ['apmngr_ap_edit_mesh_switch', 'apmngr_set_ap_mesh_switch', 'uac_mesh_init']
+    reviewed += ['handle_global_mesh_switch', 'mesh_switch_set', 'mesh_switch_send']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -971,6 +1076,8 @@ def main():
                 master_submission_failures=[v for failure in (11, 21, 14, 23, 24) for v in master_vectors(elf, failure)],
                 local_mesh_switch_gates=local_mesh_switch_gates(elf),
                 mesh_callback_registration=mesh_callback_registration(elf),
+                global_mesh_switch_database=global_mesh_switch_database(elf),
+                ap_delete_order=ap_delete_order(elf),
                 ap_wired=ap_wired_gate())
 
 

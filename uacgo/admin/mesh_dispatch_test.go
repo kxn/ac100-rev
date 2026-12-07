@@ -313,3 +313,101 @@ func TestMeshUnconfiguredMasterStillDisablesResidualAPMeshState(t *testing.T) {
 		t.Fatal("global off should not replace the known-identity list with an invented empty list", rows)
 	}
 }
+
+func TestMeshGlobalSwitchPersistsNativeLocalBitsAcrossReenableAndMaster(t *testing.T) {
+	m, _, f, ap := meshDispatchController(t)
+	on := true
+	m.mu.Lock()
+	// Offline CAPs participate in the native database pass too. Child and
+	// non-Mesh rows are outside mask0xe0000 and must retain their local bit.
+	for _, row := range []cweng.APStatus{
+		{ID: "offline-cap", MeshDevice: true},
+		{ID: "offline-router", MeshDevice: true, ProductType: 1},
+		{ID: "offline-xvr", MeshDevice: true, ProductType: 3},
+		{ID: "offline-child", MeshDevice: true, MeshParent: ap.ID},
+		{ID: "ordinary"},
+	} {
+		row.GeneralCapabilities = []uint32{0, 1 << 12}
+		m.known[row.ID] = row
+		m.config.APProfiles = append(m.config.APProfiles, APProfile{AP: row.ID, Name: "Preserved", Group: "", Options: APOptions{Mesh: &on}})
+	}
+	m.mu.Unlock()
+	for _, enable := range []bool{false, true} {
+		w := callManagement(t, m, "POST", "mesh", map[string]any{"enabled": enable})
+		if w.Code != 202 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		data, err := os.ReadFile(m.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stored Config
+		if err := json.Unmarshal(data, &stored); err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range stored.APProfiles {
+			want := p.AP == "offline-child" || p.AP == "ordinary" || enable && (p.AP == "offline-router" || p.AP == "offline-xvr")
+			if p.Options.Mesh == nil || *p.Options.Mesh != want {
+				t.Fatalf("enable=%v AP=%s stored local Mesh=%v, want %v", enable, p.AP, p.Options.Mesh, want)
+			}
+			if p.AP != ap.ID && p.Name != "Preserved" {
+				t.Fatal("global switch rewrote unrelated profile fields", p)
+			}
+		}
+	}
+	rows := meshWireRecords(t, f, 8)
+	if rows[4].Type != 21 || rows[4].Value[1] != 0 || rows[6].Type != 21 || rows[6].Value[1] != 0 {
+		t.Fatal("ordinary CAP recovered its stale true bit when global Mesh reopened", rows)
+	}
+	m.masterTimeSyncNeeded(ap)
+	rows = meshWireRecords(t, f, 12)
+	if rows[9].Type != 21 || rows[9].Value[1] != 0 {
+		t.Fatal("later master callback restored the pre-disable local switch", rows)
+	}
+}
+
+func TestMeshAPSettingsCannotChangeLocalSwitchWhileGlobalDisabled(t *testing.T) {
+	m, _, f, ap := meshDispatchController(t)
+	if w := callManagement(t, m, "POST", "mesh", map[string]any{"enabled": false}); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	on := true
+	w := callManagement(t, m, "POST", "aps/"+ap.ID+"/settings", APProfile{Name: "Changed name", Options: APOptions{Mesh: &on}})
+	if w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	cfg := m.snapshot()
+	o, err := effectiveAPOptions(cfg, ap)
+	if err != nil || o.Mesh == nil || *o.Mesh {
+		t.Fatal("AP editor changed the stored byte behind a closed global gate", o.Mesh, err)
+	}
+	if w := callManagement(t, m, "POST", "mesh", map[string]any{"enabled": true}); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	rows := meshWireRecords(t, f, 8)
+	if rows[6].Type != 21 || rows[6].Value[1] != 0 {
+		t.Fatal("ignored local edit took effect when global Mesh reopened", rows)
+	}
+}
+
+func TestMeshAPSettingsPreserveOmittedLocalSwitchAndForceRouterOn(t *testing.T) {
+	m, _, _, ap := meshDispatchController(t)
+	off := false
+	router := cweng.APStatus{ID: "02:00:00:00:00:77", MeshDevice: true, ProductType: 1, GeneralCapabilities: []uint32{0, 1 << 12}}
+	m.mu.Lock()
+	m.known[router.ID] = router
+	m.config.APProfiles = append(m.config.APProfiles, APProfile{AP: router.ID, Options: APOptions{Mesh: &off}})
+	m.mu.Unlock()
+	for _, p := range []APProfile{{AP: ap.ID, Name: "Renamed"}, {AP: router.ID, Options: APOptions{Mesh: &off}}} {
+		w := callManagement(t, m, "POST", "aps/"+p.AP+"/settings", p)
+		if w.Code != 202 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+	}
+	cfg := m.snapshot()
+	for _, p := range cfg.APProfiles {
+		if (p.AP == ap.ID || p.AP == router.ID) && (p.Options.Mesh == nil || !*p.Options.Mesh) {
+			t.Fatal("AP editor lost a stored bit or failed the router override", p)
+		}
+	}
+}

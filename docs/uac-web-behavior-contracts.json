@@ -10041,7 +10041,7 @@
       "id": "v4-mesh-http-dispatch-and-master-callback",
       "feature": "mesh",
       "origin": "firmware",
-      "behavior": "公开Mesh设置在保存后、HTTP返回前同步提交不可变FIFO，按21/10/15/14/23字段阶段覆盖各目标，不等待同AP后台worker或其ACK，不把连续保存合并。实际master优先级125回调同步提交Mesh初始化，后续changed-checksum resync保留该批次，ACK按实际master和编辑隔离。通用AP设置不再绕过global/role门禁重发21；恢复标志取消只清等待，不清扫描。关闭global未请求recover时保留运行时发现/恢复状态，恢复配置仍清理旧运行时状态。 未配置Mesh时仍下发已知成员表、关闭开关/自动切换及默认模式1，清除AP残留控制状态；关闭global不凭空清空已知成员表。",
+      "behavior": "公开Mesh设置在保存后、HTTP返回前同步提交不可变FIFO，按21/10/15/14/23字段阶段覆盖各目标，不等待同AP后台worker或其ACK，不把连续保存合并。实际master优先级125回调同步提交Mesh初始化，后续changed-checksum resync保留该批次，ACK按实际master和编辑隔离。通用AP设置不再绕过global/role门禁重发21；恢复标志取消只清等待，不清扫描。关闭global未请求recover时保留运行时发现/恢复状态，恢复配置仍清理旧运行时状态。 未配置Mesh时仍下发已知成员表、关闭开关/自动切换及默认模式1，清除AP残留控制状态；关闭global不凭空清空已知成员表。 全局关闭在同一次持久化写入中清除所有已知CAP（含离线）的本地Mesh位；重开只强制role2/3为开启，普通CAP不恢复旧值。单AP设置在global关闭时保留旧本地位，省略字段时保留，开启时role2/3强制为1。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -10098,6 +10098,30 @@
           "size": 124,
           "sha256": "a14fe5a69149b8d82ac25f5e6e687e4a1107df766ba236e47050384507c72f00",
           "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "handle_global_mesh_switch",
+          "address": "0x4c46d8",
+          "size": 104,
+          "sha256": "6f38a1c6ef0822d1874b520e6cfe4bf37cb1858182d56636ec9619fe28f8807e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_switch_set",
+          "address": "0x4c0f38",
+          "size": 224,
+          "sha256": "67a46d95be80dd627e26a079ca04c9f7b42d71e283060197de17f89258d2fc24",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_switch_send",
+          "address": "0x4c31b0",
+          "size": 136,
+          "sha256": "acb2d3a897b26a8197fdb27f6e0e548f8f246352e5304829fb7300d56c92606d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
         }
       ],
       "implementation": [
@@ -10140,6 +10164,22 @@
         {
           "path": "uacgo/admin/ap_lifecycle.go",
           "symbol": "resyncConfiguration"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "prepareMeshGlobalSwitchLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "meshEditedLocalSwitch"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigLocked"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "managementRoutes"
         }
       ],
       "tests": [
@@ -10170,6 +10210,18 @@
         {
           "path": "uacgo/admin/mesh_dispatch_test.go",
           "name": "TestMeshUnconfiguredMasterStillDisablesResidualAPMeshState"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshGlobalSwitchPersistsNativeLocalBitsAcrossReenableAndMaster"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshAPSettingsCannotChangeLocalSwitchWhileGlobalDisabled"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch_test.go",
+          "name": "TestMeshAPSettingsPreserveOmittedLocalSwitchAndForceRouterOn"
         }
       ]
     }

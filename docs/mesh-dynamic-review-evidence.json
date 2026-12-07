@@ -301,6 +301,24 @@
       "address": "0x4c01f4",
       "size": 1028,
       "sha256": "7a6a9a92af80bfb0402332d1a24ccc128c663b12bd9a2836b71ea3cf5ad42071"
+    },
+    {
+      "name": "handle_global_mesh_switch",
+      "address": "0x4c46d8",
+      "size": 104,
+      "sha256": "6f38a1c6ef0822d1874b520e6cfe4bf37cb1858182d56636ec9619fe28f8807e"
+    },
+    {
+      "name": "mesh_switch_set",
+      "address": "0x4c0f38",
+      "size": 224,
+      "sha256": "67a46d95be80dd627e26a079ca04c9f7b42d71e283060197de17f89258d2fc24"
+    },
+    {
+      "name": "mesh_switch_send",
+      "address": "0x4c31b0",
+      "size": 136,
+      "sha256": "acb2d3a897b26a8197fdb27f6e0e548f8f246352e5304829fb7300d56c92606d"
     }
   ],
   "rf_leaf": {
@@ -8773,6 +8791,63 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 0,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 0,
+      "old": 0,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 0,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 0,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 0,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 0,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 1,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 1,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8780,6 +8855,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 1,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 1,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 1,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 1,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 2,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 2,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8787,6 +8903,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 2,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 2,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 2,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 2,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 3,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 3,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8794,6 +8951,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 3,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 3,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 3,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 3,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 4,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 4,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8801,6 +8999,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 4,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 4,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 4,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 4,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 5,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 5,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8808,6 +9047,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 5,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 5,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 5,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 5,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 6,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 6,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8815,6 +9095,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 6,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 6,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 6,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 6,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 7,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 7,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8822,6 +9143,47 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 7,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 7,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 7,
+      "old": 1,
+      "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 7,
+      "old": 1,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 8,
+      "old": 0,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 8,
+      "old": 0,
       "requested": 0,
       "setter_values": []
     },
@@ -8829,13 +9191,109 @@
       "path": "AP_edit",
       "global_enabled": 0,
       "role": 8,
+      "old": 0,
+      "requested": 1,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 8,
+      "old": 1,
+      "requested": null,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 8,
+      "old": 1,
       "requested": 0,
+      "setter_values": []
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 0,
+      "role": 8,
+      "old": 1,
+      "requested": 1,
       "setter_values": []
     },
     {
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 0,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 0,
+      "old": 0,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 0,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 0,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 0,
+      "old": 1,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 0,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 1,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 1,
+      "old": 0,
       "requested": 0,
       "setter_values": [
         0
@@ -8845,6 +9303,27 @@
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 1,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 1,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 1,
+      "old": 1,
       "requested": 0,
       "setter_values": [
         0
@@ -8853,7 +9332,88 @@
     {
       "path": "AP_edit",
       "global_enabled": 1,
+      "role": 1,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
       "role": 2,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 2,
+      "old": 0,
+      "requested": 0,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 2,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 2,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 2,
+      "old": 1,
+      "requested": 0,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 2,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 3,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 3,
+      "old": 0,
       "requested": 0,
       "setter_values": [
         1
@@ -8863,6 +9423,27 @@
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 3,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 3,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 3,
+      "old": 1,
       "requested": 0,
       "setter_values": [
         1
@@ -8871,7 +9452,88 @@
     {
       "path": "AP_edit",
       "global_enabled": 1,
+      "role": 3,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
       "role": 4,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 4,
+      "old": 0,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 4,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 4,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 4,
+      "old": 1,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 4,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 5,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 5,
+      "old": 0,
       "requested": 0,
       "setter_values": [
         0
@@ -8881,6 +9543,57 @@
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 5,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 5,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 5,
+      "old": 1,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 5,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 6,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 6,
+      "old": 0,
       "requested": 0,
       "setter_values": [
         0
@@ -8890,6 +9603,57 @@
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 6,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 6,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 6,
+      "old": 1,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 6,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 7,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 7,
+      "old": 0,
       "requested": 0,
       "setter_values": [
         0
@@ -8899,6 +9663,57 @@
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 7,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 7,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 7,
+      "old": 1,
+      "requested": 0,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 7,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 8,
+      "old": 0,
+      "requested": null,
+      "setter_values": [
+        0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 8,
+      "old": 0,
       "requested": 0,
       "setter_values": [
         0
@@ -8908,9 +9723,40 @@
       "path": "AP_edit",
       "global_enabled": 1,
       "role": 8,
+      "old": 0,
+      "requested": 1,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 8,
+      "old": 1,
+      "requested": null,
+      "setter_values": [
+        1
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 8,
+      "old": 1,
       "requested": 0,
       "setter_values": [
         0
+      ]
+    },
+    {
+      "path": "AP_edit",
+      "global_enabled": 1,
+      "role": 8,
+      "old": 1,
+      "requested": 1,
+      "setter_values": [
+        1
       ]
     }
   ],
@@ -8944,6 +9790,1063 @@
       "0x4baec0"
     ]
   },
+  "global_mesh_switch_database": [
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 0,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 1,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 2,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 3,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 4,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 5,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 6,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 7,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 0,
+      "role": 8,
+      "updates": [
+        [
+          17,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "global_dispatch",
+      "global_enabled": 0,
+      "trace": [
+        [
+          "database",
+          917504,
+          0
+        ],
+        [
+          "send_all",
+          0
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 0,
+      "updates": []
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 1,
+      "updates": []
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 2,
+      "updates": [
+        [
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 3,
+      "updates": [
+        [
+          17,
+          1
+        ]
+      ]
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 4,
+      "updates": []
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 5,
+      "updates": []
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 6,
+      "updates": []
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 7,
+      "updates": []
+    },
+    {
+      "path": "database_callback",
+      "global_enabled": 1,
+      "role": 8,
+      "updates": []
+    },
+    {
+      "path": "global_dispatch",
+      "global_enabled": 1,
+      "trace": [
+        [
+          "database",
+          917504,
+          1
+        ],
+        [
+          "send_each_local",
+          917504
+        ]
+      ]
+    }
+  ],
+  "ap_delete_order": [
+    {
+      "role": 0,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          [
+            "direct"
+          ]
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          [
+            "direct"
+          ]
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "via_master_CAP"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "via_master_CAP"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "online": false,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          []
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "online": true,
+      "database_delete_succeeded": true,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          3
+        ],
+        [
+          "free_id",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "online": true,
+      "database_delete_succeeded": false,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "direct"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "online": false,
+      "database_delete_succeeded": false,
+      "trace": [
+        [
+          "active_dec",
+          17
+        ],
+        [
+          "database_delete",
+          17
+        ],
+        [
+          "sync_delete"
+        ],
+        [
+          "datasync_delete"
+        ],
+        [
+          "reset",
+          1,
+          [
+            "via_master_CAP"
+          ]
+        ],
+        [
+          "reset",
+          3,
+          []
+        ]
+      ]
+    }
+  ],
   "ap_wired": [
     {
       "wired": false,

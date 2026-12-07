@@ -128,11 +128,19 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 		next := m.config
 		next.APProfiles = append([]APProfile{}, next.APProfiles...)
 		idx := -1
+		var oldMesh *bool
 		for i, old := range next.APProfiles {
 			if old.AP == p.AP {
 				idx = i
 				p.Options = keepAccount(p.Options, old.Options)
 				p.InitialTemplate = old.InitialTemplate
+				oldMesh = old.Options.Mesh
+			}
+		}
+		for _, ap := range aps {
+			if ap.ID == p.AP && ap.HasCapability(44) {
+				p.Options.Mesh = meshEditedLocalSwitch(next, ap, oldMesh, p.Options.Mesh)
+				break
 			}
 		}
 		if !validAPName(p.Name) && (idx < 0 || p.Name != next.APProfiles[idx].Name) {
