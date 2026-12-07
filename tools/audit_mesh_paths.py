@@ -2,8 +2,9 @@
 """Bounded original Mesh callback execution, with explicit synthetic services.
 
 Execute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN
-timer registration, pair-query eligibility, discovery/recovery and child RF copy flags; execute the AP's wired-uplink
-gate in ARM. DBs, addresses, packet allocation/assembly, timers and sends are
+timer registration, pair-query eligibility, discovery/recovery, candidate DB
+updates, global setters and child RF copy flags; execute the AP's wired-uplink
+gate in ARM. Other DBs, addresses, allocation/assembly, JSON, timers and sends are
 substituted. No firmware service, kernel driver, device or socket is used.
 """
 import hashlib
@@ -50,7 +51,7 @@ def arg(m, n):
     return m.word(m.u.reg_read(UC_MIPS_REG_SP) + n * 4)
 
 
-def master_vectors(elf):
+def master_vectors(elf, failure=None):
     vectors = []
     for role in range(9):
         for recovery in (False, True):
@@ -81,12 +82,11 @@ def master_vectors(elf):
             install(m, 'mesh_db_ap_entry_get', lambda: (m.u.mem_write(m.arg(1) + 0x34, b'\x01'), m.ret(0)))
             install(m, 'ap_mesh_switch_is_enable', lambda: m.ret(1))
             install(m, 'apmngr_db_ap_mesh_switch_update', lambda: (forced_switches.append([m.arg(0), m.arg(1)]), m.ret(0)))
-            install(m, 'mesh_pkt_re_operation_request_send', lambda: (trace.append([11, m.arg(1)]), m.ret(0)))
-            install(m, 'mesh_pkt_enable_request_send', lambda: (trace.append([21, m.arg(1)]), m.ret(0)))
-            install(m, 'mesh_pkt_auto_switch_request_send', lambda: (trace.append([14, m.arg(1)]), m.ret(0)))
-            install(m, 'mesh_pkt_bh_work_mode_send', lambda: (trace.append([23, m.arg(1)]), m.ret(0)))
-            install(m, 'mesh_pkt_wan_status_request_send', lambda: (trace.append([24, m.arg(1)]), m.ret(0)))
-            assert run(m, 'mesh_wtp_packet_send', 1) == 0
+            for name, typ in [('mesh_pkt_re_operation_request_send', 11), ('mesh_pkt_enable_request_send', 21),
+                              ('mesh_pkt_auto_switch_request_send', 14), ('mesh_pkt_bh_work_mode_send', 23),
+                              ('mesh_pkt_wan_status_request_send', 24)]:
+                install(m, name, lambda typ=typ: (trace.append([typ, m.arg(1)]), m.ret(-1 if failure == typ else 0)))
+            result = run(m, 'mesh_wtp_packet_send', 1)
             expected = []
             if role in (1, 2, 3):
                 expected += [[11, 0 if recovery else 1], [21, 1]]
@@ -95,10 +95,16 @@ def master_vectors(elf):
             # Sender entries themselves apply their independent capability
             # and role filters. This trace records calls, not network sends.
             expected += [[23, 1], [24, 2]]
+            failed = failure in [r[0] for r in expected]
+            if failed:
+                expected = expected[:next(i for i, r in enumerate(expected) if r[0] == failure)+1]
+            assert result == (0xffffffff if failed else 0)
             assert trace == expected, (role, trace, expected)
-            assert forced_switches == ([[1, 1]] if role in (2, 3) else [])
+            assert forced_switches == ([[1, 1]] if role in (2, 3) and failure != 11 else [])
             vectors.append(dict(role=role, recovery=recovery, sender_calls=trace,
                                 forced_switches=forced_switches))
+            if failure is not None:
+                vectors[-1]['submission_failure'] = failure
     return vectors
 
 
@@ -718,6 +724,130 @@ def discovery_pair_all_dispatch(elf):
     return results
 
 
+def global_edit_vectors(elf):
+    """Execute the complete setter with synthetic JSON/DB/list/sender services."""
+    results = []
+    cases = [(old, new, recovery, backhaul, False, False, False, None)
+             for old in (0, 1) for new in (None, 0, 1) for recovery in (0, 1)
+             for backhaul in (False, True)]
+    cases += [(1, 1, 0, False, password, automatic, mode, None)
+              for password in (False, True) for automatic in (False, True) for mode in (False, True)]
+    cases += [(1, 0, 0, True, True, True, True, failure) for failure in (10, 15, 14, 23)]
+    cases += [(1, 1, 0, False, 'same', False, True, None)]
+    for old, new, recovery, backhaul, password, automatic, mode, failure in cases:
+        m = machine(elf, 'mesh_jcs_global_set')
+        trace, values, types, strings = [], {}, {}, {}
+        next_handle, next_string = 0x110000, 0x120000
+        def cstring(ptr):
+            return bytes(m.u.mem_read(ptr, 256)).split(b'\0', 1)[0]
+        def value(key, raw):
+            nonlocal next_handle, next_string
+            handle = next_handle
+            next_handle += 16
+            values[key] = handle
+            if isinstance(raw, int):
+                types[handle] = 3
+                strings[handle] = raw
+            else:
+                types[handle] = 6
+                strings[handle] = next_string
+                m.u.mem_write(next_string, raw.encode() + b'\0')
+                next_string += 128
+        value('re_recover_flag', recovery)
+        if new is not None:
+            value('enable', 'on' if new else 'off')
+        if backhaul:
+            value('backhaul_ssid', 'changed')
+        if password:
+            value('web_password', 'password' if password == 'same' else 'changed-password')
+        if automatic:
+            value('re_auto_switch', 'off')
+        if mode:
+            value('bh_work_mode', '2')  # unchanged but explicitly present
+        m.u.mem_write(0x731f88, elf.read(0x731f88, 8))
+        m.u.mem_write(0x731fc0, elf.read(0x731fc0, 32))
+        for at in (elf.u32(0x731fc0), elf.u32(0x731fd0)):
+            m.u.mem_write(at, elf.read(at, 16))
+        def obj_get():
+            key = elf.read(m.arg(1), 64).split(b'\0', 1)[0].decode()
+            m.ret(values.get(key, 0))
+        m.handlers[0x407ab0] = obj_get
+        m.handlers[0x406ff0] = lambda: m.ret(types[m.arg(0)])
+        m.handlers[0x407190] = lambda: m.ret(strings[m.arg(0)])
+        m.handlers[0x407440] = lambda: m.ret(strings[m.arg(0)])
+        m.handlers[0x407d10] = lambda: m.ret(int(cstring(m.arg(0)) != cstring(m.arg(1))))
+        m.handlers[0x407930] = lambda: m.ret(int(bytes(m.u.mem_read(m.arg(0), m.arg(2))) != bytes(m.u.mem_read(m.arg(1), m.arg(2)))))
+        m.handlers[0x407920] = lambda: m.u.mem_write(m.arg(0), cstring(m.arg(1))[:m.arg(2)].ljust(m.arg(2), b'\0'))
+        m.handlers[0x407b90] = lambda: m.ret(len(cstring(m.arg(0))))
+        m.handlers[0x4076d0] = lambda: m.ret(int(cstring(m.arg(0))))
+        for at in (0x407150, 0x407c30):
+            m.handlers[at] = lambda: (_ for _ in ()).throw(AssertionError('unexpected floating JSON type'))
+        install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), old), m.ret(0)))
+        install(m, 'mesh_db_mesh_enable_set', lambda: (trace.append(['enable_db', m.arg(0)]), m.ret(0)))
+        install(m, 'handle_global_mesh_switch', lambda: (trace.append(['switch', m.arg(0)]), m.ret(0)))
+        install(m, 'mesh_start_re_auto_add_proc', lambda: (trace.append(['recovery_start']), m.ret(0)))
+        install(m, 'mesh_stop_re_auto_add_proc', lambda: (trace.append(['recovery_stop']), m.ret(0)))
+        install(m, 'mesh_db_backhaul_info_get', lambda: (m.u.mem_write(m.arg(0), b'before' + bytes(124)), m.ret(0)))
+        install(m, 'mesh_db_backhaul_info_set', lambda: m.ret(0))
+        install(m, 'mesh_db_web_password_get', lambda: (m.u.mem_write(m.arg(0), b'password\0'), m.ret(0)))
+        install(m, 'mesh_db_web_password_set', lambda: m.ret(0))
+        install(m, 'mesh_db_re_auto_switch_get', lambda: (m.word(m.arg(0), 1), m.ret(0)))
+        install(m, 'mesh_db_re_auto_switch_set', lambda: m.ret(0))
+        install(m, 'mesh_db_bh_work_mode_get', lambda: (m.word(m.arg(0), 2), m.ret(0)))
+        install(m, 'mesh_db_bh_work_mode_set', lambda: m.ret(0))
+        for name, typ in [('mesh_pkt_backhaul_request_send_to_all', 10), ('mesh_pkt_web_password_request_send_to_all', 15),
+                          ('mesh_pkt_auto_switch_request_send_to_all', 14), ('mesh_pkt_bh_work_mode_send_to_all', 23)]:
+            install(m, name, lambda typ=typ: (trace.append(['send', typ]), m.ret(-1 if failure == typ else 0)))
+        def foreach():
+            callback = m.arg(1)
+            if callback == SYM['_mesh_del_all_re_router'][0]:
+                trace.append(['delete_routers'])
+            elif callback == SYM['_mesh_tmp_re_roam_close'][0]:
+                trace.append(['close_windows'])
+            elif callback == SYM['_mesh_cb_all_child_collect'][0]:
+                trace.append(['collect_children'])
+                m.word(m.arg(2), 1)
+                m.u.mem_write(m.word(m.arg(2) + 8), bytes.fromhex('0002'))
+            else:
+                raise AssertionError(('unreviewed foreach', hex(callback)))
+            m.ret(0)
+        install(m, 'apmngr_db_foreach_proc', foreach)
+        install(m, 'apmngr_db_get_ap_max', lambda: m.ret(16))
+        install(m, 'apmngr_ap_delete', lambda: (trace.append(['delete_children', m.arg(1), arg(m, 4)]), m.ret(0)))
+        m.handlers[0x408450] = lambda: m.ret(0x140000)
+        for at in (0x407e80, 0x4082b0, 0x407df0):
+            m.handlers[at] = lambda: m.ret(0)
+        m.handlers[0x407f60] = lambda: (trace.append(['sync']), m.ret(0))
+        run(m, 'mesh_jcs_global_set', 0x100000)
+        changed = new is not None and new != old
+        expected = []
+        if changed:
+            expected += [['enable_db', new]]
+            if new == 0:
+                expected += [['delete_routers']]
+                if recovery:
+                    expected += [['recovery_stop']]
+            expected += [['switch', new]]
+            if new and recovery:
+                expected += [['recovery_start']]
+        if backhaul:
+            expected += [['send', 10]]
+        if password and password != 'same':
+            expected += [['send', 15]]
+        if automatic:
+            expected += [['close_windows'], ['send', 14]]
+        if mode:
+            expected += [['send', 23]]
+        if old and not recovery and (backhaul or changed and new == 0):
+            expected += [['collect_children'], ['delete_children', 1, 1]]
+        if changed or backhaul:
+            expected += [['sync']]
+        assert trace == expected, (old, new, recovery, backhaul, password, automatic, mode, trace, expected)
+        results.append(dict(old=old, new=new, recovery=recovery, backhaul=backhaul,
+                            password=password, automatic=automatic, mode_present=mode, submission_failure=failure, trace=trace))
+    return results
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -743,6 +873,8 @@ def main():
                  'mesh_cb_for_ap_join', 'mesh_cb_for_ap_leave',
                  'mesh_db_re_auto_add_state_set', 'mesh_db_discover_list_foreach_proc',
                  'mesh_pkt_re_operation_request_send']
+    reviewed += ['_mesh_del_all_re_router', '_mesh_cb_all_child_collect', 'apmngr_ap_delete',
+                 'local_serv_packet_send_single', 'serv_packet_send']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -765,6 +897,8 @@ def main():
                 discovery_selection_and_collection=discovery_selection_and_collection(elf),
                 discovery_join_and_empty_destination=discovery_join_and_empty_destination(elf),
                 discovery_pair_all_dispatch=discovery_pair_all_dispatch(elf),
+                global_edits=global_edit_vectors(elf),
+                master_submission_failures=[v for failure in (11, 21, 14, 23, 24) for v in master_vectors(elf, failure)],
                 ap_wired=ap_wired_gate())
 
 

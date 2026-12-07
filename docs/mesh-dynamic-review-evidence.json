@@ -1,5 +1,5 @@
 {
-  "scope": "Bounded original Mesh callback execution, with explicit synthetic services.\n\nExecute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN\ntimer registration, pair-query eligibility, discovery/recovery and child RF copy flags; execute the AP's wired-uplink\ngate in ARM. DBs, addresses, packet allocation/assembly, timers and sends are\nsubstituted. No firmware service, kernel driver, device or socket is used.\n",
+  "scope": "Bounded original Mesh callback execution, with explicit synthetic services.\n\nExecute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN\ntimer registration, pair-query eligibility, discovery/recovery, candidate DB\nupdates, global setters and child RF copy flags; execute the AP's wired-uplink\ngate in ARM. Other DBs, addresses, allocation/assembly, JSON, timers and sends are\nsubstituted. No firmware service, kernel driver, device or socket is used.\n",
   "ac_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
   "ac_anchors": [
     {
@@ -253,6 +253,36 @@
       "address": "0x4c14ac",
       "size": 908,
       "sha256": "74e7a0043a10f7cf54e83b882655effa9baf73373594ea2949d5f808bdc610ff"
+    },
+    {
+      "name": "_mesh_del_all_re_router",
+      "address": "0x4bdcb8",
+      "size": 184,
+      "sha256": "2d3d71ca7bb9fc80b3a66a57426e8f33449b81a7db33452c3b2912d6e05f8df4"
+    },
+    {
+      "name": "_mesh_cb_all_child_collect",
+      "address": "0x4bda80",
+      "size": 68,
+      "sha256": "7320cfdeb914d2a855533d17ce0cc63687f038c7c554083f9d920d6ad24eb3bf"
+    },
+    {
+      "name": "apmngr_ap_delete",
+      "address": "0x52e7d8",
+      "size": 1316,
+      "sha256": "9c5cc0f23fd0f17a9e6772b93deb4a0550481441c243beacc3295e38e4d02820"
+    },
+    {
+      "name": "local_serv_packet_send_single",
+      "address": "0x5994f0",
+      "size": 552,
+      "sha256": "4f4e586c97ba3386a8d576e7c1da8dd2faae3bf77a8cf4f4eb7fedb97662d70e"
+    },
+    {
+      "name": "serv_packet_send",
+      "address": "0x59ada8",
+      "size": 12,
+      "sha256": "692331dc7e45bbda27ef6e9bd35cb59449fca7b3151952d8abd98ece853e45fd"
     }
   ],
   "rf_leaf": {
@@ -5708,6 +5738,2553 @@
         "lock",
         "unlock"
       ]
+    }
+  ],
+  "global_edits": [
+    {
+      "old": 0,
+      "new": null,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 0,
+      "new": null,
+      "recovery": 0,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": null,
+      "recovery": 1,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 0,
+      "new": null,
+      "recovery": 1,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "recovery": 1,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 0,
+      "new": 0,
+      "recovery": 1,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          1
+        ],
+        [
+          "switch",
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          1
+        ],
+        [
+          "switch",
+          1
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 1,
+      "recovery": 1,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          1
+        ],
+        [
+          "switch",
+          1
+        ],
+        [
+          "recovery_start"
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 0,
+      "new": 1,
+      "recovery": 1,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          1
+        ],
+        [
+          "switch",
+          1
+        ],
+        [
+          "recovery_start"
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": null,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 1,
+      "new": null,
+      "recovery": 0,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": null,
+      "recovery": 1,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 1,
+      "new": null,
+      "recovery": 1,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 1,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "recovery_stop"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 1,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "recovery_stop"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 1,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 1,
+      "backhaul": true,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          10
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": []
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": false,
+      "mode_present": true,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          23
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": true,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": false,
+      "automatic": true,
+      "mode_present": true,
+      "submission_failure": null,
+      "trace": [
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ],
+        [
+          "send",
+          23
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": true,
+      "automatic": false,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          15
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": true,
+      "automatic": false,
+      "mode_present": true,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          15
+        ],
+        [
+          "send",
+          23
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": true,
+      "automatic": true,
+      "mode_present": false,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          15
+        ],
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": true,
+      "automatic": true,
+      "mode_present": true,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          15
+        ],
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ],
+        [
+          "send",
+          23
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": true,
+      "password": true,
+      "automatic": true,
+      "mode_present": true,
+      "submission_failure": 10,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "send",
+          15
+        ],
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ],
+        [
+          "send",
+          23
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": true,
+      "password": true,
+      "automatic": true,
+      "mode_present": true,
+      "submission_failure": 15,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "send",
+          15
+        ],
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ],
+        [
+          "send",
+          23
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": true,
+      "password": true,
+      "automatic": true,
+      "mode_present": true,
+      "submission_failure": 14,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "send",
+          15
+        ],
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ],
+        [
+          "send",
+          23
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 0,
+      "recovery": 0,
+      "backhaul": true,
+      "password": true,
+      "automatic": true,
+      "mode_present": true,
+      "submission_failure": 23,
+      "trace": [
+        [
+          "enable_db",
+          0
+        ],
+        [
+          "delete_routers"
+        ],
+        [
+          "switch",
+          0
+        ],
+        [
+          "send",
+          10
+        ],
+        [
+          "send",
+          15
+        ],
+        [
+          "close_windows"
+        ],
+        [
+          "send",
+          14
+        ],
+        [
+          "send",
+          23
+        ],
+        [
+          "collect_children"
+        ],
+        [
+          "delete_children",
+          1,
+          1
+        ],
+        [
+          "sync"
+        ]
+      ]
+    },
+    {
+      "old": 1,
+      "new": 1,
+      "recovery": 0,
+      "backhaul": false,
+      "password": "same",
+      "automatic": false,
+      "mode_present": true,
+      "submission_failure": null,
+      "trace": [
+        [
+          "send",
+          23
+        ]
+      ]
+    }
+  ],
+  "master_submission_failures": [
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 11
+    },
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 21
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 21
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 21
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 21
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 21
+    },
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 14
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 14
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 14
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 14
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 14
+    },
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 23
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 23
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 23
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 23
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 23
+    },
+    {
+      "role": 0,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 0,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 1,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 1,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 2,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 24
+    },
+    {
+      "role": 2,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 24
+    },
+    {
+      "role": 3,
+      "recovery": false,
+      "sender_calls": [
+        [
+          11,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 24
+    },
+    {
+      "role": 3,
+      "recovery": true,
+      "sender_calls": [
+        [
+          11,
+          0
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [
+        [
+          1,
+          1
+        ]
+      ],
+      "submission_failure": 24
+    },
+    {
+      "role": 4,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 4,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 5,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 5,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 6,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 6,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 7,
+      "recovery": false,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 7,
+      "recovery": true,
+      "sender_calls": [
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 8,
+      "recovery": false,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
+    },
+    {
+      "role": 8,
+      "recovery": true,
+      "sender_calls": [
+        [
+          14,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          2
+        ]
+      ],
+      "forced_switches": [],
+      "submission_failure": 24
     }
   ],
   "ap_wired": [

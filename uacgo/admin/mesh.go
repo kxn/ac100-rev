@@ -51,6 +51,9 @@ type meshMasterSnapshot struct {
 	Generation uint64
 	Recovery   bool
 	Members    []string
+	Role       uint8
+	Parent     string
+	Controls   *meshRuntimeControls
 }
 
 func validateMesh(p *MeshConfig) error {
@@ -63,13 +66,25 @@ func validateMesh(p *MeshConfig) error {
 	if !utf8.ValidString(p.SSID) || len(p.SSID) > 32 || strings.ContainsRune(p.SSID, 0) || p.BackhaulMode > 2 {
 		return fmt.Errorf("Mesh 名称或回传模式无效")
 	}
+	// Original Lua check_web_password validates a supplied password even
+	// while Mesh is disabled:6..15 ASCII letters/digits/punctuation, no spaces.
+	if p.WebPassword != "" {
+		if len(p.WebPassword) < 6 || len(p.WebPassword) > 15 {
+			return fmt.Errorf("Mesh 管理密码需6–15字节")
+		}
+		for _, b := range []byte(p.WebPassword) {
+			if b < 33 || b > 126 {
+				return fmt.Errorf("Mesh 管理密码仅支持字母、数字和ASCII标点")
+			}
+		}
+	}
 	if !p.Enabled {
 		return nil
 	}
 	if p.SSID == "" || len(p.Key) < 8 || len(p.Key) > 63 || len(p.Token) < 1 || len(p.Token) > 32 || len(p.WebPassword) < 6 || len(p.WebPassword) > 15 {
 		return fmt.Errorf("Mesh 需名称、8–63字节密钥、1–32字节令牌及6–15字节管理密码")
 	}
-	for _, v := range []string{p.Key, p.Token, p.WebPassword} {
+	for _, v := range []string{p.Key, p.Token} {
 		for _, b := range []byte(v) {
 			if b < 32 || b > 126 {
 				return fmt.Errorf("Mesh 密钥、令牌、密码仅支持可打印 ASCII")
@@ -332,8 +347,8 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 		m.meshMasterSnapshots = map[string]meshMasterSnapshot{}
 	}
 	master, have := m.meshMasterSnapshots[ap.ID]
-	if !have || !master.Connection.Equal(ap.ConnectedAt) || master.Generation != generation {
-		master = meshMasterSnapshot{Connection: ap.ConnectedAt, Generation: generation, Recovery: m.meshDiscovery.Recovery, Members: m.meshMembersLocked(ap.ID)}
+	if !have || !master.Connection.Equal(ap.ConnectedAt) || master.Role != roamingRole(ap) || master.Parent != ap.MeshParent {
+		master = meshMasterSnapshot{Connection: ap.ConnectedAt, Generation: generation, Recovery: m.meshDiscovery.Recovery, Members: m.meshMembersLocked(ap.ID), Role: roamingRole(ap), Parent: ap.MeshParent}
 		if master.Recovery {
 			master.Members = []string{}
 		}
@@ -342,14 +357,32 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 	members, recovery := master.Members, master.Recovery
 	previousBackhaul := m.meshBackhaulVersions[ap.ID]
 	previousPassword := m.meshPasswordVersions[ap.ID]
+	edit := m.meshEditSequence
 	m.mu.Unlock()
-	elements := meshRuntimeCredentials(cfg.Mesh, ap, previousBackhaul, previousPassword)
+	credentials := meshRuntimeCredentials(cfg.Mesh, ap, previousBackhaul, previousPassword)
+	elements := []capwap.Element{}
 	// mesh_wtp_packet_send@4bcc94: CAP RE-list, CAP switch, auto-switch,
 	// then capability-selected backhaul mode. They are separate ACK requests.
 	role := roamingRole(ap)
+	full := master.Controls == nil
+	if full {
+		elements = append(elements, credentials...)
+	}
+	desired := meshRuntimeControls{Enabled: meshPolicyEnabled(cfg.Mesh, ap, cfg), Edit: edit}
+	if cfg.Mesh != nil {
+		desired.Automatic, desired.Mode = cfg.Mesh.AutoAdd, meshBackhaulMode(cfg.Mesh)
+	}
 	if role >= 1 && role <= 3 {
-		elements = append(elements, meshMembersElement(members))
-		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 21, Value: []byte{0, boolean(meshPolicyEnabled(cfg.Mesh, ap, cfg))}}))
+		if full {
+			elements = append(elements, meshMembersElement(members))
+		}
+		if full || master.Controls.Enabled != desired.Enabled {
+			elements = append(elements, meshSetting(capwap.VendorRecord{Type: 21, Value: []byte{0, boolean(desired.Enabled)}}))
+		}
+	}
+	if !full {
+		// The setter handles the global switch before changed credentials.
+		elements = append(elements, credentials...)
 	}
 	automatic := cfg.Mesh != nil && cfg.Mesh.AutoAdd
 	root := ap.ID
@@ -357,13 +390,13 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 		root = ap.MeshParent
 	}
 	automatic = automatic || m.engine.MeshTemporaryRoaming(root)
-	if role >= 1 && role <= 4 || role == 6 || role == 8 {
+	if (role >= 1 && role <= 4 || role == 6 || role == 8) && (full || master.Controls.Automatic != desired.Automatic) {
 		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 14, Value: []byte{boolean(automatic), 1}}))
 	}
-	if role != 7 && ap.SupportsMeshBackhaulMode() && cfg.Mesh != nil {
+	if role != 7 && ap.SupportsMeshBackhaulMode() && cfg.Mesh != nil && (full || master.Controls.Mode != desired.Mode || master.Controls.Edit != edit) {
 		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 23, Value: []byte{meshBackhaulMode(cfg.Mesh)}}))
 	}
-	m.applyPolicy(ctx, ap, "mesh-network", struct {
+	m.applyMeshRuntime(ctx, ap, cfg, generation, master, desired, struct {
 		Members   []string
 		Policy    *MeshConfig
 		Options   APOptions
@@ -372,16 +405,7 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 		Role      uint8
 		Parent    string
 		Recovery  bool
-	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44], automatic, role, ap.MeshParent, recovery}, elements)
-	m.mu.Lock()
-	acknowledged := m.masterPolicyCurrentLocked(ap, generation) && m.status[ap.ID+"/mesh-network"].State == "acknowledged"
-	if acknowledged {
-		m.noteMeshCredentialsLocked(ap, cfg.Mesh)
-	}
-	m.mu.Unlock()
-	if acknowledged {
-		m.applyMeshWAN(ctx, ap, generation)
-	}
+	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44], desired.Automatic, role, ap.MeshParent, recovery}, elements)
 }
 func (m *Manager) meshJobsPath() string { return filepath.Join(filepath.Dir(m.path), "mesh-jobs.json") }
 func (m *Manager) loadMeshJobs() error {
@@ -593,7 +617,11 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/mesh", func(w http.ResponseWriter, r *http.Request) {
 		var request struct {
 			MeshConfig
-			Recover bool `json:"recover_known,omitempty"`
+			Recover   bool    `json:"recover_known,omitempty"`
+			Mode      *uint8  `json:"backhaul_mode"`
+			Enable    *bool   `json:"enabled"`
+			Automatic *bool   `json:"auto_add"`
+			SSID      *string `json:"ssid"`
 		}
 		if err := decodeManagement(w, r, &request); err != nil {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
@@ -602,6 +630,28 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		p := request.MeshConfig
+		if request.Enable != nil {
+			p.Enabled = *request.Enable
+		} else if m.config.Mesh != nil {
+			p.Enabled = m.config.Mesh.Enabled
+		}
+		if request.Automatic != nil {
+			p.AutoAdd = *request.Automatic
+		} else if m.config.Mesh != nil {
+			p.AutoAdd = m.config.Mesh.AutoAdd
+		}
+		if request.SSID != nil {
+			p.SSID = *request.SSID
+		} else if m.config.Mesh != nil {
+			p.SSID = m.config.Mesh.SSID
+		}
+		if request.Mode != nil {
+			p.BackhaulMode = *request.Mode
+		} else if m.config.Mesh != nil {
+			p.BackhaulMode = m.config.Mesh.BackhaulMode
+		} else {
+			p.BackhaulMode = 1
+		}
 		previouslyEnabled := m.config.Mesh != nil && m.config.Mesh.Enabled
 		if p.Members == nil {
 			if old := m.config.Mesh; old != nil && old.Members != nil {
@@ -638,6 +688,10 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 		if !previouslyEnabled && p.Enabled && request.Recover {
 			m.startMeshRecoveryLocked(time.Now())
 		}
+		// do_settings fills bh_work_mode from the previous configuration;
+		// the native setter sends that field even when its value is unchanged.
+		m.meshEditSequence++
+		m.wakeConfiguration()
 		jsonReply(w, 202, map[string]string{"status": "saved"})
 	})
 	mux.HandleFunc("POST /api/aps/{id}/mesh", func(w http.ResponseWriter, r *http.Request) {

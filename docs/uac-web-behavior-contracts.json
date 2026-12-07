@@ -9903,6 +9903,139 @@
           "name": "TestMeshDiscoveryRecoveryTimerDoesNotReplayMasterControls"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-management-deltas-and-async-submission",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "Mesh管理修改与master初始化分开：后者下发11/21/14/23/24；前者按条件下发全局开关21、变化回传10、变化密码15、变化auto14，bh_work_mode字段出现则始终发送23。原Lua do_settings补全缺省字段及mode，原setter相同密码不发15。请求序号不计配置身份，不制造checksum提交；无关设置不重放WAN或丢弃其ACK。原sender先提交manager event再返回，master按提交错误截断，setter独立字段继续；异步ACK失败不撤销已提交后续命令、不制造30秒业务重发；迟到ACK按master和编辑版本隔离。 管理密码按原Lua在关闭时也校验6..15字节、字母数字标点且不接受空格。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_global_set",
+          "address": "0x4bf6c0",
+          "size": 2400,
+          "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wtp_packet_send",
+          "address": "0x4bcc94",
+          "size": 1280,
+          "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "local_serv_packet_send_single",
+          "address": "0x5994f0",
+          "size": 552,
+          "sha256": "4f4e586c97ba3386a8d576e7c1da8dd2faae3bf77a8cf4f4eb7fedb97662d70e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "serv_packet_send",
+          "address": "0x59ada8",
+          "size": 12,
+          "sha256": "692331dc7e45bbda27ef6e9bd35cb59449fca7b3151952d8abd98ece853e45fd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_backhaul_request_send_to_all",
+          "address": "0x4c43b4",
+          "size": 804,
+          "sha256": "31e48a26c1a0c46860419c446e2a19953f94101632284dff82e057b0c2137b93",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_web_password_request_send_to_all",
+          "address": "0x4c3d9c",
+          "size": 744,
+          "sha256": "311061913172adaf9a7844c8430e2b47f83a27b46cbc627fcf5a2b129f087940",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_auto_switch_request_send_to_all",
+          "address": "0x4c37f8",
+          "size": 688,
+          "sha256": "d5f7ade82dbfbaf1c0cd66eaca589bf3c0729675ed1ff12d551a35bca8bbe8fe",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_bh_work_mode_send_to_all",
+          "address": "0x4c4d20",
+          "size": 724,
+          "sha256": "3c7c58d8b0da0fe800b98c06a4ae143d97fd51265e78e929155157839c558fc0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-file",
+          "path": "usr/lib/lua/luci/controller/admin/apmng_mesh.lua",
+          "sha256": "618cf8ba53938f6a8b0e50a2146ff4d8d4ac70eb04257bbeb60a622bd43e887e"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "applyMesh"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "meshRoutes"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "applyMeshRuntime"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan.go",
+          "symbol": "meshWANMasterLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_wan.go",
+          "symbol": "queueMeshWANLocked"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterTimeSyncNeeded"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "validateMesh"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_runtime_test.go",
+          "name": "TestMeshRuntimePartialEditAndIdenticalSaveDoNotReplayMaster"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime_test.go",
+          "name": "TestMeshRuntimeFieldEditsRespectSetterOrder"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime_test.go",
+          "name": "TestMeshRuntimeNegativeACKDoesNotTruncateOrScheduleBusinessReplay"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime_test.go",
+          "name": "TestMeshRuntimeCanceledOldWaitCannotOverwriteSameGenerationEdit"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime_test.go",
+          "name": "TestMeshRuntimeUnrelatedEditKeepsPendingWANACKValid"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime_test.go",
+          "name": "TestMeshManagementPasswordUsesOriginalLuaValidationWhileDisabled"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

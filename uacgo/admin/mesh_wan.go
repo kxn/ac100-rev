@@ -23,24 +23,31 @@ type meshWANDispatch struct {
 
 // m.mu held through queue submission: a periodic read must not enqueue an
 // older status behind a concurrent WAN notification or replacement master.
-func (m *Manager) queueMeshWANLocked(ctx context.Context, ap cweng.APStatus, force bool) {
+func (m *Manager) meshWANMasterLocked(ap cweng.APStatus) uint64 {
+	if snapshot, ok := m.meshMasterSnapshots[ap.ID]; ok && snapshot.Connection.Equal(ap.ConnectedAt) && snapshot.Role == roamingRole(ap) && snapshot.Parent == ap.MeshParent {
+		return snapshot.Generation
+	}
+	return m.masterPolicyGenerations[ap.ID]
+}
+
+func (m *Manager) queueMeshWANLocked(ctx context.Context, ap cweng.APStatus, force bool) error {
 	role := roamingRole(ap)
 	if ctx.Err() != nil || !ap.ConfigurationActive() || role < 1 || role > 3 || !ap.SupportsMeshWANStatus() {
-		return
+		return nil
 	}
 	if m.meshWANDispatched == nil {
 		m.meshWANDispatched = map[string]meshWANDispatch{}
 	}
 	previous, have := m.meshWANDispatched[ap.ID]
-	master := m.masterPolicyGenerations[ap.ID]
+	master := m.meshWANMasterLocked(ap)
 	if !force && have && previous.Connection.Equal(ap.ConnectedAt) && previous.Master == master && previous.Status == m.meshWANStatus {
-		return
+		return nil
 	}
 	ctx = m.commandContext(ctx, ap, m.config.Version, "mesh-wan-status")
 	ticket, err := m.engine.QueueAP(ctx, ap, 7, []capwap.Element{meshSetting(capwap.VendorRecord{Type: 0x18, Value: []byte{m.meshWANStatus}})})
 	if err != nil {
 		m.event("mesh.wan_queue_failed", "ap_id", ap.ID, "error", err.Error())
-		return
+		return err
 	}
 	m.meshWANSequence++
 	dispatch := meshWANDispatch{Connection: ap.ConnectedAt, Master: master, Sequence: m.meshWANSequence, Status: m.meshWANStatus}
@@ -52,7 +59,10 @@ func (m *Manager) queueMeshWANLocked(ctx context.Context, ap cweng.APStatus, for
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		current, known := m.known[ap.ID]
-		if m.meshWANDispatched[ap.ID] != dispatch || known && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) || !m.masterPolicyCurrentLocked(ap, master) {
+		if !known {
+			current = ap
+		}
+		if m.meshWANDispatched[ap.ID] != dispatch || known && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) || m.meshWANMasterLocked(current) != dispatch.Master {
 			return
 		}
 		st := ApplyStatus{AP: ap.ID, Service: "mesh-wan-status", State: "acknowledged", At: time.Now()}
@@ -61,6 +71,7 @@ func (m *Manager) queueMeshWANLocked(ctx context.Context, ap cweng.APStatus, for
 		}
 		m.status[key] = st
 	}()
+	return nil
 }
 
 func (m *Manager) applyMeshWAN(ctx context.Context, ap cweng.APStatus, generation uint64) {

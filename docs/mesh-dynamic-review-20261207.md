@@ -16,14 +16,14 @@
 
 | 路径 | 原厂依据 | 修正 |
 | --- | --- | --- |
-| WAN 状态初始化、主节点下发及续发 | `mesh_global_config_init@4ba47c` 默认2；`mesh_wtp_packet_send@4bcc94` 最后调用 WAN sender；`mesh_wan_status_send_interval@4bdac4` 每600秒重装；sender `4c4ff4` 选 main44/sub2、角色1/2/3，ACK请求、private76/sub24 | 增加运行时 WAN 状态、接入时下发、600秒续发和显式状态通知入口。入队与状态读取在同一锁内，旧 ACK 不覆盖新状态；该状态不计入配置提交身份，也不通过宿主机路由猜测联网情况 |
+| WAN 状态初始化、主节点下发及续发 | `mesh_global_config_init@4ba47c` 默认2；`mesh_wtp_packet_send@4bcc94` 最后调用 WAN sender；`mesh_wan_status_send_interval@4bdac4` 每600秒重装；sender `4c4ff4` 选 main44/sub2、角色1/2/3，ACK请求、private76/sub24 | 增加运行时 WAN 状态、接入时下发、600秒续发和显式状态通知入口。入队与状态读取在同一锁内，旧 ACK 不覆盖新状态；实际master身份与普通配置代次分开，无关设置不重放WAN、不丢弃其ACK；该状态不计入配置提交身份，也不通过宿主机路由猜测联网情况 |
 | Config Status 的角色限制 | `_mesh_pkt_config_status_req_listen@4c0628` 只处理角色1/2/3/4/6/8 | 普通非Mesh角色、封装路由角色5、sensor角色7不再获得该响应里的Mesh凭据 |
 | 管理密码与回传凭据联动 | JCS 更新分别比较各字段；回传 sender `4c4084` 仅 CAP，密码 sender `4c3aa8` 为 CAP/RE；Config 响应仍是 policy/password/backhaul 顺序 | 修改管理密码不再重发回传凭据；运行时回传与密码分开发送，仅发送变化部分。RE 在 Config 阶段仍得到完整凭据，运行时回传变化由 CAP 传播 |
 | master 控制的角色与顺序 | `4bcc94`：CAP成员列表、CAP开关、适用角色auto、回传模式、WAN状态；CAP-router/XVR由全局开启时强制开启本地Mesh开关 | 限定成员/开关/auto接收角色，补齐主路由/XVR覆盖规则；保留单独ACK请求的顺序 |
 | 子节点换上联的配对查询 | `4c2520`：已知候选且 `kind==1`、global auto、CAP临时窗口三者之一成立 | 移除人为的 `kind<=1` 限制；已知节点可按原条件跨 CAP 请求。保留程序显式成员撤销、退役身份的授权边界 |
 | 临时授权的发送失败分支 | 同一 listener 对 subtype20 的 sender 返回值不作条件判断，RE先向自身、再向CAP尝试发送；sub13表示策略许可 | 排队失败记录错误，但不再改写为原厂没有的策略拒绝；第一次失败也不跳过第二个目标。许可结果不被误当成两端已经安装规则或已ACK |
 | 临时漫游窗口和关闭 | `mesh_jcs_global_set@4bf6c0` 在 global auto 变化时关闭各CAP窗口；auto sender角色mask为 `0x15e0000` | 全局auto变化取消旧1800秒窗口并使旧超时回调失效；发送使用相同角色范围；引擎关闭后迟到回调不能再装新timer |
-| 同连接角色/CAP切换 | AP role/cap回调按新的数据库角色选择控制目标 | 角色或父CAP变化使旧配置批次失效并唤醒重算；Mesh缓存身份加入role/parent，避免在旧ACK返回后继续发主节点专用命令 |
+| 同连接角色/CAP切换 | AP role/cap回调按新的数据库角色选择控制目标 | 角色或父CAP变化使旧生产器失效并唤醒重算；Mesh缓存加入role/parent，变化后不再生成旧角色的新命令。原厂回调在等待ACK前已提交的FIFO命令仍保留，迟到ACK不能覆盖新代次 |
 | 退出双链路后的射频数据库状态 | `mesh_set_rd_cfg_to_re_handle@4bea34` 和 `FUN_004bde50`：copyFlag0保留子节点已有信道/功率/模式/带宽，只继续处理容量等字段 | 引入 `mesh_radio_state` 保存被释放频段的当前值，随配置备份/恢复持久化；独立RF输入变化或型号/硬件身份变化使旧保留值失效。支持重复切换模式、后续CAP修改、替换身份，不倒退到更早的独立草稿 |
 | 未处理频段的射频复制 | V4 `4bea34` 只处理freq0/1 | 不再因“双链路”条件把其它频段当作5 GHz复制；不因此宣称V4已支持所有新频段的Mesh |
 | 全局启用后的已知节点恢复 | `4bf514` 等待60秒；`4bf1a4` 扫描120秒；`_mesh_auto_pair_task@4baec0` 每秒查询已知idle候选，只有旧CAP出现在候选链路中才逐个pair；`4bcc94` 在恢复期下发空RE列表 | 增加显式 `recover_known` 启用选项、全局扫描API与同一锁保护的状态机；恢复标志和RE表在每次master回调采样，标志改变不使整批主节点配置失效；仅在全局关闭→开启时消费恢复选项，不持久化为可重放命令 |
@@ -33,17 +33,20 @@
 | 跨CAP链路顺序与手动选择 | `4b9528` 保存扫描中实际链表顺序，并非全局按RSSI排序；同CAP较优替换保留选择标志，新CAP有线链路清除旧标志。`4b9418` 在首个有线链路处停止查找，只设置所选标志、不清旧标志 | 按原始插入/替换分支保留链路顺序与标志，补扫描期idle候选的选CAP接口。原始指令序列确认-80/-60/-40三CAP先后出现时顺序为CAP2/3/1，不能自行换成最强CAP3 |
 | 扫描后的按CAP分组配对 | `_mesh_collect_pair_list@4bc18c` 选首个手动标志，否则首链路；每CAP50条，第一组溢出终止整个收集。`mesh_jcs_trigger_pair_all@4bbfb8` 逐CAP提交，失败继续下一CAP，成功后标记pairing | 补全全网pair-all入口和候选界面。先持久化显式许可，再同锁内入队；不等待前一CAP的ACK再提交下一CAP，不将入队/ACK当作Join或拓扑完成。保留程序已有显式成员撤销边界 |
 | 无目标地址及恢复结束时序 | `4c14ac` 有效但空地址集合返回成功、调用方仍推进pairing；`mesh_db_re_auto_add_state_set@4b92bc` 仅加锁改位 | 原厂角色/能力/主备过滤后无目标时推进候选状态；实际排队失败则不推进。取消此前恢复位变化时对所有CAP的master代次失效和重放；下个真实master读取新的恢复位/RE表，扫描到期不额外重发Mesh及其它主节点控制 |
+| 管理修改与master初始化分离 | `mesh_jcs_global_set@4bf6c0` 顺序为变化开关21、变化回传10、变化密码15、变化auto14、请求里出现的回传模式23；master另有11及24。Lua `do_settings` 补全缺省enable/SSID/key/auto/mode | 单AP生产器根据已处理字段计算差异；普通编辑不附带成员表、其它开关和WAN整包。部分JSON修改继承旧设置；相同模式只要经过Mesh设置接口仍通知，HTTP重复保存的通知序号不计配置身份、不额外制造checksum提交 |
+| sender返回与ACK边界 | `local_serv_packet_send_single@5994f0` 提交manager event后返回。master在同步提交失败处返回，global setter各字段sender返回值独立忽略 | 单次生产器先提交全部适用FIFO命令再等ACK；同步提交失败时master停止，设置字段继续。异步否定ACK不撤销后续已提交命令，也不套用通用策略的30秒业务重发。已提交与已确认状态分开，旧编辑等待超时不覆盖同master的新编辑 |
+| 管理密码校验 | 原Lua `check_web_password` 为6..15字节、`^[%a%d%p]+$`，与Mesh开关无关 | 不再接受空格，关闭Mesh时提供的非空密码也按原规则校验；未提供时保留旧值 |
 | 界面含义 | 原厂 `re_auto_switch` 是易展子节点自动漫游 | 将“自动接入已知AP”改为“子节点自动切换上联”，保持已有 `auto_add` JSON字段兼容 |
 
 原厂 WAN 通知在 3007 经 `master_handle_ac_wan_status_event@188e04` 进入 FIT/主控状态检查；状态变化时广播控制器信息，必要时更新 CAP 信息，属于实际拓扑输入。新 `POST /api/mesh/wan-status` 接受 `{"wan_status":0..3}`，对应原厂 `ac_mesh_wan_status` 的运行时入口；`GET /api/mesh` 返回当前状态码。本轮没有调用现网的写入口，也没有给状态码额外附会未经确认的联网含义。
 
 ## 核验范围和证据
 
-[离线执行脚本](../tools/audit_mesh_paths.py)及[原始函数指纹/结果](mesh-dynamic-review-evidence.json)记录 **429 个隔离原指令场景**：18组master调用、12组WAN值/能力、1组WAN timer、9组Config角色、216组配对查询、8组射频copy flag、11组发现/恢复timer、48组候选状态/链路比较、6组恢复任务循环、6组混合上报分支、8组旧CAP候选筛选、8组实际链表更新、33组选CAP/分组收集、29组Join角色及空目标、8组分组发送/恢复位setter、8组AP有线门禁。数据库、地址选择器、内存/组包、timer注册和send是明确替身；master记录的是sender入口，不等于所有入口都经过能力过滤后发出了包。未运行完整原厂AC、AP服务、内核驱动或无线硬件。
+[离线执行脚本](../tools/audit_mesh_paths.py)及[原始函数指纹/结果](mesh-dynamic-review-evidence.json)记录 **556 个隔离原指令场景**：18组master调用、12组WAN值/能力、1组WAN timer、9组Config角色、216组配对查询、8组射频copy flag、11组发现/恢复timer、48组候选状态/链路比较、6组恢复任务循环、6组混合上报分支、8组旧CAP候选筛选、8组实际链表更新、33组选CAP/分组收集、29组Join角色及空目标、8组分组发送/恢复位setter、37组全局setter字段/恢复/删除触发条件、90组master提交失败边界、8组AP有线门禁。数据库、地址选择器、内存/组包、timer注册和send是明确替身；master记录的是sender入口，不等于所有入口都经过能力过滤后发出了包。全局setter中的foreach与`apmngr_ap_delete`为明确替身，只验证删除触发条件、调用次序和参数，不代表执行过原厂删除体或已经补齐Go的实体/库存清理。未运行完整原厂AC、AP服务、内核驱动或无线硬件。
 
-Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序、周期续发与通知、查询队列满、旧generation/旧连接、等待ACK中角色切换、取消窗口与关闭、射频多次切换及导出恢复。新增全局恢复60秒等待、扫描分段状态、原CAP选择、混合上报分支、同CAP有线优先、实际跨CAP链表顺序、手动选择和分组配对边界、CAP回调/轮询离线及换连接清理、恢复位变化不重放master回归。全量普通与race各 **909通过、2跳过**；`go vet`、纯Go构建、JS/Python语法检查通过。101个行为契约中的418个指定测试均在本次全量运行中通过。
+Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序、周期续发与通知、查询队列满、旧generation/旧连接、等待ACK中角色切换、取消窗口与关闭、射频多次切换及导出恢复。新增全局恢复60秒等待、扫描分段状态、原CAP选择、混合上报分支、同CAP有线优先、实际跨CAP链表顺序、手动选择和分组配对边界、CAP回调/轮询离线及换连接清理、恢复位变化不重放master回归。新增部分设置、重复保存、运行时字段顺序、负ACK后不截断已提交命令、无业务重发、旧等待不覆盖同master新编辑、WAN待ACK跨无关配置代次及关闭时密码校验回归。全量普通与race各 **915通过、2跳过**；`go vet`、纯Go构建、JS/Python语法检查通过。102个行为契约中的424个指定测试均在本次全量运行中通过。
 
-页面回归使用只读历史API快照和拦截的模拟写请求，未连接现网写入口。`tools/check_admin_ui.py` 的两套能力配置各检查34页（分别35/77次模拟写），脚本错误为0；新增候选上联选择、无线/有线选择限制、pair-all和停止/启动扫描交互检查均通过。
+上一轮页面回归使用只读历史API快照和拦截的模拟写请求，未连接现网写入口。`tools/check_admin_ui.py` 的两套能力配置各检查34页（分别35/77次模拟写），脚本错误为0；候选上联选择、无线/有线选择限制、pair-all和停止/启动扫描交互检查均通过。本次只改后端、未修改页面；没有把上轮页面结果记为新执行。
 
 既有公有75转发、私有76/sub4虚拟Join、主备继承、重传及父传输断开回归继续通过。没有用这些测试替代原始分支检查。
 
@@ -56,6 +59,6 @@ Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序�
 
 这些不是已完成项，不能据本轮测试将整体目标标记完成：
 
-- 全局Mesh关闭或回传凭据变化时，`mesh_jcs_global_set@4bf6c0` 的 `_mesh_del_all_re_router` / `_mesh_cb_all_child_collect` / `apmngr_ap_delete` 路径，需要继续对照Go已知身份、子会话、成员库存和配置保留的效果；目前不能把AP自行离线等同于原厂AC主动删除。
-- 运行时管理修改与master初始化仍共用部分Go策略生产器，需要继续分开核对“只发送本次变化字段”与“真实master重新下发全部回调”的边界。此次仅修正恢复位/timer凭空触发master重放的问题，没有据此证明所有设置编辑的发送集合已经等价。
+- 全局Mesh关闭或回传凭据变化时，`mesh_jcs_global_set@4bf6c0` 的 `_mesh_del_all_re_router` / `_mesh_cb_all_child_collect` / `apmngr_ap_delete` 路径仍需实现：原厂关闭时先处理role5；旧global开启、未请求recover且关闭或回传变化时还会收集/删除子节点。需对照Go已知身份、子会话、成员库存及配置保留；不能把AP自行离线等同于AC主动删除。关闭时恢复等待/发现状态的保留与取消，也要同`re_recover_flag`一起核对，不能统一当作停止扫描。
+- 单AP设置快照的下发集合、提交/ACK边界已拆分，但公开HTTP仍经配置快照和后台worker触发。原厂全局setter在同步回调中按字段遍历全体AP；需继续核对同AP正在等待ACK时HTTP何时入队、多次保存是否合并，以及多AP字段分组顺序。直接调用`applyMesh`的回归不能证明`Manager.Run`调度已经等价。
 - 实体有线/无线回传切换、多跳、新AP型号驱动回调与长时间连续运行仍缺实机证据；本轮未触碰现网以获取这些证据。

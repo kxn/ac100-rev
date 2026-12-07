@@ -114,6 +114,7 @@ type Manager struct {
 	meshWANDispatched       map[string]meshWANDispatch
 	meshDiscovery           meshDiscoveryState
 	meshMasterSnapshots     map[string]meshMasterSnapshot
+	meshEditSequence        uint64
 	history                 WirelessHistory
 	historySamples          map[string]time.Time
 	historyClientSamples    map[string]time.Time

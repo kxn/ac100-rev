@@ -184,9 +184,9 @@ func TestMeshPasswordEditDoesNotReconfigureWirelessBackhaul(t *testing.T) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	m.applyMesh(context.Background(), ap, m.snapshot())
-	rows := meshWireRecords(t, f, 9)
-	if rows[4].Type != 15 {
-		t.Fatal("password not sent separately before master controls", rows)
+	rows := meshWireRecords(t, f, 6)
+	if len(rows) != 6 || rows[4].Type != 15 || rows[5].Type != 23 {
+		t.Fatal("setter should send changed password and its explicit mode, without master replay", rows)
 	}
 	for _, r := range rows {
 		if r.Type == 10 {
@@ -211,9 +211,9 @@ func TestMeshPasswordEditDoesNotReconfigureWirelessBackhaul(t *testing.T) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	m.applyMesh(context.Background(), ap, m.snapshot())
-	rows = meshWireRecords(t, f, 11)
-	if len(rows) != 11 || rows[9].Type != 14 || rows[10].Type != 23 {
-		t.Fatal("RE received CAP controls or direct runtime credentials", rows[9:])
+	rows = meshWireRecords(t, f, 8)
+	if len(rows) != 8 || rows[6].Type != 14 || rows[7].Type != 23 {
+		t.Fatal("RE received CAP controls or direct runtime credentials", rows[6:])
 	}
 }
 
@@ -278,6 +278,7 @@ func TestMeshRoleChangeInvalidatesPendingCAPBatch(t *testing.T) {
 	m.config.Mesh = meshFixture()
 	m.known[ap.ID] = ap
 	m.meshConfigure(ap)
+	oldContext, _, _ := m.masterPolicyContext(context.Background(), ap)
 	entered, release := holdInterleaveACK(t, f)
 	done := make(chan struct{})
 	go func() { defer close(done); m.applyMesh(context.Background(), ap, m.snapshot()) }()
@@ -296,12 +297,15 @@ func TestMeshRoleChangeInvalidatesPendingCAPBatch(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("old CAP batch stuck after role change")
 	}
-	if rows := meshWireRecords(t, f, 1); len(rows) != 1 || rows[0].Type != 11 {
-		t.Fatal("old role continued CAP-only controls", rows)
+	// Native sender calls submit the entire callback before any ACK.
+	// Role changes cannot retract those immutable accepted FIFO entries.
+	if rows := meshWireRecords(t, f, 4); len(rows) != 4 || rows[0].Type != 11 || rows[1].Type != 21 {
+		t.Fatal("accepted CAP callback was lost or reordered", rows)
 	}
+	m.applyMesh(oldContext, ap, m.snapshot())
 	m.applyMesh(context.Background(), child, m.snapshot())
-	rows := meshWireRecords(t, f, 3)
-	if len(rows) != 3 || rows[1].Type != 14 || rows[2].Type != 23 {
+	rows := meshWireRecords(t, f, 6)
+	if len(rows) != 6 || rows[4].Type != 14 || rows[5].Type != 23 {
 		t.Fatal("same-connection role change retained old desired cache", rows)
 	}
 }
