@@ -12,20 +12,21 @@ import (
 )
 
 // ConfigurationBackup keeps configuration separate from observations. Old
-// schema-1 files without HDAPInventory still restore configuration alone.
+// schema-1 files without inventory still restore configuration alone.
 type ConfigurationBackup struct {
 	Format        string               `json:"format"`
 	Schema        int                  `json:"schema"`
 	Config        Config               `json:"config"`
 	HDAPInventory []HDAPInventoryEntry `json:"hdap_inventory,omitempty"`
+	APInventory   []APInventoryEntry   `json:"ap_inventory,omitempty"`
 }
 
-// HDAPInventoryEntry contains persistent identity, not an AP session or
+// APInventoryEntry contains persistent identity, not an AP session or
 // telemetry. Names and all policy settings have one authority: Config.
-type HDAPInventoryEntry struct {
+type APInventoryEntry struct {
 	MAC             string `json:"mac"`
 	EntryID         uint32 `json:"entry_id"`
-	PeerMAC         string `json:"peer_mac"`
+	PeerMAC         string `json:"peer_mac,omitempty"`
 	ModelID         uint32 `json:"model_id"`
 	Model           string `json:"model,omitempty"`
 	HardwareVersion string `json:"hardware_version,omitempty"`
@@ -35,50 +36,73 @@ type HDAPInventoryEntry struct {
 	Encapsulated    bool   `json:"encapsulated,omitempty"`
 }
 
+// Preserve the first paired-only schema-1 representation on import.
+type HDAPInventoryEntry = APInventoryEntry
+
+func (b ConfigurationBackup) inventory() ([]APInventoryEntry, error) {
+	if len(b.HDAPInventory) > 0 && len(b.APInventory) > 0 {
+		return nil, fmt.Errorf("备份不能同时指定两份 AP 库存")
+	}
+	if len(b.HDAPInventory) > 0 {
+		for _, entry := range b.HDAPInventory {
+			if entry.PeerMAC == "" {
+				return nil, fmt.Errorf("旧 HDAP 库存缺少对端")
+			}
+		}
+		return b.HDAPInventory, validateAPInventory(b.HDAPInventory)
+	}
+	return b.APInventory, validateAPInventory(b.APInventory)
+}
+
 // inventoryMu and mu held. Use the durable association even when a later
 // observation has fewer fields than the paired creation snapshot.
-func (m *Manager) hdapBackupLocked() ([]HDAPInventoryEntry, error) {
+func (m *Manager) apBackupLocked() ([]APInventoryEntry, error) {
 	byID := map[uint32]string{}
 	for mac, row := range m.identities {
 		byID[row.ID] = mac
 	}
-	var out []HDAPInventoryEntry
+	var out []APInventoryEntry
 	for mac, row := range m.identities {
-		if row.HDAP == nil {
-			continue
+		ap := cweng.APStatus{}
+		peerMAC := ""
+		if row.HDAP != nil {
+			ap = *row.HDAP
+			if row.HDAP.HDAPPeerID == nil || byID[*row.HDAP.HDAPPeerID] == "" {
+				return nil, fmt.Errorf("HDAP %s 缺少配对身份", mac)
+			}
+			peerMAC = byID[*row.HDAP.HDAPPeerID]
 		}
-		ap := *row.HDAP
 		if observed, ok := m.known[mac]; ok {
 			ap = observed
 		}
-		if row.HDAP.HDAPPeerID == nil {
-			return nil, fmt.Errorf("HDAP %s 缺少配对编号", mac)
-		}
-		out = append(out, HDAPInventoryEntry{MAC: mac, EntryID: row.ID, PeerMAC: byID[*row.HDAP.HDAPPeerID], ModelID: row.Model, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, MeshParent: ap.MeshParent, Encapsulated: ap.Encapsulated})
+		out = append(out, APInventoryEntry{MAC: mac, EntryID: row.ID, PeerMAC: peerMAC, ModelID: row.Model, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, MeshParent: ap.MeshParent, Encapsulated: ap.Encapsulated})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].MAC < out[j].MAC })
-	return out, validateHDAPInventory(out)
+	return out, validateAPInventory(out)
 }
 
-func validateHDAPInventory(entries []HDAPInventoryEntry) error {
-	byMAC, used := map[string]HDAPInventoryEntry{}, map[uint32]bool{}
+func validateAPInventory(entries []APInventoryEntry) error {
+	byMAC, used := map[string]APInventoryEntry{}, map[uint32]bool{}
 	validMAC := func(s string) bool {
 		mac, err := net.ParseMAC(s)
 		return err == nil && len(mac) == 6 && mac.String() == s && mac[0]&1 == 0 && s != "00:00:00:00:00:00"
 	}
 	for _, entry := range entries {
-		if !validMAC(entry.MAC) || !validMAC(entry.PeerMAC) || entry.MAC == entry.PeerMAC || entry.EntryID >= 0xffff || entry.ProductType > 3 || entry.Encapsulated && entry.MeshParent == "" {
-			return fmt.Errorf("HDAP 配对身份无效: %s", entry.MAC)
+		if !validMAC(entry.MAC) || entry.PeerMAC != "" && (!validMAC(entry.PeerMAC) || entry.MAC == entry.PeerMAC) || entry.EntryID >= 0xffff || entry.ProductType > 3 || entry.Encapsulated && entry.MeshParent == "" {
+			return fmt.Errorf("AP 库存身份无效: %s", entry.MAC)
 		}
-		if entry.MeshParent != "" && (!validMAC(entry.MeshParent) || entry.MeshParent == entry.MAC || entry.MeshParent == entry.PeerMAC) {
-			return fmt.Errorf("HDAP 上联身份无效: %s", entry.MAC)
+		if entry.MeshParent != "" && (!validMAC(entry.MeshParent) || entry.MeshParent == entry.MAC) {
+			return fmt.Errorf("AP 上联身份无效: %s", entry.MAC)
 		}
 		if _, exists := byMAC[entry.MAC]; exists || used[entry.EntryID] {
-			return fmt.Errorf("HDAP 配对身份或编号重复: %s", entry.MAC)
+			return fmt.Errorf("AP 库存身份或编号重复: %s", entry.MAC)
 		}
 		byMAC[entry.MAC], used[entry.EntryID] = entry, true
 	}
 	for _, entry := range entries {
+		if entry.PeerMAC == "" {
+			continue
+		}
 		peer, ok := byMAC[entry.PeerMAC]
 		// Association is independent of each entry's latest role/model.
 		// One half may have rejoined under another CAP while its peer is
@@ -87,13 +111,22 @@ func validateHDAPInventory(entries []HDAPInventoryEntry) error {
 			return fmt.Errorf("HDAP 配对关系不完整: %s", entry.MAC)
 		}
 	}
+	for _, entry := range entries {
+		seen := map[string]bool{}
+		for id := entry.MAC; id != ""; id = byMAC[id].MeshParent {
+			if seen[id] {
+				return fmt.Errorf("AP 上联关系成环: %s", entry.MAC)
+			}
+			seen[id] = true
+		}
+	}
 	return nil
 }
 
 // inventoryMu and mu held. Keep every existing ID and connection generation;
 // only imported, previously unknown identities may be assigned another ID.
-func (m *Manager) planHDAPRestoreLocked(entries []HDAPInventoryEntry) (map[string]apIdentity, map[string]cweng.APStatus, []cweng.APStatus, error) {
-	if err := validateHDAPInventory(entries); err != nil {
+func (m *Manager) planAPRestoreLocked(entries []APInventoryEntry) (map[string]apIdentity, map[string]cweng.APStatus, []cweng.APStatus, error) {
+	if err := validateAPInventory(entries); err != nil {
 		return nil, nil, nil, err
 	}
 	identities, known := cloneMap(m.identities), cloneMap(m.known)
@@ -104,8 +137,15 @@ func (m *Manager) planHDAPRestoreLocked(entries []HDAPInventoryEntry) (map[strin
 	}
 	for _, entry := range entries {
 		if old, exists := identities[entry.MAC]; exists {
-			if old.HDAP == nil || old.HDAP.HDAPPeerID == nil || byID[*old.HDAP.HDAPPeerID] != entry.PeerMAC || old.Model != entry.ModelID {
-				return nil, nil, nil, fmt.Errorf("HDAP %s 与现有身份冲突", entry.MAC)
+			oldPeer := ""
+			if old.HDAP != nil {
+				if old.HDAP.HDAPPeerID == nil {
+					return nil, nil, nil, fmt.Errorf("HDAP %s 缺少对端编号", entry.MAC)
+				}
+				oldPeer = byID[*old.HDAP.HDAPPeerID]
+			}
+			if oldPeer != entry.PeerMAC || (old.HDAP != nil) != (entry.PeerMAC != "") || old.Model != entry.ModelID {
+				return nil, nil, nil, fmt.Errorf("AP %s 与现有身份冲突", entry.MAC)
 			}
 			assigned[entry.MAC] = old.ID
 		}
@@ -125,7 +165,7 @@ func (m *Manager) planHDAPRestoreLocked(entries []HDAPInventoryEntry) (map[strin
 			id++
 		}
 		if id == 0xffff {
-			return nil, nil, nil, fmt.Errorf("没有可用的 HDAP 身份编号")
+			return nil, nil, nil, fmt.Errorf("没有可用的 AP 身份编号")
 		}
 		assigned[entry.MAC], used[id] = id, true
 	}
@@ -138,14 +178,31 @@ func (m *Manager) planHDAPRestoreLocked(entries []HDAPInventoryEntry) (map[strin
 		if cutoff := m.apRemovals[entry.MAC]; !generation.After(cutoff) {
 			generation = cutoff.Add(time.Nanosecond)
 		}
-		peerID, baseID, direction := assigned[entry.PeerMAC], assigned[entry.MAC], uint32(1)
-		if entry.MAC > entry.PeerMAC {
-			baseID, direction = peerID, 2
+		ap := cweng.APStatus{ID: entry.MAC, MAC: entry.MAC, EntryID: assigned[entry.MAC], ModelID: entry.ModelID, Model: entry.Model, HardwareVersion: entry.HardwareVersion, ProductType: entry.ProductType, MeshDevice: entry.MeshDevice, MeshParent: entry.MeshParent, Encapsulated: entry.Encapsulated, ConnectedAt: generation, State: "OFFLINE", InventoryOnly: true}
+		row := apIdentity{ID: ap.EntryID, Model: ap.ModelID, Connection: generation}
+		if entry.PeerMAC != "" {
+			peerID, baseID, direction := assigned[entry.PeerMAC], assigned[entry.MAC], uint32(1)
+			if entry.MAC > entry.PeerMAC {
+				baseID, direction = peerID, 2
+			}
+			ap.HDAPModel, ap.HDAPPairReported, ap.HDAPPeerMAC = true, true, entry.PeerMAC
+			ap.HDAPPeerID, ap.HDAPBaseID, ap.HDAPDirection = &peerID, baseID, direction
+			row.HDAP = &ap
 		}
-		ap := cweng.APStatus{ID: entry.MAC, MAC: entry.MAC, EntryID: assigned[entry.MAC], ModelID: entry.ModelID, Model: entry.Model, HardwareVersion: entry.HardwareVersion, ProductType: entry.ProductType, MeshDevice: entry.MeshDevice, MeshParent: entry.MeshParent, Encapsulated: entry.Encapsulated, HDAPModel: true, HDAPPairReported: true, HDAPPeerMAC: entry.PeerMAC, HDAPPeerID: &peerID, HDAPBaseID: baseID, HDAPDirection: direction, ConnectedAt: generation, State: "OFFLINE"}
-		identities[entry.MAC] = apIdentity{ID: ap.EntryID, Model: ap.ModelID, Connection: generation, HDAP: &ap}
+		identities[entry.MAC] = row
 		known[entry.MAC] = ap
 		added = append(added, ap)
+	}
+	// A partial import may refer to an existing parent that was absent
+	// from the source image. Validate the merged graph as well.
+	for _, ap := range added {
+		seen := map[string]bool{}
+		for id := ap.ID; id != ""; id = known[id].MeshParent {
+			if seen[id] {
+				return nil, nil, nil, fmt.Errorf("合并后 AP 上联关系成环: %s", ap.ID)
+			}
+			seen[id] = true
+		}
 	}
 	return identities, known, added, nil
 }
@@ -201,15 +258,16 @@ func (m *Manager) checkConfigurationRestore() error {
 	return fmt.Errorf("配置恢复尚未完成，需重新启动程序以完成持久化恢复")
 }
 
-func (m *Manager) restoreConfigurationLocked(next Config, entries []HDAPInventoryEntry) error {
+func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryEntry) error {
 	if len(entries) == 0 {
 		return m.saveManagementFrom(next, managementRestore)
 	}
-	identities, known, added, err := m.planHDAPRestoreLocked(entries)
+	identities, known, added, err := m.planAPRestoreLocked(entries)
 	if err != nil {
 		return err
 	}
 	prior := m.known
+	next, _ = prepareStoredMeshSwitches(next, known)
 	m.known = known // Validate the imported configuration against this inventory.
 	commit := func(cfg Config) error {
 		image := configurationRestoreImage{Schema: 1, Config: cfg, Identities: identities, Known: known}

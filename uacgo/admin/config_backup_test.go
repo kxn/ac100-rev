@@ -5,8 +5,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
+	"uacgo/capwap"
 	"uacgo/cweng"
 )
 
@@ -23,6 +25,72 @@ func hdapConfigurationBackup(t *testing.T, m *Manager) ConfigurationBackup {
 	return backup
 }
 
+type restoreJoinGate struct {
+	*Manager
+	arrived chan time.Time
+	resume  <-chan struct{}
+}
+
+func (g *restoreJoinGate) UpsertPreparedAP(ap *cweng.APEntry, prepare func() error, initialize func(*cweng.APEntry, bool) error) error {
+	g.arrived <- ap.ConnectionTime
+	<-g.resume
+	return g.Manager.UpsertPreparedAP(ap, prepare, initialize)
+}
+
+func TestAPInventoryRestoreDuringPendingJoinDoesNotHideTheRealSession(t *testing.T) {
+	source, low, high := offlineHDAPNameFixture(t)
+	backup := hdapConfigurationBackup(t, source)
+	m, e := meshRestoreManager(t, t.TempDir())
+	e.Register(3, 1, "test-join", func(_ *cweng.Ctx, _, rsp *capwap.ParsedPacket) bool {
+		rsp.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 0}}}
+		return true
+	})
+	resume := make(chan struct{})
+	var once sync.Once
+	release := func() { once.Do(func() { close(resume) }) }
+	t.Cleanup(release)
+	gate := &restoreJoinGate{Manager: m, arrived: make(chan time.Time, 1), resume: resume}
+	e.UseStore(gate)
+	go e.Run()
+	joined := make(chan cweng.APStatus, 1)
+	go func() {
+		defer close(joined)
+		_, ap := newDeferredAP(t, e, hdapJoinOptions(low, high, "", true))
+		joined <- ap
+	}()
+	var connection time.Time
+	select {
+	case connection = <-gate.arrived:
+	case <-time.After(time.Second):
+		t.Fatal("AP did not reach registration gate")
+	}
+	if w := callManagement(t, m, "POST", "restore", backup); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	m.mu.Lock()
+	imported := m.known[low]
+	m.mu.Unlock()
+	if !imported.InventoryOnly || !imported.ConnectedAt.After(connection) {
+		t.Fatal("test did not put import between connection and registration", imported)
+	}
+	release()
+	select {
+	case ap := <-joined:
+		if !ap.Online || !ap.ConnectedAt.Equal(connection) {
+			t.Fatal("pending Join did not reach RUN", ap)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("pending Join did not resume")
+	}
+	_ = m.APs()
+	m.mu.Lock()
+	actual, peer := m.known[low], m.known[high]
+	m.mu.Unlock()
+	if !actual.Online || actual.InventoryOnly || !actual.ConnectedAt.Equal(connection) || peer.Online || !peer.InventoryOnly {
+		t.Fatal("import timestamp suppressed real callbacks/polling or activated the peer", actual, peer)
+	}
+}
+
 func TestHDAPBackupFreshRestorePreservesPairAndSkipsCreationTemplateOnJoin(t *testing.T) {
 	source, low, high := offlineHDAPNameFixture(t)
 	if w := callManagement(t, source, "POST", "aps/"+low+"/label", map[string]string{"name": "Migrated"}); w.Code != 200 {
@@ -35,7 +103,7 @@ func TestHDAPBackupFreshRestorePreservesPairAndSkipsCreationTemplateOnJoin(t *te
 	source.known[low] = ap
 	source.mu.Unlock()
 	backup := hdapConfigurationBackup(t, source)
-	b, _ := json.Marshal(backup.HDAPInventory)
+	b, _ := json.Marshal(backup.APInventory)
 	for _, forbidden := range []string{"online", "connected_at", "last_seen", "192.0.2.1", "not-persistent"} {
 		if strings.Contains(string(b), forbidden) {
 			t.Fatal("backup copied runtime state", string(b))
@@ -84,7 +152,7 @@ func TestHDAPRestoreRemapsOnlyCollidingIDsAndRetainsExistingLiveSession(t *testi
 	target.inventoryMu.Lock()
 	lowRow, highRow, liveRow := target.identities[low], target.identities[high], target.identities[ordinary.ID]
 	target.inventoryMu.Unlock()
-	if liveRow.ID != ordinary.EntryID || !liveRow.Connection.Equal(ordinary.ConnectedAt) || lowRow.ID == ordinary.EntryID || highRow.ID == ordinary.EntryID || lowRow.ID == highRow.ID || highRow.ID != backup.HDAPInventory[1].EntryID || *lowRow.HDAP.HDAPPeerID != highRow.ID || *highRow.HDAP.HDAPPeerID != lowRow.ID || lowRow.HDAP.HDAPBaseID != lowRow.ID || highRow.HDAP.HDAPBaseID != lowRow.ID {
+	if liveRow.ID != ordinary.EntryID || !liveRow.Connection.Equal(ordinary.ConnectedAt) || lowRow.ID == ordinary.EntryID || highRow.ID == ordinary.EntryID || lowRow.ID == highRow.ID || highRow.ID != backup.APInventory[1].EntryID || *lowRow.HDAP.HDAPPeerID != highRow.ID || *highRow.HDAP.HDAPPeerID != lowRow.ID || lowRow.HDAP.HDAPBaseID != lowRow.ID || highRow.HDAP.HDAPBaseID != lowRow.ID {
 		t.Fatal("identity collision remapping broke existing transport or pair", lowRow, highRow, liveRow)
 	}
 	_, joined := newDeferredAP(t, e, hdapJoinOptions(low, high, "", true))
@@ -119,36 +187,36 @@ func TestHDAPRestoreRejectsMalformedOrConflictingInventoryBeforeWriting(t *testi
 		t.Run(damage, func(t *testing.T) {
 			target, _ := meshRestoreManager(t, t.TempDir())
 			backup := original
-			backup.HDAPInventory = append([]HDAPInventoryEntry(nil), original.HDAPInventory...)
+			backup.APInventory = append([]APInventoryEntry(nil), original.APInventory...)
 			switch damage {
 			case "missing_peer":
-				backup.HDAPInventory = backup.HDAPInventory[:1]
+				backup.APInventory = backup.APInventory[:1]
 			case "asymmetric":
-				backup.HDAPInventory[1].PeerMAC = "02:00:00:00:00:ff"
+				backup.APInventory[1].PeerMAC = "02:00:00:00:00:ff"
 			case "duplicate_id":
-				backup.HDAPInventory[1].EntryID = backup.HDAPInventory[0].EntryID
+				backup.APInventory[1].EntryID = backup.APInventory[0].EntryID
 			case "multicast":
-				backup.HDAPInventory[0].MAC = "01:00:00:00:00:91"
+				backup.APInventory[0].MAC = "01:00:00:00:00:91"
 			case "invalid_role":
-				backup.HDAPInventory[0].ProductType = 4
+				backup.APInventory[0].ProductType = 4
 			case "existing_ordinary":
-				if err := target.UpsertAP(&cweng.APEntry{MAC: backup.HDAPInventory[0].MAC}, nil); err != nil {
+				if err := target.UpsertAP(&cweng.APEntry{MAC: backup.APInventory[0].MAC}, nil); err != nil {
 					t.Fatal(err)
 				}
 			case "existing_pair_other_model":
-				entry := &cweng.APEntry{MAC: backup.HDAPInventory[0].MAC, HDAPPeerMAC: backup.HDAPInventory[1].MAC, HDAPPairReported: true, HDAPModel: true, HDAPDirection: 1, ModelID: 124}
+				entry := &cweng.APEntry{MAC: backup.APInventory[0].MAC, HDAPPeerMAC: backup.APInventory[1].MAC, HDAPPairReported: true, HDAPModel: true, HDAPDirection: 1, ModelID: 124}
 				if err := target.UpsertPreparedAP(entry, func() error { return nil }, func(*cweng.APEntry, bool) error { return nil }); err != nil {
 					t.Fatal(err)
 				}
 			case "invalid_config":
-				backup.Config.Radios = []RadioSetting{{AP: backup.HDAPInventory[0].MAC, Radio: 0}}
+				backup.Config.Radios = []RadioSetting{{AP: backup.APInventory[0].MAC, Radio: 0}}
 			}
 			var payload any = backup
 			if damage == "unknown_field" {
 				b, _ := json.Marshal(backup)
 				var v map[string]any
 				_ = json.Unmarshal(b, &v)
-				v["hdap_inventory"].([]any)[0].(map[string]any)["online"] = true
+				v["ap_inventory"].([]any)[0].(map[string]any)["online"] = true
 				payload = v
 			}
 			before, _ := json.Marshal(target.config)
@@ -181,7 +249,7 @@ func TestHDAPBackupPreservesIndependentRoleMetadataAfterOneHalfReparents(t *test
 	backup := hdapConfigurationBackup(t, source)
 	// The persisted per-entry model may also have changed on just one
 	// connection. Original SQLite restore reads it separately for each row.
-	backup.HDAPInventory[0].ModelID++
+	backup.APInventory[0].ModelID++
 	target, e := meshRestoreManager(t, t.TempDir())
 	if w := callManagement(t, target, "POST", "restore", backup); w.Code != 202 {
 		t.Fatal(w.Code, w.Body.String())
@@ -189,7 +257,7 @@ func TestHDAPBackupPreservesIndependentRoleMetadataAfterOneHalfReparents(t *test
 	if target.known[low].MeshParent != "02:00:00:00:10:01" || target.known[high].MeshParent != "02:00:00:00:10:03" || roamingRole(target.known[low]) != 5 || roamingRole(target.known[high]) != 5 || target.identities[low].Model == target.identities[high].Model || len(e.APs()) != 0 {
 		t.Fatal("restore flattened independent role/model observations", target.known)
 	}
-	if len(hdapConfigurationBackup(t, target).HDAPInventory) != 2 {
+	if len(hdapConfigurationBackup(t, target).APInventory) != 2 {
 		t.Fatal("independent metadata could not be exported again")
 	}
 }
@@ -261,11 +329,69 @@ func TestHDAPRestoreUsesNewInventoryGenerationAndLegacyBackupKeepsPair(t *testin
 	e.Close()
 	restored, _ := meshRestoreManager(t, dir)
 	legacy := backup
-	legacy.HDAPInventory = nil
+	legacy.APInventory = nil
 	if w := callManagement(t, restored, "POST", "restore", legacy); w.Code != 202 {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	if len(restored.identities) != 2 || len(restored.APs()) != 2 {
 		t.Fatal("legacy configuration-only import deleted paired inventory")
+	}
+}
+
+func TestAPInventoryLegacyPairFormatAndCapabilityKnowledgeOnRealJoin(t *testing.T) {
+	source, low, high := offlineHDAPNameFixture(t)
+	backup := hdapConfigurationBackup(t, source)
+	legacy := backup
+	legacy.HDAPInventory, legacy.APInventory = backup.APInventory, nil
+	m, e := testController(t)
+	if w := callManagement(t, m, "POST", "restore", legacy); w.Code != 202 {
+		t.Fatal("paired-only schema1 is no longer supported", w.Code, w.Body.String())
+	}
+	m.mu.Lock()
+	imported := m.known[low]
+	m.mu.Unlock()
+	if !imported.InventoryOnly || imported.HasCapability(92) || imported.ConfigurationActive() {
+		t.Fatal("identity import invented capability or liveness evidence", imported)
+	}
+	profile := hdapProfileForNameTest(t, m.snapshot(), low)
+	profile.Options.RFMode = &APRFMode{Enabled: true, ID: 1}
+	if w := callManagement(t, m, "POST", "aps/"+low+"/settings", profile); w.Code != 202 {
+		t.Fatal("unknown capabilities were treated as an explicit denial", w.Code, w.Body.String())
+	}
+	_, joined := newDeferredAP(t, e, hdapJoinOptions(low, high, "", true))
+	if joined.InventoryOnly || joined.HasCapability(92) {
+		t.Fatal("test AP did not replace the identity-only snapshot", joined)
+	}
+	if w := callManagement(t, m, "POST", "aps/"+low+"/settings", profile); w.Code != 400 {
+		t.Fatal("real AP capability denial was bypassed after import", w.Code, w.Body.String())
+	}
+	for _, damage := range []string{"both_inventories", "unpaired_legacy"} {
+		t.Run(damage, func(t *testing.T) {
+			bad := legacy
+			bad.HDAPInventory = append([]HDAPInventoryEntry(nil), legacy.HDAPInventory...)
+			if damage == "both_inventories" {
+				bad.APInventory = backup.APInventory
+			} else {
+				bad.HDAPInventory[0].PeerMAC = ""
+			}
+			if w := callManagement(t, m, "POST", "restore", bad); w.Code != 400 {
+				t.Fatal("ambiguous legacy inventory accepted", w.Code, w.Body.String())
+			}
+		})
+	}
+}
+
+func TestAPInventoryRestoreRejectsCycleThroughExistingParent(t *testing.T) {
+	m, _ := meshRestoreManager(t, t.TempDir())
+	low, high := "02:00:00:00:00:51", "02:00:00:00:00:53"
+	if err := m.UpsertAP(&cweng.APEntry{MAC: high, MeshDevice: true, MeshParent: low}, nil); err != nil {
+		t.Fatal(err)
+	}
+	backup := ConfigurationBackup{Format: "go-ac-configuration", Schema: 1, Config: m.snapshot(), APInventory: []APInventoryEntry{{MAC: low, EntryID: 3, MeshDevice: true, MeshParent: high}}}
+	if w := callManagement(t, m, "POST", "restore", backup); w.Code != 400 {
+		t.Fatal("partial restore created a parent cycle", w.Code, w.Body.String())
+	}
+	if len(m.identities) != 1 || len(m.APs()) != 1 {
+		t.Fatal("rejected merged topology published a partial inventory", m.identities)
 	}
 }

@@ -10313,7 +10313,7 @@
       "id": "v4-mesh-startup-local-switch-restoration",
       "feature": "mesh",
       "origin": "firmware",
-      "behavior": "原mesh_db_init在初始化阶段先恢复CAP、再恢复其它角色；全局开启时role2/3的本地Mesh位置1，已有RE角色4/5/6/8的父CAP存在且本地位为0时置1。关闭global不改存储位；未知父CAP不凭空创建。Go启动读取库存后、创建运行时回调前恢复这些位并持久化；重复启动不重写已满足的状态，不恢复在线会话或执行master。普通Join只新增Mesh关系，不执行启动恢复的父CAP开关setter。此合同不包含实体回传切换或主动删除路径。",
+      "behavior": "原mesh_db_init在初始化阶段先恢复CAP、再恢复其它角色；全局开启时role2/3的本地Mesh位置1，已有RE角色4/5/6/8的父CAP存在且本地位为0时置1。关闭global不改存储位；未知父CAP不凭空创建。Go启动读取库存后、创建运行时回调前恢复这些位并持久化；重复启动不重写已满足的状态，不恢复在线会话或执行master。普通Join只新增Mesh关系，不执行启动恢复的父CAP开关setter。此合同不包含实体回传切换或主动删除路径。 带身份库存的HTTP恢复在提交配置前执行相同的存储开关恢复投影；不把普通Join改成初始化遍历。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -10352,6 +10352,10 @@
         {
           "path": "uacgo/admin/ap_registration.go",
           "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/mesh_local.go",
+          "symbol": "prepareStoredMeshSwitches"
         }
       ],
       "tests": [
@@ -10362,6 +10366,10 @@
         {
           "path": "uacgo/admin/mesh_restore_test.go",
           "name": "TestMeshOrdinaryJoinDoesNotRunStartupParentSwitchVisitor"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory_test.go",
+          "name": "TestVendorInventoryPreservesNativePeerZeroRolesAndBothOutputPaths"
         }
       ]
     },
@@ -10964,7 +10972,7 @@
       "id": "v4-hdap-backup-persistent-association",
       "feature": "mesh",
       "origin": "firmware",
-      "behavior": "原厂配置表保存HDAP peer ID，启动恢复重新建立关联类型与peer引用。独立Go备份现携带配对身份元数据，在全新数据目录恢复两条离线库存和互引；名称/策略仍以Config为唯一来源，之后真实Join复用身份、不重放创建模板。此项仅覆盖完整配对的正常备份/恢复，原厂恢复函数为静态反查及指纹固定，没有联合运行原厂SQLite恢复链。 两端的上联角色和型号分别保留，不将一端重新入网上联后的记录强制复制给仍离线的对端。",
+      "behavior": "原厂配置表保存HDAP peer ID，启动恢复重新建立关联类型与peer引用。独立Go备份现携带配对身份元数据，在全新数据目录恢复两条离线库存和互引；名称/策略仍以Config为唯一来源，之后真实Join复用身份、不重放创建模板。此项仅覆盖完整配对的正常备份/恢复，原厂恢复函数为静态反查及指纹固定，没有联合运行原厂SQLite恢复链。 两端的上联角色和型号分别保留，不将一端重新入网上联后的记录强制复制给仍离线的对端。 后续通用ap_inventory格式承载同一配对信息，旧格式继续支持。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -10986,11 +10994,11 @@
       "implementation": [
         {
           "path": "uacgo/admin/config_backup.go",
-          "symbol": "hdapBackupLocked"
+          "symbol": "apBackupLocked"
         },
         {
           "path": "uacgo/admin/config_backup.go",
-          "symbol": "planHDAPRestoreLocked"
+          "symbol": "planAPRestoreLocked"
         },
         {
           "path": "uacgo/admin/config_backup.go",
@@ -11012,16 +11020,16 @@
       "id": "hdap-backup-merge-and-recovery-storage",
       "feature": "controller-core",
       "origin": "standalone-go",
-      "behavior": "schema1可选hdap_inventory只保存身份/角色元数据，不导入在线、连接时间、地址或遥测；无此字段的旧备份不清空库存。恢复固定已有MAC的ID/连接代次，只重分配新增身份的冲突ID并重建peer/base引用；完整关系和配置均通过验证后写恢复意图，启动在加载组件前完成全部文件。写入中断时拒绝后续配置/身份写入，包括master回调的本地Mesh开关直写和删除；显式恢复用新库存代次越过旧删除截止。文件事务和冲突处理是独立Go保证，不声明原厂失败行为等价。",
+      "behavior": "schema1可选hdap_inventory只保存身份/角色元数据，不导入在线、连接时间、地址或遥测；无此字段的旧备份不清空库存。恢复固定已有MAC的ID/连接代次，只重分配新增身份的冲突ID并重建peer/base引用；完整关系和配置均通过验证后写恢复意图，启动在加载组件前完成全部文件。写入中断时拒绝后续配置/身份写入，包括master回调的本地Mesh开关直写和删除；显式恢复用新库存代次越过旧删除截止。文件事务和冲突处理是独立Go保证，不声明原厂失败行为等价。 后续导出改用ap_inventory统一包含普通与HDAP条目，旧hdap_inventory仍可导入，两份库存同时非空时拒绝。",
       "sources": [],
       "implementation": [
         {
           "path": "uacgo/admin/config_backup.go",
-          "symbol": "validateHDAPInventory"
+          "symbol": "validateAPInventory"
         },
         {
           "path": "uacgo/admin/config_backup.go",
-          "symbol": "planHDAPRestoreLocked"
+          "symbol": "planAPRestoreLocked"
         },
         {
           "path": "uacgo/admin/config_backup.go",
@@ -11064,6 +11072,153 @@
         {
           "path": "uacgo/admin/config_backup_test.go",
           "name": "TestHDAPRestoreUsesNewInventoryGenerationAndLegacyBackupKeepsPair"
+        }
+      ]
+    },
+    {
+      "id": "v4-vendor-persistent-ap-inventory",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "原厂SQLite逐行恢复entry_id/model/hardware/ap_role/cap_id，hdap_peer_id为SQL NULL时不改普通类型，空串/数字0为有效peer0且类型为2。角色getter覆盖cap/xvr/router、RE和sensor、vap别名及未知文本0。转换保留全部普通AP/CAP和完整配对条目的身份、独立角色与MAC引用；HTTP备份及CLI目录首次Join复用源ID和配置，不按名称猜配对、不重套新模板。普通有效输入的语义有原始回调执行证据；孤儿引用、NULL角色等异常转换明确拒绝，尚未复刻原厂跳行/删除的所有失败效果。SQLite引擎和完整原厂启动链未运行。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_sqlite_ap_cfg_restore",
+          "address": "0x534db4",
+          "size": 3076,
+          "sha256": "502c31b5cc8d2753efb2bd4dc1eb8cd00a2fbca887bf31ef039f34a7c7eff588",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_str_to_role",
+          "address": "0x53493c",
+          "size": 252,
+          "sha256": "11cd4bdf01928f58b4b14a8890a292f6095d84754abd677d62b5df252aeac41e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_ap_cfg_insert_sql_gene",
+          "address": "0x546424",
+          "size": 1740,
+          "sha256": "6c76e6e1c02973d86dc2f55b0918371bc3fe278070baff3bf81c5b89096058c7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/vendor_import_inventory.go",
+          "symbol": "readVendorAPInventoryRow"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory.go",
+          "symbol": "convertVendorAPInventory"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory.go",
+          "symbol": "Backup"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory.go",
+          "symbol": "WriteDirectory"
+        },
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "ConvertVendorBackup"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "planAPRestoreLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/vendor_import_inventory_test.go",
+          "name": "TestVendorInventoryPreservesNativePeerZeroRolesAndBothOutputPaths"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory_test.go",
+          "name": "TestVendorHDAPFirstJoinReusesSourceIDsAndDoesNotReplayTemplate"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory_test.go",
+          "name": "TestVendorInventoryRoleMappingMatchesNativeGetter"
+        }
+      ]
+    },
+    {
+      "id": "ap-inventory-import-observation-and-join-order",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "通用身份备份同时恢复普通与配对AP及CAP依赖；旧两种schema1输入仍支持，互相冲突的库存或合并后父级成环在提交前拒绝。导入是InventoryOnly身份，缺少能力报告时保留已通过内在校验的配置偏好，不把缺报告当成明确不支持，也不发明capability位；实际Join替换标志后恢复正常能力校验。库存创建时间不作为真实会话先后证据，已在导入前建立而在导入后登记的Join可更新状态回调、UI快照与Mesh库；后续真实会话之间的旧epoch、较旧身份快照和删除截止仍受保护。CLI只新建0700目录/0600文件，库存与配置使用恢复意图完成，绝不覆盖已有目录。此为Go存储/热恢复并发保证，不声称原厂有相同HTTP恢复入口或失败语义。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "inventory"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "apBackupLocked"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "validateAPInventory"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "planAPRestoreLocked"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "restoreConfigurationLocked"
+        },
+        {
+          "path": "uacgo/admin/config_validation.go",
+          "symbol": "validateConfigForAPs"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "managementRoutes"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "rememberMeshAP"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestAPInventoryLegacyPairFormatAndCapabilityKnowledgeOnRealJoin"
+        },
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestAPInventoryRestoreRejectsCycleThroughExistingParent"
+        },
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestAPInventoryRestoreDuringPendingJoinDoesNotHideTheRealSession"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshIdentityImportCannotSuppressPendingJoinOrBypassDeletion"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory_test.go",
+          "name": "TestVendorInventoryRejectsUnresolvedOrAmbiguousReferences"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory_test.go",
+          "name": "TestVendorInventoryPreservesNativePeerZeroRolesAndBothOutputPaths"
         }
       ]
     }

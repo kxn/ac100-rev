@@ -19,7 +19,9 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
 		m.event("ap.lifecycle", "ap_id", ap.ID, "session", ap.ConnectedAt, "online", ap.Online, "state", ap.State, "previous_state", old.State, "model", ap.Model, "hardware", ap.HardwareVersion, "ip", ap.LocalIP, "remote", ap.Address, "entry_id", ap.EntryID, "capabilities", ap.GeneralCapabilities, "sub_capabilities", ap.SubCapabilities, "radios", ap.Capabilities)
 	}
-	if exists && old.ConnectedAt.After(ap.ConnectedAt) {
+	// Inventory creation time is not a session epoch. A connection can
+	// start before an import and finish registration after it.
+	if exists && old.ConnectedAt.After(ap.ConnectedAt) && (!old.InventoryOnly || ap.InventoryOnly) {
 		m.mu.Unlock()
 		return
 	}
@@ -161,7 +163,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 			continue
 		}
 		if old, ok := m.known[ap.ID]; ok {
-			if old.ConnectedAt.After(ap.ConnectedAt) {
+			if old.ConnectedAt.After(ap.ConnectedAt) && (!old.InventoryOnly || ap.InventoryOnly) {
 				continue
 			}
 			m.expireMeshDiscoveryCAPLocked(old, ap)

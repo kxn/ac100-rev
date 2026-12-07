@@ -86,7 +86,9 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 		e.meshAPs = map[string]meshAPState{}
 	}
 	old, exists := e.meshAPs[ap.ID]
-	if exists && old.AP.ConnectedAt.After(ap.ConnectedAt) {
+	// A later identity import must not hide a Join already in progress;
+	// only an actual observation may supersede that synthetic generation.
+	if exists && old.AP.ConnectedAt.After(ap.ConnectedAt) && (!old.AP.InventoryOnly || ap.InventoryOnly) {
 		e.meshMu.Unlock()
 		return
 	}
@@ -99,7 +101,7 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 	}
 	row.Orphan = false
 	// Store only identity, liveness and the live connection reference here.
-	row.AP = APStatus{ID: ap.ID, Online: ap.Online, ConnectedAt: ap.ConnectedAt, liveSession: ap.liveSession, GeneralCapabilities: append([]uint32(nil), ap.GeneralCapabilities...), EntryID: ap.EntryID, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, Encapsulated: ap.Encapsulated, MeshParent: ap.MeshParent, MultiLink: ap.MultiLink, MultiLinkSet: ap.MultiLinkSet}
+	row.AP = APStatus{ID: ap.ID, Online: ap.Online, ConnectedAt: ap.ConnectedAt, InventoryOnly: ap.InventoryOnly, liveSession: ap.liveSession, GeneralCapabilities: append([]uint32(nil), ap.GeneralCapabilities...), EntryID: ap.EntryID, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, Encapsulated: ap.Encapsulated, MeshParent: ap.MeshParent, MultiLink: ap.MultiLink, MultiLinkSet: ap.MultiLinkSet}
 	if !exists || old.AP.MeshParent != ap.MeshParent || row.Parent == "" {
 		row.Parent = ap.MeshParent
 	}

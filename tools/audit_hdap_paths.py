@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.
+"""Execute isolated V4 HDAP direction, creation, names and SQLite row restore.
 
 Original MIPS instructions own comparisons, pair-record writes and the
 creation coordinator's ordering; its DB callee is independently exercised.
+The SQLite restore callback consumes synthetic column/value arrays; the
+SQLite engine, database file queries and full startup sequence are not run.
 Locks, hashes/lists, SQLite notification, events and libc are explicit mocks.
 This is not a complete Join, firmware service, driver or hardware run.
 """
@@ -276,6 +278,72 @@ def name_edits(elf):
     return rows
 
 
+def sqlite_restore(elf):
+    """Real SQLite row callback; SQLite itself and containers are not run."""
+    objects = {s[3]: int(s[0], 16) for line in (ROOT / 'firmware/usr/sbin/uac_symbol_obj').read_text().splitlines() if len(s := line.split()) == 4}
+    cases = [(role, None, False) for role in ('cap', 'cap_xvr', 'cap_router', 're_ap', 're_router', 're_mesh2_router', 'sensor', 're_xvr', 'vap', 'unknown', 'CAP', '')]
+    cases += [('cap', peer, reverse) for peer in (None, '', '0', '3', '65535') for reverse in (False, True)
+              if ('cap', peer, reverse) not in cases]
+    cases.append((None, None, False))
+    roles = dict(cap=1, cap_xvr=2, cap_router=3, re_ap=4, re_router=5, re_mesh2_router=6, sensor=7, re_xvr=8, vap=2)
+    rows = []
+    for role, peer, reverse in cases:
+        m = vm(elf, ['apmngr_db_sqlite_ap_cfg_restore', 'apmngr_db_str_to_role'])
+        m.u.mem_write(0x670000, elf.read(0x670000, 0x80000))
+        table, groups, ctx, values, columns = 0x110000, 0x120000, 0x100000, 0x101000, 0x102000
+        # Sensor allocation is a hardware-capacity boundary, not a policy
+        # choice. Give its original role branch a valid synthetic slot.
+        own_id = 50000 if role == 'sensor' else 1
+        index = 20 if role == 'sensor' else own_id
+        at = table + index * 0x2d8
+        for key, value in [('apmngr_ap_num_max', 16), ('apmngr_template_num_max', 4), ('apmngr_sensor_num_max', 2),
+                           ('apmngr_group_num_max', 4), ('apmngr_firm_sensor_num_max', 2),
+                           ('g_apmngr_entry_array', table), ('g_apmngr_group_array', groups)]:
+            m.word(objects[key], value)
+        m.word(ctx, 1)
+        m.u.mem_write(at + 0x298, bytes.fromhex('a5a5'))
+        fields = [('entry_id', str(own_id)), ('group_id', '0'), ('ap_role', role), ('cap_id', '7'), ('hdap_peer_id', peer)]
+        if reverse:
+            fields.reverse()
+        for i, (key, value) in enumerate(fields):
+            kp, vp = 0x103000 + i * 0x100, 0x104000 + i * 0x100
+            m.u.mem_write(kp, key.encode() + b'\0')
+            m.word(columns + i * 4, kp)
+            m.word(values + i * 4, 0 if value is None else vp)
+            if value is not None:
+                m.u.mem_write(vp, value.encode() + b'\0')
+        def text(at):
+            return bytes(m.u.mem_read(at, 256)).split(b'\0', 1)[0]
+        m.handlers[0x407d10] = lambda: m.ret((text(m.arg(0)) > text(m.arg(1))) - (text(m.arg(0)) < text(m.arg(1))))
+        m.handlers[0x4076d0] = lambda: m.ret(int(text(m.arg(0)) or b'0'))
+        m.handlers[0x4086b0] = lambda: m.ret(0)  # group-list insertion
+        m.handlers[0x408380] = lambda: m.ret(0)  # MAC-hash insertion
+        costs = []
+        m.handlers[SYM['apmngr_db_id_cost'][0]] = lambda: (costs.append([m.arg(0), m.arg(1)]), m.ret(0))
+        skipped = []
+        m.handlers[0x407ec0] = lambda: (skipped.append(m.arg(0)), m.ret(0))  # invalid-row DB deletion
+        def unexpected():
+            raise AssertionError('unexpected helper in bounded SQLite restore vector')
+        for target in m.calls:
+            if target not in m.handlers and not any(a <= target < a + n for a, n in m.ranges):
+                m.handlers[target] = unexpected
+        m.u.reg_write(UC_MIPS_REG_A3, columns)
+        result = execute(m, 'apmngr_db_sqlite_ap_cfg_restore', ctx, len(fields), values)
+        if role is None:
+            assert result == 0 and m.word(at + 0x1c) == 0 and skipped == [own_id] and costs == []
+            rows.append(dict(role_text=None, peer_value=peer, reversed_columns=reverse, skipped=True, result=result))
+            continue
+        kind = 2 if peer is not None else 3 if role == 'sensor' else 1
+        peer_id = int.from_bytes(m.u.mem_read(at + 0x298, 2), 'big')
+        assert result == 0 and m.word(at + 0xc) == kind and m.word(at + 0x14) == roles.get(role, 0), (role, peer, result, kind, m.word(at + 0xc), m.word(at + 0x14), costs)
+        assert int.from_bytes(m.u.mem_read(at + 0x18, 2), 'big') == 7
+        assert peer_id == (0xa5a5 if peer is None else int(peer or '0'))
+        assert costs == [[kind, own_id]]
+        rows.append(dict(role_text=role, role=roles.get(role, 0), peer_value=peer, reversed_columns=reverse,
+                         entry_id=own_id, kind=kind, cap_id=7, peer_id=peer_id, result=result))
+    return rows
+
+
 def main():
     path, digest = IMAGES['v4']
     elf = ELF32BE(ROOT / path, digest)
@@ -283,11 +351,11 @@ def main():
              'apmngr_db_hdap_add', 'apmngr_hdap_add', '_apmngr_pkt_join_req_listen', 'apdb_is_hdap_by_id', '_apdb_ap_list_parse',
              '_apdb_pkt_manage', '_apmngr_ap_cfg_insert_sql_gene', 'apmngr_db_sqlite_ap_cfg_restore',
              '_apmngr_pkt_discover_req_listen', 'close_ap_mesh_switch_cb', 'apmngr_db_entry_cfg_set',
-             'apmngr_ap_cfg_edit', '_apmngr_jcs_entry_set', 'apmngr_hdap_get_direct_by_name']
+             'apmngr_ap_cfg_edit', '_apmngr_jcs_entry_set', 'apmngr_hdap_get_direct_by_name', 'apmngr_db_str_to_role']
     anchors = [dict(name=n, address=hex(SYM[n][0]), size=SYM[n][1], sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in names]
     report = dict(scope=__doc__, binary_sha256=digest, anchors=anchors,
                   directions=directions(elf), proposed_peers=peer_mac(elf), pair_records=pair_records(elf),
-                  creation_callbacks=creation_callbacks(elf), name_edits=name_edits(elf))
+                  creation_callbacks=creation_callbacks(elf), name_edits=name_edits(elf), sqlite_restore=sqlite_restore(elf))
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

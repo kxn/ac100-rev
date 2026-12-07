@@ -18,9 +18,10 @@ import (
 // VendorConversion is an offline result. Conversion never changes a running
 // controller, loads an AC system backup, or provisions a network interface.
 type VendorConversion struct {
-	Config Config
-	Report VendorImportReport
-	APDB   json.RawMessage // original negotiated model database, without credentials
+	Config    Config
+	Report    VendorImportReport
+	APDB      json.RawMessage // original negotiated model database, without credentials
+	Inventory []APInventoryEntry
 }
 
 type VendorImportReport struct {
@@ -58,8 +59,9 @@ type VendorTableReport struct {
 }
 
 type vendorRow struct {
-	data map[string]string
-	used map[string]bool
+	data  map[string]string
+	used  map[string]bool
+	nulls map[string]bool
 }
 
 func (r vendorRow) s(key string) string { r.used[key] = true; return r.data[key] }
@@ -118,11 +120,12 @@ func (v vendorReader) table(database, table string, exclude []string, visit func
 		if err := rows.Scan(dest...); err != nil {
 			return err
 		}
-		r := vendorRow{map[string]string{}, used}
+		r := vendorRow{data: map[string]string{}, used: used, nulls: map[string]bool{}}
 		for i, c := range columns {
 			switch x := values[i].(type) {
 			case nil:
 				r.data[c] = ""
+				r.nulls[c] = true
 			case []byte:
 				r.data[c] = string(x)
 			default:
@@ -212,12 +215,21 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 	}); err != nil {
 		return nil, err
 	}
-	if err := rd.table("apmngr.db", "ApEntryCfg_table", []string{"ap_role", "cap_id", "hdap_peer_id", "bluetooth_enable", "cloud_config_id", "telnet_status", "firmware_id", "ssid_mlo_support"}, func(r vendorRow) error {
+	var inventoryRows []vendorAPInventoryRow
+	if err := rd.table("apmngr.db", "ApEntryCfg_table", []string{"bluetooth_enable", "cloud_config_id", "telnet_status", "firmware_id", "ssid_mlo_support"}, func(r vendorRow) error {
 		mac, err := vendorMAC(r.s("mac"))
 		if err != nil {
 			return err
 		}
-		aps[r.n("entry_id")] = mac
+		row, err := readVendorAPInventoryRow(r, mac)
+		if err != nil {
+			return err
+		}
+		if _, exists := aps[int(row.EntryID)]; exists {
+			return fmt.Errorf("duplicate AP entry ID")
+		}
+		aps[int(row.EntryID)] = mac
+		inventoryRows = append(inventoryRows, row)
 		modelIDs[mac], hardware[mac] = uint32(r.n("model_id")), r.s("hardware_ver")
 		p := APProfile{AP: mac, Name: r.s("entry_name"), Group: groups[r.n("group_id")]}
 		p.Options, err = vendorAPOptions(r)
@@ -381,6 +393,10 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 	if raw, ok := a.File("dbs/apdb_nego.db"); ok {
 		out.APDB = json.RawMessage(raw)
 	}
+	out.Inventory, err = convertVendorAPInventory(inventoryRows, aps, out.APDB)
+	if err != nil {
+		return nil, err
+	}
 	if err := compileVendorTemplates(cfg, modelIDs, hardware, out.APDB); err != nil {
 		return nil, err
 	}
@@ -399,8 +415,14 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		}
 		sort.Strings(out.Report.UCI[module])
 	}
-	out.Report.Excluded = []string{"AC Linux的接口/IP/路由/NAT/DNS/DHCP服务器/静态租约/管理VLAN/管理员/证书/日志/云管理", "RADIUS、Portal、用户认证、蓝牙；auth_user.db仅取userNameTable客户端名称", "AP固件哈希、历史在线状态和数据库内部序号不是要下发的配置"}
+	out.Report.Excluded = []string{"AC Linux的接口/IP/路由/NAT/DNS/DHCP服务器/静态租约/管理VLAN/管理员/证书/日志/云管理", "RADIUS、Portal、用户认证、蓝牙；auth_user.db仅取userNameTable客户端名称", "AP固件哈希和历史在线状态不导入；数据库AP编号仅用于库存引用，不作为AP配置命令下发"}
 	out.Report.Counts = map[string]int{"aps": len(cfg.APProfiles), "templates": len(cfg.Templates), "groups": len(cfg.Groups), "radios": len(cfg.Radios), "services": len(cfg.Services), "client_names": len(cfg.ClientLabels), "multicast_groups": len(cfg.MulticastGroups)}
+	out.Report.Counts["inventory"] = len(out.Inventory)
+	for _, entry := range out.Inventory {
+		if entry.PeerMAC != "" {
+			out.Report.Counts["hdap_entries"]++
+		}
+	}
 	for _, t := range out.Report.Tables {
 		if len(t.Unknown) > 0 {
 			out.Report.Warnings = append(out.Report.Warnings, fmt.Sprintf("待核对列 %s/%s: %s", t.Database, t.Table, strings.Join(t.Unknown, ", ")))

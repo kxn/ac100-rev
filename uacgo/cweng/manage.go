@@ -13,6 +13,7 @@ import (
 )
 
 type APStatus struct {
+	InventoryOnly       bool    `json:"inventory_only,omitempty"` // restored identity, no AP capability observation
 	HDAPPairReported    bool    `json:"hdap_pair_reported,omitempty"`
 	HDAPPeerMAC         string  `json:"hdap_peer_mac,omitempty"`
 	HDAPDirection       uint32  `json:"hdap_direction,omitempty"`

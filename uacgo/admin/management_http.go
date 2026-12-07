@@ -177,7 +177,7 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 			}
 		}
 		for _, ap := range aps {
-			if ap.ID == p.AP {
+			if ap.ID == p.AP && !(ap.InventoryOnly && !ap.ConfigurationActive()) {
 				options, err := effectiveAPOptions(next, ap)
 				if err == nil {
 					_, err = managementElements(options, ap)
@@ -209,13 +209,13 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 			jsonReply(w, 503, map[string]string{"error": err.Error()})
 			return
 		}
-		inventory, err := m.hdapBackupLocked()
+		inventory, err := m.apBackupLocked()
 		if err != nil {
 			jsonReply(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
 		w.Header().Set("Content-Disposition", `attachment; filename="go-ac-configuration.json"`)
-		jsonReply(w, 200, ConfigurationBackup{Format: "go-ac-configuration", Schema: 1, Config: m.config, HDAPInventory: inventory})
+		jsonReply(w, 200, ConfigurationBackup{Format: "go-ac-configuration", Schema: 1, Config: m.config, APInventory: inventory})
 	})
 	mux.HandleFunc("POST /api/restore", m.restoreHTTP)
 	mux.HandleFunc("POST /api/aps/{id}/replace", m.replaceAPHTTP)
@@ -438,6 +438,11 @@ func (m *Manager) restoreHTTP(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": "不是支持的 Go AC 配置备份"})
 		return
 	}
+	inventory, err := backup.inventory()
+	if err != nil {
+		jsonReply(w, 400, map[string]string{"error": err.Error()})
+		return
+	}
 	next := backup.Config
 	for _, s := range next.Services {
 		if err := validate(s); err != nil {
@@ -472,7 +477,7 @@ func (m *Manager) restoreHTTP(w http.ResponseWriter, r *http.Request) {
 			next.Services = append(next.Services, s)
 		}
 	}
-	if err := m.restoreConfigurationLocked(next, backup.HDAPInventory); err != nil {
+	if err := m.restoreConfigurationLocked(next, inventory); err != nil {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}

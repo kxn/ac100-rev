@@ -2,11 +2,9 @@
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 	"uacgo/admin"
 )
 
@@ -28,23 +26,8 @@ func main() {
 	if err != nil {
 		fatal(err)
 	}
-	if err := os.Mkdir(*out, 0700); err != nil {
+	if err := converted.WriteDirectory(*out); err != nil {
 		fatal(err)
-	}
-	write := func(name string, value any) {
-		b, e := json.MarshalIndent(value, "", "  ")
-		if e != nil {
-			fatal(e)
-		}
-		if e = os.WriteFile(filepath.Join(*out, name), append(b, '\n'), 0600); e != nil {
-			fatal(e)
-		}
-	}
-	write("go-ac-configuration.json", map[string]any{"format": "go-ac-configuration", "schema": 1, "config": converted.Config})
-	write("controller.json", converted.Config)
-	write("conversion-report.json", converted.Report)
-	if len(converted.APDB) > 0 {
-		write("apdb-nego.json", converted.APDB)
 	}
 	fmt.Printf("Converted %d AP records, %d radios, %d services, %d client names; %d review warnings. Files: %s\n", len(converted.Config.APProfiles), len(converted.Config.Radios), len(converted.Config.Services), len(converted.Config.ClientLabels), len(converted.Report.Warnings), *out)
 }

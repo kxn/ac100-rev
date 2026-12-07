@@ -1,5 +1,5 @@
 {
-  "scope": "Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.\n\nOriginal MIPS instructions own comparisons, pair-record writes and the\ncreation coordinator's ordering; its DB callee is independently exercised.\nLocks, hashes/lists, SQLite notification, events and libc are explicit mocks.\nThis is not a complete Join, firmware service, driver or hardware run.\n",
+  "scope": "Execute isolated V4 HDAP direction, creation, names and SQLite row restore.\n\nOriginal MIPS instructions own comparisons, pair-record writes and the\ncreation coordinator's ordering; its DB callee is independently exercised.\nThe SQLite restore callback consumes synthetic column/value arrays; the\nSQLite engine, database file queries and full startup sequence are not run.\nLocks, hashes/lists, SQLite notification, events and libc are explicit mocks.\nThis is not a complete Join, firmware service, driver or hardware run.\n",
   "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
   "anchors": [
     {
@@ -109,6 +109,12 @@
       "address": "0x5481f0",
       "size": 116,
       "sha256": "15fadae318e456376fd89b956fc80ccb4b8757fd1735eabc1e58d4b1951bc82e"
+    },
+    {
+      "name": "apmngr_db_str_to_role",
+      "address": "0x53493c",
+      "size": 252,
+      "sha256": "11cd4bdf01928f58b4b14a8890a292f6095d84754abd677d62b5df252aeac41e"
     }
   ],
   "directions": [
@@ -2178,6 +2184,246 @@
         "Old_02"
       ],
       "peer_led_unchanged": true
+    }
+  ],
+  "sqlite_restore": [
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "cap_xvr",
+      "role": 2,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "cap_router",
+      "role": 3,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "re_ap",
+      "role": 4,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "re_router",
+      "role": 5,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "re_mesh2_router",
+      "role": 6,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "sensor",
+      "role": 7,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 50000,
+      "kind": 3,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "re_xvr",
+      "role": 8,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "vap",
+      "role": 2,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "unknown",
+      "role": 0,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "CAP",
+      "role": 0,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "",
+      "role": 0,
+      "peer_value": null,
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": null,
+      "reversed_columns": true,
+      "entry_id": 1,
+      "kind": 1,
+      "cap_id": 7,
+      "peer_id": 42405,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "",
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 0,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "",
+      "reversed_columns": true,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 0,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "0",
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 0,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "0",
+      "reversed_columns": true,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 0,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "3",
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 3,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "3",
+      "reversed_columns": true,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 3,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "65535",
+      "reversed_columns": false,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 65535,
+      "result": 0
+    },
+    {
+      "role_text": "cap",
+      "role": 1,
+      "peer_value": "65535",
+      "reversed_columns": true,
+      "entry_id": 1,
+      "kind": 2,
+      "cap_id": 7,
+      "peer_id": 65535,
+      "result": 0
+    },
+    {
+      "role_text": null,
+      "peer_value": null,
+      "reversed_columns": false,
+      "skipped": true,
+      "result": 0
     }
   ]
 }

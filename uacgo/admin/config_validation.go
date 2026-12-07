@@ -117,6 +117,12 @@ func validateConfig(cfg Config) error {
 func (m *Manager) validateConfigForAPs(cfg Config) error {
 	for _, profile := range cfg.APProfiles {
 		if ap, ok := m.known[profile.AP]; ok {
+			// An imported identity is not a capability report. Preserve its
+			// stored preferences without inventing support bits; a real Join
+			// replaces the snapshot and restores normal capability checks.
+			if ap.InventoryOnly && !ap.ConfigurationActive() {
+				continue
+			}
 			o, err := effectiveAPOptions(cfg, ap)
 			if err != nil {
 				return err
@@ -128,6 +134,9 @@ func (m *Manager) validateConfigForAPs(cfg Config) error {
 	}
 
 	for _, ap := range m.known {
+		if ap.InventoryOnly && !ap.ConfigurationActive() {
+			continue
+		}
 		if err := validateProtectionForAP(cfg.Protection, protectionFor(cfg.Protection, ap.ID, cfg), ap); err != nil {
 			return err
 		}

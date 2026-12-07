@@ -7,6 +7,48 @@ import (
 	"uacgo/capwap"
 )
 
+func TestMeshIdentityImportCannotSuppressPendingJoinOrBypassDeletion(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { e.Close() })
+	connection := time.Now()
+	identity := APStatus{ID: "02:00:00:00:00:31", ConnectedAt: connection.Add(time.Hour), InventoryOnly: true}
+	e.RestoreMeshInventory([]APStatus{identity})
+	olderIdentity := identity
+	olderIdentity.ConnectedAt = connection.Add(time.Minute)
+	e.RestoreMeshInventory([]APStatus{olderIdentity})
+	if !e.meshInventory()[0].AP.ConnectedAt.Equal(identity.ConnectedAt) {
+		t.Fatal("older identity image overwrote a newer import")
+	}
+	actual := APStatus{ID: identity.ID, ConnectedAt: connection, Online: true, State: "RUN"}
+	e.rememberMeshAP(actual, true)
+	rows := e.meshInventory()
+	if len(rows) != 1 || rows[0].AP.InventoryOnly || !rows[0].AP.Online || !rows[0].AP.ConnectedAt.Equal(connection) || !e.meshChildRunning([6]byte{2, 0, 0, 0, 0, 0x31}) {
+		t.Fatal("import generation hid a real connection that started earlier", rows)
+	}
+	stale := actual
+	stale.ConnectedAt, stale.Online = connection.Add(-time.Second), false
+	e.rememberMeshAP(stale, true)
+	if !e.meshInventory()[0].AP.Online {
+		t.Fatal("identity exception weakened real-session ordering")
+	}
+	if !e.BeginAPDatabaseDelete(actual) || !e.ForgetAPDatabase(actual) {
+		t.Fatal("actual connection could not be removed")
+	}
+	e.RestoreMeshInventory([]APStatus{identity})
+	e.rememberMeshAP(actual, true)
+	if e.meshInventory()[0].AP.Online || !e.meshInventory()[0].AP.InventoryOnly {
+		t.Fatal("pre-delete report bypassed cutoff through identity import")
+	}
+	actual.ConnectedAt = connection.Add(time.Nanosecond)
+	e.rememberMeshAP(actual, true)
+	if !e.meshInventory()[0].AP.Online || e.meshInventory()[0].AP.InventoryOnly {
+		t.Fatal("post-delete fresh Join was hidden by an import timestamp")
+	}
+}
+
 func TestMeshKnownRunningChildRemainsVisibleWhileItsCallbackOwnsLock(t *testing.T) {
 	e, s, _ := requestTestSession(t)
 	s.apEntry.MAC = "02:00:00:00:00:09"
