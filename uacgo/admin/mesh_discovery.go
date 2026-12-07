@@ -17,7 +17,8 @@ const (
 )
 
 type meshDiscoveryLink struct {
-	CAP string `json:"cap_ap_id"`
+	CAP      string `json:"cap_ap_id"`
+	Selected bool   `json:"selected"`
 	cweng.MeshDiscovery
 }
 
@@ -94,20 +95,40 @@ reports:
 			d.order = append(d.order, report.MAC)
 		}
 		link := meshDiscoveryLink{CAP: ap.ID, MeshDiscovery: report}
-		found := false
+		oldIndex, before := -1, -1
 		for i, old := range candidate.Links {
-			if old.CAP == ap.ID {
+			if oldIndex < 0 && old.CAP == ap.ID {
 				if !meshLinkBetter(report, old.MeshDiscovery) {
 					continue reports
 				}
-				candidate.Links[i] = link
-				found = true
+				oldIndex = i
+				link.Selected = old.Selected
+			} else if old.CAP != ap.ID && meshLinkBetter(report, old.MeshDiscovery) {
+				before = i
+			}
+			// Native4b9528 remembers the last weaker link encountered
+			// before finding both a same-CAP row and an insertion point.
+			// It is not a globally sorted list or a strongest-CAP choice.
+			if oldIndex >= 0 && before >= 0 {
 				break
 			}
 		}
-		if !found {
-			candidate.Links = append(candidate.Links, link)
+		if oldIndex >= 0 {
+			candidate.Links = append(candidate.Links[:oldIndex], candidate.Links[oldIndex+1:]...)
+			if before > oldIndex {
+				before--
+			}
+		} else if report.UplinkType == 1 {
+			for i := range candidate.Links {
+				candidate.Links[i].Selected = false
+			}
 		}
+		if before < 0 {
+			before = len(candidate.Links)
+		}
+		candidate.Links = append(candidate.Links, meshDiscoveryLink{})
+		copy(candidate.Links[before+1:], candidate.Links[before:])
+		candidate.Links[before] = link
 		candidate.Product, candidate.Allowed = product, allowed
 		if !allowed {
 			candidate.State = 5
@@ -115,24 +136,9 @@ reports:
 	}
 }
 
-func (m *Manager) meshRecoveryChangedLocked(before bool) {
-	if before == m.meshDiscovery.Recovery {
-		return
-	}
-	for id, ap := range m.known {
-		role := roamingRole(ap)
-		if role >= 1 && role <= 3 {
-			m.invalidateMasterPolicyLocked(id)
-		}
-	}
-	m.wakeConfiguration()
-}
-
 func (m *Manager) startMeshRecoveryLocked(now time.Time) {
-	before := m.meshDiscovery.Recovery
 	m.meshDiscovery.Recovery = true
 	m.meshDiscovery.WaitUntil = now.Add(meshRecoveryDelay)
-	m.meshRecoveryChangedLocked(before)
 }
 
 // m.mu held through state publication and FIFO submissions. Replacing this
@@ -164,9 +170,8 @@ func (m *Manager) startMeshDiscoveryLocked(ctx context.Context, now time.Time, t
 }
 
 func (m *Manager) stopMeshDiscoveryLocked(ctx context.Context, send bool) {
-	before, active := m.meshDiscovery.Recovery, m.meshDiscovery.State != 0
+	active := m.meshDiscovery.State != 0
 	m.meshDiscovery = meshDiscoveryState{}
-	m.meshRecoveryChangedLocked(before)
 	if send && active {
 		for _, ap := range m.known {
 			role := roamingRole(ap)
@@ -192,14 +197,12 @@ func (m *Manager) tickMeshDiscovery(ctx context.Context, now time.Time) {
 	if d.State == 1 && !now.Before(d.Deadline) {
 		d.State = 2
 		d.PairUntil, d.ClearAt = now.Add(meshPairGrace), now.Add(meshDiscoveryRetention)
-		before := d.Recovery
 		d.Recovery = false
 		for _, row := range d.Candidates {
 			if row.State == 0 {
 				row.State = 4
 			}
 		}
-		m.meshRecoveryChangedLocked(before)
 	}
 	if d.State == 2 {
 		if !d.PairUntil.IsZero() && !now.Before(d.PairUntil) {
@@ -239,8 +242,7 @@ func (m *Manager) tickMeshDiscovery(ctx context.Context, now time.Time) {
 				return
 			}
 			n++
-			records, _ := meshActionRecords("pair", []string{mac})
-			if _, err := m.engine.QueueAP(ctx, parent, 7, []capwap.Element{meshSetting(records...)}); err != nil {
+			if err := m.queueMeshPairLocked(ctx, parent, []string{mac}); err != nil {
 				m.event("mesh.recovery_pair_queue_failed", "ap_id", parent.ID, "client", mac, "error", err.Error())
 				return
 			}
@@ -273,6 +275,7 @@ func (m *Manager) dropMeshDiscoveryCAPLocked(cap string) {
 }
 
 func (m *Manager) meshDiscoveryRoutes(mux *http.ServeMux) {
+	m.meshPairingRoutes(mux)
 	mux.HandleFunc("POST /api/mesh/discovery", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Action string `json:"action"`

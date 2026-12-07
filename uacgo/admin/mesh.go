@@ -44,6 +44,15 @@ type MeshJob struct {
 	Connection time.Time `json:"connection"`
 }
 
+// mesh_wtp_packet_send samples the runtime recovery bit and RE list at a
+// master callback. A scan timer changing that bit is not another callback.
+type meshMasterSnapshot struct {
+	Connection time.Time
+	Generation uint64
+	Recovery   bool
+	Members    []string
+}
+
 func validateMesh(p *MeshConfig) error {
 	if p == nil {
 		return nil
@@ -315,11 +324,22 @@ func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) 
 		return
 	}
 	m.mu.Lock()
-	members := m.meshMembersLocked(ap.ID)
-	recovery := m.meshDiscovery.Recovery
-	if recovery {
-		members = []string{}
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
 	}
+	if m.meshMasterSnapshots == nil {
+		m.meshMasterSnapshots = map[string]meshMasterSnapshot{}
+	}
+	master, have := m.meshMasterSnapshots[ap.ID]
+	if !have || !master.Connection.Equal(ap.ConnectedAt) || master.Generation != generation {
+		master = meshMasterSnapshot{Connection: ap.ConnectedAt, Generation: generation, Recovery: m.meshDiscovery.Recovery, Members: m.meshMembersLocked(ap.ID)}
+		if master.Recovery {
+			master.Members = []string{}
+		}
+		m.meshMasterSnapshots[ap.ID] = master
+	}
+	members, recovery := master.Members, master.Recovery
 	previousBackhaul := m.meshBackhaulVersions[ap.ID]
 	previousPassword := m.meshPasswordVersions[ap.ID]
 	m.mu.Unlock()

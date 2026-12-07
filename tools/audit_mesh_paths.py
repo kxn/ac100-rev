@@ -484,6 +484,240 @@ def recovery_candidate_filter(elf):
     return results
 
 
+class DiscoveryDBProbe:
+    """Original candidate/link updates with explicit allocation/list/hash stubs."""
+    def __init__(self, elf):
+        self.m = machine(elf, 'mesh_db_discover_list_add')
+        self.lists, self.entry, self.next_alloc = {}, 0, 0x110000
+        m = self.m
+        compare = SYM['_mesh_db_discover_link_info_compare']
+        m.ranges.append(compare)
+        m.u.mem_write(compare[0], elf.read(*compare))
+        install(m, '_mesh_db_discover_link_info_compare', lambda: None)  # executes original range
+        m.handlers[0x4082d0] = lambda: m.ret(0)
+        m.handlers[0x407f30] = lambda: m.ret(0)
+        m.handlers[0x407fa0] = lambda: m.ret(self.entry)
+        def allocate():
+            at = self.next_alloc
+            self.next_alloc += (m.arg(0) + 15) & ~15
+            m.ret(at)
+        m.handlers[0x408450] = allocate
+        m.handlers[0x51ad88] = lambda: self.lists.setdefault(m.arg(0), [])
+        def hash_insert():
+            self.entry = m.arg(1)
+            m.ret(0)
+        m.handlers[0x408380] = hash_insert
+        m.handlers[0x4081b0] = lambda: m.ret(next(iter(self.lists.get(m.arg(0), [])), 0))
+        def next_node():
+            node = m.arg(0)
+            for nodes in self.lists.values():
+                if node in nodes:
+                    index = nodes.index(node) + 1
+                    m.ret(nodes[index] if index < len(nodes) else 0)
+                    return
+            raise AssertionError(('unmapped list node', hex(node)))
+        m.handlers[0x408680] = next_node
+        def remove():
+            for nodes in self.lists.values():
+                if m.arg(0) in nodes:
+                    nodes.remove(m.arg(0))
+                    return
+            raise AssertionError('removing unknown node')
+        m.handlers[0x408500] = remove
+        m.handlers[0x4086b0] = lambda: self.lists.setdefault(m.arg(0), []).append(m.arg(1))
+        def insert():
+            for nodes in self.lists.values():
+                if m.arg(0) in nodes:
+                    nodes.insert(nodes.index(m.arg(0)), m.arg(1))
+                    return
+            raise AssertionError('inserting before unknown node')
+        m.handlers[0x408170] = insert
+        def strncpy():
+            src = bytes(m.u.mem_read(m.arg(1), m.arg(2))).split(b'\0', 1)[0]
+            m.u.mem_write(m.arg(0), src.ljust(m.arg(2), b'\0'))
+        m.handlers[0x407920] = strncpy
+        m.handlers[0x407df0] = lambda: m.ret(0)
+
+    def update(self, cap, kind, rssi, product=1, allowed=1):
+        m = self.m
+        mac, model, hw, info = 0x100000, 0x100100, 0x100200, 0x100300
+        m.u.mem_write(mac, bytes.fromhex('020000000011'))
+        m.u.mem_write(model, b'AP\0' + bytes(61))
+        m.u.mem_write(hw, b'\x01\x00')
+        m.u.mem_write(info, struct.pack('>HHBB', cap, cap, kind, rssi & 255) + bytes(6))
+        m.u.reg_write(UC_MIPS_REG_A3, product)
+        for n, value in enumerate((2, allowed, info), 4):
+            m.word(0x1f0000 + n * 4, value)
+        assert run(m, 'mesh_db_discover_list_add', mac, model, hw) == 0
+        return self.snapshot()
+
+    def snapshot(self):
+        m = self.m
+        links = []
+        for at in self.lists[self.entry + 0x58]:
+            cap, parent, kind, rssi = struct.unpack('>HHBb', bytes(m.u.mem_read(at + 12, 6)))
+            links.append(dict(cap=cap, kind=kind, rssi=rssi, selected=bool(m.u.mem_read(at + 24, 1)[0])))
+        return dict(state=m.word(self.entry + 100), product=m.u.mem_read(self.entry + 0x55, 1)[0], links=links)
+
+
+def discovery_database_updates(elf):
+    results = []
+    p = DiscoveryDBProbe(elf)
+    for cap, kind, rssi in [(1, 2, -80), (2, 2, -60), (3, 2, -40)]:
+        results.append(dict(input=[cap, kind, rssi], after=p.update(cap, kind, rssi)))
+    assert [v['cap'] for v in results[-1]['after']['links']] == [2, 3, 1]
+    # Manual selections survive a better same-CAP update. A new wired CAP
+    # clears the existing selections and is placed before the last weaker
+    # path, rather than assuming a conventional globally sorted container.
+    first = p.lists[p.entry + 0x58][0]
+    p.m.u.mem_write(first + 24, b'\x01')
+    for cap, kind, rssi in [(2, 2, -50), (4, 1, -90)]:
+        results.append(dict(input=[cap, kind, rssi], after=p.update(cap, kind, rssi)))
+    assert next(v for v in results[-2]['after']['links'] if v['cap'] == 2)['selected']
+    assert not any(v['selected'] for v in results[-1]['after']['links'])
+    assert [v['cap'] for v in results[-1]['after']['links']] == [3, 2, 4, 1]
+    # Weak same-CAP paths cannot replace permission metadata; a stronger
+    # denied path sets forbidden5 and later allowed paths do not reset it.
+    for cap, kind, rssi, product, allowed in [(2, 2, -80, 0, 0), (2, 2, -45, 0, 0), (2, 2, -30, 1, 1)]:
+        results.append(dict(input=[cap, kind, rssi, product, allowed], after=p.update(cap, kind, rssi, product, allowed)))
+    assert [v['after']['state'] for v in results[-3:]] == [0, 5, 5]
+    return results
+
+
+def discovery_selection_and_collection(elf):
+    results = []
+    for types in ((1, 2), (2, 1), (2, 2)):
+        for target in (1, 2, 3):
+            m = machine(elf, 'mesh_db_discover_select_cap_set')
+            entry, a, b = 0x100000, 0x101000, 0x102000
+            for at, cap, kind in ((a, 1, types[0]), (b, 2, types[1])):
+                m.u.mem_write(at + 12, struct.pack('>HHB', cap, cap, kind))
+            m.handlers[0x4082d0] = lambda: m.ret(0)
+            m.handlers[0x407f30] = lambda: m.ret(0)
+            m.handlers[0x407fa0] = lambda: m.ret(entry)
+            m.handlers[0x4081b0] = lambda: m.ret(a)
+            m.handlers[0x408680] = lambda: m.ret(b if m.arg(0) == a else 0)
+            actual = run(m, 'mesh_db_discover_select_cap_set', 0x103000, target, 1)
+            allowed = types[0] != 1 and (target == 1 or target == 2 and types[1] != 1)
+            assert actual == (0 if allowed else 0xffffffff)
+            flags = [m.u.mem_read(at + 24, 1)[0] for at in (a, b)]
+            assert flags == [int(allowed and target == cap) for cap in (1, 2)]
+            results.append(dict(path='select_cap', types=types, target=target, result=actual, flags=flags))
+    for state in (0, 1, 5):
+        for flags in (0, 1, 2, 3):
+            for full in (False, True):
+                m = machine(elf, '_mesh_collect_pair_list')
+                entry, a, b, context, groups = 0x100000, 0x101000, 0x102000, 0x103000, 0x110000
+                m.word(entry + 100, state)
+                m.u.mem_write(entry + 12, bytes.fromhex('020000000011'))
+                for at, cap in ((a, 1), (b, 2)):
+                    m.u.mem_write(at + 12, struct.pack('>H', cap))
+                    m.u.mem_write(at + 24, bytes([int(bool(flags & (1 << (cap - 1))))]))
+                    m.word(groups + cap * 0x140 + 16, 50 if full else 0)
+                m.word(context + 12, groups)
+                appended = []
+                m.handlers[0x4081b0] = lambda: m.ret(a)
+                m.handlers[0x408680] = lambda: m.ret(b if m.arg(0) == a else 0)
+                m.handlers[0x4086b0] = lambda: appended.append(m.arg(1))
+                actual = run(m, '_mesh_collect_pair_list', entry, context)
+                selected = 2 if flags == 2 else 1
+                assert actual == (2 if full and state == 0 else 0)
+                assert appended == ([groups + selected * 0x140] if state == 0 and not full else [])
+                if appended:
+                    assert m.word(appended[0] + 12) == selected and m.word(appended[0] + 16) == 1
+                    assert bytes(m.u.mem_read(appended[0] + 20, 6)).hex() == '020000000011'
+                results.append(dict(path='collect_pair', state=state, selected_flags=flags, full=full,
+                                    chosen_cap=selected if appended else None, result=actual))
+    return results
+
+
+def discovery_join_and_empty_destination(elf):
+    results = []
+    for role in range(9):
+        for state in (0, 1, 5):
+            m = machine(elf, 'mesh_cb_for_ap_join')
+            paired, added = [], []
+            entry = 0x100000
+            m.word(entry + 0x14, role)
+            m.u.mem_write(entry + 0x10, bytes.fromhex('002a'))
+            m.u.mem_write(entry + 0x18, bytes.fromhex('002b'))
+            install(m, 'mesh_db_discover_entry_get', lambda: (m.word(m.arg(1) + 100, state), m.ret(0)))
+            install(m, 'mesh_db_discover_pair_state_update', lambda: (paired.append([m.arg(1), m.arg(2)]), m.ret(0)))
+            install(m, 'mesh_db_ap_entry_add', lambda: (added.append(m.arg(0)), m.ret(0)))
+            run(m, 'mesh_cb_for_ap_join', entry)
+            accepted = role in (1, 2, 3, 4, 5, 6, 8)
+            assert paired == ([[1, 2]] if accepted and state == 1 else [])
+            assert added == ([42] if accepted else [])
+            results.append(dict(path='join', role=role, state=state, pairing_updates=paired))
+    for selector_error in (False, True):
+        m = machine(elf, 'mesh_pkt_re_operation_request_send')
+        def unexpected():
+            raise AssertionError('packet allocation in empty-address pairing branch')
+        for at in m.calls - m.handlers.keys():
+            m.handlers[at] = unexpected
+        for name in ('serv_wtp_address_arg_init', 'serv_wtp_address_arg_destroy',
+                     'cw_priv_mesh_private_control_sub_ele_free'):
+            install(m, name, lambda: m.ret(0))
+        m.handlers[0x51ad88] = lambda: m.ret(0)
+        def address():
+            assert [arg(m, i) for i in range(2, 7)] == [1, 1, 0xe0000, 1, 44]
+            m.word(m.arg(1) + 8, 0)
+            m.ret(-1 if selector_error else 0)
+        install(m, 'apmngr_db_get_addr_by_capacity', address)
+        m.u.reg_write(UC_MIPS_REG_A3, 0)
+        actual = run(m, 'mesh_pkt_re_operation_request_send', 42, 1, 0x100000)
+        assert actual == (0xffffffff if selector_error else 0)
+        results.append(dict(path='empty_pair_destination', selector_error=selector_error, result=actual))
+    return results
+
+
+def discovery_pair_all_dispatch(elf):
+    results = []
+    for state in (0, 1, 2):
+        for first_error in (False, True):
+            m = machine(elf, 'mesh_jcs_trigger_pair_all')
+            sent, updated, status = [], [], []
+            a, b = 0x120000, 0x121000
+            for at, cap in ((a, 1), (b, 2)):
+                m.word(at + 12, cap)
+                m.word(at + 16, 1)
+                m.u.mem_write(at + 20, bytes.fromhex('0200000000') + bytes([cap]))
+            install(m, 'mesh_db_discover_state_get', lambda: m.ret(state))
+            install(m, 'apmngr_db_get_ap_max', lambda: m.ret(4))
+            m.handlers[0x408450] = lambda: m.ret(0x110000)
+            m.handlers[0x407df0] = lambda: m.ret(0)
+            m.handlers[0x51ad88] = lambda: m.ret(0)
+            def foreach():
+                assert m.arg(0) == SYM['_mesh_collect_pair_list'][0]
+                m.ret(0)
+            install(m, 'mesh_db_discover_list_foreach_proc', foreach)
+            m.handlers[0x4081b0] = lambda: m.ret(a)
+            m.handlers[0x408680] = lambda: m.ret(b if m.arg(0) == a else 0)
+            def send():
+                sent.append([m.arg(0), m.arg(1), arg(m, 3)])
+                m.ret(-1 if first_error and m.arg(0) == 1 else 0)
+            install(m, 'mesh_pkt_re_operation_request_send', send)
+            install(m, 'mesh_db_discover_pair_state_update', lambda: (
+                updated.append([bytes(m.u.mem_read(m.arg(0), 6)).hex(), m.arg(1), m.arg(2)]), m.ret(0)))
+            m.handlers[0x4074d0] = lambda: (status.append(m.arg(0)), m.ret(0x130000))
+            m.handlers[0x4075e0] = lambda: m.ret(0)
+            run(m, 'mesh_jcs_trigger_pair_all', 0x100000, 0x101000)
+            assert sent == ([[1, 1, 0], [2, 1, 0]] if state == 1 else [])
+            expected_updates = ([] if first_error else [['020000000001', 1, 1]]) + [['020000000002', 1, 1]]
+            assert updated == (expected_updates if state == 1 else [])
+            assert status == ([0] if state == 1 else [0xfffffffe])
+            results.append(dict(state=state, first_send_error=first_error, sent=sent, updated=updated, status=status))
+    for state in (0, 1):
+        m = machine(elf, 'mesh_db_re_auto_add_state_set')
+        events = []
+        m.handlers[0x4082d0] = lambda: (events.append('lock'), m.ret(0))
+        m.handlers[0x407f30] = lambda: (events.append('unlock'), m.ret(0))
+        run(m, 'mesh_db_re_auto_add_state_set', state)
+        assert m.word(0x767fb8) == state and events == ['lock', 'unlock']
+        results.append(dict(path='recovery_set_only', state=state, events=events))
+    return results
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -503,6 +737,12 @@ def main():
                 '_mesh_db_discover_link_info_compare',
                 'mesh_db_discover_list_idle_state_refresh_by_timeout',
                 'mesh_db_discover_list_pair_state_refresh_by_timeout']
+    reviewed += ['mesh_db_discover_select_cap_set', '_mesh_collect_pair_list',
+                 'mesh_jcs_trigger_pair_all', 'mesh_jcs_discover_cap_change',
+                 'mesh_stop_discover', 'mesh_stop_re_auto_add_proc',
+                 'mesh_cb_for_ap_join', 'mesh_cb_for_ap_leave',
+                 'mesh_db_re_auto_add_state_set', 'mesh_db_discover_list_foreach_proc',
+                 'mesh_pkt_re_operation_request_send']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -521,6 +761,10 @@ def main():
                 recovery_auto_pair=recovery_auto_pair(elf),
                 discovery_event_branch=discovery_event_branch(elf),
                 recovery_candidate_filter=recovery_candidate_filter(elf),
+                discovery_database_updates=discovery_database_updates(elf),
+                discovery_selection_and_collection=discovery_selection_and_collection(elf),
+                discovery_join_and_empty_destination=discovery_join_and_empty_destination(elf),
+                discovery_pair_all_dispatch=discovery_pair_all_dispatch(elf),
                 ap_wired=ap_wired_gate())
 
 

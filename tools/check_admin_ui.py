@@ -380,6 +380,17 @@ with sync_playwright() as p:
         )
         profile.extend([spare, offline])
 
+        mesh_mac = "02:00:00:00:01:11"
+        mesh_discovery = {"state": 1 if full else 0, "candidates": {}}
+        if full:
+            mesh_discovery["candidates"][mesh_mac] = {
+                "mac": mesh_mac, "state": 0,
+                "links": [
+                    {"cap_ap_id": ap["id"], "uplink_type": kind, "rssi": -60, "selected": False}
+                    for ap, kind in [(profile[0], 2), (spare, 1), (offline, 2)]
+                ],
+            }
+
         reads = []
         page = browser.new_page(viewport={"width": 1440, "height": 960})
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -393,6 +404,18 @@ with sync_playwright() as p:
             path = r.request.url.split("/api/")[1]
             if r.request.method != "GET":
                 writes.append({"path": path, "body": r.request.post_data_json})
+                if path == "mesh/discovery/select":
+                    selected = r.request.post_data_json
+                    row = mesh_discovery["candidates"][selected["mac"]]
+                    for link in row["links"]:
+                        if link["cap_ap_id"] == selected["cap_ap_id"]:
+                            link["selected"] = True
+                elif path == "mesh/discovery/pair":
+                    for row in mesh_discovery["candidates"].values():
+                        row["state"] = 1
+                elif path == "mesh/discovery":
+                    mesh_discovery["state"] = int(r.request.post_data_json["action"] == "start")
+                    mesh_discovery["candidates"] = {}
                 r.fulfill(
                     json={"updated": 1, "skipped": 0, "errors": []}
                     if path == "aps/names/import"
@@ -499,7 +522,7 @@ with sync_playwright() as p:
                 if path == "rrm"
                 else upgrades
                 if path == "upgrades"
-                else {"config": conf["config"].get("mesh"), "jobs": {}}
+                else {"config": conf["config"].get("mesh"), "jobs": {}, "discovery": mesh_discovery}
                 if path == "mesh"
                 else ap_dhcp
                 if path == "ap-dhcp"
@@ -955,6 +978,24 @@ with sync_playwright() as p:
         assert submit("#upgrade-form")["path"] == "upgrades"
         if full:
             visit("mesh")
+            page.locator("[data-mesh-select]").first.wait_for()
+            choices = page.locator("[data-mesh-select]")
+            assert choices.count() == 3
+            assert choices.nth(0).is_enabled()
+            assert choices.nth(1).is_disabled() and choices.nth(2).is_disabled()
+            before = len(writes)
+            choices.first.click()
+            page.locator("#mesh-candidates .pill").filter(has_text="已选上联").wait_for()
+            assert writes[before:] == [{"path": "mesh/discovery/select", "body": {"mac": mesh_mac, "cap_ap_id": profile[0]["id"]}}]
+            page.locator("[data-mesh-pair-all]").click()
+            page.locator("#mesh-candidates td").filter(has_text="配对中").wait_for()
+            assert writes[-1] == {"path": "mesh/discovery/pair", "body": {}}
+            page.locator('[data-mesh-discovery="stop"]').click()
+            page.wait_for_function('() => document.querySelector("[data-mesh-pair-all]")?.disabled === true')
+            assert writes[-1] == {"path": "mesh/discovery", "body": {"action": "stop"}}
+            page.locator('[data-mesh-discovery="start"]').click()
+            page.wait_for_function('() => document.querySelector("[data-mesh-pair-all]")?.disabled === false')
+            assert writes[-1] == {"path": "mesh/discovery", "body": {"action": "start"}}
             page.locator('[data-mesh-ap="' + spare["id"] + '"]').click()
             assert submit("#mesh-form")["path"].endswith("/mesh")
 

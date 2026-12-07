@@ -187,6 +187,72 @@
       "address": "0x4b9ef8",
       "size": 140,
       "sha256": "466f8c235130446e6b1a0484461136a4f1c852beacacc03c4edfae016497949e"
+    },
+    {
+      "name": "mesh_db_discover_select_cap_set",
+      "address": "0x4b9418",
+      "size": 272,
+      "sha256": "10df7e18a212d2f6b9875b7fe34cc7786de8aeb32e46f3f30c084c655182a556"
+    },
+    {
+      "name": "_mesh_collect_pair_list",
+      "address": "0x4bc18c",
+      "size": 328,
+      "sha256": "eb4664ae0064092573493103a204c26297db343947da4287a19936c45d7b334c"
+    },
+    {
+      "name": "mesh_jcs_trigger_pair_all",
+      "address": "0x4bbfb8",
+      "size": 468,
+      "sha256": "ec5ccfc19bcdc3cb8d9d9ed55a52de7dbd01adceadf9b508598055e53679b249"
+    },
+    {
+      "name": "mesh_jcs_discover_cap_change",
+      "address": "0x4bc2d4",
+      "size": 712,
+      "sha256": "6dada86f897f383292f93ad38883108c6e64a184ba5c3e026a0a4cf008dee8cc"
+    },
+    {
+      "name": "mesh_stop_discover",
+      "address": "0x4bf458",
+      "size": 188,
+      "sha256": "7a37e1350bb2112b5ea1742103d93b7f24dda61bfbdfac7166add79e51c5ae82"
+    },
+    {
+      "name": "mesh_stop_re_auto_add_proc",
+      "address": "0x4bf600",
+      "size": 124,
+      "sha256": "a14fe5a69149b8d82ac25f5e6e687e4a1107df766ba236e47050384507c72f00"
+    },
+    {
+      "name": "mesh_cb_for_ap_join",
+      "address": "0x4bd590",
+      "size": 320,
+      "sha256": "80f58e41bfdc3493c1d0dda7fcbe7f6f84672d3dd22d88b4646b92b62aec79f5"
+    },
+    {
+      "name": "mesh_cb_for_ap_leave",
+      "address": "0x4bddf0",
+      "size": 96,
+      "sha256": "dee4bcfdda68746de0900802d71436fd555f5e97e5b9ff4b7376854a5285af48"
+    },
+    {
+      "name": "mesh_db_re_auto_add_state_set",
+      "address": "0x4b92bc",
+      "size": 76,
+      "sha256": "5fe8579495dff6ed72bf69f5f6816cd848989a633f792b5ac44ada5679afc7d0"
+    },
+    {
+      "name": "mesh_db_discover_list_foreach_proc",
+      "address": "0x4ba03c",
+      "size": 624,
+      "sha256": "a5eba08a2ed347787d955bcd12fb23592acc6a6802d5028b2e2bd7ed84929cd8"
+    },
+    {
+      "name": "mesh_pkt_re_operation_request_send",
+      "address": "0x4c14ac",
+      "size": 908,
+      "sha256": "74e7a0043a10f7cf54e83b882655effa9baf73373594ea2949d5f808bdc610ff"
     }
   ],
   "rf_leaf": {
@@ -4749,6 +4815,899 @@
       "former_cap_link": true,
       "state": 1,
       "selected": 0
+    }
+  ],
+  "discovery_database_updates": [
+    {
+      "input": [
+        1,
+        2,
+        -80
+      ],
+      "after": {
+        "state": 0,
+        "product": 1,
+        "links": [
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        2,
+        2,
+        -60
+      ],
+      "after": {
+        "state": 0,
+        "product": 1,
+        "links": [
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -60,
+            "selected": false
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        3,
+        2,
+        -40
+      ],
+      "after": {
+        "state": 0,
+        "product": 1,
+        "links": [
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -60,
+            "selected": false
+          },
+          {
+            "cap": 3,
+            "kind": 2,
+            "rssi": -40,
+            "selected": false
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        2,
+        2,
+        -50
+      ],
+      "after": {
+        "state": 0,
+        "product": 1,
+        "links": [
+          {
+            "cap": 3,
+            "kind": 2,
+            "rssi": -40,
+            "selected": false
+          },
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -50,
+            "selected": true
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        4,
+        1,
+        -90
+      ],
+      "after": {
+        "state": 0,
+        "product": 1,
+        "links": [
+          {
+            "cap": 3,
+            "kind": 2,
+            "rssi": -40,
+            "selected": false
+          },
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -50,
+            "selected": false
+          },
+          {
+            "cap": 4,
+            "kind": 1,
+            "rssi": -90,
+            "selected": false
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        2,
+        2,
+        -80,
+        0,
+        0
+      ],
+      "after": {
+        "state": 0,
+        "product": 1,
+        "links": [
+          {
+            "cap": 3,
+            "kind": 2,
+            "rssi": -40,
+            "selected": false
+          },
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -50,
+            "selected": false
+          },
+          {
+            "cap": 4,
+            "kind": 1,
+            "rssi": -90,
+            "selected": false
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        2,
+        2,
+        -45,
+        0,
+        0
+      ],
+      "after": {
+        "state": 5,
+        "product": 0,
+        "links": [
+          {
+            "cap": 3,
+            "kind": 2,
+            "rssi": -40,
+            "selected": false
+          },
+          {
+            "cap": 4,
+            "kind": 1,
+            "rssi": -90,
+            "selected": false
+          },
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -45,
+            "selected": false
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    },
+    {
+      "input": [
+        2,
+        2,
+        -30,
+        1,
+        1
+      ],
+      "after": {
+        "state": 5,
+        "product": 1,
+        "links": [
+          {
+            "cap": 2,
+            "kind": 2,
+            "rssi": -30,
+            "selected": false
+          },
+          {
+            "cap": 3,
+            "kind": 2,
+            "rssi": -40,
+            "selected": false
+          },
+          {
+            "cap": 4,
+            "kind": 1,
+            "rssi": -90,
+            "selected": false
+          },
+          {
+            "cap": 1,
+            "kind": 2,
+            "rssi": -80,
+            "selected": false
+          }
+        ]
+      }
+    }
+  ],
+  "discovery_selection_and_collection": [
+    {
+      "path": "select_cap",
+      "types": [
+        1,
+        2
+      ],
+      "target": 1,
+      "result": 4294967295,
+      "flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        1,
+        2
+      ],
+      "target": 2,
+      "result": 4294967295,
+      "flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        1,
+        2
+      ],
+      "target": 3,
+      "result": 4294967295,
+      "flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        2,
+        1
+      ],
+      "target": 1,
+      "result": 0,
+      "flags": [
+        1,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        2,
+        1
+      ],
+      "target": 2,
+      "result": 4294967295,
+      "flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        2,
+        1
+      ],
+      "target": 3,
+      "result": 4294967295,
+      "flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        2,
+        2
+      ],
+      "target": 1,
+      "result": 0,
+      "flags": [
+        1,
+        0
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        2,
+        2
+      ],
+      "target": 2,
+      "result": 0,
+      "flags": [
+        0,
+        1
+      ]
+    },
+    {
+      "path": "select_cap",
+      "types": [
+        2,
+        2
+      ],
+      "target": 3,
+      "result": 4294967295,
+      "flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 0,
+      "full": false,
+      "chosen_cap": 1,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 0,
+      "full": true,
+      "chosen_cap": null,
+      "result": 2
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 1,
+      "full": false,
+      "chosen_cap": 1,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 1,
+      "full": true,
+      "chosen_cap": null,
+      "result": 2
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 2,
+      "full": false,
+      "chosen_cap": 2,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 2,
+      "full": true,
+      "chosen_cap": null,
+      "result": 2
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 3,
+      "full": false,
+      "chosen_cap": 1,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 0,
+      "selected_flags": 3,
+      "full": true,
+      "chosen_cap": null,
+      "result": 2
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 0,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 0,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 1,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 1,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 2,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 2,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 3,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 1,
+      "selected_flags": 3,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 0,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 0,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 1,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 1,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 2,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 2,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 3,
+      "full": false,
+      "chosen_cap": null,
+      "result": 0
+    },
+    {
+      "path": "collect_pair",
+      "state": 5,
+      "selected_flags": 3,
+      "full": true,
+      "chosen_cap": null,
+      "result": 0
+    }
+  ],
+  "discovery_join_and_empty_destination": [
+    {
+      "path": "join",
+      "role": 0,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 0,
+      "state": 1,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 0,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 1,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 1,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 1,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 2,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 2,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 2,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 3,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 3,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 3,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 4,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 4,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 4,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 5,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 5,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 5,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 6,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 6,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 6,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 7,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 7,
+      "state": 1,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 7,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 8,
+      "state": 0,
+      "pairing_updates": []
+    },
+    {
+      "path": "join",
+      "role": 8,
+      "state": 1,
+      "pairing_updates": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "path": "join",
+      "role": 8,
+      "state": 5,
+      "pairing_updates": []
+    },
+    {
+      "path": "empty_pair_destination",
+      "selector_error": false,
+      "result": 0
+    },
+    {
+      "path": "empty_pair_destination",
+      "selector_error": true,
+      "result": 4294967295
+    }
+  ],
+  "discovery_pair_all_dispatch": [
+    {
+      "state": 0,
+      "first_send_error": false,
+      "sent": [],
+      "updated": [],
+      "status": [
+        4294967294
+      ]
+    },
+    {
+      "state": 0,
+      "first_send_error": true,
+      "sent": [],
+      "updated": [],
+      "status": [
+        4294967294
+      ]
+    },
+    {
+      "state": 1,
+      "first_send_error": false,
+      "sent": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "updated": [
+        [
+          "020000000001",
+          1,
+          1
+        ],
+        [
+          "020000000002",
+          1,
+          1
+        ]
+      ],
+      "status": [
+        0
+      ]
+    },
+    {
+      "state": 1,
+      "first_send_error": true,
+      "sent": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "updated": [
+        [
+          "020000000002",
+          1,
+          1
+        ]
+      ],
+      "status": [
+        0
+      ]
+    },
+    {
+      "state": 2,
+      "first_send_error": false,
+      "sent": [],
+      "updated": [],
+      "status": [
+        4294967294
+      ]
+    },
+    {
+      "state": 2,
+      "first_send_error": true,
+      "sent": [],
+      "updated": [],
+      "status": [
+        4294967294
+      ]
+    },
+    {
+      "path": "recovery_set_only",
+      "state": 0,
+      "events": [
+        "lock",
+        "unlock"
+      ]
+    },
+    {
+      "path": "recovery_set_only",
+      "state": 1,
+      "events": [
+        "lock",
+        "unlock"
+      ]
     }
   ],
   "ap_wired": [

@@ -19,9 +19,8 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 		m.mu.Unlock()
 		return
 	}
-	oldRole, newRole := roamingRole(old), roamingRole(ap)
-	if exists && (old.Online && !ap.Online || oldRole >= 1 && oldRole <= 3 && (newRole < 1 || newRole > 3)) {
-		m.dropMeshDiscoveryCAPLocked(ap.ID)
+	if exists {
+		m.expireMeshDiscoveryCAPLocked(old, ap)
 	}
 	if exists && old.ConnectedAt != ap.ConnectedAt {
 		m.clearAPSessionLocked(ap.ID, old.ConnectedAt)
@@ -150,11 +149,17 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 			if old.ConnectedAt.After(ap.ConnectedAt) {
 				continue
 			}
+			m.expireMeshDiscoveryCAPLocked(old, ap)
 			if !old.ConnectedAt.Equal(ap.ConnectedAt) {
 				m.clearAPSessionLocked(ap.ID, old.ConnectedAt)
 			}
-			if !old.ConnectedAt.Equal(ap.ConnectedAt) || old.ConfigurationActive() && !ap.ConfigurationActive() {
+			roleChanged := roamingRole(old) != roamingRole(ap) || old.MeshParent != ap.MeshParent
+			if !old.ConnectedAt.Equal(ap.ConnectedAt) || old.ConfigurationActive() && !ap.ConfigurationActive() || roleChanged {
 				m.invalidateMasterPolicyLocked(ap.ID)
+			}
+			if roleChanged && ap.ConfigurationActive() {
+				m.wakeConfiguration()
+				m.wakeWorkingChannels()
 			}
 		}
 		prior, exists := m.known[ap.ID]
@@ -169,6 +174,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 			continue
 		}
 		ap.Online, ap.State = false, "OFFLINE"
+		m.expireMeshDiscoveryCAPLocked(m.known[id], ap)
 		m.invalidateMasterPolicyLocked(id)
 		m.known[id] = ap
 		revision := m.nextAPStateRevisionLocked(id)
@@ -177,4 +183,11 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		notifications = append(notifications, apStateNotification{ap, revision})
 	}
 	return notifications
+}
+
+func (m *Manager) expireMeshDiscoveryCAPLocked(old, current cweng.APStatus) {
+	oldRole, role := roamingRole(old), roamingRole(current)
+	if oldRole >= 1 && oldRole <= 3 && (old.Online && !current.Online || !old.ConnectedAt.Equal(current.ConnectedAt) || role < 1 || role > 3) {
+		m.dropMeshDiscoveryCAPLocked(old.ID)
+	}
 }

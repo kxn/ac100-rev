@@ -42,6 +42,10 @@ function renderMesh() {
       `<div class="actions"><button type="button" data-mesh-discovery="start" ${p.enabled ? "" : "disabled"}>全网扫描</button><button type="button" data-mesh-discovery="stop">停止全网扫描</button></div>${table(["父 AP", "最近发现节点", "已接入节点", "操作"], apRows)}`,
     ) +
     panel(
+      "扫描候选",
+      '<div id="mesh-candidates"><div class="empty">加载中…</div></div>',
+    ) +
+    panel(
       "节点授权记录",
       table(["父 AP", "节点 MAC", "授权状态"], memberRows),
     ) +
@@ -60,6 +64,22 @@ async function loadMeshJobs() {
     if (!el.isConnected) return;
     const scan = p.discovery || {};
     const scanText = scan.recovery && scan.state !== 1 ? "等待恢复扫描" : ({0: "空闲", 1: "扫描中", 2: "扫描结束，保留结果"}[scan.state || 0]);
+    const candidates = $("#mesh-candidates");
+    if (candidates) {
+      const names = {0: "待配对", 1: "配对中", 2: "已接入", 3: "配对超时", 4: "发现过期", 5: "不允许配对"};
+      candidates.innerHTML = `<button type="button" data-mesh-pair-all ${scan.state === 1 ? "" : "disabled"}>配对待接入节点</button>` + table(
+        ["节点", "状态", "发现链路与上联选择"],
+        Object.values(scan.candidates || {}).map((n) => {
+          let wiredSeen = false;
+          const links = (n.links || []).map((l) => {
+            wiredSeen ||= l.uplink_type === 1;
+            const selectable = scan.state === 1 && n.state === 0 && !wiredSeen && !l.selected;
+            return `<div>${esc(apName(l.cap_ap_id))} · ${l.uplink_type === 1 ? "有线" : l.uplink_type === 2 ? "无线 " + l.rssi + " dBm" : "未知"} ${l.selected ? '<span class="pill">已选上联</span>' : `<button type="button" class="text-button" data-mesh-select="${esc(n.mac)}" data-mesh-cap="${esc(l.cap_ap_id)}" ${selectable ? "" : "disabled"}>选择上联</button>`}</div>`;
+          }).join("");
+          return `<tr><td class="mono">${esc(n.mac)}</td><td>${esc(names[n.state] || "未知")}</td><td>${links}</td></tr>`;
+        }).join(""),
+      );
+    }
     el.innerHTML = `<p class="help">易展扫描：${esc(scanText)} · 发现 ${Object.keys(scan.candidates || {}).length} 个候选节点${scan.error ? " · " + esc(scan.error) : ""}</p>` + table(
       ["父 AP", "操作", "节点", "状态", "说明"],
       Object.values(p.jobs || {})
@@ -77,6 +97,20 @@ async function loadMeshJobs() {
 }
 
 document.addEventListener("click", (e) => {
+  const pair = e.target.closest("[data-mesh-pair-all],[data-mesh-select]");
+  if (pair) {
+    pair.disabled = true;
+    const select = pair.hasAttribute("data-mesh-select");
+    api("mesh/discovery/" + (select ? "select" : "pair"), select ? {mac: pair.dataset.meshSelect, cap_ap_id: pair.dataset.meshCap} : {})
+      .then((result) => {
+        const failed = (result.jobs || []).filter((j) => j.error);
+        if (failed.length) toast(failed.map((j) => j.error).join("；"));
+        return loadMeshJobs();
+      })
+      .catch((err) => toast(err.message))
+      .finally(() => { if (pair.isConnected) pair.disabled = false; });
+    return;
+  }
   const scan = e.target.closest("[data-mesh-discovery]");
   if (scan) {
     scan.disabled = true;

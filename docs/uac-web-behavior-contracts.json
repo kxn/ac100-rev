@@ -9723,6 +9723,186 @@
           "name": "TestMeshDiscoveryMixedReportTakesDiscoveryBranchBeforeReoperation"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-discovery-selected-pairing",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "发现链路按原始链表插入/替换顺序保留，不假设全局RSSI排序；同CAP更新保留手动标志，新CAP有线链路清除旧标志。扫描且idle0时可选第一个有线链路之前的CAP，设置标志不清旧标志。pair-all以首个手动标志/首链路选CAP，按首次遇到CAP分组，每CAP50条；第一组溢出结束整个收集。发送失败不推进状态但继续其它CAP；有效空地址成功且推进pairing。Join只有角色1..6/8使1转2。恢复位仅在master回调采样，定时器变化不伪造master或全量重发；CAP换连接和轮询离线同样清发现链路。保留程序显式撤销成员策略。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_list_add",
+          "address": "0x4b9528",
+          "size": 1020,
+          "sha256": "dff1b8d5f29c8b6192b12bbe743f0ddcc23a2cf0ab0f89688936f2d5323e5e04",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_db_discover_link_info_compare",
+          "address": "0x4b68a0",
+          "size": 112,
+          "sha256": "a04180583493d659d59b028d9727f1e2b626e3e76e9e8ef362a31eb4a0bf30d4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_select_cap_set",
+          "address": "0x4b9418",
+          "size": 272,
+          "sha256": "10df7e18a212d2f6b9875b7fe34cc7786de8aeb32e46f3f30c084c655182a556",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_collect_pair_list",
+          "address": "0x4bc18c",
+          "size": 328,
+          "sha256": "eb4664ae0064092573493103a204c26297db343947da4287a19936c45d7b334c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_trigger_pair_all",
+          "address": "0x4bbfb8",
+          "size": 468,
+          "sha256": "ec5ccfc19bcdc3cb8d9d9ed55a52de7dbd01adceadf9b508598055e53679b249",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_discover_cap_change",
+          "address": "0x4bc2d4",
+          "size": 712,
+          "sha256": "6dada86f897f383292f93ad38883108c6e64a184ba5c3e026a0a4cf008dee8cc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_discover_list_foreach_proc",
+          "address": "0x4ba03c",
+          "size": 624,
+          "sha256": "a5eba08a2ed347787d955bcd12fb23592acc6a6802d5028b2e2bd7ed84929cd8",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_re_operation_request_send",
+          "address": "0x4c14ac",
+          "size": 908,
+          "sha256": "74e7a0043a10f7cf54e83b882655effa9baf73373594ea2949d5f808bdc610ff",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_ap_join",
+          "address": "0x4bd590",
+          "size": 320,
+          "sha256": "80f58e41bfdc3493c1d0dda7fcbe7f6f84672d3dd22d88b4646b92b62aec79f5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_ap_leave",
+          "address": "0x4bddf0",
+          "size": 96,
+          "sha256": "dee4bcfdda68746de0900802d71436fd555f5e97e5b9ff4b7376854a5285af48",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_re_auto_add_state_set",
+          "address": "0x4b92bc",
+          "size": 76,
+          "sha256": "5fe8579495dff6ed72bf69f5f6816cd848989a633f792b5ac44ada5679afc7d0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wtp_packet_send",
+          "address": "0x4bcc94",
+          "size": 1280,
+          "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_pairing.go",
+          "symbol": "queueMeshPairLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing.go",
+          "symbol": "selectMeshDiscoveryCAPLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing.go",
+          "symbol": "pairMeshDiscoveriesLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing.go",
+          "symbol": "meshExplicitlyDeniedLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing.go",
+          "symbol": "meshPairingRoutes"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "observeMeshDiscovery"
+        },
+        {
+          "path": "uacgo/admin/mesh_discovery.go",
+          "symbol": "tickMeshDiscovery"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "applyMesh"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "expireMeshDiscoveryCAPLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryOriginalLinkInsertionAndSelection"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryPairAllGroupsSelectedCAPsBeforeACK"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryPairAllStopsCollectionAtFirstCAPOverflow"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryPairAllPersistsBeforeQueueAndContinuesAfterFailure"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryReplacementCAPAndJoinRoleGates"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryPollLeaveAndReplacementClearOnlyTheirLinks"
+        },
+        {
+          "path": "uacgo/admin/mesh_pairing_test.go",
+          "name": "TestMeshDiscoveryRecoveryTimerDoesNotReplayMasterControls"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [
