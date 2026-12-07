@@ -1,3 +1,5 @@
+> 2026-12-08 RF恢复续查：原始SQLite callback执行111场景；修正自动信道-1/65535转换、备份reselect瞬时标记重放、RF文本开关和SQL NULL分支。Go直接比较79个正常/9个失败场景；AX文本null的255状态、信道原始编码、主动重选消费及总摘要接入仍未完成。现网未动，见[RF恢复复查](radio-restore-review-20261208.md)。
+
 > 2026-12-08 速率投影续查：补原生72字节速率摘要记录，52个原构包/getter场景逐字节对照；修复完整RF请求固定夹带默认速率，改用同批配置快照中的有效策略。RF后独立速率producer仍可能重复相同值，总提交仍是JSON marker，完整DB投影和驱动时序未完成，现网未动。见[速率复查](rate-projection-review-20261208.md)。
 
 > 2026-12-08 原厂摘要续查：实际执行RF/WLAN注册、DB迭代及原MD5本体，新增384个逐段字节流对照和原生DB快照序列化模块。尚未构建admin.Config的完整原生投影，运行时仍为JSON marker；本批不能视为提交算法已替换，现网未动。见[摘要复查](native-checksum-stream-review-20261208.md)。

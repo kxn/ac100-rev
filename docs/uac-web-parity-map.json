@@ -805,7 +805,8 @@
         "uacgo/admin/vendor_import_inventory.go",
         "uacgo/admin/wlan_refresh.go",
         "uacgo/admin/cap_radio.go",
-        "uacgo/cweng/config_checksum.go"
+        "uacgo/cweng/config_checksum.go",
+        "uacgo/admin/vendor_import_radio.go"
       ],
       "regressions": [
         "tools/check_admin_ui.py",
@@ -825,7 +826,8 @@
         "uacgo/admin/wlan_refresh_test.go",
         "uacgo/admin/cap_radio_test.go",
         "uacgo/admin/checksum_commit_test.go",
-        "uacgo/cweng/config_checksum_test.go"
+        "uacgo/cweng/config_checksum_test.go",
+        "uacgo/admin/vendor_import_radio_test.go"
       ],
       "basis": "Go 程序架构对应；持久化、脱敏、导入校验和原Web RRM修改门禁。HTTP/JSON外观重新设计，不声称和原UI像素/API路径一致。 正式启动不再注册旧 SQLite WLAN/RF 或 JCS；AP 身份编号单独持久化。",
       "evidence_contracts": [
@@ -843,7 +845,8 @@
         "mesh-detach-observation-and-durable-rf-freeze",
         "radio-frequency-observation-and-atomic-save",
         "configuration-settlement-durable-retry",
-        "v4-native-configuration-checksum-stream"
+        "v4-native-configuration-checksum-stream",
+        "v4-radio-sqlite-restore-field-semantics"
       ]
     },
     {

@@ -251,28 +251,10 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		if !exists && !templateExists {
 			return fmt.Errorf("unknown AP or model template for radio %d", id)
 		}
-		enabled, channel, level := r.on("rf_state"), r.n("channel"), r.n("power_level")
-		setting := RadioSetting{AP: ap, Radio: uint8(id & 15), Enabled: &enabled, Channel: &channel, PowerLevel: &level}
-		a := RadioAdvanced{Mode: r.n("mode"), Bandwidth: r.n("bandwidth"), MaxClients: r.n("max_usr"), Antenna: r.n("antenna"), Fragmentation: r.n("frag_thr"), RTS: r.n("rts_thr"), Beacon: r.n("bcn_intvl"), DTIM: r.n("dtim_prd"), ManagementRate: r.n("manage_frame_rate"), RSSIThreshold: r.n("rssi_restrict_val"), RSSIKickThreshold: r.n("rssi_kick_val"), GI: r.n("gi_mode")}
-		for key, dst := range map[string]*bool{"wmm": &a.WMM, "short_gi": &a.ShortGI, "brd_probe": &a.BroadcastProbe, "rssi_restrict": &a.RSSIRestrict, "rssi_kick": &a.RSSIKick, "airtime": &a.Airtime, "downlink_mumimo": &a.DownlinkMUMIMO, "uplink_mumimo": &a.UplinkMUMIMO, "downlink_ofdma": &a.DownlinkOFDMA, "uplink_ofdma": &a.UplinkOFDMA, "twt": &a.TWT, "enable_6g": &a.Enable6G, "enable_6g_psc": &a.PSC6G} {
-			*dst = r.on(key)
+		setting, err := convertVendorRadio(r, ap)
+		if err != nil {
+			return err
 		}
-		a.DCS = &DCSConfig{Mode: r.n("rf_chnl_dcs"), Reselect: r.on("rf_chnl_reselect"), Online: r.on("rf_online_switch"), Interval: r.n("rf_check_circle"), Occupancy: r.n("rf_chnl_occup_threshold"), Tolerance: r.n("rf_chnl_tolerance")}
-		a.Reject = &AdmissionControl{Enabled: r.on("reject_enable"), Threshold: r.n("reject_limit"), Difference: r.n("reject_diff")}
-		frequency := r.n("freq_band")
-		if r.has("freq_band") {
-			if frequency < 0 || frequency > 1 {
-				return fmt.Errorf("unsupported physical frequency %d for radio %d", frequency, id)
-			}
-			setting.Frequency = &frequency
-		}
-		if r.data["downlink_mumimo"] == "null" {
-			a.DownlinkMUMIMO = a.Mode >= 10
-		}
-		if r.data["uplink_mumimo"] == "null" {
-			a.UplinkMUMIMO = a.Mode >= 10
-		}
-		setting.Advanced = &a
 		if templateExists {
 			setting.AP = ""
 			cfg.Templates[templateIndex].Options.Radios = append(cfg.Templates[templateIndex].Options.Radios, setting)
