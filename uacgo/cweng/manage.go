@@ -31,6 +31,7 @@ type APStatus struct {
 	ProtectionLimits    map[string]int           `json:"protection_limits,omitempty"`
 	RadioLinkage        *RadioLinkage            `json:"radio_linkage,omitempty"`
 	MeshParent          string                   `json:"mesh_parent,omitempty"`
+	MeshOrphan          bool                     `json:"mesh_orphan,omitempty"`
 	Encapsulated        bool                     `json:"encapsulated,omitempty"`
 	RadioModes          []RadioMode              `json:"radio_modes"`
 	RadioMode           *RadioModeState          `json:"radio_mode,omitempty"`
@@ -125,6 +126,7 @@ func (e *Engine) APs() []APStatus {
 		s.mu.Lock()
 		v := s.statusLocked()
 		s.mu.Unlock()
+		v = e.meshRadioObservation(v)
 		if s.databaseDeleted.Load() {
 			continue
 		}

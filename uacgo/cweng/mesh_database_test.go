@@ -49,6 +49,37 @@ func TestMeshIdentityImportCannotSuppressPendingJoinOrBypassDeletion(t *testing.
 	}
 }
 
+func TestMeshOrphanRFObservationSurvivesLateSameSessionState(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	s.apEntry.MAC, s.apEntry.MeshDevice, s.apEntry.MeshParent = "02:00:00:00:00:61", true, "02:00:00:00:00:62"
+	ap := s.statusLocked()
+	e.observeSessionState(ap)
+	e.meshMu.Lock()
+	row := e.meshAPs[ap.ID]
+	row.Orphan, row.Parent, row.Root = true, "", ""
+	e.meshAPs[ap.ID] = row
+	e.meshMu.Unlock()
+	var callback APStatus
+	e.OnAPState = func(value APStatus) { callback = value }
+	e.observeSessionState(ap)
+	if !callback.MeshOrphan || callback.MeshParent != ap.MeshParent {
+		t.Fatal("late state erased the owner-clear fact or rewrote Join identity", callback)
+	}
+	if views := e.APs(); len(views) != 1 || !views[0].MeshOrphan {
+		t.Fatal("inventory and state callback disagree about RF ownership", views)
+	}
+	stale := ap
+	stale.ConnectedAt = stale.ConnectedAt.Add(-time.Second)
+	if e.meshRadioObservation(stale).MeshOrphan {
+		t.Fatal("older connection borrowed the current connection's orphan fact")
+	}
+	s.Created = s.Created.Add(time.Second)
+	e.observeSessionState(s.statusLocked())
+	if callback.MeshOrphan {
+		t.Fatal("new accepted connection retained the old orphan flag")
+	}
+}
+
 func TestMeshKnownRunningChildRemainsVisibleWhileItsCallbackOwnsLock(t *testing.T) {
 	e, s, _ := requestTestSession(t)
 	s.apEntry.MAC = "02:00:00:00:00:09"

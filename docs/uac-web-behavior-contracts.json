@@ -12584,6 +12584,181 @@
           "name": "TestModelRadioJoinUsesNewCapabilitiesAndIsAtomic"
         }
       ]
+    },
+    {
+      "id": "v4-cap-radio-enable-and-detach-retention",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "CAP RF监听器按直接AP-manager CAP及频段序号查询源状态，无同频源默认ON；只调用变化的rf_state_set且send标记0，CAP=-1不改配置。closest函数保留序号0时首条即返回的原分支。Leave仅写运行info，common与配置enable不清空。Go修正根节点替代直接CAP及无同频源时保留旧enable的差异，CAP清空/原CAP角色迁移前保存旧受控RF状态，避免跟随移动节点的新上联；恢复与再次Join保留copyFlag0、允许当前CAP受控字段重新同步。原指令隔离552场景含540 CAP/closest、12 Leave；执行三函数，DB/型号/状态setter为替身；完整rf_state_set传输、清除子树事件分发和物理频段变化未由本合同证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_cap_change",
+          "address": "0x617228",
+          "size": 672,
+          "sha256": "aee3e17b7b8fb497d2ef5ef6afc556d494b8098fd61af279b4abbea9c70d67f5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_get_closet_freq_band_rd_id",
+          "address": "0x61d90c",
+          "size": 344,
+          "sha256": "2530be615740c6d713ff87c36fc998eab80a51231609626e07f6534c16af3d8b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_rf_state_set",
+          "address": "0x616fd8",
+          "size": 592,
+          "sha256": "65c5ffc450a30c8d62f13dfa7f6bd14e226ab6cb875c21c53629c9b0acee5cbf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_ap_leave",
+          "address": "0x61c3ac",
+          "size": 408,
+          "sha256": "58567faafc27c235c25d5ff6d6d2af6384a7d773f36fa9cf53151e06a7f3107d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_cb_child_capid_clear",
+          "address": "0x4c09fc",
+          "size": 124,
+          "sha256": "5d52ccbffb5d61208c93795a35c051b8e5d398ca5a3b7734f6bf636c09ab91b3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_ap_leave",
+          "address": "0x612a0c",
+          "size": 304,
+          "sha256": "5747ed7609ab0500c000f9599aff815310252105e540a98d638b49d1f44d0bbf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "closestCAPRadio"
+        },
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "capRadioStates"
+        },
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "noteMeshRFLossLocked"
+        },
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "queueMeshRFFreezeLocked"
+        },
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "resumeMeshRFJoin"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio.go",
+          "symbol": "meshRadioConfig"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "retainedMeshRadio"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/cap_radio_test.go",
+          "name": "TestCAPRadioEnableMatchesOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/cap_radio_test.go",
+          "name": "TestCAPRadioEnableUsesDirectCAPAndMissingBandDefaultsOn"
+        },
+        {
+          "path": "uacgo/admin/cap_radio_test.go",
+          "name": "TestCAPRadioClearPreservesRFThroughRestartAndResumesAtJoin"
+        }
+      ]
+    },
+    {
+      "id": "mesh-detach-observation-and-durable-rf-freeze",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "Engine库存和生命周期发布同一会话的Mesh orphan事实，迟到同会话回调不能清除、旧会话不能借用，新会话可重新建立。Manager在接受CAP变更、替换旧库存之前保存旧子树RF；持久化失败保留内存观察缓存，避免已接受的新父链事实改变旧子RF。有效状态/库存重试保存，缓存不进入序列化/配置摘要，成功后以持久记录取代；旧revision不触发。保留受控字段有独立输入指纹，明确RF编辑优先；成功显式恢复清理未写入事件，失败恢复保留，删除清理，旧格式保留记录兼容。此为Go并发/持久化保证，不声称原厂有同样缓存或事务。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "prepareMeshRFFactsLocked"
+        },
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "meshRadioStates"
+        },
+        {
+          "path": "uacgo/admin/cap_radio.go",
+          "symbol": "meshRadioDetached"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "meshCommonBaseline"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "meshRadioStateMatches"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_state.go",
+          "symbol": "validateMeshRadioState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "saveManagementCommitFrom"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "meshRadioObservation"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "observeSessionState"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "APs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/cap_radio_test.go",
+          "name": "TestCAPRadioRootMoveFreezesBeforeNewFactsAndRetriesFailedSave"
+        },
+        {
+          "path": "uacgo/admin/cap_radio_test.go",
+          "name": "TestCAPRadioFreezeRejectsStaleSnapshotsAndExplicitEditsTakePrecedence"
+        },
+        {
+          "path": "uacgo/admin/cap_radio_test.go",
+          "name": "TestCAPRadioFailedRestoreRetainsFactsSuccessfulRestoreClearsThem"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshOrphanRFObservationSurvivesLateSameSessionState"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

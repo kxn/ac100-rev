@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"time"
 	"uacgo/cweng"
 )
 
@@ -12,16 +13,21 @@ import (
 // place. Keep only those fields, with a fingerprint of the independent RF
 // input, so later explicit child/template RF edits still take precedence.
 type MeshRadioState struct {
-	AP         string `json:"ap_id"`
-	Radio      uint8  `json:"radio_id"`
-	Baseline   string `json:"baseline"`
-	ModelID    uint32 `json:"model_id,omitempty"`
-	Hardware   string `json:"hardware_version,omitempty"`
-	Channel    *int   `json:"channel,omitempty"`
-	Power      *int   `json:"power_dbm,omitempty"`
-	PowerLevel *int   `json:"power_level,omitempty"`
-	Mode       int    `json:"mode"`
-	Bandwidth  int    `json:"bandwidth"`
+	Detached       bool   `json:"detached,omitempty"`
+	Parent         string `json:"parent,omitempty"`
+	CommonBaseline string `json:"common_baseline,omitempty"`
+	Enabled        *bool  `json:"enabled,omitempty"`
+	MaxClients     *int   `json:"max_clients,omitempty"`
+	AP             string `json:"ap_id"`
+	Radio          uint8  `json:"radio_id"`
+	Baseline       string `json:"baseline"`
+	ModelID        uint32 `json:"model_id,omitempty"`
+	Hardware       string `json:"hardware_version,omitempty"`
+	Channel        *int   `json:"channel,omitempty"`
+	Power          *int   `json:"power_dbm,omitempty"`
+	PowerLevel     *int   `json:"power_level,omitempty"`
+	Mode           int    `json:"mode"`
+	Bandwidth      int    `json:"bandwidth"`
 }
 
 func meshRadioBaseline(r RadioSetting) string {
@@ -36,15 +42,43 @@ func meshRadioBaseline(r RadioSetting) string {
 	return fmt.Sprintf("%x", sha256.Sum256(raw))
 }
 
+func meshCommonBaseline(r RadioSetting) string {
+	clients := 0
+	if r.Advanced != nil {
+		clients = r.Advanced.MaxClients
+	}
+	return configurationKey(struct {
+		RF      string
+		Enabled *bool
+		Clients int
+	}{meshRadioBaseline(r), r.Enabled, clients}, time.Time{})[:64]
+}
+
+func meshRadioStateMatches(state MeshRadioState, r RadioSetting, ap cweng.APStatus) bool {
+	if state.AP != r.AP || state.Radio != r.Radio || state.ModelID != ap.ModelID || state.Hardware != ap.HardwareVersion {
+		return false
+	}
+	if state.CommonBaseline != "" {
+		return state.CommonBaseline == meshCommonBaseline(r)
+	}
+	return state.Baseline == meshRadioBaseline(r)
+}
+
 func retainedMeshRadio(states []MeshRadioState, r RadioSetting, ap cweng.APStatus) RadioSetting {
 	for _, state := range states {
-		if state.AP != r.AP || state.Radio != r.Radio || state.ModelID != ap.ModelID || state.Hardware != ap.HardwareVersion || state.Baseline != meshRadioBaseline(r) {
+		if !meshRadioStateMatches(state, r, ap) {
 			continue
 		}
 		r.Channel, r.Power, r.PowerLevel = state.Channel, state.Power, state.PowerLevel
+		if state.Enabled != nil {
+			r.Enabled = state.Enabled
+		}
 		if r.Advanced != nil {
 			a := *r.Advanced
 			a.Mode, a.Bandwidth = state.Mode, state.Bandwidth
+			if state.MaxClients != nil {
+				a.MaxClients = *state.MaxClients
+			}
 			r.Advanced = &a
 		}
 		break
@@ -59,6 +93,9 @@ func retainMeshRadioState(old, next Config, inventory map[string]cweng.APStatus)
 	old.meshInventory, next.meshInventory = inventory, inventory
 	next.MeshRadioState = append([]MeshRadioState(nil), next.MeshRadioState...)
 	for _, ap := range inventory {
+		if meshRadioDetached(old, ap) {
+			continue
+		}
 		role := roamingRole(ap)
 		if role != 4 && role != 5 && role != 6 && role != 8 {
 			continue
@@ -117,6 +154,9 @@ func validateMeshRadioState(rows []MeshRadioState) error {
 		slot := radioSlot{row.AP, row.Radio}
 		if row.AP == "" || row.Radio == 0 || row.Radio > 31 || len(row.Baseline) != 64 || row.Mode < 0 || row.Mode > 13 || row.Bandwidth < 0 || row.Bandwidth > 6 || seen[slot] {
 			return fmt.Errorf("Mesh 射频状态无效或重复")
+		}
+		if row.CommonBaseline != "" && len(row.CommonBaseline) != 64 || row.Detached && (row.CommonBaseline == "" || row.Enabled == nil || row.MaxClients == nil) || row.MaxClients != nil && (*row.MaxClients < 1 || *row.MaxClients > 65535) {
+			return fmt.Errorf("Mesh 射频保留状态无效")
 		}
 		if row.Channel != nil && (*row.Channel < 0 || *row.Channel > 233) || row.Power != nil && (*row.Power < -100 || *row.Power > 100) || row.PowerLevel != nil && (*row.PowerLevel < 1 || *row.PowerLevel > 10) {
 			return fmt.Errorf("Mesh 射频状态参数无效")

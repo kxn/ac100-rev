@@ -17,6 +17,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		first = false
 	}
 	next := m.config
+	next.meshInventory = m.known
 	next.APProfiles = append([]APProfile{}, next.APProfiles...)
 	exists := false
 	for _, p := range next.APProfiles {
@@ -48,6 +49,8 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	}
 	changed = m.resetModelJoinRadiosLocked(&next, m.known[ap.ID], ap) || changed
 	changed = m.refreshModelJoinWLANsLocked(&next, m.known[ap.ID], ap) || changed
+	changed = resumeMeshRFJoin(&next, ap) || changed
+	changed = m.prepareMeshRFFactsLocked(&next, ap) || changed
 	m.noteWLANCAPChangeLocked(m.known[ap.ID], ap)
 	changed = m.prepareWLANFactsLocked(&next, ap) || changed
 	if changed {
@@ -55,6 +58,8 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 			return err
 		}
 		m.wlanCAPEvents = nil
+		m.meshRFFreeze = nil
+		m.config.meshRFHold = nil
 	}
 	m.event("ap.registration", "ap_id", ap.ID, "session", ap.ConnectedAt,
 		"first", first && !exists, "model_id", ap.ModelID, "initial_template", template,

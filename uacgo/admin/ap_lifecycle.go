@@ -35,16 +35,20 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 		m.invalidateMasterPolicyLocked(ap.ID)
 	}
 	revision := m.nextAPStateRevisionLocked(ap.ID)
+	m.noteMeshRFLossLocked(old, ap)
 	m.known[ap.ID] = ap
 	m.noteWLANCAPChangeLocked(old, ap)
 	// These are logical DB updates, also valid for offline/standby entries.
 	// Transport producers retain their independent master/RUN gates.
 	nextWLAN := m.config
-	if m.prepareWLANFactsLocked(&nextWLAN, ap) {
+	rfChanged := m.prepareMeshRFFactsLocked(&nextWLAN, cweng.APStatus{})
+	if m.prepareWLANFactsLocked(&nextWLAN, ap) || rfChanged {
 		if err := m.saveAPEventConfig(nextWLAN); err != nil {
 			m.event("wlan.refresh_retry_failed", "ap_id", ap.ID, "error", eventError(err))
 		} else {
 			m.wlanCAPEvents = nil
+			m.meshRFFreeze = nil
+			m.config.meshRFHold = nil
 		}
 	}
 	if meshRoleChanged && ap.ConfigurationActive() {
@@ -192,6 +196,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		}
 		prior, exists := m.known[ap.ID]
 		revision := m.nextAPStateRevisionLocked(ap.ID)
+		m.noteMeshRFLossLocked(prior, ap)
 		m.known[ap.ID] = ap
 		m.noteWLANCAPChangeLocked(prior, ap)
 		if !exists && ap.Online || exists && (prior.ConfigurationActive() != ap.ConfigurationActive() || !prior.ConnectedAt.Equal(ap.ConnectedAt)) {
@@ -212,11 +217,14 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		notifications = append(notifications, apStateNotification{ap, revision})
 	}
 	next := m.config
-	if m.prepareWLANFactsLocked(&next, cweng.APStatus{}) {
+	rfChanged := m.prepareMeshRFFactsLocked(&next, cweng.APStatus{})
+	if m.prepareWLANFactsLocked(&next, cweng.APStatus{}) || rfChanged {
 		if err := m.saveAPEventConfig(next); err != nil {
 			m.event("wlan.refresh_retry_failed", "source", "inventory_snapshot", "error", eventError(err))
 		} else {
 			m.wlanCAPEvents = nil
+			m.meshRFFreeze = nil
+			m.config.meshRFHold = nil
 		}
 	}
 	return notifications

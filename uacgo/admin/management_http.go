@@ -52,6 +52,11 @@ func (m *Manager) saveManagementCommitFrom(next Config, source managementWrite, 
 	if err := m.checkConfigurationRestore(); err != nil {
 		return err
 	}
+	if source == managementRestore {
+		next.meshRFHold = nil
+	} else if next.meshRFHold == nil {
+		next.meshRFHold = m.config.meshRFHold
+	}
 	migrateAPNames(&next)
 	if source == managementRestore && next.Resources == nil {
 		initial := initialControllerResources(next)

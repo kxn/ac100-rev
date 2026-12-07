@@ -103,7 +103,7 @@ func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
 	base := effectiveRadioConfigBase(cfg, ap)
 	for i, r := range base.Radios {
 		if r.AP == ap.ID {
-			base.Radios[i] = retainedMeshRadio(base.MeshRadioState, r, ap)
+			base.Radios[i] = retainedMeshRadio(meshRadioStates(base), r, ap)
 		}
 	}
 	return meshRadioConfig(base, ap)

@@ -181,6 +181,8 @@ func (m *Manager) forgetMeshAPLocked(ap cweng.APStatus) error {
 	}
 	delete(m.known, ap.ID)
 	delete(m.wlanCAPEvents, ap.ID)
+	delete(m.meshRFFreeze, ap.ID)
+	m.config.meshRFHold = slices.DeleteFunc(slices.Clone(m.config.meshRFHold), func(s MeshRadioState) bool { return s.AP == ap.ID })
 	delete(m.identities, ap.ID)
 	m.config = pruneRemovedAPConfig(m.config, removed)
 	m.config.Version++

@@ -229,6 +229,7 @@ func (e *Engine) observeSessionState(ap APStatus) {
 		e.queueMasterAddresses(ap)
 	}
 	e.rememberMeshAP(ap, true)
+	ap = e.meshRadioObservation(ap)
 	if ap.liveSession != nil && ap.liveSession.databaseDeleted.Load() {
 		return
 	}
@@ -240,6 +241,16 @@ func (e *Engine) observeSessionState(ap APStatus) {
 	if enteringRun && ap.MultiLinkSet && ap.MultiLink == 1 {
 		e.fireMasterCallback(ap)
 	}
+}
+
+// A cleared owner is a DB fact independent of the session's last Join.
+func (e *Engine) meshRadioObservation(ap APStatus) APStatus {
+	e.meshMu.Lock()
+	defer e.meshMu.Unlock()
+	if row, ok := e.meshAPs[ap.ID]; ok && row.AP.ConnectedAt.Equal(ap.ConnectedAt) {
+		ap.MeshOrphan = row.Orphan
+	}
+	return ap
 }
 
 func (e *Engine) queueMeshMACList(ap APStatus, typ uint16, macs []string) {

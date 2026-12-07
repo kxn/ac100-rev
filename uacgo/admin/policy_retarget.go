@@ -25,6 +25,9 @@ func retargetPolicies(cfg *Config, old, target string) {
 		}
 		cfg.MeshRadioState = nil
 		for _, row := range rows {
+			if row.Parent == old {
+				row.Parent = target
+			}
 			if row.AP == target && owned[row.Radio] {
 				continue
 			}

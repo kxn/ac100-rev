@@ -66,6 +66,7 @@ type Config struct {
 	dispatchGeneration  uint64
 	dispatchSnapshot    bool
 	meshInventory       map[string]cweng.APStatus
+	meshRFHold          []MeshRadioState            // accepted detach facts pending durable storage
 	Resources           *controllercfg.Resources    `json:"controller_resources,omitempty"`
 	EDCARules           []EDCARule                  `json:"edca_rules"`
 	EDCAState           map[string]EDCABindingState `json:"edca_state,omitempty"`
@@ -160,6 +161,7 @@ type Manager struct {
 	config                  Config
 	known                   map[string]cweng.APStatus
 	wlanCAPEvents           map[string]bool // accepted CAP changes awaiting a successful config write
+	meshRFFreeze            map[string][]MeshRadioState
 	apStateRevisions        map[string]uint64
 	masterPolicyGenerations map[string]uint64
 	meshLocalEdits          map[string]uint64

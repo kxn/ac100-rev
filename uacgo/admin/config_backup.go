@@ -264,6 +264,7 @@ func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryE
 			return err
 		}
 		m.wlanCAPEvents = nil
+		m.meshRFFreeze = nil
 		return nil
 	}
 	identities, known, added, err := m.planAPRestoreLocked(entries)
@@ -287,6 +288,7 @@ func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryE
 	}
 	m.identities = identities
 	m.wlanCAPEvents = nil
+	m.meshRFFreeze = nil
 	// Existing sessions must not be restored as offline, nor assigned new IDs.
 	m.engine.RestoreMeshInventory(added)
 	return nil

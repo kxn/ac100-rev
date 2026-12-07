@@ -32,6 +32,9 @@ func meshParentRadio(child cweng.RadioCapability, parent, peer cweng.APStatus) u
 	return 0
 }
 func meshRootForRadio(cfg Config, ap cweng.APStatus) (cweng.APStatus, bool) {
+	if ap.MeshOrphan {
+		return cweng.APStatus{}, false
+	}
 	seen := map[string]bool{ap.ID: true}
 	id := ap.MeshParent
 	for id != "" {
@@ -40,7 +43,7 @@ func meshRootForRadio(cfg Config, ap cweng.APStatus) (cweng.APStatus, bool) {
 		}
 		seen[id] = true
 		p, ok := cfg.meshInventory[id]
-		if !ok {
+		if !ok || p.MeshOrphan {
 			return cweng.APStatus{}, false
 		}
 		if p.MeshParent == "" {
@@ -55,6 +58,38 @@ func meshRootForRadio(cfg Config, ap cweng.APStatus) (cweng.APStatus, bool) {
 // This materializes the same child RD database view from the CAP snapshot;
 // normal reconciliation then queues the child's configuration/commit.
 func meshRadioConfig(cfg Config, ap cweng.APStatus) Config {
+	if meshRadioDetached(cfg, ap) {
+		return cfg
+	}
+	// The enable listener uses the direct AP-manager CAP, independently of
+	// the RF field-copy path. A missing same-band source defaults to ON.
+	direct, directKnown := cfg.meshInventory[ap.MeshParent]
+	sourceEnable := map[uint8]bool{}
+	if ap.MeshParent != "" && !ap.MeshOrphan {
+		if directKnown {
+			var source Config
+			if _, valid := meshRootForRadio(cfg, ap); valid && direct.ID != ap.ID {
+				source = effectiveRadioConfig(cfg, direct)
+			} else {
+				source = effectiveRadioConfigBase(cfg, direct)
+			}
+			for _, r := range source.Radios {
+				if r.AP == direct.ID && r.Enabled != nil {
+					sourceEnable[r.Radio] = *r.Enabled
+				}
+			}
+		}
+		enables := capRadioStates(ap, direct, sourceEnable)
+		cfg.Radios = append([]RadioSetting(nil), cfg.Radios...)
+		for i, r := range cfg.Radios {
+			if r.AP == ap.ID {
+				if on, found := enables[r.Radio]; found {
+					r.Enabled = &on
+					cfg.Radios[i] = r
+				}
+			}
+		}
+	}
 	parent, ok := meshRootForRadio(cfg, ap)
 	if !ok {
 		return cfg
@@ -85,11 +120,6 @@ func meshRadioConfig(cfg Config, ap cweng.APStatus) Config {
 		// their independent RF state rather than copying a 5 GHz slot.
 		if c.Band != "2.4 GHz" && c.Band != "5 GHz" {
 			continue
-		}
-		// Enable/disable uses the independent per-frequency callback mapping.
-		if p, ok := byID[meshParentRadio(c, parent, ap)]; ok && p.Enabled != nil {
-			on := *p.Enabled
-			r.Enabled = &on
 		}
 		sourceID := r.Radio
 		copyRF := mode == 2
