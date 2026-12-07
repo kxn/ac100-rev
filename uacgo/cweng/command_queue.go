@@ -91,6 +91,10 @@ func (e *Engine) queuePacket(ctx context.Context, s *Session, p *capwap.ParsedPa
 	}
 	ticket := &CommandTicket{ID: e.commandID.Add(1), done: make(chan struct{})}
 	e.outboundMu.Lock()
+	if s.databaseDeleted.Load() && p.Control.MsgType != MsgReset {
+		e.outboundMu.Unlock()
+		return nil, errors.New("AP database entry deleted")
+	}
 	if e.outbound == nil {
 		e.outbound = map[*Session]*commandQueue{}
 	}

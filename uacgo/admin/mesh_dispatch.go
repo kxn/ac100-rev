@@ -23,6 +23,10 @@ func (m *Manager) dispatchMeshManagementLocked(ctx context.Context, before Confi
 	switchChanged := oldEnabled != p.Enabled
 	backhaulChanged := meshBackhaulVersion(old, time.Time{}) != meshBackhaulVersion(p, time.Time{})
 	passwordChanged := meshPasswordVersion(old, time.Time{}) != meshPasswordVersion(p, time.Time{})
+	failures := []map[string]string{}
+	if switchChanged && !p.Enabled {
+		failures = append(failures, m.deleteMeshAPsLocked(ctx, m.meshDeletionTargetsLocked("", 5), "global_mesh_close_router")...)
+	}
 	aps := []cweng.APStatus{}
 	for _, ap := range m.known {
 		if ap.ConfigurationActive() && ap.HasCapability(44) {
@@ -36,7 +40,6 @@ func (m *Manager) dispatchMeshManagementLocked(ctx context.Context, before Confi
 		return aps[i].ID < aps[j].ID
 	})
 	plans := []*meshRuntimePlan{}
-	failures := []map[string]string{}
 	for _, ap := range aps {
 		plan := m.planMeshRuntimeLocked(ap, m.config, m.masterPolicyGenerations[ap.ID])
 		if plan == nil {
@@ -101,6 +104,9 @@ func (m *Manager) dispatchMeshManagementLocked(ctx context.Context, before Confi
 			failures = append(failures, map[string]string{"ap_id": plan.ap.ID, "error": plan.err.Error()})
 		}
 		go m.waitMeshRuntime(context.Background(), plan)
+	}
+	if oldEnabled && !recover && (backhaulChanged || switchChanged && !p.Enabled) {
+		failures = append(failures, m.deleteMeshAPsLocked(ctx, m.meshDeletionTargetsLocked("", 4, 5, 6, 8), "global_mesh_child_cleanup")...)
 	}
 	m.event("mesh.management_submitted", "sequence", m.meshEditSequence, "targets", len(plans), "queue_errors", len(failures))
 	return failures

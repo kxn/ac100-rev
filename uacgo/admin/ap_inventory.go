@@ -6,12 +6,14 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"time"
 	"uacgo/cweng"
 )
 
 type apIdentity struct {
-	ID    uint32 `json:"entry_id"`
-	Model uint32 `json:"model_id"`
+	ID         uint32    `json:"entry_id"`
+	Model      uint32    `json:"model_id"`
+	Connection time.Time `json:"connection,omitempty"`
 }
 
 func (m *Manager) inventoryPath() string {
@@ -52,7 +54,7 @@ func (m *Manager) loadAPIdentities() error {
 			}
 		}
 		used[n] = true
-		m.identities[id] = apIdentity{n, ap.ModelID}
+		m.identities[id] = apIdentity{ID: n, Model: ap.ModelID, Connection: ap.ConnectedAt}
 		ap.EntryID = n
 		m.known[id] = ap
 	}
@@ -78,6 +80,13 @@ func (m *Manager) UpsertAP(ap *cweng.APEntry, initialize func(bool) error) error
 	}
 	old, exists := m.identities[id]
 	row := old
+	row.Connection = ap.ConnectionTime
+	if row.Connection.IsZero() {
+		row.Connection = time.Now()
+	}
+	if cutoff, removed := m.apRemovals[id]; removed && !row.Connection.After(cutoff) {
+		return fmt.Errorf("AP registration belongs to a deleted connection")
+	}
 	if !exists {
 		used := map[uint32]bool{}
 		for _, r := range m.identities {
@@ -108,10 +117,11 @@ func (m *Manager) UpsertAP(ap *cweng.APEntry, initialize func(bool) error) error
 	m.identities = next
 	m.mu.Lock()
 	if _, known := m.known[id]; !known {
-		m.known[id] = cweng.APStatus{ID: id, MAC: ap.MAC, Serial: ap.Serial, EntryID: ap.EntryID, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshParent: ap.MeshParent, State: "OFFLINE"}
+		m.known[id] = cweng.APStatus{ID: id, MAC: ap.MAC, Serial: ap.Serial, EntryID: ap.EntryID, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, GeneralCapabilities: ap.GeneralCapabilities, MeshParent: ap.MeshParent, ConnectedAt: row.Connection, State: "OFFLINE"}
 	}
+	knownErr := atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known)
 	m.mu.Unlock()
-	return nil
+	return knownErr
 }
 
 // Discovery can create the original AP entry before a CAPWAP session exists.

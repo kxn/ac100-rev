@@ -1107,7 +1107,7 @@ function serviceEditor(s, showBindings = false) {
   ).join("");
 
   const binds = `<div class="form-grid">
-    ${select("binding_mode", "频段绑定方式", { freq: "按频段自动绑定", auto: "按射频编号绑定", explicit: "逐台选择AP / 射频" }, s?.bindings?.length ? "explicit" : s ? (s.auto_bind_frequencies != null ? "freq" : "auto") : "freq")}
+    ${select("binding_mode", "频段绑定方式", { freq: "按频段自动绑定", auto: "按射频编号绑定", explicit: "逐台选择AP / 射频" }, s?.bindings_explicit || s?.bindings?.length ? "explicit" : s ? (s.auto_bind_frequencies != null ? "freq" : "auto") : "freq")}
     <fieldset><legend>默认绑定频段</legend><div class="form-grid">
       ${select("band_preset", "默认绑定频段", { dual: "2.4G和5G", band2: "仅2.4G", band5: "仅5G", custom: "自定义频段序号" }, frequencyPreset)}
       </div><details class="frequency-ranks" ${frequencyPreset === "custom" ? "open" : ""}><summary>多射频频段序号</summary><div class="picker-grid"><div>${freqChecks2g}</div><div>${freqChecks5g}</div></div></details>
@@ -1288,6 +1288,8 @@ function updateSecurity() {
   const f = $("#service-form");
   if (!f) return;
   updateBindingMode(f);
+  for (const name of ["limit_mode", "upload", "download"])
+    f.elements[name].disabled = !f.elements.limit_enabled.checked;
   const sec = f.elements.security.value;
   $("#password-field").classList.toggle("hidden", sec === "open");
   f.elements.cipher.disabled = sec === "wpa2-wpa3-psk";
@@ -1587,8 +1589,6 @@ async function submitService(f) {
             vlan: Number(x.querySelector(".binding-vlan").value),
           }))
       : [];
-  if (value("binding_mode") === "explicit" && !bindings.length)
-    throw Error("请选择需要绑定的 AP 射频");
   if (bindings.length)
     for (const b of bindings)
       if (!radios.includes(b.radio_id)) radios.push(b.radio_id);
@@ -1669,7 +1669,8 @@ async function submitService(f) {
     ...(value("binding_mode") === "freq"
       ? { auto_bind_frequencies: frequencyRadioMask(f) }
       : {}),
-    groups: bindings.length ? [] : picked.groups,
+    bindings_explicit: value("binding_mode") === "explicit",
+    groups: value("binding_mode") === "explicit" ? [] : picked.groups,
     id: currentService?.id || "",
     ssid: value("ssid"),
     security,
@@ -1677,7 +1678,7 @@ async function submitService(f) {
     enabled: checked("enabled"),
     hidden: checked("hidden"),
     radios,
-    aps: bindings.length
+    aps: value("binding_mode") === "explicit"
       ? [...new Set(bindings.map((b) => b.ap_id))]
       : picked.aps,
     bindings,

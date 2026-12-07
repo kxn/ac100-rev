@@ -123,6 +123,8 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 		p.AP = r.PathValue("id")
 		p.InitialTemplate = ""
 		aps := m.APs()
+		m.inventoryMu.Lock()
+		defer m.inventoryMu.Unlock()
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		before := m.config

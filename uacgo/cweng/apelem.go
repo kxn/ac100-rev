@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"time"
 
 	"uacgo/capwap"
 )
@@ -72,6 +73,7 @@ func WTPName(v []byte) string { return string(v) }
 // APEntry is the AP identity derived from a Join Request — the input record
 // for the AP management table (the vendor's _apmngr_try_create_ap_entry...).
 type APEntry struct {
+	ConnectionTime       time.Time // supplied by the session, never accepted from wire metadata
 	ProductType          uint8
 	MeshDevice           bool
 	EntryID              uint32

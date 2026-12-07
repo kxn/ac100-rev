@@ -25,7 +25,7 @@ func (e *Engine) preparePrivateMeshEvent(parent *Session, req *capwap.ParsedPack
 		return nil
 	}
 	parent.mu.Lock()
-	valid := !parent.dead && parent.State == StateRun && parent.meshParent == nil &&
+	valid := !parent.dead && !parent.databaseDeleted.Load() && parent.State == StateRun && parent.meshParent == nil &&
 		parent.apEntry != nil && parent.apEntry.HasCapability(44) &&
 		parent.VerifySeqWindow(req.Control.SeqNum) && !parent.DuplicateReq(req.Control.SeqNum) && parent.gate(9) == nil
 	if e.legacyDTLS != nil && parent.transportGeneration != e.legacyDTLS.Generation(parent.Addr.String()) {
@@ -66,6 +66,7 @@ func (e *Engine) preparePrivateMeshEvent(parent *Session, req *capwap.ParsedPack
 			return privateMeshJoinResponse(row.Value[:6], rsp)
 		}
 		ap.MAC, ap.MeshParent = id, parentID
+		e.retireDeletedMeshSession(parent, id)
 		if existing := e.findAP(id); existing != nil {
 			existing.mu.Lock()
 			owned := existing.meshParent == parent

@@ -104,11 +104,16 @@ func meshLocalSwitch(cfg Config, ap cweng.APStatus) bool {
 // apmngr_set_ap_mesh_switch compares the stored byte, updates the DB and
 // submits21 before returning. A pending ACK must not merge multiple edits.
 // The global and role normalization has already run in the HTTP editor.
-func (m *Manager) dispatchMeshLocalEditLocked(ctx context.Context, id string, before Config) []map[string]string {
+func (m *Manager) dispatchMeshLocalEditLocked(ctx context.Context, id string, before Config) (failures []map[string]string) {
 	ap, ok := m.known[id]
 	if !ok || !ap.HasCapability(44) || m.config.Mesh == nil || !m.config.Mesh.Enabled || meshLocalSwitch(before, ap) == meshLocalSwitch(m.config, ap) {
 		return nil
 	}
+	defer func() {
+		if !meshLocalSwitch(m.config, ap) {
+			failures = append(failures, m.closeMeshCAPLocked(ctx, id)...)
+		}
+	}()
 	if m.meshLocalEdits == nil {
 		m.meshLocalEdits = map[string]uint64{}
 	}

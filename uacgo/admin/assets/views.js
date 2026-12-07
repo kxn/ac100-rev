@@ -1,6 +1,7 @@
 "use strict";
 
 function targetSummary(target) {
+  if (target.bindings_explicit && !target.bindings?.length) return "未绑定 AP";
   const aps = (target.aps || []).map(apName);
   const groups = (target.groups || []).map(
     (id) => (data.config.groups || []).find((g) => g.id === id)?.name || id,
@@ -9,6 +10,7 @@ function targetSummary(target) {
 }
 
 function serviceBands(service) {
+  if (service.bindings_explicit && !service.bindings?.length) return "未绑定射频";
   if (service.bindings?.length) {
     return [
       ...new Set(

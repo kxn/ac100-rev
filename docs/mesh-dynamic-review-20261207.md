@@ -1,6 +1,6 @@
 # 易展 Mesh 动态路径复查（2026-12-07）
 
-2026-12-08 追加核对了单AP本地开关的同步提交、master中的数据库更新顺序，以及启动库存恢复与普通Join的区别。
+2026-12-08 追加核对了单AP本地开关的同步提交、master中的数据库更新顺序，以及启动库存恢复与普通Join的区别。随后补齐全局/本地关闭的普通子节点主动删除、离线role5经CAP Reset、持久化删除恢复、迟到配对ACK隔离及删除后两种转发Join重连。
 
 本轮以已解包的 AC V4 UAC 和 XAP3007 V1 DMS 为主要依据，沿消息入口、主节点回调、射频回调、定时器及同连接角色变化反查 uacgo。修正均为离线源码修改，未部署、未重启现网、未切换 AP 回传方式。此次复查不能作为 Mesh 全量等价或新型号兼容性证明。
 
@@ -40,21 +40,25 @@
 | HTTP、master回调与通用设置交错 | `uac_mesh_init@4c01f4` 注册优先级125的真实master回调；`apmngr_ap_edit_mesh_switch@52dc54` / `apmngr_set_ap_mesh_switch@52d9f0` 在global关闭时不发本地开关 | 实际OnMaster同步入队，紧随的checksum resync不重复Mesh批次；ACK按实际master/编辑隔离。通用AP设置移除重复21，防止global关闭后被本地true重新开启。无Mesh配置时仍发送关闭、auto关闭和默认模式1；成员表来自已知数据库，不因global关闭一律清空 |
 | 全局开关与AP本地数据库位 | `handle_global_mesh_switch@4c46d8` 在通知前按mask0xe0000更新CAP数据库；`mesh_switch_set@4c0f38` 关闭清全部CAP，开启只强制role2/3；AP editor global关闭时返回、省略字段保留、role2/3强制1 | 全局设置在同一次持久化写入中更新已知在线/离线CAP的本地位；普通CAP重开后不恢复旧true。AP设置入口保留被global门禁挡住或省略的本地位，路由/XVR角色强制开启。未改写其它档案字段 |
 | master强制本地位的存储顺序 | `4bcc94` 在RE列表sender成功后调用 `apmngr_db_ap_mesh_switch_update@53cde8`，再调用21；DB更新只存字节并通知SQLite，不触发master或checksum | role2/3在成员表提交成功后落盘；成员表同步失败不存，后续开关提交失败仍保留。内部更新不使其它AP回调代次失效，不额外生成配置提交；发布的新签名使用更新后的数据库位，后台不重复初始化 |
-| 单AP编辑的同步提交与迟到ACK | `apmngr_set_ap_mesh_switch@52d9f0` 比较存储字节，变化时先更新DB、调用21，返回时尚未等待ACK；sender按main44和CAP角色选择目标 | 单AP HTTP保存后、返回前入队变化的21；关闭global或字节不变时不发。为每AP增加独立编辑序号，关/开/关等重复值的旧否定ACK不能覆盖最后一次编辑。关闭后的子节点清理仍未实现，不能将此行视为整个setter等价 |
+| 单AP编辑的同步提交与迟到ACK | `apmngr_set_ap_mesh_switch@52d9f0` 比较存储字节，变化时先更新DB、调用21，返回时尚未等待ACK；sender按main44和CAP角色选择目标 | 单AP HTTP保存后、返回前入队变化的21；关闭global或字节不变时不发。为每AP增加独立编辑序号，关/开/关等重复值的旧否定ACK不能覆盖最后一次编辑。关闭后的普通子节点清理见下方主动删除行；HDAP关联身份仍未实现，不能将此行视为整个setter等价 |
 | 启动库存恢复与普通Join分离 | `mesh_db_init@4bacb4` 的两次foreach恢复CAP和其它角色，才调用 `_mesh_ap_entry_init_from_ap_entry@4b8a2c`；普通 `mesh_cb_for_ap_join@4bd590` 不调用本地开关setter | 启动读取库存后恢复role2/3本地开启，以及已有RE父CAP的本地开启，并在New返回前落盘；不创建未知父节点、不恢复在线状态。普通Join/重连不执行此项启动恢复；重复启动不重写已满足的位。此前将该visitor称为Join路径的判断已纠正 |
 | 关闭时保留发现状态 | `mesh_stop_re_auto_add_proc@4bf600` 只取消恢复等待；global setter仅在开关变化且recover置位时调用 | 普通关闭保留发现/恢复状态，带recover关闭仅清恢复标志和等待，不清正在进行的发现与缓存；配置恢复仍清理旧运行时状态 |
 | 管理密码校验 | 原Lua `check_web_password` 为6..15字节、`^[%a%d%p]+$`，与Mesh开关无关 | 不再接受空格，关闭Mesh时提供的非空密码也按原规则校验；未提供时保留旧值 |
 | 界面含义 | 原厂 `re_auto_switch` 是易展子节点自动漫游 | 将“自动接入已知AP”改为“子节点自动切换上联”，保持已有 `auto_add` JSON字段兼容 |
+| 全局/本地关闭时主动删除 | `_mesh_del_all_re_router`先Mesh DB后AP DB；`4bf6c0`旧global且未recover时在字段发送后收集子角色4/5/6/8；`4be838`先CAP自身MAC解除配对，再删除子AP | 按相同触发条件执行主动库存清理；role5关闭优先，即便recover为真也删除。普通子节点释放身份号、档案、RF/WLAN拥有记录、正向成员记录及客户端位置；保留服务全局开关和显式拒绝规则。HDAP关联身份另列未完成 |
+| 删除回调与最终Reset | `apmngr_ap_delete@52e7d8`：地址选择、DB删除、Leave1/Delete3/free-id、同步删除，最后Reset1/3；`mesh_cb_for_ap_delete@4bd6f8`：global开时child-MAC解除配对后删Mesh DB | 将数据库身份删除与传输存活拆开；已接收FIFO保留，删除后的新业务/上报被隔离，最终Reset仍能ACK；Reset入队失败不撤销既有命令；AP DB删除失败跳过删除回调但仍Reset。离线role5使用存活CAP的75转发，不创建可见AP库存，不误复位父CAP |
+| 删除与异步回调、重连交错 | 原厂同步数据库/回调顺序；Go异步传输及多JSON文件另需隔离 | 删除日志按连接截止时间恢复中断写入，较新Join不受旧日志影响；旧上报/轮询不能复活库存，待配对任务停止后迟到ACK不能重授许可。公有75/私有76的新Join可替换仍待旧Reset的已删子会话，旧transport清理/ACK不能删新连接 |
+| 最后一个无线绑定删除 | `_uac_wserv_ap_del_cb@5dcd80`→`wserv_db_ap_del@5f1a28`→`_wserv_rd_del@5e9ba0`清绑定，不清服务全局enable | 用`bindings_explicit`表示空手动绑定，保持服务启用且不分配任何WLAN，避免空数组变全部AP。原厂备份导入、页面显示/编辑/保存同步保持该含义；关闭限速时禁用依赖输入，允许保存原始零值 |
 
 原厂 WAN 通知在 3007 经 `master_handle_ac_wan_status_event@188e04` 进入 FIT/主控状态检查；状态变化时广播控制器信息，必要时更新 CAP 信息，属于实际拓扑输入。新 `POST /api/mesh/wan-status` 接受 `{"wan_status":0..3}`，对应原厂 `ac_mesh_wan_status` 的运行时入口；`GET /api/mesh` 返回当前状态码。本轮没有调用现网的写入口，也没有给状态码额外附会未经确认的联网含义。
 
 ## 核验范围和证据
 
-[离线执行脚本](../tools/audit_mesh_paths.py)及[原始函数指纹/结果](mesh-dynamic-review-evidence.json)记录 **956 个隔离原指令场景**：18组master调用、18组global关闭master调用、116组全局/本地开关门禁、1组初始化回调注册、20组全局开关数据库修改/通知、20组AP删除协调器、8组本地数据库字节写入/SQLite通知成功与失败、145组启动恢复/阶段及重复初始化、72组本地关闭回调与关联AP身份、12组WAN值/能力、1组WAN timer、9组Config角色、216组配对查询、8组射频copy flag、11组发现/恢复timer、48组候选状态/链路比较、6组恢复任务循环、6组混合上报分支、8组旧CAP候选筛选、8组实际链表更新、33组选CAP/分组收集、29组Join角色及空目标、8组分组发送/恢复位setter、37组全局setter字段/恢复/删除触发条件、90组master提交失败边界、8组AP有线门禁。数据库、地址选择器、内存/组包、timer注册和send是明确替身；master记录的是sender入口，不等于所有入口都经过能力过滤后发出了包。全局setter场景中的foreach与`apmngr_ap_delete`仍为明确替身，只验证删除触发条件、调用次序和参数。另20组单独执行了原始`apmngr_ap_delete@52e7d8`协调器，覆盖角色0..8、在线/离线和DB删除失败；确认先active-dec/DB删除，成功后leave1/delete3/free-id，再同步删除和Reset1/3，role5经父CAP定向。其DB删除体、回调体、地址选择和网络发送仍为替身，不代表Go实体/库存清理已补齐。新增72组单独执行 `close_ap_mesh_switch_cb@4be838`：原始函数先在发现期清CAP链路，按子角色与global条件提交携带CAP自身MAC的解除配对调用，再调用子节点删除，并查找/删除子条目+0x298指向的关联AP。此处的删除callee、DB查找和发送仍为替身，不能据此视为Go清理已实现。未运行完整原厂AC、AP服务、内核驱动或无线硬件。
+[离线执行脚本](../tools/audit_mesh_paths.py)及[原始函数指纹/结果](mesh-dynamic-review-evidence.json)记录 **1031 个隔离原指令场景**：18组master调用、18组global关闭master调用、116组全局/本地开关门禁、1组初始化回调注册、20组全局开关数据库修改/通知、20组AP删除协调器、8组本地数据库字节写入/SQLite通知成功与失败、145组启动恢复/阶段及重复初始化、72组本地关闭回调与关联AP身份、72组Mesh删除回调与3组全局role5删除器、12组WAN值/能力、1组WAN timer、9组Config角色、216组配对查询、8组射频copy flag、11组发现/恢复timer、48组候选状态/链路比较、6组恢复任务循环、6组混合上报分支、8组旧CAP候选筛选、8组实际链表更新、33组选CAP/分组收集、29组Join角色及空目标、8组分组发送/恢复位setter、37组全局setter字段/恢复/删除触发条件、90组master提交失败边界、8组AP有线门禁。数据库、地址选择器、内存/组包、timer注册和send是明确替身；master记录的是sender入口，不等于所有入口都经过能力过滤后发出了包。全局setter场景中的foreach与`apmngr_ap_delete`仍为明确替身，只验证删除触发条件、调用次序和参数。另20组单独执行了原始`apmngr_ap_delete@52e7d8`协调器，覆盖角色0..8、在线/离线和DB删除失败；确认先active-dec/DB删除，成功后leave1/delete3/free-id，再同步删除和Reset1/3，role5经父CAP定向。这20组中的DB删除体、回调体、地址选择和网络发送仍为替身。另72组执行`mesh_cb_for_ap_delete`，覆盖角色0..8/global/发现/子列表，确认CAP先删子再删Mesh DB、子角色global开时先child-MAC解除配对；3组执行`_mesh_del_all_re_router`，确认Mesh删除先于AP删除且失败停止。Go实际库存清理另由HTTP/本地UDP路径验证，不能由原始协调器的替身推断。新增72组单独执行 `close_ap_mesh_switch_cb@4be838`：原始函数先在发现期清CAP链路，按子角色与global条件提交携带CAP自身MAC的解除配对调用，再调用子节点删除，并查找/删除子条目+0x298指向的关联AP。此处删除callee、DB查找和发送仍为替身；Go已补普通子节点的对应操作，+0x298关联HDAP身份仍未建模，不能把72组原始回调执行当作HDAP生命周期已实现。未运行完整原厂AC、AP服务、内核驱动或无线硬件。
 
-Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序、周期续发与通知、查询队列满、旧generation/旧连接、等待ACK中角色切换、取消窗口与关闭、射频多次切换及导出恢复。新增全局恢复60秒等待、扫描分段状态、原CAP选择、混合上报分支、同CAP有线优先、实际跨CAP链表顺序、手动选择和分组配对边界、CAP回调/轮询离线及换连接清理、恢复位变化不重放master回归。新增部分设置、重复保存、运行时字段顺序、负ACK后不截断已提交命令、无业务重发、旧等待不覆盖同master新编辑、WAN待ACK跨无关配置代次及关闭时密码校验回归。新增全局关闭/重开/后续master及离线CAP本地位持久化、AP编辑global门禁/省略字段/路由角色强制位回归。新增真实HTTP/Manager.Run等待ACK中连续保存、多AP字段阶段、实际master及紧随resync、不依赖worker的提交、请求取消后已保存命令继续入队、关闭时发现状态保留、通用设置不重复开启、无配置时清理AP残留开关回归。新增master成员表/开关提交失败时DB写入边界、内部DB更新不额外触发master、后续角色变化读取已存本地位、Manager.Run等待旧ACK时连续本地切换及重复值旧否定ACK隔离回归。另覆盖真实New读取库存、global开/关、各类RE父节点、未知父节点不创建、重启幂等及普通Join不误调启动visitor。全量普通与race各 **935通过、2跳过**；`go vet`、纯Go构建、Python语法检查通过。105个行为契约中的440个指定测试均逐项匹配本次全量普通/race通过事件。
+Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序、周期续发与通知、查询队列满、旧generation/旧连接、等待ACK中角色切换、取消窗口与关闭、射频多次切换及导出恢复。新增全局恢复60秒等待、扫描分段状态、原CAP选择、混合上报分支、同CAP有线优先、实际跨CAP链表顺序、手动选择和分组配对边界、CAP回调/轮询离线及换连接清理、恢复位变化不重放master回归。新增部分设置、重复保存、运行时字段顺序、负ACK后不截断已提交命令、无业务重发、旧等待不覆盖同master新编辑、WAN待ACK跨无关配置代次及关闭时密码校验回归。新增全局关闭/重开/后续master及离线CAP本地位持久化、AP编辑global门禁/省略字段/路由角色强制位回归。新增真实HTTP/Manager.Run等待ACK中连续保存、多AP字段阶段、实际master及紧随resync、不依赖worker的提交、请求取消后已保存命令继续入队、关闭时发现状态保留、通用设置不重复开启、无配置时清理AP残留开关回归。新增master成员表/开关提交失败时DB写入边界、内部DB更新不额外触发master、后续角色变化读取已存本地位、Manager.Run等待旧ACK时连续本地切换及重复值旧否定ACK隔离回归。另覆盖真实New读取库存、global开/关、各类RE父节点、未知父节点不创建、重启幂等及普通Join不误调启动visitor。新增普通子节点主动删除/Reset、库存与资源释放、新Join重新准入、断写恢复、离线role5和迟到配对ACK回归；公有75/私有76在旧Reset待ACK时立即Join及迟到清理不误删新连接亦有覆盖。最后一个手动绑定删除后HTTP、持久化及原厂导入保留全局enable而不分配WLAN。全量普通与race各 **954通过、2跳过**；`go vet`、纯Go构建、Python语法检查通过。108个行为契约中的453个指定测试均逐项匹配本次全量普通/race通过事件。
 
-上一轮页面回归使用只读历史API快照和拦截的模拟写请求，未连接现网写入口。`tools/check_admin_ui.py` 的两套能力配置各检查34页（分别35/77次模拟写），脚本错误为0；候选上联选择、无线/有线选择限制、pair-all和停止/启动扫描交互检查均通过。本次只改后端、未修改页面；没有把上轮页面结果记为新执行。
+本次页面回归使用只读历史API快照和拦截的模拟写请求，未连接现网写入口。`tools/check_admin_ui.py` 的两套能力配置各检查34页（分别36/79次模拟写），脚本错误为0；新增启用但未绑定AP的服务显示、编辑、保存及关闭限速时零值字段禁用检查。候选上联选择、无线/有线选择限制、pair-all和停止/启动扫描交互继续通过。
 
 既有公有75转发、私有76/sub4虚拟Join、主备继承、重传及父传输断开回归继续通过。没有用这些测试替代原始分支检查。
 
@@ -67,9 +71,8 @@ Go 回归使用本地 UDP AP 模型，覆盖实际出队的凭据/控制顺序�
 
 这些不是已完成项，不能据本轮测试将整体目标标记完成：
 
-- 全局Mesh关闭或回传凭据变化时，`mesh_jcs_global_set@4bf6c0` 的 `_mesh_del_all_re_router` / `_mesh_cb_all_child_collect` / `apmngr_ap_delete` 路径仍需实现：原厂关闭时先处理role5；旧global开启、未请求recover且关闭或回传变化时还会收集/删除子节点。需对照Go已知身份、子会话、成员库存及配置保留；不能把AP自行离线等同于AC主动删除。关闭时恢复等待/发现状态的保留与取消已按`re_recover_flag`拆分并回归，不能据此视为实体删除已实现。
-- 启动恢复、本地位更新和单AP同步setter已补；关闭时`close_ap_mesh_switch_cb`对子节点及关联身份的清理尚未实现。原始指令已确认其初始解除配对使用CAP自身MAC，之后的删除回调再按子节点执行；不能将它简化为一条对子节点的解除配对命令。
-- 子条目+0x298是`hdap_peer_id`（`apmngr_db_hdap_add@5402a4` 创建的关联AP身份，SQLite恢复也写该字段）。Go目前有多AP型号库内容，但没有完整对应的双条目/关联身份生命周期；不能据型号库完整声称HDAP创建/联动删除已等价。主动删除还需同步Go身份号、AP档案、RF/WLAN资源、客户端状态及后续重新Join，防止旧会话/旧快照复活已删除条目。
+- 全局/本地关闭的普通子节点主动删除已实现，覆盖库存、资源、回调与新Join；仍未完整覆盖原AP删除回调注册表的每个模块、原厂组地址集合/批次与失败后网络worker的所有交错，不能据普通子节点用例声称所有AP删除行为等价。
+- 子条目+0x298是`hdap_peer_id`（`apmngr_db_hdap_add@5402a4`创建的关联AP身份，SQLite恢复也写该字段）。Go目前有多AP型号库，但没有完整对应的双条目/关联身份生命周期；本地关闭回调在普通子节点删除后查找并删除HDAP peer的路径仍需实现，不能据型号库完整或普通AP清理声称已完成。
 - 本轮验证了跨AP的字段阶段顺序；每一字段内原厂组表、地址集合及网络worker的精确遍历顺序尚未证明与Go的EntryID/MAC排序相同。实际master只核对了Mesh优先级125回调，不能推及整个master回调系统全部对齐。
 - 未配置Mesh的控制默认值已补齐，但没有凭空生成原厂默认回传凭据；不能据关闭控制包证明未配置时Config凭据完全相同。
 - 实体有线/无线回传切换、多跳、新AP型号驱动回调与长时间连续运行仍缺实机证据；本轮未触碰现网以获取这些证据。

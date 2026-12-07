@@ -110,6 +110,7 @@ type Session struct {
 	timers          map[uint]*time.Timer
 	timerGeneration uint64
 	dead            bool
+	databaseDeleted atomic.Bool // AP-manager deletion precedes transport Reset/ACK
 	countedJoin     bool
 	countedRun      bool
 	closed          chan struct{}

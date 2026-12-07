@@ -349,9 +349,10 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 			}
 			s.Bindings = nil
 		}
-		// An unbound, non-auto service stays disabled until explicitly bound.
+		// Preserve the service's native global switch independently of its
+		// empty manual binding table. Empty must not mean all APs.
 		if cfg.Services[i].AutoBindFrequencies == nil && len(cfg.Services[i].Bindings) == 0 {
-			cfg.Services[i].Enabled = false
+			cfg.Services[i].BindingsExplicit = true
 		}
 	}
 	if err := rd.table("auth_user.db", "userNameTable", nil, func(r vendorRow) error {

@@ -10364,6 +10364,257 @@
           "name": "TestMeshOrdinaryJoinDoesNotRunStartupParentSwitchVisitor"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-active-delete-and-reset-order",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "全局关闭先删除role5，即便recover为真；旧global开启且未请求recover时，关闭或回传变化在字段提交后主动删除角色4/5/6/8。本地CAP关闭先提交携带CAP自身MAC的解除配对，再走子AP删除与child-MAC回调。AP数据库先删除、Leave/Delete回调与Mesh拓扑清理随后执行，最后提交Reset；role5即便离线也经存活CAP定向。删除释放AP身份/资源，但保留已接收FIFO及最终Reset的ACK通道；不把删除当作永久MAC拒绝。此合同覆盖普通子节点，不包含HDAP关联双条目生命周期或原厂组发送批次精确等价。 Reset提交因队列满失败时，不得销毁旧子transport并撤销先前已接收的命令。 AP数据库删除失败时跳过Leave/Delete回调，但仍按删除前选定的地址发送Reset。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_jcs_global_set",
+          "address": "0x4bf6c0",
+          "size": 2400,
+          "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_del_all_re_router",
+          "address": "0x4bdcb8",
+          "size": 184,
+          "sha256": "2d3d71ca7bb9fc80b3a66a57426e8f33449b81a7db33452c3b2912d6e05f8df4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "close_ap_mesh_switch_cb",
+          "address": "0x4be838",
+          "size": 508,
+          "sha256": "09bd13882bf6ef3c5a64aaf3861af459a1518d667800a462da12363b2b1b4345",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_delete",
+          "address": "0x52e7d8",
+          "size": 1316,
+          "sha256": "9c5cc0f23fd0f17a9e6772b93deb4a0550481441c243beacc3295e38e4d02820",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_ap_delete",
+          "address": "0x4bd6f8",
+          "size": 468,
+          "sha256": "9b1b6d819d38728eaa43b3279a850e385d559aa6fa8a630e48835026f351bd34",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_ap_entry_delete",
+          "address": "0x4b7620",
+          "size": 604,
+          "sha256": "8079351d563563d699a5c48b772757983a0d14573311552a73a3edd9906622a0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_get_cap_addr",
+          "address": "0x5377fc",
+          "size": 1152,
+          "sha256": "7a889ae8d653dba37b5f29b865bcc8ea0ea5b1cebfbb9b53fb30c28875f3abcb",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_pkt_reset_pkt_send",
+          "address": "0x55ad74",
+          "size": 336,
+          "sha256": "45fd58e63f53647c1f5373defae6bbc0ec7425dc953c88774148827cfa544b3d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_delete.go",
+          "symbol": "deleteMeshAPsLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_delete.go",
+          "symbol": "closeMeshCAPLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_dispatch.go",
+          "symbol": "dispatchMeshManagementLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "forgetMeshAPLocked"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete.go",
+          "symbol": "ForgetAPDatabase"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete.go",
+          "symbol": "QueueDeletedMeshReset"
+        },
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "queuePacket"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestMeshLocalCloseDeletesInventoryAndResourcesBeforeResetAndAllowsFreshJoin"
+        },
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestMeshGlobalBackhaulEditDeletesChildrenAndRecoverFlagPreservesThem"
+        },
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestMeshGlobalDisableRemovesOfflineRouterBeforeCAPControlsEvenWithRecovery"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete_test.go",
+          "name": "TestDeletedAPKeepsAcceptedFIFOAndResetButRejectsNewWorkAndReports"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete_test.go",
+          "name": "TestDeletedAPCutoffRejectsLateDatabaseUpdatesButAllowsNewConnection"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete_test.go",
+          "name": "TestOfflineDeletedRouterResetUsesCAPAndAcceptsACKAfterAuthorizationRemoval"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete_test.go",
+          "name": "TestDeletedMeshResetQueueFailurePreservesPreviouslyAcceptedCommands"
+        },
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestMeshAPDeletionPersistenceFailureStillResetsWithoutDeleteCallbacks"
+        }
+      ]
+    },
+    {
+      "id": "mesh-deletion-durable-epoch-recovery",
+      "feature": "mesh",
+      "origin": "standalone-go",
+      "behavior": "独立JSON存储用连接截止时间日志恢复中断删除，较新Join身份保护新配置；旧回调/轮询不能复活删除条目，旧配对任务迟到ACK不得重授成员许可。新公有75或私有76 Join替换仍待Reset的已删子会话，旧transport清理与ACK不得删掉新连接；这些为Go异步传输/持久化隔离，不能据此声称原厂使用同样存储格式。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "recoverAPRemovals"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "dropRemovedRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "meshAction"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete.go",
+          "symbol": "retireDeletedMeshSession"
+        },
+        {
+          "path": "uacgo/cweng/mesh_transport.go",
+          "symbol": "handleMeshPublic"
+        },
+        {
+          "path": "uacgo/cweng/mesh_private_join.go",
+          "symbol": "preparePrivateMeshEvent"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestMeshRemovalJournalRecoversPartialStoresWithoutErasingNewJoin"
+        },
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestMeshDeletionStopsPendingPairJobAndLateACKCannotRestoreMembership"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete_test.go",
+          "name": "TestDeletedMeshResetCannotBlockFreshPublicOrPrivateJoin"
+        }
+      ]
+    },
+    {
+      "id": "v4-ap-delete-preserves-enabled-unbound-service",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "AP删除回调清理其射频/WLAN绑定，不改无线服务全局enable；最后一条手动绑定删除后显式保留空目标，不能退成所有AP通配。Go新增bindings_explicit区分空手动绑定与历史空通配，HTTP/持久化/原厂备份导入保留enable。页面允许显示和保存未绑定AP；页面交互另用拦截写请求的check_admin_ui验证，不计入Go测试数量。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_del_cb",
+          "address": "0x5dcd80",
+          "size": 368,
+          "sha256": "fbfda776559263ca4902c3cb82bf9cf44002463043d90b7a3489275811943503",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wserv_db_ap_del",
+          "address": "0x5f1a28",
+          "size": 548,
+          "sha256": "f80630c9c490b66eabbf627384936f23712fb8506f5333450ddc73987ff6bb11",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wserv_rd_del",
+          "address": "0x5e9ba0",
+          "size": 660,
+          "sha256": "340b80f3ebeff5cb7f5593aaf4a3a757588f54a211cb4ca99f3b88d46259447a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_api_for_apmngr_del",
+          "address": "0x612b3c",
+          "size": 32,
+          "sha256": "c43bf9df94488b8d60bc0b6140a806bdaa6ccc47f235b949f19dd0727f33dd5c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "pruneRemovedAPConfig"
+        },
+        {
+          "path": "uacgo/admin/lifecycle.go",
+          "symbol": "binding"
+        },
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "ConvertVendorBackup"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_delete_test.go",
+          "name": "TestExplicitUnboundServiceHTTPPersistsEnabledWithoutCreatingAnyWLAN"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_test.go",
+          "name": "TestVendorConversionKeepsEnabledServiceWithExplicitEmptyBinding"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

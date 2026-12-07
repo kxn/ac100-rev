@@ -10,6 +10,10 @@ import (
 // polling tick. Lifecycle facts initialize its session epoch synchronously.
 func (m *Manager) observeAPState(ap cweng.APStatus) {
 	m.mu.Lock()
+	if m.removedAPStateLocked(ap) {
+		m.mu.Unlock()
+		return
+	}
 	old, exists := m.known[ap.ID]
 	meshRoleChanged := exists && (roamingRole(old) != roamingRole(ap) || old.MeshParent != ap.MeshParent)
 	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
@@ -149,6 +153,9 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 	seen := make(map[string]bool, len(live))
 	var notifications []apStateNotification
 	for _, ap := range live {
+		if m.removedAPStateLocked(ap) {
+			continue
+		}
 		seen[ap.ID] = true
 		if m.apStateRevisions[ap.ID] != revisions[ap.ID] {
 			continue

@@ -44,7 +44,7 @@ func (e *Engine) handleMeshPublic(parent *Session, req *capwap.ParsedPacket) boo
 			return
 		}
 		parent.mu.Lock()
-		valid := !parent.dead && parent.State == StateRun && parent.apEntry.HasCapability(44) && parent.meshParent == nil
+		valid := !parent.dead && !parent.databaseDeleted.Load() && parent.State == StateRun && parent.apEntry.HasCapability(44) && parent.meshParent == nil
 		parentID := sessionID(parent)
 		if e.legacyDTLS != nil && parent.transportGeneration != e.legacyDTLS.Generation(parent.Addr.String()) {
 			valid = false
@@ -65,7 +65,8 @@ func (e *Engine) handleMeshPublic(parent *Session, req *capwap.ParsedPacket) boo
 			e.mu.Lock()
 			child := e.sessions[key]
 			e.mu.Unlock()
-			if e.meshChildAuthorize == nil || !e.meshChildAuthorize(parentID, created, id, 1) {
+			deletionReply := child != nil && child.databaseDeleted.Load() && req.Control.MsgType%2 == 0
+			if !deletionReply && (e.meshChildAuthorize == nil || !e.meshChildAuthorize(parentID, created, id, 1)) {
 				if child != nil {
 					child.mu.Lock()
 					child.teardown()
@@ -80,6 +81,10 @@ func (e *Engine) handleMeshPublic(parent *Session, req *capwap.ParsedPacket) boo
 			privateElements(&inner, func(t uint16, _ []byte) { nested = nested || t == 0x75 })
 			if nested {
 				continue
+			}
+			if req.Control.MsgType == MsgJoin && child != nil && child.databaseDeleted.Load() {
+				e.retireDeletedMeshSession(parent, id)
+				child = nil
 			}
 			if child == nil {
 				if req.Control.MsgType != MsgJoin {
@@ -183,7 +188,7 @@ func (e *Engine) handleMeshDiscovery(parent *Session, req *capwap.ParsedPacket) 
 		return true
 	}
 	parent.mu.Lock()
-	valid := !parent.dead && parent.State == StateRun && parent.apEntry.HasCapability(44) && parent.meshParent == nil
+	valid := !parent.dead && !parent.databaseDeleted.Load() && parent.State == StateRun && parent.apEntry.HasCapability(44) && parent.meshParent == nil
 	parentID, created, addr := sessionID(parent), parent.Created, parent.Addr
 	if e.legacyDTLS != nil && parent.transportGeneration != e.legacyDTLS.Generation(addr.String()) {
 		valid = false

@@ -14,7 +14,7 @@ type ServiceBinding struct {
 
 func binding(s Service, ap string, radio uint8) (bool, int) {
 	if len(s.Bindings) == 0 {
-		return true, serviceOptions(s).VLAN
+		return !s.BindingsExplicit, serviceOptions(s).VLAN
 	}
 	for _, b := range s.Bindings {
 		if b.AP == ap && b.Radio == radio {

@@ -21,7 +21,13 @@ func (e *Engine) registerSession(s *Session) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	key := s.sessionKey()
-	if e.sessions[key] != nil || len(e.sessions) >= e.sessionLimit() {
+	active := 0
+	for _, current := range e.sessions {
+		if !current.databaseDeleted.Load() {
+			active++
+		}
+	}
+	if e.sessions[key] != nil || active >= e.sessionLimit() {
 		return false
 	}
 	e.sessions[key] = s

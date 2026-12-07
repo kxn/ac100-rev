@@ -361,6 +361,15 @@ with sync_playwright() as p:
             bindings=[],
         )
         conf["config"]["services"].append(group_service)
+        # Deleting the last explicit AP binding preserves an enabled service
+        # with zero targets; opening/saving it must not select all APs.
+        unbound_service = copy.deepcopy(group_service)
+        unbound_service.update(id="fixture-unbound-service", ssid="Unbound service",
+                               enabled=True, aps=[], groups=[], bindings=[], bindings_explicit=True,
+                               security="open", passphrase="")
+        unbound_service.pop("auto_bind_frequencies", None)
+        unbound_service["options"]["rate_limit"] = {"enabled": False, "mode": "client", "upload_kbps": 0, "download_kbps": 0}
+        conf["config"]["services"].append(unbound_service)
 
         spare = copy.deepcopy(profile[0])
         spare.update(
@@ -569,6 +578,7 @@ with sync_playwright() as p:
                 if page.locator(form).count()
                 else "form closed",
                 errors,
+                page.locator(form + " :invalid").evaluate_all("rows => rows.map(e => ({name:e.name,message:e.validationMessage}))") if page.locator(form).count() else [],
             )
             return writes[-1]
 
@@ -734,6 +744,17 @@ with sync_playwright() as p:
         assert submit("#management-form")["path"] == "ap-defaults"
 
         visit("services")
+        unbound_row = page.locator("tr").filter(has_text="Unbound service")
+        assert "未绑定 AP" in unbound_row.inner_text()
+        page.locator('[data-edit="fixture-unbound-service"]').click()
+        assert page.locator('#service-form [name="binding_mode"]').input_value() == "explicit"
+        assert page.locator('#service-form [name="upload"]').is_disabled()
+        assert page.locator('#service-form [name="download"]').is_disabled()
+        unbound_write = submit("#service-form")
+        assert unbound_write["path"] == "services"
+        assert unbound_write["body"]["enabled"] is True
+        assert unbound_write["body"]["bindings_explicit"] is True
+        assert unbound_write["body"]["bindings"] == unbound_write["body"]["aps"] == []
         group_row = page.locator("tr").filter(has_text="Group-only service")
         assert (
             "分组 Floor" in group_row.inner_text()

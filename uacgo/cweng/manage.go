@@ -104,7 +104,9 @@ func (e *Engine) OnlineAPs() map[string]bool {
 	out := make(map[string]bool)
 	for _, s := range e.sessionList() {
 		s.mu.Lock()
-		out[sessionID(s)] = s.State == StateRun && !s.dead
+		if !s.databaseDeleted.Load() {
+			out[sessionID(s)] = s.State == StateRun && !s.dead
+		}
 		s.mu.Unlock()
 	}
 	return out
@@ -116,6 +118,9 @@ func (e *Engine) APs() []APStatus {
 		s.mu.Lock()
 		v := s.statusLocked()
 		s.mu.Unlock()
+		if s.databaseDeleted.Load() {
+			continue
+		}
 		if kept := e.meshChildrenFor(v.ID); len(kept) > 0 {
 			seen := make(map[string]struct{}, len(v.MeshChildren)+len(kept))
 			for _, child := range v.MeshChildren {
@@ -138,7 +143,7 @@ func (e *Engine) APs() []APStatus {
 func (e *Engine) findAP(id string) *Session {
 	for _, s := range e.sessionList() {
 		s.mu.Lock()
-		match := sessionID(s) == id && !s.dead
+		match := sessionID(s) == id && !s.dead && !s.databaseDeleted.Load()
 		s.mu.Unlock()
 		if match {
 			return s

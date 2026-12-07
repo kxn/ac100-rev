@@ -99,6 +99,7 @@ type Engine struct {
 	meshMu              sync.Mutex
 	meshChildren        map[string]map[string]struct{}
 	meshAPs             map[string]meshAPState
+	meshDeletedEpochs   map[string]time.Time
 	meshRoamTimers      map[string]*time.Timer
 	meshRoamGeneration  map[string]uint64
 	meshStopped         bool
@@ -442,6 +443,12 @@ func (e *Engine) handlePlainDatagram(raw []byte, addr *net.UDPAddr) {
 		log.Printf("[ENG] recv msg=%d seq=%d from %s", msgType, req.Control.SeqNum, addr)
 	}
 	s := e.sessionFor(addr)
+	if s != nil && msgType == MsgJoin && s.databaseDeleted.Load() {
+		s.mu.Lock()
+		s.teardown()
+		s.mu.Unlock()
+		s = nil
+	}
 	if s != nil && e.handleMeshPublic(s, req) {
 		return
 	}
@@ -525,12 +532,15 @@ func (e *Engine) handlePlainDatagram(raw []byte, addr *net.UDPAddr) {
 
 // handleSessionPacket mirrors ac_msg_pretreat + ac_msg_handle.
 func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw []byte) {
+	if s.databaseDeleted.Load() && isRequestMsg(req.Control.MsgType) {
+		return
+	}
 	s.incomingMu.Lock()
 	defer s.incomingMu.Unlock()
 	childResponse := e.preparePrivateMeshEvent(s, req)
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.dead {
+	if s.dead || s.databaseDeleted.Load() && isRequestMsg(req.Control.MsgType) {
 		return
 	}
 	if debugEngine || e.Debug {

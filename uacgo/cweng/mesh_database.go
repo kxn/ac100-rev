@@ -69,10 +69,19 @@ func (e *Engine) meshRootLocked(id string) string {
 }
 
 func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
-	if ap.ID == "" {
+	if ap.ID == "" || ap.liveSession != nil && ap.liveSession.databaseDeleted.Load() {
 		return
 	}
 	e.meshMu.Lock()
+	if cutoff, removed := e.meshDeletedEpochs[ap.ID]; removed && !ap.ConnectedAt.After(cutoff) {
+		if s := ap.liveSession; s != nil {
+			e.outboundMu.Lock()
+			s.databaseDeleted.Store(true)
+			e.outboundMu.Unlock()
+		}
+		e.meshMu.Unlock()
+		return
+	}
 	if e.meshAPs == nil {
 		e.meshAPs = map[string]meshAPState{}
 	}
@@ -199,6 +208,9 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 }
 
 func (e *Engine) observeSessionState(ap APStatus) {
+	if ap.liveSession != nil && ap.liveSession.databaseDeleted.Load() {
+		return
+	}
 	// Configure publishes RUN before the final state change; DATA_CHECK
 	// changes state first (59dcd0). Carry explicit ent1 intent for both paths.
 	// Later switch/report callbacks retain their own link decision.
@@ -215,6 +227,9 @@ func (e *Engine) observeSessionState(ap APStatus) {
 		e.queueMasterAddresses(ap)
 	}
 	e.rememberMeshAP(ap, true)
+	if ap.liveSession != nil && ap.liveSession.databaseDeleted.Load() {
+		return
+	}
 	if e.OnAPState != nil {
 		e.OnAPState(ap)
 	}

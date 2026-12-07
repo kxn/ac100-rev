@@ -1178,6 +1178,56 @@ def local_mesh_close_callback(elf):
     return vectors
 
 
+def mesh_delete_callbacks(elf):
+    vectors = []
+    for role in range(9):
+        for enabled in (0, 1):
+            for discovering in (False, True):
+                for children in (0, 2):
+                    m = machine(elf, 'mesh_cb_for_ap_delete')
+                    trace = []
+                    m.u.mem_write(0x110010, bytes.fromhex('0011'))
+                    m.word(0x110014, role)
+                    m.u.mem_write(0x110018, bytes.fromhex('0003'))
+                    m.u.mem_write(0x110048, bytes.fromhex('020000000017'))
+                    install(m, 'mesh_db_discover_state_get', lambda: m.ret(int(discovering)))
+                    install(m, 'mesh_db_discover_list_delete_by_capid', lambda: (trace.append(['clear_discovery_CAP', m.arg(0)]), m.ret(0)))
+                    def collect():
+                        assert m.arg(0) == 17
+                        m.word(arg(m, 3), children)
+                        m.u.mem_write(arg(m, 3) + 4, bytes.fromhex('00170018'))
+                        m.ret(0)
+                    install(m, 'mesh_db_ap_entry_child_foreach_proc', collect)
+                    install(m, 'mesh_db_mesh_enable_get', lambda: (m.word(m.arg(0), enabled), m.ret(0)))
+                    install(m, 'mesh_pkt_re_operation_request_send', lambda: (trace.append(['re_operation', m.arg(0), m.arg(1), bytes(m.u.mem_read(m.arg(2), 6)).hex(), arg(m, 3)]), m.ret(0)))
+                    install(m, 'apmngr_ap_delete', lambda: (trace.append(['delete_children', m.arg(1), arg(m, 4)]), m.ret(0)))
+                    install(m, 'mesh_db_ap_entry_delete', lambda: (trace.append(['mesh_DB_delete', m.arg(0)]), m.ret(0)))
+                    assert run(m, 'mesh_cb_for_ap_delete', 0x110000) == 0
+                    expected = []
+                    if role in (1, 2, 3):
+                        if discovering:
+                            expected += [['clear_discovery_CAP', 17]]
+                        if children:
+                            expected += [['delete_children', 2, 1]]
+                    elif role in (4, 5, 6, 8) and enabled:
+                        expected += [['re_operation', 3, 1, '020000000017', 1]]
+                    if role in (1, 2, 3, 4, 5, 6, 8):
+                        expected += [['mesh_DB_delete', 17]]
+                    assert trace == expected, (role, enabled, discovering, children, trace, expected)
+                    vectors.append(dict(role=role, global_enabled=enabled, discovering=discovering, children=children, trace=trace))
+    for mesh_ok, ap_ok in ((True, True), (False, True), (True, False)):
+        m = machine(elf, '_mesh_del_all_re_router')
+        trace = []
+        m.u.mem_write(0x110010, bytes.fromhex('0011'))
+        install(m, 'mesh_db_ap_entry_delete', lambda: (trace.append(['mesh_DB_delete', m.arg(0)]), m.ret(0 if mesh_ok else -1)))
+        install(m, 'apmngr_ap_delete', lambda: (trace.append(['AP_DB_delete', m.arg(1), arg(m, 4)]), m.ret(0 if ap_ok else -1)))
+        result = run(m, '_mesh_del_all_re_router', 0x110000)
+        assert trace == [['mesh_DB_delete', 17]] + ([['AP_DB_delete', 1, 1]] if mesh_ok else [])
+        assert result == (0 if mesh_ok and ap_ok else 2)
+        vectors.append(dict(path='global_disable_role5', mesh_delete_succeeded=mesh_ok, AP_delete_succeeded=ap_ok, trace=trace))
+    return vectors
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -1212,6 +1262,7 @@ def main():
     reviewed += ['close_ap_mesh_switch_cb', 'mesh_re_entry_delete', 'mesh_cb_for_ap_delete',
                  'mesh_db_ap_entry_delete', 'apmngr_db_entry_delete', 'apmngr_db_get_cap_addr',
                  'apmngr_pkt_reset_pkt_send', 'apmngr_callback_proc']
+    reviewed += ['_uac_wserv_ap_del_cb', 'wserv_db_ap_del', '_wserv_rd_del', 'rdmngr_api_for_apmngr_del']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -1244,6 +1295,7 @@ def main():
                 local_mesh_database_write=local_mesh_database_write(elf),
                 mesh_startup_restore=mesh_startup_restore(elf),
                 local_mesh_close_callback=local_mesh_close_callback(elf),
+                mesh_delete_callbacks=mesh_delete_callbacks(elf),
                 ap_wired=ap_wired_gate())
 
 

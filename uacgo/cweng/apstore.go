@@ -66,6 +66,9 @@ func (st *SQLiteAPStore) UpsertAP(ap *APEntry, initialize func(first bool) error
 
 // Shared by directly authenticated and Mesh-encapsulated Join paths.
 func (e *Engine) registerAPJoin(s *Session) error {
+	if s.apEntry != nil {
+		s.apEntry.ConnectionTime = s.Created
+	}
 	e.restoreMeshPolicy(s)
 	initialize := func(first bool) error {
 		if e.apdb != nil {
@@ -88,6 +91,9 @@ func (e *Engine) registerAPJoin(s *Session) error {
 	}
 	if err == nil {
 		e.rememberMeshAP(s.statusLocked(), true)
+		if s.databaseDeleted.Load() {
+			return fmt.Errorf("AP database entry deleted during registration")
+		}
 		e.addStandbyAP(s, time.Now())
 	}
 	return err

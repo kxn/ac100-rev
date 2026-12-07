@@ -582,6 +582,10 @@ func (m *Manager) meshAction(ctx context.Context, ap cweng.APStatus, action stri
 		job.Error = err.Error()
 	}
 	m.mu.Lock()
+	if current, exists := m.meshJobs[job.ID]; exists && current.State == "stopped" {
+		m.mu.Unlock()
+		return current, err
+	}
 	m.meshJobs[job.ID] = job
 	if action == "stop-discovery" && err == nil {
 		for id, old := range m.meshJobs {
@@ -678,6 +682,8 @@ func (m *Manager) meshRoutes(mux *http.ServeMux) {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
+		m.inventoryMu.Lock()
+		defer m.inventoryMu.Unlock()
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		p := request.MeshConfig

@@ -33,6 +33,7 @@ import (
 var assets embed.FS
 
 type Service struct {
+	BindingsExplicit    bool             `json:"bindings_explicit,omitempty"`
 	AutoBindFrequencies *uint16          `json:"auto_bind_frequencies,omitempty"`
 	Groups              []string         `json:"groups,omitempty"`
 	Deleting            bool             `json:"deleting,omitempty"`
@@ -101,6 +102,7 @@ type ApplyStatus struct {
 type Manager struct {
 	inventoryMu             sync.Mutex
 	identities              map[string]apIdentity
+	apRemovals              map[string]time.Time
 	dhcp                    *dhcpserver.Runtime
 	eventSequence           uint64
 	diagnostics             diagnosticState
@@ -200,6 +202,10 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		}
 	}
 	if err := m.loadAPIdentities(); err != nil {
+		return nil, err
+	}
+	removedInventory, err := m.recoverAPRemovals()
+	if err != nil {
 		return nil, err
 	}
 	meshStoredSwitchesChanged := m.initializeStoredMeshSwitches()
@@ -387,13 +393,30 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		initial := initialControllerResources(m.config)
 		m.config.Resources = &initial
 	}
+	if len(removedInventory) != 0 {
+		// Legacy operation history is loaded later than the removal journal.
+		// Do not let its positive member rows resurrect a deleted child.
+		m.config = pruneRemovedAPConfig(m.config, removedInventory)
+	}
 	if err := validateConfig(m.config); err != nil {
 		return nil, err
 	}
 	if err := m.validateResourceUsage(m.config); err != nil {
 		return nil, err
 	}
-	if resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged {
+	if len(removedInventory) != 0 {
+		m.dropRemovedRuntimeLocked(removedInventory)
+		if err := m.saveWLANState(); err != nil {
+			return nil, err
+		}
+		if err := atomicJSON(m.policyOwnerPath(), m.policyOwners); err != nil {
+			return nil, err
+		}
+		if err := atomicJSON(m.meshJobsPath(), m.meshJobs); err != nil {
+			return nil, err
+		}
+	}
+	if resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}

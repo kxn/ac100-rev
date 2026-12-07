@@ -196,6 +196,19 @@ func TestVendorConversionKeepsBindingsNamesAndWireUnits(t *testing.T) {
 	}
 }
 
+func TestVendorConversionKeepsEnabledServiceWithExplicitEmptyBinding(t *testing.T) {
+	data := vendorTestExportFiles(t, 2, map[string][]byte{"wserv_rd.db": vendorTestDatabase(t, `CREATE TABLE bind_tbl(radio_id INTEGER,wserv1 INTEGER,vlan1 INTEGER,wserv2 INTEGER,vlan2 INTEGER);`)})
+	converted, err := ConvertVendorBackup(data, "", -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := converted.Config.Services[1]
+	bound, _ := binding(s, "02:00:00:00:00:01", 1)
+	if !s.Enabled || !s.BindingsExplicit || bound || len(s.Bindings) != 0 {
+		t.Fatal("unbound native service changed global enable or became an all-AP binding", s.ID)
+	}
+}
+
 func TestImportedGlobalMeshSwitchCannotOverrideDisabledAP(t *testing.T) {
 	converted, err := ConvertVendorBackup(vendorTestExport(t, 2), "", -1)
 	if err != nil {

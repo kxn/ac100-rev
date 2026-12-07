@@ -385,6 +385,30 @@
       "address": "0x52a504",
       "size": 540,
       "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355"
+    },
+    {
+      "name": "_uac_wserv_ap_del_cb",
+      "address": "0x5dcd80",
+      "size": 368,
+      "sha256": "fbfda776559263ca4902c3cb82bf9cf44002463043d90b7a3489275811943503"
+    },
+    {
+      "name": "wserv_db_ap_del",
+      "address": "0x5f1a28",
+      "size": 548,
+      "sha256": "f80630c9c490b66eabbf627384936f23712fb8506f5333450ddc73987ff6bb11"
+    },
+    {
+      "name": "_wserv_rd_del",
+      "address": "0x5e9ba0",
+      "size": 660,
+      "sha256": "340b80f3ebeff5cb7f5593aaf4a3a757588f54a211cb4ca99f3b88d46259447a"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_del",
+      "address": "0x612b3c",
+      "size": 32,
+      "sha256": "c43bf9df94488b8d60bc0b6140a806bdaa6ccc47f235b949f19dd0727f33dd5c"
     }
   ],
   "rf_leaf": {
@@ -16893,6 +16917,1055 @@
         [
           "delete_entry",
           29
+        ]
+      ]
+    }
+  ],
+  "mesh_delete_callbacks": [
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 0,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 2,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 3,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "clear_discovery_CAP",
+          17
+        ],
+        [
+          "delete_children",
+          2,
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": []
+    },
+    {
+      "role": 7,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": []
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 0,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "discovering": false,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 0,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "global_enabled": 1,
+      "discovering": true,
+      "children": 2,
+      "trace": [
+        [
+          "re_operation",
+          3,
+          1,
+          "020000000017",
+          1
+        ],
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "path": "global_disable_role5",
+      "mesh_delete_succeeded": true,
+      "AP_delete_succeeded": true,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ],
+        [
+          "AP_DB_delete",
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "path": "global_disable_role5",
+      "mesh_delete_succeeded": false,
+      "AP_delete_succeeded": true,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ]
+      ]
+    },
+    {
+      "path": "global_disable_role5",
+      "mesh_delete_succeeded": true,
+      "AP_delete_succeeded": false,
+      "trace": [
+        [
+          "mesh_DB_delete",
+          17
+        ],
+        [
+          "AP_DB_delete",
+          1,
+          1
         ]
       ]
     }

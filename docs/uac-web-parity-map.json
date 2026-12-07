@@ -27,7 +27,8 @@
         "uacgo/cweng/session.go",
         "uacgo/cweng/time_sync.go",
         "uacgo/cweng/v4defaults.go",
-        "uacgo/cweng/v6profile.go"
+        "uacgo/cweng/v6profile.go",
+        "uacgo/cweng/ap_delete.go"
       ],
       "regressions": [
         "uacgo/admin/time_sync_test.go",
@@ -79,7 +80,8 @@
         "uacgo/cweng/callback_order_review_test.go",
         "uacgo/admin/send_timing_review_test.go",
         "uacgo/admin/master_interleave_review_test.go",
-        "uacgo/admin/policy_transition_review_test.go"
+        "uacgo/admin/policy_transition_review_test.go",
+        "uacgo/cweng/ap_delete_test.go"
       ],
       "basis": "CAPWAP/FSM 与型号能力；FIFO 提交和 ACK 分开，会话 epoch 防止旧事件覆盖。设备固定容量/主机告警不移植。",
       "evidence_contracts": [
@@ -217,7 +219,9 @@
         "uacgo/admin/service_wire_test.go",
         "uacgo/admin/vlan_pool_test.go",
         "uacgo/capwap/elem_priv_test.go",
-        "uacgo/cweng/wservice_test.go"
+        "uacgo/cweng/wservice_test.go",
+        "uacgo/admin/mesh_delete_test.go",
+        "uacgo/admin/vendor_import_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -226,7 +230,8 @@
         "vlan-multicast",
         "durable-wlan-ownership",
         "v4-wservice-production-status",
-        "v4-multicast-white-list"
+        "v4-multicast-white-list",
+        "v4-ap-delete-preserves-enabled-unbound-service"
       ]
     },
     {
@@ -589,7 +594,10 @@
         "uacgo/admin/mesh_pairing.go",
         "uacgo/admin/mesh_runtime.go",
         "uacgo/admin/mesh_dispatch.go",
-        "uacgo/admin/mesh_local.go"
+        "uacgo/admin/mesh_local.go",
+        "uacgo/admin/ap_removal.go",
+        "uacgo/admin/mesh_delete.go",
+        "uacgo/cweng/ap_delete.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -611,7 +619,9 @@
         "uacgo/admin/mesh_runtime_test.go",
         "uacgo/admin/mesh_dispatch_test.go",
         "uacgo/admin/mesh_local_test.go",
-        "uacgo/admin/mesh_restore_test.go"
+        "uacgo/admin/mesh_restore_test.go",
+        "uacgo/admin/mesh_delete_test.go",
+        "uacgo/cweng/ap_delete_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -627,7 +637,9 @@
         "v4-mesh-management-deltas-and-async-submission",
         "v4-mesh-http-dispatch-and-master-callback",
         "v4-mesh-local-setter-and-master-db-order",
-        "v4-mesh-startup-local-switch-restoration"
+        "v4-mesh-startup-local-switch-restoration",
+        "v4-mesh-active-delete-and-reset-order",
+        "mesh-deletion-durable-epoch-recovery"
       ]
     },
     {
