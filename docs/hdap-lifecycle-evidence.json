@@ -1,5 +1,5 @@
 {
-  "scope": "Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.\n\nOriginal MIPS instructions own the comparisons and pair-record writes.\nLocks, hashes/lists, SQLite notification, events and libc are explicit mocks.\nThis is not a complete Join, firmware service, driver or hardware run.\n",
+  "scope": "Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.\n\nOriginal MIPS instructions own comparisons, pair-record writes and the\ncreation coordinator's ordering; its DB callee is independently exercised.\nLocks, hashes/lists, SQLite notification, events and libc are explicit mocks.\nThis is not a complete Join, firmware service, driver or hardware run.\n",
   "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
   "anchors": [
     {
@@ -55,6 +55,36 @@
       "address": "0x600a58",
       "size": 3468,
       "sha256": "738a824d06bbc56878b16c57d2501bad57394345ffffe8f379cca135607dad90"
+    },
+    {
+      "name": "_apdb_pkt_manage",
+      "address": "0x60ef1c",
+      "size": 11276,
+      "sha256": "0eb138998f5b4b668449d058e8aca021b4793013e81cb05c685e7c1e20584f20"
+    },
+    {
+      "name": "_apmngr_ap_cfg_insert_sql_gene",
+      "address": "0x546424",
+      "size": 1740,
+      "sha256": "6c76e6e1c02973d86dc2f55b0918371bc3fe278070baff3bf81c5b89096058c7"
+    },
+    {
+      "name": "apmngr_db_sqlite_ap_cfg_restore",
+      "address": "0x534db4",
+      "size": 3076,
+      "sha256": "502c31b5cc8d2753efb2bd4dc1eb8cd00a2fbca887bf31ef039f34a7c7eff588"
+    },
+    {
+      "name": "_apmngr_pkt_discover_req_listen",
+      "address": "0x557ee0",
+      "size": 3680,
+      "sha256": "1a6a09d4b0dab6161467f482002fbf92fb03d378a5df954b3e2b46f5454f56cc"
+    },
+    {
+      "name": "close_ap_mesh_switch_cb",
+      "address": "0x4be838",
+      "size": 508,
+      "sha256": "09bd13882bf6ef3c5a64aaf3861af459a1518d667800a462da12363b2b1b4345"
     }
   ],
   "directions": [
@@ -1610,6 +1640,378 @@
       "records": [],
       "sqlite": [],
       "callbacks": []
+    }
+  ],
+  "creation_callbacks": [
+    {
+      "upper_first": false,
+      "fault": "none",
+      "result": 5,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ],
+        [
+          "apmngr_db_sync_ap_entry"
+        ],
+        [
+          "apmngr_db_datasync_ap_entry"
+        ],
+        [
+          "event",
+          0,
+          5,
+          "020000000001"
+        ],
+        [
+          "event",
+          0,
+          7,
+          "020000000003"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": []
+    },
+    {
+      "upper_first": false,
+      "fault": "first_alloc",
+      "result": 65535,
+      "trace": [],
+      "allocated": [
+        65535
+      ],
+      "freed": []
+    },
+    {
+      "upper_first": false,
+      "fault": "second_alloc",
+      "result": 65535,
+      "trace": [],
+      "allocated": [
+        5,
+        65535
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "upper_first": false,
+      "fault": "database",
+      "result": 65535,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "upper_first": false,
+      "fault": "first_callback",
+      "result": 65535,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ],
+        [
+          "apmngr_db_sync_ap_entry"
+        ],
+        [
+          "apmngr_db_datasync_ap_entry"
+        ],
+        [
+          "event",
+          0,
+          5,
+          "020000000001"
+        ],
+        [
+          "event",
+          3,
+          5,
+          "020000000001"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "upper_first": false,
+      "fault": "second_callback",
+      "result": 65535,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ],
+        [
+          "apmngr_db_sync_ap_entry"
+        ],
+        [
+          "apmngr_db_datasync_ap_entry"
+        ],
+        [
+          "event",
+          0,
+          5,
+          "020000000001"
+        ],
+        [
+          "event",
+          0,
+          7,
+          "020000000003"
+        ],
+        [
+          "event",
+          3,
+          7,
+          "020000000003"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "upper_first": true,
+      "fault": "none",
+      "result": 7,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ],
+        [
+          "apmngr_db_sync_ap_entry"
+        ],
+        [
+          "apmngr_db_datasync_ap_entry"
+        ],
+        [
+          "event",
+          0,
+          5,
+          "020000000001"
+        ],
+        [
+          "event",
+          0,
+          7,
+          "020000000003"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": []
+    },
+    {
+      "upper_first": true,
+      "fault": "first_alloc",
+      "result": 65535,
+      "trace": [],
+      "allocated": [
+        65535
+      ],
+      "freed": []
+    },
+    {
+      "upper_first": true,
+      "fault": "second_alloc",
+      "result": 65535,
+      "trace": [],
+      "allocated": [
+        5,
+        65535
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "upper_first": true,
+      "fault": "database",
+      "result": 65535,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "upper_first": true,
+      "fault": "first_callback",
+      "result": 65535,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ],
+        [
+          "apmngr_db_sync_ap_entry"
+        ],
+        [
+          "apmngr_db_datasync_ap_entry"
+        ],
+        [
+          "event",
+          0,
+          5,
+          "020000000001"
+        ],
+        [
+          "event",
+          3,
+          5,
+          "020000000001"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "upper_first": true,
+      "fault": "second_callback",
+      "result": 65535,
+      "trace": [
+        [
+          "database",
+          "020000000001",
+          "020000000003",
+          "NativeHDAP-0005"
+        ],
+        [
+          "apmngr_db_sync_ap_entry"
+        ],
+        [
+          "apmngr_db_datasync_ap_entry"
+        ],
+        [
+          "event",
+          0,
+          5,
+          "020000000001"
+        ],
+        [
+          "event",
+          0,
+          7,
+          "020000000003"
+        ],
+        [
+          "event",
+          3,
+          7,
+          "020000000003"
+        ]
+      ],
+      "allocated": [
+        5,
+        7
+      ],
+      "freed": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          7
+        ]
+      ]
     }
   ]
 }

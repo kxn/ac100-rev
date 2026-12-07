@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"net"
+	"strings"
 )
 
 // apmngr_hdap_get_direct@548264 compares all six bytes, not the last-byte
@@ -32,4 +33,44 @@ func validateHDAPDeclaration(ap *APEntry) error {
 		return fmt.Errorf("HDAP peer declaration has an invalid direction")
 	}
 	return nil
+}
+
+// ResolveHDAP uses the same selected model as radio metadata. A current
+// private51 report, including its absent/false HDAP bit, is authoritative.
+// Names and membership in multi_ap_list are not HDAP classification.
+func (db *APDB) ResolveHDAP(ap *APEntry) {
+	if ap.hdapModelReported {
+		return
+	}
+	ap.HDAPModel = false
+	match := func(model APDBModel) {
+		for _, hw := range model.Models {
+			if hw.HWVer == ap.HardwareVersion {
+				ap.HDAPModel = model.HDAPModel
+				return
+			}
+		}
+	}
+	if model, ok := db.negotiatedModel(ap.ModelID, ap.FirmwareID); ok {
+		if model.HardwareID == "" || ap.HardwareID == "" || strings.EqualFold(model.HardwareID, ap.HardwareID) {
+			match(model)
+		}
+		return
+	}
+	for _, model := range db.Models() {
+		if model.ID == uint64(ap.ModelID) {
+			match(model)
+			return
+		}
+	}
+}
+
+// OfflineStatus describes an inventory record with no physical transport.
+// ConnectionTime is its creation generation until that peer actually Joins.
+func (ap *APEntry) OfflineStatus() APStatus {
+	s := &Session{Addr: &net.UDPAddr{}, apEntry: ap, Created: ap.ConnectionTime}
+	v := s.statusLocked()
+	v.Encapsulated = ap.Encapsulated
+	v.liveSession, v.Address, v.Online, v.State = nil, "", false, "OFFLINE"
+	return v
 }

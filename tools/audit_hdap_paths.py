@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Execute isolated V4 HDAP direction, peer-MAC and pair-creation routines.
 
-Original MIPS instructions own the comparisons and pair-record writes.
+Original MIPS instructions own comparisons, pair-record writes and the
+creation coordinator's ordering; its DB callee is independently exercised.
 Locks, hashes/lists, SQLite notification, events and libc are explicit mocks.
 This is not a complete Join, firmware service, driver or hardware run.
 """
 import hashlib
 import json
 from pathlib import Path
+from unicorn.mips_const import UC_MIPS_REG_A3
 
 from audit_four_round_paths import IMAGES, Machine
 from audit_master_send_order import symbols
@@ -148,14 +150,87 @@ def pair_records(elf):
     return rows
 
 
+def creation_callbacks(elf):
+    rows = []
+    for upper in (False, True):
+        for fault in ('none', 'first_alloc', 'second_alloc', 'database', 'first_callback', 'second_callback'):
+            m = vm(elf, ['apmngr_hdap_add', 'apmngr_hdap_get_direct'])
+            entry, firmware, peer = 0x100000, 0x101000, 0x102000
+            own, other = (bytes.fromhex('020000000003'), bytes.fromhex('020000000001')) if upper else (bytes.fromhex('020000000001'), bytes.fromhex('020000000003'))
+            m.u.mem_write(entry + 0x48, own)
+            m.u.mem_write(peer, other)
+            m.word(entry + 0x14, 1)
+            m.word(entry + 0x40, 123)
+            trace, allocated, freed, callbacks = [], [], [], []
+            def text(at):
+                return bytes(m.u.mem_read(at, 256)).split(b'\0', 1)[0]
+            m.handlers[0x407b90] = lambda: m.ret(len(text(m.arg(0))))
+            m.handlers[0x407920] = lambda: (m.u.mem_write(m.arg(0), (text(m.arg(1)) + bytes(m.arg(2)))[:m.arg(2)]), m.ret(m.arg(0)))
+            def snprintf():
+                m.u.mem_write(m.arg(2), elf.read(m.arg(2), 64))
+                assert text(m.arg(2)) == b'%s-%.4d'
+                value = text(arg(m, 3)) + b'-' + f'{arg(m, 4):04d}'.encode()
+                m.u.mem_write(m.arg(0), value[:m.arg(1)-1] + b'\0')
+                m.ret(len(value))
+            m.handlers[0x4077b0] = snprintf
+            m.handlers[SYM['apmngr_db_entry_get_by_mac'][0]] = lambda: m.ret(-1)
+            m.handlers[SYM['apmngr_db_template_get'][0]] = lambda: m.ret(-1)
+            m.handlers[SYM['apdb_hwver_exist_by_id'][0]] = lambda: m.ret(1)
+            m.handlers[SYM['apdb_get_ap_by_id'][0]] = lambda: (m.u.mem_write(m.arg(2) + 0xda, b'NativeHDAP\0'), m.ret(0))
+            def allocate():
+                value = 5 if not allocated else 7
+                if fault == ('first_alloc' if not allocated else 'second_alloc'):
+                    value = 0xffff
+                allocated.append(value)
+                m.ret(value)
+            m.handlers[SYM['apmngr_db_id_alloc'][0]] = allocate
+            m.handlers[SYM['apmngr_db_id_free'][0]] = lambda: (freed.append([m.arg(0), m.arg(1)]), m.ret(0))
+            def database():
+                trace.append(['database', bytes(m.u.mem_read(m.arg(0) + 0x48, 6)).hex(), bytes(m.u.mem_read(m.arg(2), 6)).hex(), text(m.arg(0) + 0x4e).decode()])
+                assert bytes(m.u.mem_read(m.arg(1), 4)) == bytes.fromhex('00050007')
+                m.ret(-1 if fault == 'database' else 0)
+            m.handlers[SYM['apmngr_db_hdap_add'][0]] = database
+            for name in ('apmngr_db_sync_ap_entry', 'apmngr_db_datasync_ap_entry'):
+                m.handlers[SYM[name][0]] = lambda name=name: (trace.append([name]), m.ret(0))
+            def event():
+                kind = m.arg(0)
+                identity = int.from_bytes(m.u.mem_read(m.arg(1) + 0x10, 2), 'big')
+                mac = bytes(m.u.mem_read(m.arg(1) + 0x48, 6)).hex()
+                trace.append(['event', kind, identity, mac])
+                callbacks.append(kind)
+                failed = kind == 0 and fault == ('first_callback' if callbacks.count(0) == 1 else 'second_callback')
+                m.ret(-1 if failed else 0)
+            m.handlers[SYM['apmngr_evt_notify'][0]] = event
+            m.u.reg_write(UC_MIPS_REG_A3, 1)
+            m.word(0x1f0010, 1)
+            result = execute(m, 'apmngr_hdap_add', entry, firmware, peer)
+            expected = []
+            if fault not in ('first_alloc', 'second_alloc'):
+                expected.append(['database', '020000000001', '020000000003', 'NativeHDAP-0005'])
+                if fault != 'database':
+                    expected += [['apmngr_db_sync_ap_entry'], ['apmngr_db_datasync_ap_entry'], ['event', 0, 5, '020000000001']]
+                    if fault != 'first_callback':
+                        expected += [['event', 0, 7, '020000000003']]
+                    if fault in ('first_callback', 'second_callback'):
+                        expected += [['event', 3, 5 if fault == 'first_callback' else 7, '020000000001' if fault == 'first_callback' else '020000000003']]
+            assert trace == expected, (upper, fault, trace, expected)
+            assert result == ((7 if upper else 5) if fault == 'none' else 0xffff), (upper, fault, result)
+            assert freed == ([[2, 5], [2, 7]] if fault in ('database', 'first_callback', 'second_callback') else [[2, 5]] if fault == 'second_alloc' else [])
+            rows.append(dict(upper_first=upper, fault=fault, result=result, trace=trace, allocated=allocated, freed=freed))
+    return rows
+
+
 def main():
     path, digest = IMAGES['v4']
     elf = ELF32BE(ROOT / path, digest)
     names = ['apmngr_hdap_get_direct', 'apmngr_hdap_check', 'apmngr_hdap_peer_mac_get', 'apmngr_hdap_postfix_get',
-             'apmngr_db_hdap_add', 'apmngr_hdap_add', '_apmngr_pkt_join_req_listen', 'apdb_is_hdap_by_id', '_apdb_ap_list_parse']
+             'apmngr_db_hdap_add', 'apmngr_hdap_add', '_apmngr_pkt_join_req_listen', 'apdb_is_hdap_by_id', '_apdb_ap_list_parse',
+             '_apdb_pkt_manage', '_apmngr_ap_cfg_insert_sql_gene', 'apmngr_db_sqlite_ap_cfg_restore',
+             '_apmngr_pkt_discover_req_listen', 'close_ap_mesh_switch_cb']
     anchors = [dict(name=n, address=hex(SYM[n][0]), size=SYM[n][1], sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in names]
     report = dict(scope=__doc__, binary_sha256=digest, anchors=anchors,
-                  directions=directions(elf), proposed_peers=peer_mac(elf), pair_records=pair_records(elf))
+                  directions=directions(elf), proposed_peers=peer_mac(elf), pair_records=pair_records(elf),
+                  creation_callbacks=creation_callbacks(elf))
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

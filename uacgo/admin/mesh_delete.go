@@ -137,6 +137,18 @@ func (m *Manager) closeMeshCAPLocked(ctx context.Context, id string) []map[strin
 	}
 	var failures []map[string]string
 	for _, child := range targets {
+		if current, exists := m.known[child.ID]; !exists || !current.ConnectedAt.Equal(child.ConnectedAt) {
+			continue
+		}
+		var peer cweng.APStatus
+		if child.HDAPPeerID != nil {
+			for _, candidate := range m.known {
+				if candidate.EntryID == *child.HDAPPeerID {
+					peer = candidate
+					break
+				}
+			}
+		}
 		// Preserve the original preliminary CAP-MAC operation. The actual
 		// child MAC is sent by the subsequent Mesh Delete callback above.
 		if m.config.Mesh != nil && m.config.Mesh.Enabled {
@@ -145,6 +157,11 @@ func (m *Manager) closeMeshCAPLocked(ctx context.Context, id string) []map[strin
 			}
 		}
 		failures = append(failures, m.deleteMeshAPsLocked(ctx, []cweng.APStatus{child}, "local_mesh_close")...)
+		// close_ap_mesh_switch_cb reads +0x298 from the captured child
+		// entry, then performs a separate peer deletion (and Reset).
+		if peer.ID != "" {
+			failures = append(failures, m.deleteMeshAPsLocked(ctx, []cweng.APStatus{peer}, "local_mesh_close_peer")...)
+		}
 	}
 	return failures
 }

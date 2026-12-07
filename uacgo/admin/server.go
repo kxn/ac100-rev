@@ -208,6 +208,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	if err != nil {
 		return nil, err
 	}
+	m.restoreHDAPIdentities()
 	meshStoredSwitchesChanged := m.initializeStoredMeshSwitches()
 	engine.UseStore(m)
 	engine.OnDiscoveryAP = m.registerDiscoveryAP

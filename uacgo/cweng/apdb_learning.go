@@ -214,6 +214,7 @@ func (db *APDB) resolveReported(ap *APEntry) bool {
 			if len(ap.Capabilities) > 0 {
 				return true
 			}
+			ap.HDAPModel, ap.hdapModelReported = c.HDAPModel, true
 			ap.Model = c.Model
 			ap.ProductType = c.ProductType
 			ap.MeshDevice = c.MeshDevice

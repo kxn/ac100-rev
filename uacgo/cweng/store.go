@@ -61,6 +61,7 @@ type APDB struct {
 	Negotiated     []NegotiatedModel `json:"-"`
 }
 type APDBModel struct {
+	HDAPModel    bool   `json:"is_hd_ap"`
 	APName       string `json:"ap_name"`
 	ID           uint64 `json:"id"`
 	HardwareID   string `json:"hardware_id"`

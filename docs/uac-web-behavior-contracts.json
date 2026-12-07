@@ -10679,6 +10679,177 @@
           "name": "TestHDAPDirectionGateAlsoAppliesToForwardedJoinForms"
         }
       ]
+    },
+    {
+      "id": "v4-hdap-paired-registration-and-local-close",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "按所选型号is_hd_ap或当前private51/sub6而非名称/multi_ap_list决定双条目创建。新HDAP必须声明有效非零peer，拒绝已存在peer；先分配两ID，较小MAC绑定第一ID、较大MAC第二ID，两端共享首ID的名称基址并分别追加_01/_02；上端初始LED/旧Trunk未设置。提交两条离线库存后按MAC顺序初始化，物理Join只关联自身传输；第二端Join复用ID且不再复制模板。已有声明缺peer拒绝，Discovery无peer不能创建HDAP。私有子Join的离线peer保留真实CAP和封装角色。本地Mesh关闭按捕获peer ID在子删除后另删关联身份。本合同不涵盖完整RF/WLAN联动、命名修改联动、全部Leave回调、备份迁移或原厂持久化失败缺陷。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_hdap_add",
+          "address": "0x52fdfc",
+          "size": 1564,
+          "sha256": "124a969299c8a4b4332cdce9ca676aafb251a02d9f83bb30cb09e210f0328826",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_hdap_add",
+          "address": "0x5402a4",
+          "size": 1796,
+          "sha256": "ab4ca10a5f9f3c813fa2dc423bbe40c0d66c9b393c1e9bca44c4b9adcbc8f123",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apdb_is_hdap_by_id",
+          "address": "0x6098ec",
+          "size": 252,
+          "sha256": "72089adb4c18c1d86ad002cccf3487fa9fdac7f5dd7a96df5234c21d2fada63c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apdb_ap_list_parse",
+          "address": "0x600a58",
+          "size": 3468,
+          "sha256": "738a824d06bbc56878b16c57d2501bad57394345ffffe8f379cca135607dad90",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apdb_pkt_manage",
+          "address": "0x60ef1c",
+          "size": 11276,
+          "sha256": "0eb138998f5b4b668449d058e8aca021b4793013e81cb05c685e7c1e20584f20",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_ap_cfg_insert_sql_gene",
+          "address": "0x546424",
+          "size": 1740,
+          "sha256": "6c76e6e1c02973d86dc2f55b0918371bc3fe278070baff3bf81c5b89096058c7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_sqlite_ap_cfg_restore",
+          "address": "0x534db4",
+          "size": 3076,
+          "sha256": "502c31b5cc8d2753efb2bd4dc1eb8cd00a2fbca887bf31ef039f34a7c7eff588",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_discover_req_listen",
+          "address": "0x557ee0",
+          "size": 3680,
+          "sha256": "1a6a09d4b0dab6161467f482002fbf92fb03d378a5df954b3e2b46f5454f56cc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "close_ap_mesh_switch_cb",
+          "address": "0x4be838",
+          "size": 508,
+          "sha256": "09bd13882bf6ef3c5a64aaf3861af459a1518d667800a462da12363b2b1b4345",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/hdap_inventory.go",
+          "symbol": "UpsertPreparedAP"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory.go",
+          "symbol": "createHDAPLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "initialAPProfileLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_delete.go",
+          "symbol": "closeMeshCAPLocked"
+        },
+        {
+          "path": "uacgo/cweng/hdap.go",
+          "symbol": "ResolveHDAP"
+        },
+        {
+          "path": "uacgo/cweng/apstore.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "registerDiscoveryAP"
+        },
+        {
+          "path": "uacgo/cweng/capabilities.go",
+          "symbol": "parseAPCapabilities"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestHDAPPairCreationOrdersBothCallbacksAndRestoresOfflinePeer"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestHDAPPeerJoinReusesBothIDsAndDoesNotReapplyTemplate"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestHDAPExistingDeclarationRequiresPeerAndModelFalseDoesNotCreatePair"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestHDAPMeshLocalCloseDeletesAssociatedIdentityAndLeavesCAPRunning"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestPrivateHDAPPairKeepsAuthenticatedCAPAndEncapsulatedRoleForOfflinePeer"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestHDAPDiscoveryDoesNotInventPeerAndExistingPairRemainsDiscoverable"
+        },
+        {
+          "path": "uacgo/cweng/hdap_test.go",
+          "name": "TestHDAPClassificationUsesModelFlagAndCurrentReport"
+        }
+      ]
+    },
+    {
+      "id": "hdap-pair-identity-image-recovery",
+      "feature": "mesh",
+      "origin": "standalone-go",
+      "behavior": "同一身份JSON原子写提交两个peer引用与离线快照，在此之前不运行创建回调；known-aps写入中断时启动从已提交身份图像恢复两条离线库存，不伪造传输或RUN。删除截止时间先过滤身份，再恢复快照，避免旧peer复活；连接代次保留较新记录。该存储格式和文件失败处理为独立Go实现，不声称与原厂SQLite失败后的内存残留/ID释放行为相同。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/hdap_inventory.go",
+          "symbol": "restoreHDAPIdentities"
+        },
+        {
+          "path": "uacgo/admin/hdap_inventory.go",
+          "symbol": "createHDAPLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "upsertAPLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/hdap_inventory_test.go",
+          "name": "TestHDAPPairCommitFailureSkipsCallbacksAndInterruptedKnownWriteRecovers"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

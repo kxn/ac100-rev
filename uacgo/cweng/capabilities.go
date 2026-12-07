@@ -67,6 +67,7 @@ func parseRadioFeatureDefaults(b []byte) *RadioFeatureDefaults {
 }
 
 type APCapabilities struct {
+	HDAPModel       bool
 	ModelID         uint32
 	HardwareVersion string
 	ProductType     uint8
@@ -164,6 +165,11 @@ func parseAPCapabilities(b []byte, depth int) (APCapabilities, error) {
 	}
 	err := parseByteTLVs(b[16:], int(count), func(typ byte, v []byte) error {
 		switch typ {
+		case 6: // V4 _apdb_pkt_manage: switch(type-1), IS_HDAP writes +0x1c.
+			if len(v) != 1 {
+				return fmt.Errorf("apdb: invalid HDAP flag")
+			}
+			out.HDAPModel = v[0] != 0
 		case 12: // APDB_MSG_TYPE_IS_MESH_DEVICE: switch(type-1), V6 70cc34.
 			if len(v) != 1 {
 				return fmt.Errorf("apdb: invalid mesh device flag")

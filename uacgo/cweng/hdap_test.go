@@ -157,3 +157,59 @@ func TestHDAPDirectionGateAlsoAppliesToForwardedJoinForms(t *testing.T) {
 		})
 	}
 }
+
+func TestHDAPClassificationUsesModelFlagAndCurrentReport(t *testing.T) {
+	db, err := LoadAPDB("../data/apdb.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id   uint32
+		hw   string
+		want bool
+	}{{402705921, "1.0", true}, {402705921, "9.0", false}, {637554177, "1.0", false}} {
+		ap := &APEntry{ModelID: tc.id, HardwareVersion: tc.hw}
+		db.ResolveHDAP(ap)
+		if ap.HDAPModel != tc.want {
+			t.Fatal("HDAP classification ignored the model flag or hardware", tc, ap.HDAPModel)
+		}
+	}
+	for _, reported := range []byte{0, 1} {
+		p := hdapJoinForTest(t, "02:00:00:00:00:01", nil, nil)
+		info := make([]byte, 16)
+		info[15] = 1
+		info = append(info, 6, 1, reported)
+		p.Elements = append(p.Elements, vendorElement(0x51, info))
+		ap, err := ParseAPEntry(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ap.ModelID, ap.HardwareVersion = 402705921, "1.0"
+		db.ResolveHDAP(ap)
+		if ap.HDAPModel != (reported != 0) {
+			t.Fatal("static model overrode current private51 classification", reported, ap.HDAPModel)
+		}
+		info[len(info)-2] = 2
+		if _, err := ParseAPCapabilities(info); err == nil {
+			t.Fatal("invalid HDAP subtype size accepted")
+		}
+	}
+	var base APDBModel
+	for _, model := range db.APList {
+		if model.ID == 402705921 {
+			base = model
+		}
+	}
+	base.HDAPModel = false
+	variant := NegotiatedModel{ID: base.ID, APList: []APDBModel{base}}
+	variant.FirmwareIDs = append(variant.FirmwareIDs, struct {
+		FirmwareID string `json:"fwid"`
+		Index      int    `json:"ap_index"`
+	}{"known-firmware", 0})
+	db.Negotiated = []NegotiatedModel{variant}
+	ap := &APEntry{ModelID: uint32(base.ID), HardwareVersion: "1.0", FirmwareID: "known-firmware"}
+	db.ResolveHDAP(ap)
+	if ap.HDAPModel {
+		t.Fatal("legacy static HDAP flag overrode the selected firmware variant")
+	}
+}

@@ -13,13 +13,16 @@ import (
 )
 
 type APStatus struct {
-	HDAPPairReported    bool   `json:"hdap_pair_reported,omitempty"`
-	HDAPPeerMAC         string `json:"hdap_peer_mac,omitempty"`
-	HDAPDirection       uint32 `json:"hdap_direction,omitempty"`
-	enteringRun         bool   // explicit ent1 publication, including DATA_CHECK recovery
-	ModelID             uint32 `json:"model_id"`
-	ProductType         uint8  `json:"product_type"`
-	MeshDevice          bool   `json:"mesh_device"`
+	HDAPPairReported    bool    `json:"hdap_pair_reported,omitempty"`
+	HDAPPeerMAC         string  `json:"hdap_peer_mac,omitempty"`
+	HDAPDirection       uint32  `json:"hdap_direction,omitempty"`
+	HDAPModel           bool    `json:"hdap_model,omitempty"`
+	HDAPPeerID          *uint32 `json:"hdap_peer_id,omitempty"`
+	HDAPBaseID          uint32  `json:"hdap_base_id,omitempty"`
+	enteringRun         bool    // explicit ent1 publication, including DATA_CHECK recovery
+	ModelID             uint32  `json:"model_id"`
+	ProductType         uint8   `json:"product_type"`
+	MeshDevice          bool    `json:"mesh_device"`
 	liveSession         *Session
 	EntryID             uint32                   `json:"entry_id"`
 	VAPStatistics       []capwap.APVAPStatistics `json:"vap_statistics"`
@@ -605,6 +608,11 @@ func (s *Session) statusLocked() APStatus {
 	v.ReportedSSIDs = append([]ReportedSSID{}, s.reportedSSIDs...)
 	if a := s.apEntry; a != nil {
 		v.HDAPPairReported, v.HDAPPeerMAC, v.HDAPDirection = a.HDAPPairReported, a.HDAPPeerMAC, a.HDAPDirection
+		v.HDAPModel, v.HDAPBaseID = a.HDAPModel, a.HDAPBaseID
+		if a.HDAPPeerID != nil {
+			id := *a.HDAPPeerID
+			v.HDAPPeerID = &id
+		}
 		v.ModelID = a.ModelID
 		v.ProductType, v.MeshDevice = a.ProductType, a.MeshDevice
 		if v.MeshParent == "" {

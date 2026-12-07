@@ -24,53 +24,14 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	}
 	changed := false
 	template := ""
-	namePrefix := ap.Model
 	if !exists && !slices.Contains(next.RetiredAPs, ap.ID) {
-		p := APProfile{AP: ap.ID}
-		if ap.MeshParent != "" {
-			p.Group = apGroup(next, ap.MeshParent)
+		p, matched, err := m.initialAPProfileLocked(next, ap, first)
+		if err != nil {
+			return err
 		}
-		if first {
-			p.Options = initialTemplateOptions(APOptions{}, ap, next)
-			for _, t := range next.Templates {
-				if !t.ApplyOnJoin || ap.ModelID == 0 || t.ModelID != ap.ModelID {
-					continue
-				}
-				template = t.ID
-				namePrefix = t.Name
-				p.InitialTemplate, p.Group = t.ID, t.Group
-				p.Options = initialTemplateOptions(t.Options, ap, next)
-				break
-			}
-		}
-		if first && ap.Name == "" && namePrefix != "" {
-			// Original apmngr_ap_add keeps a provided WTP name; otherwise it
-			// appends the assigned ID to template/model name, up to154 bytes.
-			suffix := fmt.Sprintf("-%04d", ap.EntryID)
-			maxPrefix := 153 - len(suffix)
-			if maxPrefix > 148 {
-				maxPrefix = 148
-			}
-			for len(namePrefix) > maxPrefix {
-				_, size := utf8.DecodeLastRuneInString(namePrefix)
-				namePrefix = namePrefix[:len(namePrefix)-size]
-			}
-			p.Name = namePrefix + suffix
-		}
+		template = matched
 		next.APProfiles = append(next.APProfiles, p)
 		changed = true
-		// _apmngr_pkt_re_config_follow_cap inherits the parent's region only
-		// when both parent and child advertise that control (capability65).
-		if first && ap.MeshParent != "" && ap.HasCapability(65) {
-			if parent, ok := m.known[ap.MeshParent]; ok && parent.HasCapability(65) {
-				parentOptions, err := effectiveAPOptions(next, parent)
-				if err != nil {
-					return err
-				}
-				last := len(next.APProfiles) - 1
-				next.APProfiles[last].Options.RegionCode = parentOptions.RegionCode
-			}
-		}
 	}
 	// Original Join applies IP strategies after creating/finding the entry.
 	// Encapsulated children inherit their parent group and skip that IP pass.
@@ -111,4 +72,70 @@ func initialTemplateOptions(o APOptions, ap cweng.APStatus, cfg Config) APOption
 		o.Mesh = nil
 	}
 	return o
+}
+
+// m.mu held. Plan copied model defaults without dispatching a creation
+// listener; HDAP must commit both identities before those listeners run.
+func (m *Manager) initialAPProfileLocked(next Config, ap cweng.APStatus, first bool) (APProfile, string, error) {
+	template, namePrefix := "", ap.Model
+	p := APProfile{AP: ap.ID}
+	if ap.MeshParent != "" {
+		p.Group = apGroup(next, ap.MeshParent)
+	}
+	if first {
+		p.Options = initialTemplateOptions(APOptions{}, ap, next)
+		for _, t := range next.Templates {
+			if !t.ApplyOnJoin || ap.ModelID == 0 || t.ModelID != ap.ModelID {
+				continue
+			}
+			template = t.ID
+			namePrefix = t.Name
+			p.InitialTemplate, p.Group = t.ID, t.Group
+			p.Options = initialTemplateOptions(t.Options, ap, next)
+			break
+		}
+	}
+	if first && ap.Name == "" && namePrefix != "" {
+		// Original apmngr_ap_add keeps a provided WTP name; otherwise it
+		// appends the assigned ID to template/model name, up to154 bytes.
+		suffix := fmt.Sprintf("-%04d", ap.EntryID)
+		maxPrefix := 153 - len(suffix)
+		if maxPrefix > 148 {
+			maxPrefix = 148
+		}
+		for len(namePrefix) > maxPrefix {
+			_, size := utf8.DecodeLastRuneInString(namePrefix)
+			namePrefix = namePrefix[:len(namePrefix)-size]
+		}
+		p.Name = namePrefix + suffix
+	}
+	if first && ap.HDAPModel && ap.HDAPPeerID != nil && namePrefix != "" {
+		// The HDAP coordinator uses one base name/first allocated ID
+		// for both MACs, even when the upper-MAC half Joins first.
+		for len(namePrefix) > 145 {
+			_, size := utf8.DecodeLastRuneInString(namePrefix)
+			namePrefix = namePrefix[:len(namePrefix)-size]
+		}
+		p.Name = fmt.Sprintf("%s-%04d_%02d", namePrefix, ap.HDAPBaseID, ap.HDAPDirection)
+		if len(p.Name) > 153 {
+			p.Name = p.Name[:153]
+		}
+	}
+	if first && ap.HDAPModel && ap.HDAPPeerID != nil && ap.HDAPDirection == 2 {
+		// apmngr_db_hdap_add sets the upper-MAC record's legacy
+		// ap_trunk (+0x124) and LED (+0x1b8) to the unset sentinel.
+		p.Options.Trunk, p.Options.LED = nil, nil
+	}
+	// _apmngr_pkt_re_config_follow_cap inherits the parent's region only
+	// when both parent and child advertise that control (capability65).
+	if first && ap.MeshParent != "" && ap.HasCapability(65) {
+		if parent, ok := m.known[ap.MeshParent]; ok && parent.HasCapability(65) {
+			parentOptions, err := effectiveAPOptions(next, parent)
+			if err != nil {
+				return APProfile{}, "", err
+			}
+			p.Options.RegionCode = parentOptions.RegionCode
+		}
+	}
+	return p, template, nil
 }

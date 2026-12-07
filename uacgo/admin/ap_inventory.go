@@ -11,9 +11,10 @@ import (
 )
 
 type apIdentity struct {
-	ID         uint32    `json:"entry_id"`
-	Model      uint32    `json:"model_id"`
-	Connection time.Time `json:"connection,omitempty"`
+	ID         uint32          `json:"entry_id"`
+	Model      uint32          `json:"model_id"`
+	Connection time.Time       `json:"connection,omitempty"`
+	HDAP       *cweng.APStatus `json:"hdap_snapshot,omitempty"`
 }
 
 func (m *Manager) inventoryPath() string {
@@ -71,6 +72,10 @@ func (m *Manager) loadAPIdentities() error {
 func (m *Manager) UpsertAP(ap *cweng.APEntry, initialize func(bool) error) error {
 	m.inventoryMu.Lock()
 	defer m.inventoryMu.Unlock()
+	return m.upsertAPLocked(ap, initialize)
+}
+
+func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error) error {
 	id := ap.MAC
 	if id == "" {
 		id = ap.Serial
@@ -106,6 +111,10 @@ func (m *Manager) UpsertAP(ap *cweng.APEntry, initialize func(bool) error) error
 		}
 	}
 	row.Model = ap.ModelID
+	if ap.HDAPPeerID != nil {
+		snapshot := ap.OfflineStatus()
+		row.HDAP = &snapshot
+	}
 	next := make(map[string]apIdentity, len(m.identities)+1)
 	for id, r := range m.identities {
 		next[id] = r
@@ -135,12 +144,29 @@ func (m *Manager) registerDiscoveryAP(ap cweng.APStatus) error {
 		return nil
 	}
 	entry := &cweng.APEntry{MAC: ap.MAC, Serial: ap.Serial, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, Name: ap.Name, ProductType: ap.ProductType, MeshParent: ap.MeshParent}
-	err := m.UpsertAP(entry, func(first bool) error { ap.EntryID = entry.EntryID; return m.registerAPJoin(ap, first) })
+	err := m.UpsertAP(entry, func(first bool) error {
+		// Native Discovery's HDAP creation call has a zero peer MAC;
+		// it cannot invent the pair advertised later by a full Join.
+		if first && ap.HDAPModel {
+			return fmt.Errorf("HDAP Discovery has no peer declaration for creation")
+		}
+		ap.EntryID = entry.EntryID
+		return m.registerAPJoin(ap, first)
+	})
 	if err != nil {
 		return err
 	}
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	row, exists := m.identities[ap.ID]
+	if !exists {
+		return nil // a later inventory deletion won the registration gap
+	}
+	if row.HDAP != nil {
+		ap.HDAPPeerID, ap.HDAPBaseID = row.HDAP.HDAPPeerID, row.HDAP.HDAPBaseID
+	}
 	existing := m.known[ap.ID]
 	if !existing.Online {
 		ap.EntryID = entry.EntryID

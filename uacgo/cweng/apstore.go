@@ -11,6 +11,13 @@ func (e *Engine) UseStore(st APStore) { e.apStore = st }
 type APStore interface {
 	UpsertAP(ap *APEntry, initialize func(first bool) error) error
 }
+
+// APPreparedStore restores stored model identity before resolving APDB data,
+// then may register both HDAP records in native MAC order. Ordinary adapters
+// retain the single-entry APStore contract.
+type APPreparedStore interface {
+	UpsertPreparedAP(ap *APEntry, prepare func() error, initialize func(*APEntry, bool) error) error
+}
 type SQLiteAPStore struct {
 	Cfg *sql.DB
 	Run *sql.DB
@@ -68,26 +75,44 @@ func (st *SQLiteAPStore) UpsertAP(ap *APEntry, initialize func(first bool) error
 func (e *Engine) registerAPJoin(s *Session) error {
 	if s.apEntry != nil {
 		s.apEntry.ConnectionTime = s.Created
+		if s.meshParent != nil {
+			s.apEntry.Encapsulated, s.apEntry.MeshParent = true, sessionID(s.meshParent)
+		}
 		if err := validateHDAPDeclaration(s.apEntry); err != nil {
 			return err
 		}
 	}
 	e.restoreMeshPolicy(s)
-	initialize := func(first bool) error {
+	prepare := func() error {
 		if e.apdb != nil {
 			e.apdb.ResolveIdentity(s.apEntry)
 			e.apdb.ResolveCapabilities(s.apEntry)
+			e.apdb.ResolveHDAP(s.apEntry)
 			if len(s.apEntry.Capabilities) == 0 {
 				return fmt.Errorf("AP capabilities unavailable after reported/model database resolution")
 			}
 		}
+		return nil
+	}
+	initializeEntry := func(ap *APEntry, first bool) error {
 		if e.OnAPJoin != nil {
-			return e.OnAPJoin(s.statusLocked(), first)
+			if ap == s.apEntry {
+				return e.OnAPJoin(s.statusLocked(), first)
+			}
+			return e.OnAPJoin(ap.OfflineStatus(), first)
 		}
 		return nil
 	}
+	initialize := func(first bool) error {
+		if err := prepare(); err != nil {
+			return err
+		}
+		return initializeEntry(s.apEntry, first)
+	}
 	var err error
-	if e.apStore != nil {
+	if prepared, ok := e.apStore.(APPreparedStore); ok {
+		err = prepared.UpsertPreparedAP(s.apEntry, prepare, initializeEntry)
+	} else if e.apStore != nil {
 		err = e.apStore.UpsertAP(s.apEntry, initialize)
 	} else {
 		err = initialize(true)

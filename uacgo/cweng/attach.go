@@ -97,6 +97,7 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 			if err == nil && ap.MAC != "" && ap.HardwareVersion != "" {
 				e.apdb.ResolveIdentity(ap)
 				e.apdb.ResolveCapabilities(ap)
+				e.apdb.ResolveHDAP(ap)
 				if len(ap.Capabilities) > 0 {
 					temporary := newSession(ctx.Peer, e.acData)
 					temporary.apEntry = ap

@@ -77,6 +77,11 @@ type APEntry struct {
 	HDAPPairReported     bool
 	HDAPPeerMAC          string
 	HDAPDirection        uint32
+	HDAPModel            bool
+	hdapModelReported    bool
+	HDAPPeerID           *uint32
+	HDAPBaseID           uint32
+	Encapsulated         bool // supplied by the authenticated parent transport
 	ProductType          uint8
 	MeshDevice           bool
 	EntryID              uint32
@@ -190,6 +195,7 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 								e.HardwareVersion = c.HardwareVersion
 							}
 							e.MeshDevice = c.MeshDevice
+							e.HDAPModel, e.hdapModelReported = c.HDAPModel, true
 							e.Model = c.Model
 							e.HardwareID = c.HardwareID
 							e.ExtWirePhys = c.ExtWirePhys

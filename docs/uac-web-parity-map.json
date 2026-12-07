@@ -600,7 +600,8 @@
         "uacgo/admin/mesh_local.go",
         "uacgo/admin/ap_removal.go",
         "uacgo/admin/mesh_delete.go",
-        "uacgo/cweng/ap_delete.go"
+        "uacgo/cweng/ap_delete.go",
+        "uacgo/admin/hdap_inventory.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -624,7 +625,9 @@
         "uacgo/admin/mesh_local_test.go",
         "uacgo/admin/mesh_restore_test.go",
         "uacgo/admin/mesh_delete_test.go",
-        "uacgo/cweng/ap_delete_test.go"
+        "uacgo/cweng/ap_delete_test.go",
+        "uacgo/admin/hdap_inventory_test.go",
+        "uacgo/cweng/hdap_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -642,7 +645,9 @@
         "v4-mesh-local-setter-and-master-db-order",
         "v4-mesh-startup-local-switch-restoration",
         "v4-mesh-active-delete-and-reset-order",
-        "mesh-deletion-durable-epoch-recovery"
+        "mesh-deletion-durable-epoch-recovery",
+        "v4-hdap-paired-registration-and-local-close",
+        "hdap-pair-identity-image-recovery"
       ]
     },
     {
