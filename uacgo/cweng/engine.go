@@ -49,26 +49,39 @@ type Engine struct {
 	ACVersion   string
 	ACFirmware  string
 	ControlIP   [4]byte
+	ControlIPv6 [16]byte
 	ControlPort uint16
 	RadioTypes  [][2]uint8 // radio id + type flags for 0x418 elements
-	// V4WLANEntries supplies the live WLAN list for Config Status. Nil keeps
-	// the vendor fixture list (cw_cfg_rsp), used by conformance tests.
+	// Deprecated: retained for embedding compatibility; Config replies use
+	// the AP's inventory report, never the desired service database.
 	V4WLANEntries func() []capwap.PrivWlanEntry
 	wservice      bool
-	// APDisplayName supplies the 64-byte AP name for Config Status private
-	// 0x3d (apmngr entry name). Nil omits the element, as in the fixture.
-	APDisplayName func(ap string) string
+	// APAccount supplies private3d: username[64] + password[64]. This is
+	// an account element, not an AP display-name element.
+	APAccount          func(ap string) *capwap.PrivApUser
+	APConfigTimers     func(APStatus) (uint8, uint32)
+	ActiveStationCount func() int
 	// V4BalanceEnabled mirrors balance_db_config_get()[0]: bit 0 of the
 	// config-status 0x26 private value is set when AC load balancing is on.
 	V4BalanceEnabled func(ap string) bool
 
 	// sendToForTest overrides the raw send path in unit tests.
-	sendToForTest func(*net.UDPAddr, []byte) error
-	apStore       APStore
-	multiMu       sync.Mutex
-	multiChanged  map[string]bool
+	sendToForTest         func(*net.UDPAddr, []byte) error
+	apStore               APStore
+	multiMu               sync.Mutex
+	multiChanged          map[string]bool
+	standby               map[string]standbyAP
+	standbyTimer          *time.Timer
+	standbyGeneration     uint64
+	standbyStopped        bool
+	configChecksums       map[string][16]byte
+	checksumPath          string
+	OnConfigurationResync func(APStatus)
+	OnMaster              func(APStatus) // fires even when checksum matches (e.g. clock callback)
+	OnDiscoveryAP         func(APStatus) error
 
-	// EntEvent hooks fire the ent lifecycle listeners (0/2 reset, 1 run).
+	// EntEvent hooks override ent2 reset and ent1 run. Natural teardown
+	// dispatches ent0 through RegisterEnt separately.
 	OnEntReset func(*Session) error
 	OnEntRun   func(*Session) error
 	OnDelete   func(*Session)
@@ -85,9 +98,14 @@ type Engine struct {
 	meshChildAuthorize func(string, time.Time, string, uint8) bool
 	meshMu             sync.Mutex
 	meshChildren       map[string]map[string]struct{}
+	meshAPs            map[string]meshAPState
+	meshRoamTimers     map[string]*time.Timer
+	meshRoamGeneration map[string]uint64
+	MeshAutoSwitch     func() bool
 	// MeshChildJoin gates the V4 msg3 private 0x76/0x10 child-join branch.
 	MeshChildJoin func(parent, child [6]byte) bool
 	// OnMeshPolicy receives V4 msg3 private 0x76/0x1b policy_mask+policy.
+	MeshSettings        func(APStatus) (global, enabled bool)
 	OnMeshEnable        func(ap string, enabled bool)
 	OnMeshPolicy        func(ap string, mask, policy uint32)
 	OnRoamingTrigger    func(ap string, connection time.Time, report capwap.PrivRoamingTrigger)
@@ -144,9 +162,12 @@ func NewEngine(port uint16) (*Engine, error) {
 	}
 	r := controllercfg.Defaults()
 	e.SetResourceLimits(r.MaxAPSessions, r.CommandQueueDepth)
-	// apmngr's original Join listener runs at priority120, after upgrade/RF
-	// prechecks. Registration must not precede those validation callbacks.
-	e.Register(3, 120, "apmngr_registration", func(ctx *Ctx, _, _ *capwap.ParsedPacket) bool {
+	// Original Join priority120 follows APDB256/ACPDT200 and precedes
+	// radio115/upgrade100. The manager inserts callbacks in descending order.
+	e.Register(3, 120, "apmngr_registration", func(ctx *Ctx, _, rsp *capwap.ParsedPacket) bool {
+		if !successfulResponse(rsp) {
+			return true
+		}
 		if err := e.registerAPJoin(ctx.Session); err != nil {
 			e.Events.Event("ap.registration_failed", "ap_id", sessionID(ctx.Session), "error", err.Error())
 			ctx.Abort = true
@@ -286,6 +307,17 @@ func (e *Engine) BindInterface(name string) error {
 	}
 	e.packetConn = p
 	e.interfaceIndex = iface.Index
+	// 5605d8 selects the first address in 2000::/3 on this interface;
+	// link-local and ULA addresses must not be advertised in public36.
+	if addrs, addrErr := iface.Addrs(); addrErr == nil {
+		for _, addr := range addrs {
+			ip, _, _ := net.ParseCIDR(addr.String())
+			if ip = ip.To16(); ip != nil && ip.To4() == nil && ip[0]&0xe0 == 0x20 {
+				copy(e.ControlIPv6[:], ip)
+				break
+			}
+		}
+	}
 	return nil
 }
 func (e *Engine) BoundInterface() string {
@@ -311,6 +343,22 @@ func (e *Engine) EnableLegacyDTLS(certFile, keyFile string) error {
 // Trace records wire datagrams without exposing keys through ordinary logs.
 func (e *Engine) Trace(fn func(string, []byte)) { e.trace = fn }
 func (e *Engine) Close() error {
+	e.multiMu.Lock()
+	e.standbyStopped = true
+	e.standbyGeneration++
+	if e.standbyTimer != nil {
+		e.standbyTimer.Stop()
+		e.standbyTimer = nil
+	}
+	e.standby = nil
+	e.multiMu.Unlock()
+	e.meshMu.Lock()
+	for id, timer := range e.meshRoamTimers {
+		timer.Stop()
+		delete(e.meshRoamTimers, id)
+		e.meshRoamGeneration[id]++
+	}
+	e.meshMu.Unlock()
 	for _, s := range e.sessionList() {
 		s.mu.Lock()
 		if e.legacyDTLS != nil {
@@ -433,8 +481,9 @@ func (e *Engine) handlePlainDatagram(raw []byte, addr *net.UDPAddr) {
 		if e.legacyDTLS != nil {
 			s.transportGeneration = e.legacyDTLS.Generation(addr.String())
 		}
-		s.onAPState = e.OnAPState
+		s.onAPState = e.observeSessionState
 		s.onTeardown = func(x *Session) { e.removeSession(x) }
+		s.onEntTeardown = e.notifySessionTeardown
 		s.onEnterRun = func(x *Session) error {
 			if e.OnEntRun != nil {
 				return e.OnEntRun(x)
@@ -472,6 +521,9 @@ func (e *Engine) handlePlainDatagram(raw []byte, addr *net.UDPAddr) {
 
 // handleSessionPacket mirrors ac_msg_pretreat + ac_msg_handle.
 func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw []byte) {
+	s.incomingMu.Lock()
+	defer s.incomingMu.Unlock()
+	childResponse := e.preparePrivateMeshEvent(s, req)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.dead {
@@ -501,12 +553,16 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 		e.Events.Event("capwap.ignored", "ap_id", sessionID(s), "message_type", msgType, "state", StateNames[s.State], "reason", "fsm_gate", "error", err.Error())
 		return
 	}
-	// Gate passed: this packet replaces the pending response retransmission
-	// (packets the gate rejects are dropped before touching the queue).
-	s.cancelRspRetransmit()
 
 	// --- ac_msg_handle ---
 	if isRequestMsg(msgType) {
+		// ac_packet_is_right@5904a4 checks public21 on Change State
+		// requests before any listener or response is constructed. Other
+		// request kinds do not inherit this result-code gate.
+		if msgType == MsgChangeStateEvent && !successfulResponse(req) {
+			_ = s.recvResult(msgType, false)
+			return
+		}
 		// duplicate request with a stored response → re-send it
 		if s.DuplicateReq(seq) {
 			e.Events.Event("capwap.duplicate", "ap_id", sessionID(s), "message_type", msgType, "sequence", seq)
@@ -531,12 +587,23 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 		rsp.Control.SeqNum = seq
 
 		ctx := &Ctx{Session: s}
+		rsp.Elements = append(rsp.Elements, childResponse...)
 		e.reg.handleMsg(ctx, msgType, req, rsp)
 		if msgType == MsgJoin && ctx.Abort {
 			// A listener that could not produce a valid response (AP
 			// persistence failure) aborts the Join; ordinary listener
 			// return values are ignored, matching serv_mngr_handle.
 			s.teardown()
+			return
+		}
+		// 59270c checks the assembled Join response before sending. A
+		// denied Join tears down; result7 (already joined) keeps the wait
+		// state for a later retry. Neither branch transmits that response.
+		if msgType == MsgJoin && !successfulResponse(rsp) {
+			result, _ := elementOf(rsp, 0x21)
+			if len(result.Value) != 4 || capwap.Uint32BE(result.Value) != 7 {
+				s.teardown()
+			}
 			return
 		}
 
@@ -556,13 +623,19 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 		return
 	}
 
-	// RESPONSE message (even type): dispatch to handlers, then FSM result.
-	s.stopReqRetransmitLocked(seq)
-	accepted, reason := s.acknowledge(req)
+	// V4 ac_msg_handle@59270c dispatches a response only for the active
+	// request sequence. A delayed/unsolicited reply cannot mutate radio,
+	// upgrade or RPC state. Finish all listeners before releasing the queue.
+	pending, result, reason := s.responseResult(req)
+	accepted := pending != nil
 	e.Events.Event("command.acknowledgement", "ap_id", sessionID(s), "session", s.Created, "message_type", msgType, "sequence", seq, "accepted", accepted, "reason", reason)
-	ctx := &Ctx{Session: s}
-	ok := e.reg.handleMsg(ctx, msgType, req, nil)
-	_ = s.recvResult(msgType, ok)
+	if accepted {
+		ctx := &Ctx{Session: s}
+		e.reg.handleMsg(ctx, msgType, req, nil)
+		pending.received = true
+		pending.done <- result
+	}
+	_ = s.recvResult(msgType, true)
 }
 
 // handleDiscovery mirrors capwap_ac_discovery_handle @0x591ae4:
@@ -574,6 +647,9 @@ func (e *Engine) handleDiscovery(raw []byte, addr *net.UDPAddr) {
 	if err != nil {
 		return
 	}
+	if parent := e.sessionFor(addr); parent != nil && e.handleMeshDiscovery(parent, req) {
+		return
+	}
 	rsp, err := capwap.NewParsedPacket(capwap.MsgDiscoveryResponse)
 	if err != nil {
 		return
@@ -582,7 +658,7 @@ func (e *Engine) handleDiscovery(raw []byte, addr *net.UDPAddr) {
 	rsp.Header.Wbid = 1
 	rsp.Header.T = 1
 	rsp.Control.SeqNum = req.Control.SeqNum
-	e.reg.handleMsg(&Ctx{Session: nil}, capwap.MsgDiscoveryRequest, req, rsp)
+	e.reg.handleMsg(&Ctx{Session: nil, Peer: addr}, capwap.MsgDiscoveryRequest, req, rsp)
 	out := rsp.Assemble()
 	_ = e.sendTo(addr, out)
 }
@@ -624,3 +700,7 @@ func WorkerIndex(ip [4]byte, port uint16, n int) int {
 
 var _ = fmt.Sprintf // keep fmt for future logging paths
 var _ = binary.BigEndian
+
+func (e *Engine) notifySessionTeardown(s *Session) {
+	e.reg.fireEnt(0, &Ctx{Session: s})
+}

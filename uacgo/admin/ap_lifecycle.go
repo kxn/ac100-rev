@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"strings"
 	"time"
 	"uacgo/cweng"
 )
@@ -10,7 +11,7 @@ import (
 func (m *Manager) observeAPState(ap cweng.APStatus) {
 	m.mu.Lock()
 	old, exists := m.known[ap.ID]
-	if !exists || old.Online != ap.Online || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
+	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
 		m.event("ap.lifecycle", "ap_id", ap.ID, "session", ap.ConnectedAt, "online", ap.Online, "state", ap.State, "previous_state", old.State, "model", ap.Model, "hardware", ap.HardwareVersion, "ip", ap.LocalIP, "remote", ap.Address, "entry_id", ap.EntryID, "capabilities", ap.GeneralCapabilities, "sub_capabilities", ap.SubCapabilities, "radios", ap.Capabilities)
 	}
 	if exists && old.ConnectedAt.After(ap.ConnectedAt) {
@@ -20,17 +21,27 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	if exists && old.ConnectedAt != ap.ConnectedAt {
 		m.clearAPSessionLocked(ap.ID, old.ConnectedAt)
 	}
+	if exists && (old.ConnectedAt != ap.ConnectedAt || old.ConfigurationActive() && !ap.ConfigurationActive()) {
+		m.invalidateMasterPolicyLocked(ap.ID)
+	}
+	revision := m.nextAPStateRevisionLocked(ap.ID)
 	m.known[ap.ID] = ap
-	if ap.Online && (!exists || !old.Online || old.ConnectedAt != ap.ConnectedAt) {
+	if ap.ConfigurationActive() && (!exists || !old.ConfigurationActive()) && (ap.HasCapability(4) || ap.HasCapability(51)) {
+		m.wakeConfiguration()
+	}
+	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || !old.ConnectedAt.Equal(ap.ConnectedAt) {
+		m.wakeWorkingChannels()
+	}
+	if ap.ConfigurationActive() && (!exists || !old.ConfigurationActive() || old.ConnectedAt != ap.ConnectedAt) {
 		m.automaticAPJoinedLocked(ap)
 	}
-	if ap.Online {
+	if ap.ConfigurationActive() {
 		m.seedHighPerformanceLocked(ap)
 		if !exists || !old.Online || old.ConnectedAt != ap.ConnectedAt {
 			m.commitHighPerformanceChannelsLocked(m.highPerformance.Channels, 0)
 		}
 	}
-	if ap.Online && (!exists || !old.Online || old.ConnectedAt != ap.ConnectedAt) {
+	if ap.ConfigurationActive() && (!exists || !old.ConfigurationActive() || old.ConnectedAt != ap.ConnectedAt) {
 		next := m.config
 		next, edcaChanged := m.compileEDCARules(next)
 		if edcaChanged {
@@ -39,11 +50,122 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 			}
 		}
 	}
-	if !ap.Online {
+	if !ap.ConfigurationActive() {
 		m.balance.ForgetAP(ap.ID)
 	}
 	m.mu.Unlock()
-	if m.clients != nil {
-		m.clients.APState(ap.ID, ap.ConnectedAt, ap.Online, time.Now())
+	m.notifyClientAPState(ap, revision)
+}
+
+// Master entry invokes the registered configuration producers when the AP
+// checksum differs. Keep slot ownership and staged deletion reservations.
+func (m *Manager) resyncConfiguration(ap cweng.APStatus) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	current, ok := m.known[ap.ID]
+	if !ok || current.ConnectedAt != ap.ConnectedAt {
+		return
 	}
+	// OnMaster wakes another goroutine before this callback runs. Invalidate
+	// that intervening batch as well as any batch from the previous master.
+	m.invalidateMasterPolicyLocked(ap.ID)
+	for key := range m.applied {
+		if strings.HasPrefix(key, ap.ID+"/") {
+			delete(m.applied, key)
+		}
+	}
+	delete(m.settled, ap.ID)
+	delete(m.settling, ap.ID)
+	m.wakeWorkingChannels()
+	m.wakeConfiguration()
+}
+
+func (m *Manager) wakeConfiguration() {
+	select {
+	case m.configurationWake <- struct{}{}:
+	default:
+	}
+}
+
+// Firmware endpoint validation at _apmngr_pkt_enter_reset_cb@554ae0 prevents
+// old transports from changing a replacement AP. Go additionally has poll
+// snapshots crossing callbacks, so retain a per-AP lifecycle revision.
+type apStateNotification struct {
+	AP       cweng.APStatus
+	Revision uint64
+}
+
+func (m *Manager) nextAPStateRevisionLocked(id string) uint64 {
+	if m.apStateRevisions == nil {
+		m.apStateRevisions = map[string]uint64{}
+	}
+	m.apStateRevisions[id]++
+	return m.apStateRevisions[id]
+}
+func (m *Manager) apStateSnapshotLocked() map[string]uint64 {
+	out := make(map[string]uint64, len(m.apStateRevisions))
+	for id, revision := range m.apStateRevisions {
+		out[id] = revision
+	}
+	return out
+}
+func (m *Manager) notifyClientAPState(ap cweng.APStatus, revision uint64) {
+	// Go's deliberate location-scoped reset includes retained rows; the
+	// V4 async-wrapper pointer defect is documented in StationDB.
+	// Validate the notification revision before mutating them: a delayed
+	// offline notification must not reset a newer master state. Standby
+	// alone is not the AP manager's Leave event for retained rows.
+	if !ap.Online {
+		m.mu.Lock()
+		if current, ok := m.known[ap.ID]; ok && current.ConnectedAt.Equal(ap.ConnectedAt) && m.apStateRevisions[ap.ID] == revision {
+			m.stationStatistics.DisconnectLocation(ap.ID, ap.ConnectedAt, 0, 0, time.Now())
+		}
+		m.mu.Unlock()
+	}
+	if m.clients != nil {
+		m.clients.APStateRevision(ap.ID, ap.ConnectedAt, ap.ConfigurationActive(), time.Now(), ap.HasCapability(0) && !(ap.Encapsulated && ap.ProductType == 1), revision)
+	}
+}
+
+// m.mu held. Snapshot collection cannot hold this mutex while taking AP
+// session locks: inbound callbacks acquire them in the opposite order.
+func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[string]uint64) []apStateNotification {
+	seen := make(map[string]bool, len(live))
+	var notifications []apStateNotification
+	for _, ap := range live {
+		seen[ap.ID] = true
+		if m.apStateRevisions[ap.ID] != revisions[ap.ID] {
+			continue
+		}
+		if old, ok := m.known[ap.ID]; ok {
+			if old.ConnectedAt.After(ap.ConnectedAt) {
+				continue
+			}
+			if !old.ConnectedAt.Equal(ap.ConnectedAt) {
+				m.clearAPSessionLocked(ap.ID, old.ConnectedAt)
+			}
+			if !old.ConnectedAt.Equal(ap.ConnectedAt) || old.ConfigurationActive() && !ap.ConfigurationActive() {
+				m.invalidateMasterPolicyLocked(ap.ID)
+			}
+		}
+		prior, exists := m.known[ap.ID]
+		revision := m.nextAPStateRevisionLocked(ap.ID)
+		m.known[ap.ID] = ap
+		if !exists && ap.Online || exists && (prior.ConfigurationActive() != ap.ConfigurationActive() || !prior.ConnectedAt.Equal(ap.ConnectedAt)) {
+			notifications = append(notifications, apStateNotification{ap, revision})
+		}
+	}
+	for id, ap := range m.known {
+		if seen[id] || m.apStateRevisions[id] != revisions[id] || !ap.Online {
+			continue
+		}
+		ap.Online, ap.State = false, "OFFLINE"
+		m.invalidateMasterPolicyLocked(id)
+		m.known[id] = ap
+		revision := m.nextAPStateRevisionLocked(id)
+		m.event("ap.inventory_offline", "ap_id", id, "session", ap.ConnectedAt, "last_seen", ap.LastSeen)
+		m.balance.ForgetAP(id)
+		notifications = append(notifications, apStateNotification{ap, revision})
+	}
+	return notifications
 }

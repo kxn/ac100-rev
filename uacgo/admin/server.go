@@ -60,6 +60,9 @@ func (r RadioList) MarshalJSON() ([]byte, error) {
 }
 
 type Config struct {
+	dispatchGeneration  uint64
+	dispatchSnapshot    bool
+	meshInventory       map[string]cweng.APStatus
 	Resources           *controllercfg.Resources    `json:"controller_resources,omitempty"`
 	EDCARules           []EDCARule                  `json:"edca_rules"`
 	EDCAState           map[string]EDCABindingState `json:"edca_state,omitempty"`
@@ -95,53 +98,61 @@ type ApplyStatus struct {
 	At               time.Time `json:"at"`
 }
 type Manager struct {
-	dhcp                 *dhcpserver.Runtime
-	eventSequence        uint64
-	diagnostics          diagnosticState
-	highPerformance      highPerformanceState
-	meshJobs             map[string]MeshJob
-	history              WirelessHistory
-	historySamples       map[string]time.Time
-	historyClientSamples map[string]time.Time
-	historyExpiry        time.Time
-	historySaved         time.Time
-	historyDirty         bool
-	clientHistoryCursor  uint64
-	upgrades             upgradeCatalog
-	upgradeActive        map[string]*upgradeRuntime
-	ndpMAC               [6]byte
-	rrmWake              chan struct{}
-	rrmRuns              map[string]*rrmRun
-	rrmJobs              map[string]RRMJob
-	roamJobs             map[string][]*roamJob
-	roamHistory          []RoamDecision
-	roamSequence         uint64
-	balance              mobility.Balance
-	pmkTransitions       map[[6]byte]uint64
-	pmks                 mobility.PMKCache
-	stationStatistics    mobility.StationDB
-	bssidLocations       map[[6]byte]bssidLocation
-	lastWorkingChannels  capwap.PrivApWorkingChannelList
-	vapFacts             map[vapSlot]vapFact
-	roamingRadioReset    map[radioSlot]bool
-	clientRefresh        map[string]time.Time
-	policyOwners         map[string]map[string]bool
-	operations           map[string]APOperation
-	pendingDeletes       map[string]map[string]map[uint8]uint8
-	settling             map[string]commitSettlement
-	batchRevision        map[string]uint64
-	settledVersions      map[string]uint64
-	settled              map[string]string
-	assignments          WLANAssignments
-	mu                   sync.Mutex
-	engine               *cweng.Engine
-	clients              *cweng.ClientTable
-	path                 string
-	config               Config
-	known                map[string]cweng.APStatus
-	applied              map[string]string
-	status               map[string]ApplyStatus
-	owned                map[string]map[uint8]map[uint8]bool
+	inventoryMu             sync.Mutex
+	identities              map[string]apIdentity
+	dhcp                    *dhcpserver.Runtime
+	eventSequence           uint64
+	diagnostics             diagnosticState
+	highPerformance         highPerformanceState
+	meshJobs                map[string]MeshJob
+	meshCredentialVersions  map[string]string
+	history                 WirelessHistory
+	historySamples          map[string]time.Time
+	historyClientSamples    map[string]time.Time
+	historyExpiry           time.Time
+	historySaved            time.Time
+	historyDirty            bool
+	clientHistoryCursor     uint64
+	upgrades                upgradeCatalog
+	upgradeActive           map[string]*upgradeRuntime
+	ndpMAC                  [6]byte
+	rrmWake                 chan struct{}
+	workingChannelWake      chan struct{}
+	configurationWake       chan struct{}
+	rrmRuns                 map[string]*rrmRun
+	rrmJobs                 map[string]RRMJob
+	roamJobs                map[string][]*roamJob
+	roamHistory             []RoamDecision
+	roamSequence            uint64
+	balance                 mobility.Balance
+	pmkTransitions          map[[6]byte]uint64
+	pmks                    mobility.PMKCache
+	stationStatistics       mobility.StationDB
+	bssidLocations          map[[6]byte]bssidLocation
+	vapFacts                map[vapSlot]vapFact
+	roamingRadioReset       map[radioSlot]bool
+	clientRefresh           map[string]time.Time
+	policyOwners            map[string]map[string]bool
+	operations              map[string]APOperation
+	pendingDeletes          map[string]map[string]map[uint8]uint8
+	settling                map[string]commitSettlement
+	batchRevision           map[string]uint64
+	settledVersions         map[string]uint64
+	settled                 map[string]string
+	assignments             WLANAssignments
+	mu                      sync.Mutex
+	engine                  *cweng.Engine
+	clients                 *cweng.ClientTable
+	path                    string
+	config                  Config
+	known                   map[string]cweng.APStatus
+	apStateRevisions        map[string]uint64
+	masterPolicyGenerations map[string]uint64
+	configurationGeneration uint64
+	masterReplayVersions    map[string]string
+	applied                 map[string]string
+	status                  map[string]ApplyStatus
+	owned                   map[string]map[uint8]map[uint8]bool
 }
 
 func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Manager, error) {
@@ -163,6 +174,11 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
+	if err := engine.UseConfigChecksumStore(filepath.Join(dataDir, "config-checksums.json")); err != nil {
+		return nil, err
+	}
+	engine.OnConfigurationResync = m.resyncConfiguration
+	engine.OnMaster = m.masterTimeSyncNeeded
 	namesMigrated := migrateAPNames(&m.config)
 	if b, err = os.ReadFile(filepath.Join(dataDir, "known-aps.json")); err == nil {
 		_ = json.Unmarshal(b, &m.known)
@@ -173,6 +189,17 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			m.known[id] = ap
 		}
 	}
+	if err := m.loadAPIdentities(); err != nil {
+		return nil, err
+	}
+	engine.UseStore(m)
+	engine.OnDiscoveryAP = m.registerDiscoveryAP
+	var restoredAPs []cweng.APStatus
+	for _, ap := range m.known {
+		restoredAPs = append(restoredAPs, ap)
+	}
+	engine.RestoreMeshInventory(restoredAPs)
+	m.config.meshInventory = m.known
 	if _, err := os.Stat(filepath.Join(dataDir, "wlan-state.json")); err == nil {
 		if err := m.loadWLANState(); err != nil {
 			return nil, err
@@ -243,10 +270,41 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		return nil, err
 	}
 	clients.ResolveService = m.resolveClientService
-	engine.APDisplayName = m.apDisplayName
+	engine.ActiveStationCount = func() int { return len(clients.All()) }
+	engine.OnMeshEnable = m.observeMeshEnabled
+	engine.APAccount = func(id string) *capwap.PrivApUser {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		ap := m.known[id]
+		ap.ID = id
+		o, err := effectiveAPOptions(m.config, ap)
+		if err != nil || o.Account == nil {
+			return nil
+		}
+		var account capwap.PrivApUser
+		copy(account.Username[:], o.Account.Username)
+		copy(account.Password[:], o.Account.Password)
+		return &account
+	}
+	engine.APConfigTimers = func(ap cweng.APStatus) (uint8, uint32) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		echo, miss := uint8(20), uint32(5)
+		if o, err := effectiveAPOptions(m.config, ap); err == nil {
+			if o.EchoSeconds != nil {
+				echo = *o.EchoSeconds
+			}
+			if o.EchoMisses != nil {
+				miss = *o.EchoMisses
+			}
+		}
+		return echo, miss
+	}
 	engine.V4BalanceEnabled = m.balanceEnabled
 	clients.ResolveServiceVLAN = m.resolveServiceVLAN
 	m.rrmWake = make(chan struct{}, 1)
+	m.workingChannelWake = make(chan struct{}, 1)
+	m.configurationWake = make(chan struct{}, 1)
 	m.balance.Start(time.Now())
 	if m.eventsEnabled() {
 		m.balance.Observe = func(mac mobility.MAC, decision mobility.BalanceDecision) {
@@ -260,6 +318,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	clients.OnDeviceName = m.observeClientName
 	engine.RegisterUpdHandlers(m.confirmImage)
 	engine.RegisterImageActions(cweng.ImageHooks{
+		Join:         m.confirmUpgradeJoin,
 		Action:       m.confirmImageAction,
 		LargeInfo:    m.confirmLargeInfo,
 		SubImageInfo: m.confirmSubInfo,
@@ -290,8 +349,14 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.OnRRMReport = m.observeRRMReport
 	engine.OnChannelScan = m.observeHighPerformanceScan
 	engine.OnRadioObservation = m.observeHighPerformanceRadio
+	engine.MeshSettings = func(ap cweng.APStatus) (bool, bool) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return m.config.Mesh != nil && m.config.Mesh.Enabled, meshPolicyEnabled(m.config.Mesh, ap, m.config)
+	}
+	engine.MeshAutoSwitch = func() bool { m.mu.Lock(); defer m.mu.Unlock(); return m.config.Mesh != nil && m.config.Mesh.AutoAdd }
 	engine.RegisterMeshControl(m.meshConfigure, m.meshAuthorize)
-	engine.RegisterWserviceHandlers(adminWservice{m: m})
+	engine.RegisterWserviceHandlers(nil)
 	// Same V6 upgrade boundary as36_roam_cfg_sync.sh; old Go prototypes
 	// exposed modes which the shipped V6 Web never permits setting.
 	modeChanged := m.config.Mobility != nil && m.config.Mobility.NetworkMode != 2 && m.config.Mobility.ModeSource == ""
@@ -351,34 +416,14 @@ func atomicWrite(path string, write func(io.Writer) error) error {
 	return os.Rename(f.Name(), path)
 }
 func (m *Manager) APs() []cweng.APStatus {
+	m.mu.Lock()
+	revisions := m.apStateSnapshotLocked()
+	m.mu.Unlock()
 	live := m.engine.APs()
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	wasOnline := map[string]bool{}
-	for id, v := range m.known {
-		wasOnline[id] = v.Online
-		v.Online = false
-		v.State = "OFFLINE"
-		m.known[id] = v
-	}
-	for _, v := range live {
-		if old, ok := m.known[v.ID]; ok && old.ConnectedAt != v.ConnectedAt {
-			m.clearAPSessionLocked(v.ID, old.ConnectedAt)
-		}
-		m.known[v.ID] = v
-	}
+	notifications := m.mergeAPSnapshotLocked(live, revisions)
 	out := []cweng.APStatus{}
 	for _, v := range m.known {
-		if wasOnline[v.ID] && !v.Online {
-			m.event("ap.inventory_offline", "ap_id", v.ID, "session", v.ConnectedAt, "last_seen", v.LastSeen)
-			m.balance.ForgetAP(v.ID)
-
-			for _, c := range m.clients.All() {
-				if c.APID == v.ID {
-					m.pmks.Disconnect(mobility.MAC(c.MAC), time.Now())
-				}
-			}
-		}
 		v.ProtectionLimits = protectionLimits(v)
 		// CAPWAP identity strings can be firmware sample defaults. Keep them
 		// observable, but a controller location is metadata owned by the config;
@@ -396,6 +441,12 @@ func (m *Manager) APs() []cweng.APStatus {
 		}
 		out = append(out, v)
 	}
+	m.mu.Unlock()
+	// Table notifications can call back into Manager. Their revision also
+	// protects the gap between releasing m.mu and notifying the client DB.
+	for _, n := range notifications {
+		m.notifyClientAPState(n.AP, n.Revision)
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
 }
@@ -408,6 +459,11 @@ func (m *Manager) snapshot() Config {
 	b, _ := json.Marshal(m.config)
 	var cfg Config
 	_ = json.Unmarshal(b, &cfg)
+	cfg.dispatchGeneration, cfg.dispatchSnapshot = m.configurationGeneration, true
+	cfg.meshInventory = make(map[string]cweng.APStatus, len(m.known))
+	for id, ap := range m.known {
+		cfg.meshInventory[id] = ap
+	}
 	now := time.Now()
 	for i := range cfg.Services {
 		cfg.Services[i].Enabled = cfg.Services[i].Enabled && serviceOptions(cfg.Services[i]).Schedule.active(now)
@@ -431,8 +487,31 @@ func (m *Manager) Run(ctx context.Context) {
 	defer ticker.Stop()
 	// One worker per AP; a stalled AP never serializes all other controllers.
 	running := map[string]bool{}
-	completed := make(chan string)
+	type completedBatch struct {
+		id         string
+		generation uint64
+	}
+	completed := make(chan completedBatch)
 	var workers sync.WaitGroup
+	launch := func(ap cweng.APStatus, cfg Config) {
+		if !ap.ConfigurationActive() || running[ap.ID] {
+			return
+		}
+		batchContext, generation, current := m.configurationBatchContext(cweng.PinAP(ctx, ap), ap, cfg)
+		if !current {
+			return
+		}
+		running[ap.ID] = true
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			m.reconcileAP(batchContext, ap, cfg)
+			select {
+			case completed <- completedBatch{ap.ID, generation}:
+			case <-ctx.Done():
+			}
+		}()
+	}
 	defer func() {
 		workers.Wait()
 		m.captureHistory(m.APs(), time.Now())
@@ -449,9 +528,26 @@ func (m *Manager) Run(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
-		case id := <-completed:
-			delete(running, id)
+		case <-m.workingChannelWake:
+			m.syncWorkingChannels(ctx)
+		case <-m.configurationWake:
+			cfg := m.snapshot()
+			m.syncWorkingChannels(ctx)
+			for _, ap := range m.APs() {
+				launch(ap, cfg)
+			}
+		case batch := <-completed:
+			delete(running, batch.id)
+			m.mu.Lock()
+			replay := m.masterPolicyGenerations[batch.id] != batch.generation
+			m.mu.Unlock()
+			if replay {
+				// A master wake may have been consumed while this AP's old
+				// worker was awaiting ACK. Replay now, without a polling delay.
+				m.wakeConfiguration()
+			}
 		case <-ticker.C:
+			m.clients.Tick(time.Now())
 			m.observeOperations()
 			m.finishDeletions()
 			aps := m.APs()
@@ -468,9 +564,9 @@ func (m *Manager) Run(ctx context.Context) {
 			m.captureDiagnostics()
 			cfg := m.snapshot()
 			// The original updates the working-channel bitmap from RD
-			// channel/disable/WTP-leave callbacks; poll the derived set so
-			// ACS and offline transitions propagate without a config write.
-			m.syncWorkingChannels(ctx, cfg)
+			// channel/disable/WTP-leave callbacks. The tick also catches
+			// schedule changes; live callbacks wake this loop immediately.
+			m.syncWorkingChannels(ctx)
 			m.mu.Lock()
 			if time.Since(lastSave) > 30*time.Second {
 				_ = atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known)
@@ -478,26 +574,21 @@ func (m *Manager) Run(ctx context.Context) {
 			}
 			m.mu.Unlock()
 			for _, ap := range aps {
-				if !ap.Online || running[ap.ID] {
-					continue
-				}
-				running[ap.ID] = true
-				workers.Add(1)
-				go func(ap cweng.APStatus) {
-					defer workers.Done()
-					m.reconcileAP(cweng.PinAP(ctx, ap), ap, cfg)
-					select {
-					case completed <- ap.ID:
-					case <-ctx.Done():
-					}
-				}(ap)
+				launch(ap, cfg)
 			}
 		}
 	}
 }
 
 func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	if !ap.ConfigurationActive() {
+		return
+	}
 	ctx = m.commandContext(ctx, ap, cfg.Version, "configuration_reconcile")
+	ctx, generation, currentMaster := m.configurationBatchContext(ctx, ap, cfg)
+	if !currentMaster {
+		return
+	}
 	defer func() {
 		m.mu.Lock()
 		defer m.mu.Unlock()
@@ -517,40 +608,45 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	} else if changed {
 		cfg = m.snapshot()
 	}
-	if err := m.applyAPManagement(ctx, ap, cfg); err != nil {
+	// multi_link's signed-byte callback order: Mesh125, management121,
+	// band/balance100, RD/ARP90, WLAN80, statistics/DHCP/roaming10.
+	m.applyMesh(ctx, ap, cfg)
+	if err := m.applyAPManagement(ctx, ap, cfg); err != nil && ctx.Err() != nil {
+		return
+	}
+	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
 		return
 	}
 	modeFirst := m.modeBeforeRadio(ap)
-	if modeFirst && !m.applyMobility(ctx, ap, cfg) {
-		return
-	}
 	cfg = effectiveRadioConfig(cfg, ap)
 	navigation := cfg.BandNavigation
 	m.applyBandNavigation(ctx, ap, navigation)
-	if navigation != nil && ap.HasCapability(3) {
-		m.mu.Lock()
-		failed := m.status[ap.ID+"/band-navigation"].State == "failed"
-		m.mu.Unlock()
-		if failed {
-			return
-		}
-	}
 	m.applyStorm(ctx, ap, cfg)
-	m.applyProtection(ctx, ap, cfg)
+	m.applyBalance(ctx, ap, cfg)
+	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
+		return
+	}
+	// A global mode transition is a separate producer: retain its9d-before-RF
+	// ordering, rather than moving it behind normal master initialization.
+	if modeFirst && !m.applyMobility(ctx, ap, cfg) {
+		return
+	}
 	m.applyPools(ctx, ap, cfg)
 	for _, radio := range cfg.Radios {
 		if radio.AP == ap.ID {
 			m.reconcileRadio(ctx, ap, radio, cfg.Version)
 		}
 	}
-	m.syncWorkingChannels(ctx, cfg)
+	m.syncWorkingChannels(ctx)
 	m.applyRates(ctx, ap, cfg)
-	if !modeFirst {
-		m.applyMobility(ctx, ap, cfg)
+	m.applyProtectionStage(ctx, ap, cfg, false)
+	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
+		return
 	}
-	m.applyMesh(ctx, ap, cfg)
-	m.applyMulticastGroups(ctx, ap, cfg)
 	for _, service := range cfg.Services {
+		if _, _, current := m.masterPolicyContext(ctx, ap); !current {
+			return
+		}
 		// Effective schedule was evaluated once with the batch snapshot.
 		key := ap.ID + "/" + service.ID
 		version := serviceVersion(service, ap, cfg)
@@ -573,6 +669,10 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		}
 		state := ApplyStatus{AP: ap.ID, Service: service.ID, State: "applying", At: time.Now()}
 		m.mu.Lock()
+		if !m.masterPolicyCurrentLocked(ap, generation) {
+			m.mu.Unlock()
+			return
+		}
 		m.status[key] = state
 		m.mu.Unlock()
 		err := m.apply(ctx, ap, service, cfg)
@@ -594,15 +694,29 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 			state.Error = err.Error()
 		}
 		m.mu.Lock()
+		if !m.masterPolicyCurrentLocked(ap, generation) {
+			m.mu.Unlock()
+			return
+		}
 		m.status[key] = state
 		m.applied[key] = version
 		m.mu.Unlock()
 
 	}
+	m.applyMulticastGroups(ctx, ap, cfg)
+	m.syncWorkingChannels(ctx)
 	m.applyReporting(ctx, ap, cfg)
+	m.applyProtectionStage(ctx, ap, cfg, true)
+	if !modeFirst {
+		m.applyMobility(ctx, ap, cfg)
+	}
 	m.applyTelemetry(ctx, ap)
+	m.applyMasterTimeSync(ctx, ap)
 
 	m.commitAP(ctx, ap, cfg)
+	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
+		return
+	}
 	if m.configurationSettled(ap, cfg) {
 		m.refreshClientFacts(ctx, ap)
 	}
@@ -639,6 +753,10 @@ func (m *Manager) ownsAny(ap string, wlan uint8) bool {
 	return false
 }
 func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg Config) (err error) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return fmt.Errorf("AP master callback superseded")
+	}
 	ctx = m.itemContext(ctx, "service:"+s.ID)
 	m.event("wlan.apply", "ap_id", ap.ID, "session", ap.ConnectedAt, "service_id", s.ID, "ssid", s.SSID, "enabled", s.Enabled, "security", s.Security, "radios", selectedServiceRadios(s, ap), "config_version", cfg.Version)
 	staged := false
@@ -706,9 +824,16 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 			err = validateServiceCapability(command, ap, radio)
 		}
 		if err == nil {
-			m.dirtyAP(ap.ID)
+			if !m.dirtyConfiguration(ap, generation) {
+				cancel()
+				return fmt.Errorf("AP master callback superseded")
+			}
 			staged = true
-			_, err = m.engine.Request(c, ap.ID, capwap.MsgIe1, advancedWLANElements(command, radio, ap))
+			if enabled {
+				_, err = m.requestMasterCommand(c, ap, capwap.MsgIe1, advancedWLANElements(command, radio, ap))
+			} else {
+				err = m.requestLocationDisable(c, ap, capwap.MsgIe1, advancedWLANElements(command, radio, ap), radio, slot)
+			}
 		}
 		cancel()
 		if err != nil {
@@ -717,14 +842,14 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 		if enabled {
 			for _, el := range wirelessExtraElements(command, radio, ap) {
 				c, cancel := context.WithTimeout(ctx, 4*time.Second)
-				_, err := m.engine.Request(c, ap.ID, 7, []capwap.Element{el})
+				_, err := m.requestMasterPolicy(c, ap, []capwap.Element{el})
 				cancel()
 				if err != nil {
 					return fmt.Errorf("radio %d extra: %w", radio, err)
 				}
 			}
 		}
-		if err := m.stageWLAN(ap.ID, s.ID, radio, slot, enabled); err != nil {
+		if err := m.stageCurrentWLAN(ctx, ap, s.ID, radio, slot, enabled); err != nil {
 			return err
 		}
 

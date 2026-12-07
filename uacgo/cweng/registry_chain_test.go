@@ -9,10 +9,10 @@ import (
 func TestRegistryRunsLaterHandlersAfterFailure(t *testing.T) {
 	r := newRegistry()
 	called := false
-	r.Register(9, 1, "first", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool {
+	r.Register(9, 2, "first", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool {
 		return false
 	})
-	r.Register(9, 2, "second", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool {
+	r.Register(9, 1, "second", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool {
 		called = true
 		return true
 	})

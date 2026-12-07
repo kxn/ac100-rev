@@ -81,7 +81,7 @@ func (m *Manager) prepareHighPerformanceLocked(next Config, source managementWri
 	if actualMobilityMode(m.config) != 1 && actualMobilityMode(next) == 1 {
 		supported := false
 		for _, ap := range m.known {
-			supported = supported || ap.Online && ap.HasCapability(72)
+			supported = supported || ap.ConfigurationActive() && ap.HasCapability(72)
 		}
 		if !supported {
 			channels = mobility.CommonChannels{}
@@ -183,7 +183,7 @@ func (m *Manager) commitHighPerformanceChannelsLocked(channels mobility.CommonCh
 // AP cannot replace an already seeded slot. No load, RSSI or station-count
 // heuristic switches a fixed mode1 controller to mode2.
 func (m *Manager) seedHighPerformanceLocked(ap cweng.APStatus) {
-	if !ap.Online {
+	if !ap.ConfigurationActive() {
 		return
 	}
 	for _, row := range ap.RadioStatus {
@@ -216,12 +216,13 @@ func (m *Manager) observeHighPerformanceRadio(ap string, connection time.Time, r
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	known, ok := m.known[ap]
-	if !ok || !known.Online || known.ConnectedAt != connection {
+	if !ok || !known.ConfigurationActive() || known.ConnectedAt != connection {
 		return
 	}
 	// 0x25 is the AP's live channel/power observation. Keep it in the
 	// known status so the working-channel bitmap follows ACS/channel
 	// changes without waiting for the next lifecycle poll.
+	known.RadioStatus = append([]cweng.RadioStatus(nil), known.RadioStatus...)
 	updated := false
 	for i := range known.RadioStatus {
 		if known.RadioStatus[i].Radio == row.Radio {
@@ -233,8 +234,10 @@ func (m *Manager) observeHighPerformanceRadio(ap string, connection time.Time, r
 	if !updated {
 		known.RadioStatus = append(known.RadioStatus, row)
 	}
+	m.nextAPStateRevisionLocked(ap)
 	m.known[ap] = known
 	m.seedHighPerformanceRadioLocked(known, row)
+	m.wakeWorkingChannels()
 }
 
 // _wsta_intelligent_roam_do_acs counts eligible capability72 APs first;
@@ -279,7 +282,7 @@ func (m *Manager) startHighPerformanceACSLocked(now time.Time) error {
 	h.Reports = map[string][]capwap.ChannelScanSample{}
 	h.Connections = map[string]time.Time{}
 	for id, ap := range m.known {
-		if ap.Online && ap.HasCapability(72) {
+		if ap.ConfigurationActive() && ap.HasCapability(72) {
 			h.Expected[id] = ap.ConnectedAt
 		}
 	}
@@ -342,7 +345,7 @@ func (m *Manager) observeHighPerformanceScan(ap string, connection time.Time, ro
 		return
 	}
 	known, ok := m.known[ap]
-	if !ok || !known.Online || known.ConnectedAt != connection {
+	if !ok || !known.ConfigurationActive() || known.ConnectedAt != connection {
 		return
 	}
 	m.event("acs.scan_report", "ap_id", ap, "session", connection, "samples", rows)
@@ -358,10 +361,10 @@ func (m *Manager) finishHighPerformanceACSLocked() {
 	reports := [][]capwap.ChannelScanSample{}
 	active := false
 	for _, ap := range m.known {
-		active = active || ap.Online
+		active = active || ap.ConfigurationActive()
 	}
 	for id, rows := range h.Reports {
-		if ap, ok := m.known[id]; ok && ap.Online && ap.ConnectedAt == h.Connections[id] && len(rows) > 0 {
+		if ap, ok := m.known[id]; ok && ap.ConfigurationActive() && ap.ConnectedAt == h.Connections[id] && len(rows) > 0 {
 			reports = append(reports, rows)
 		}
 	}
@@ -418,7 +421,7 @@ func (m *Manager) tickHighPerformance(now time.Time) {
 func (m *Manager) highPerformanceModeReadyLocked() (bool, error) {
 	ready := true
 	for _, ap := range m.known {
-		if !ap.Online {
+		if !ap.ConfigurationActive() {
 			continue
 		}
 		for _, kind := range []string{"roaming-mode", "roaming"} {

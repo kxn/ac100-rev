@@ -353,7 +353,7 @@ function renderBandNavigation() {
   ).length;
   const pending = states.filter((s) => s.state === "applying").length;
   const ok = states.filter((s) =>
-    ["acknowledged", "verified"].includes(s.state),
+    ["acknowledged", "verified", "sent"].includes(s.state),
   ).length;
   const syncSummary = !states.length
     ? "设备同步状态（暂无待同步项）"

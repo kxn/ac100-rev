@@ -1,21 +1,23 @@
 package cweng
 
 import (
+	"time"
 	"uacgo/capwap"
 )
 
 // Attach-flow handlers mirroring the vendor listener chains (registry.tsv):
 //
-//	msg 1  discovery:  acpdt(200: acdesc/name/ctrl-addr/radios/cwver)
+//	msg 1  discovery:  acpdt(200: name/acdesc/radios/ctrl-addr)
 //	                   + apmngr(255: 0x25 priv 0x90)
 //	msg 3  join:       acpdt(200: result-code/acdesc/name/radios/ecn/
 //	                         ctrl-addr/local-addr) + apmngr(120: priv 0x1b/0x8f/0x1d)
-//	msg 5  cfg status: apmngr(80: timers/decrypt-period/idle/wtp-fallback/
-//	                         ac-ipv4-list + priv 0x3d/0x26) + others
+//	msg 5  cfg status: apmngr(80: account/timers/software-switches),
+//	                  wserv(100), acpdt(200: decrypt/fallback/AC-list)
 //	msg 11 cse:        (no listeners — empty response, fixture cw_cse_rsp)
 //	msg 13 echo:       apmngr(120): no elements (keep-alive only)
 //
-// Fixture targets: cw_dis_rsp / cw_join_rsp / cw_cfg_rsp / cw_cse_req+cse_rsp.
+// Internal .data example packets validate codecs only. Runtime policies below
+// are derived from the production functions, including their source order.
 
 // IdentityProvider supplies the runtime values the binary pulls from its
 // config store (uc_conf / profile / DBs). The Go version loads them from
@@ -46,144 +48,143 @@ type CfgStatusFixed struct {
 	ACIPv4List     [][4]byte
 }
 
-// RegisterAttachHandlers wires the default response builders into the engine
-// with the vendor's priorities.
+// RegisterAttachHandlers follows the production listener priorities. The
+// firmware's .data example packets are codec fixtures, not response policies.
 func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
-	// ---- msg 1 discovery, prio 200 (acpdt) ----
-	e.Register(1, 200, "acpdt_discovery", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	addControllerInfo := func(rsp *capwap.ParsedPacket) {
 		d := id.ACDescriptor()
-		// Discovery has no associated session yet; the vendor fixture
-		// cw_dis_rsp carries ActiveStas=0.  The join response below carries
-		// ActiveStas=1 (the joining AP).
-		d.ActiveStas = 0
+		d.ActiveStas = e.ActiveAPCount()
+		if e.ActiveStationCount != nil {
+			d.Stations = uint16(min(65535, max(0, e.ActiveStationCount())))
+		}
 		rsp.Elements = append(rsp.Elements,
-			capwap.Element{Type: 0x0001, Value: d.AssembleValue()},
-			capwap.Element{Type: 0x0004, Value: []byte(id.ACName())},
-		)
+			capwap.Element{Type: 4, Value: []byte(id.ACName())},
+			capwap.Element{Type: 1, Value: d.AssembleValue()})
+	}
+	addControlAddress := func(rsp *capwap.ParsedPacket) {
 		ip, _ := id.ControlAddress()
-		// cw_dis_rsp advertises port 0; the join response advertises the
-		// actual control port (fixture: 1).
-		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x000a,
-			Value: []byte{ip[0], ip[1], ip[2], ip[3], 0, 0}})
+		n := e.ActiveAPCount()
+		// FUN_665344: this u16 is the number of active WTPs, not UDP port.
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0xa, Value: []byte{ip[0], ip[1], ip[2], ip[3], byte(n >> 8), byte(n)}})
+	}
+	addRadios := func(rsp *capwap.ParsedPacket) {
 		for _, r := range id.Radios() {
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0418,
-				Value: []byte{r[0], 0, 0, 0, r[1]}})
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x418, Value: []byte{r[0], 0, 0, 0, r[1]}})
 		}
-		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
-			Value: capwap.VendorEnvelopeValue(0x12345678, 0,
-				[]capwap.PrivElementValue{{Type: 0, Value: []byte{0, 1, 0, 1}}})})
+	}
+	e.Register(1, 200, "acpdt_discovery", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		addControllerInfo(rsp)
+		addRadios(rsp)
+		addControlAddress(rsp)
 		return true
 	})
-	// ---- msg 3 join, prio 200 (acpdt) ----
+	e.Register(1, 255, "apmngr_discovery_roles", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		// 557ee0 -> 57ec14(2): table_id=1, parameter-capability=3.
+		v := []byte{2, 0, 0, 1, 1, 1, 0, 4, 0, 0, 0, 3}
+		rsp.Elements = append(rsp.Elements, vendorElement(0x90, v))
+		if e.OnDiscoveryAP != nil && e.apdb != nil && ctx.Peer != nil {
+			ap, err := ParseAPEntry(req)
+			if err == nil && ctx.MeshParent != "" {
+				if ap.MAC == "" {
+					ap.MAC = ctx.WTPMAC
+				}
+				if ap.MeshParent != "" && ap.MeshParent != ctx.MeshParent {
+					setStationResult(rsp, 1)
+					return true
+				}
+				ap.MeshParent = ctx.MeshParent
+			}
+			if err == nil && ap.MAC != "" && ap.HardwareVersion != "" {
+				e.apdb.ResolveIdentity(ap)
+				e.apdb.ResolveCapabilities(ap)
+				if len(ap.Capabilities) > 0 {
+					temporary := newSession(ctx.Peer, e.acData)
+					temporary.apEntry = ap
+					status := temporary.statusLocked()
+					status.liveSession = nil
+					status.ConnectedAt = time.Time{}
+					status.State = "DISCOVERY"
+					status.Encapsulated = ctx.MeshParent != ""
+					if err = e.OnDiscoveryAP(status); err != nil {
+						setStationResult(rsp, 1)
+					}
+				}
+			}
+		}
+		return true
+	})
+	e.Register(3, 120, "apmngr_join_response", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		if !successfulResponse(rsp) {
+			return true
+		}
+		caps := joinCapabilities(req)
+		v := []byte{}
+		for _, w := range v4ACCapabilityWords {
+			v = capwap.AppendUint32BE(v, w)
+		}
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x32, Value: v})
+		if hasV4CapMask(caps, 1, 1<<26) {
+			rsp.Elements = append(rsp.Elements, vendorElement(0x8f, v4ACSubCapabilities()))
+		}
+		for _, v := range v4JoinEnvelopes(id.ACMAC(), caps) {
+			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: v})
+		}
+		return true
+	})
 	e.Register(3, 200, "acpdt_join", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		if b, ok := firstPrivateElement(req, 0x86); ok {
-			if p, err := capwap.ParsePrivRetransmit(b); err == nil {
-				ctx.Session.RetransInterval = int(p.Interval) * 1000
-				ctx.Session.RetransMax = int(p.MaxRetries)
-				ctx.Session.RetransMode = p.Mode
-			}
+		if !successfulResponse(rsp) {
+			return true
 		}
-		d := id.ACDescriptor()
-		d.ActiveStas = 1
-		rsp.Elements = append(rsp.Elements,
-			capwap.Element{Type: 0x0021, Value: []byte{0, 0, 0, 0}}, // result code 0
-			capwap.Element{Type: 0x0001, Value: d.AssembleValue()},
-			capwap.Element{Type: 0x0004, Value: []byte(id.ACName())},
-		)
-		for _, r := range id.Radios() {
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0418,
-				Value: []byte{r[0], 0, 0, 0, r[1]}})
-		}
-		rsp.Elements = append(rsp.Elements,
-			capwap.Element{Type: 0x0035, Value: []byte{0}}, // ECN support
-		)
-		ip, port := id.ControlAddress()
-		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x000a,
-			Value: []byte{ip[0], ip[1], ip[2], ip[3], byte(port >> 8), byte(port)}})
-		local := id.LocalAddress()
-		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x001e,
-			Value: []byte{local[0], local[1], local[2], local[3]}})
-		// _apmngr_pkt_join_req_listen@0x555d80 always adds public 0x32 after
-		// the AP run-info update.  The vendor fixture's AP never sends 0x32,
-		// so keep that capture byte-identical; APs that do send it get the
-		// live AC100 V4 bitmap.
-		if joinCapabilities(req) != nil {
-			v := make([]byte, 0, 4*len(v4ACCapabilityWords))
-			for _, w := range v4ACCapabilityWords {
-				v = append(v, byte(w>>24), byte(w>>16), byte(w>>8), byte(w))
-			}
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0032, Value: v})
-		}
-		for _, v := range v4JoinEnvelopes(id.ACMAC(), joinCapabilities(req)) {
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
-		}
+		addControllerInfo(rsp)
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x35, Value: []byte{0}})
+		ip := id.LocalAddress()
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x1e, Value: ip[:]})
+		addControlAddress(rsp)
+		addRadios(rsp)
 		return true
 	})
-	// ---- msg 5 config status, prio 80 (apmngr) ----
 	e.Register(5, 80, "apmngr_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		c := id.CfgStatusFixed()
-		if e.APDisplayName != nil {
-			if name := e.APDisplayName(sessionID(ctx.Session)); name != "" {
-				v := make([]byte, 64)
-				copy(v, name)
-				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
-					Value: capwap.VendorEnvelopeValue(0x12345678, 0x3d, []capwap.PrivElementValue{{Type: 0x3d, Value: v}})})
+		if e.APAccount != nil {
+			if account := e.APAccount(sessionID(ctx.Session)); account != nil {
+				rsp.Elements = append(rsp.Elements, vendorElement(0x3d, account.AssembleValue()))
 			}
 		}
-		rsp.Elements = append(rsp.Elements,
-			capwap.Element{Type: 0x000c, Value: []byte{c.DiscoveryTimer, c.EchoTimer}},
-			capwap.Element{Type: 0x0010, Value: c.DecryptPeriod[:]},
-			capwap.Element{Type: 0x0017, Value: []byte{
-				byte(c.IdleTimeout >> 24), byte(c.IdleTimeout >> 16),
-				byte(c.IdleTimeout >> 8), byte(c.IdleTimeout)}},
-			capwap.Element{Type: 0x0028, Value: []byte{c.WTPFallback}},
-		)
+		c := id.CfgStatusFixed()
+		if e.APConfigTimers != nil {
+			echo, misses := e.APConfigTimers(ctx.Session.statusLocked())
+			c.EchoTimer = echo
+			ctx.Session.EchoMaxMisses = int(misses)
+		}
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0xc, Value: []byte{c.DiscoveryTimer, c.EchoTimer}})
+		// _apmngr_pkt_set_arg_timer updates the AC's watchdog immediately.
+		ctx.Session.EchoInterval = int(c.EchoTimer)
+		v := capwap.AppendUint32BE(nil, 0x6f)
+		v = capwap.AppendUint32BE(v, 0x2e)
+		env := vendorElement(0x26, v)
+		if e.V4BalanceEnabled != nil {
+			setV4BalanceBit(env.Value, e.V4BalanceEnabled(sessionID(ctx.Session)))
+		}
+		rsp.Elements = append(rsp.Elements, env)
+		return true
+	})
+	// Embedders without a service provider still process the AP's inventory;
+	// an empty desired database is not an instruction to send an empty delete.
+	e.Register(5, 100, "wservice_inventory_fallback", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		if e.wservice {
+			return true
+		}
+		return handleWlanConfigStatus(ctx, req, rsp)
+	})
+	e.Register(5, 200, "acpdt_configuration", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		c := id.CfgStatusFixed()
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x10, Value: c.DecryptPeriod[:]}, capwap.Element{Type: 0x28, Value: []byte{c.WTPFallback}})
 		var ips []byte
 		for _, ip := range c.ACIPv4List {
-			ips = append(ips, ip[0], ip[1], ip[2], ip[3])
+			ips = append(ips, ip[:]...)
 		}
-		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0002, Value: ips})
-		envs := v4CfgStatusEnvelopes()
-		if e.wservice {
-			filtered := envs[:0]
-			for _, v := range envs {
-				if len(v) >= 6 && v[4] == 0x00 && v[5] == 0x1e {
-					continue
-				}
-				filtered = append(filtered, v)
-			}
-			envs = filtered
-		}
-		if e.V4WLANEntries != nil && !e.wservice {
-			entries := e.V4WLANEntries()
-			l := capwap.PrivWlanList{A: 2, B: uint32(len(entries)), Entries: entries}
-			live := capwap.VendorEnvelopeValue(0x12345678, 0x1e,
-				[]capwap.PrivElementValue{{Type: 0x1e, Value: l.AssembleValue()}})
-			replaced := make([][]byte, 0, len(envs))
-			for _, v := range envs {
-				if len(v) >= 6 && v[4] == 0x00 && v[5] == 0x1e {
-					if live != nil {
-						replaced = append(replaced, live)
-					}
-					continue
-				}
-				replaced = append(replaced, v)
-			}
-			envs = replaced
-		}
-		if e.V4BalanceEnabled != nil {
-			on := e.V4BalanceEnabled(sessionID(ctx.Session))
-			for _, v := range envs {
-				setV4BalanceBit(v, on)
-			}
-		}
-		for _, v := range envs {
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
-		}
+		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 2, Value: ips})
 		return true
 	})
-	// ---- msg 11 change state event: no listeners (empty response) ----
-	// ---- msg 13 echo: apmngr(120) keep-alive, no elements ----
 	e.Register(13, 120, "apmngr_echo", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		if b, ok := firstPrivateElement(req, 0x38); ok {
 			if status, err := ParseLEDStatus(b); err == nil {
@@ -197,29 +198,36 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		}
 		return true
 	})
+}
 
-	// envelopes (verbatim per message type)
-	for _, mt := range []uint32{1, 3, 5} {
-		mt := mt
-		prio := uint16(255)
-		name := "apmngr_envelope"
-		if mt == 3 {
-			prio = 120
+// ac_msg_handle@59270c consumes Join's private86 before serv_mngr_handle.
+// This is transport preprocessing, outside the priority-sorted listener chain.
+func (s *Session) applyJoinTransportParameters(req *capwap.ParsedPacket) {
+	if b, ok := firstPrivateElement(req, 0x86); ok {
+		if p, err := capwap.ParsePrivRetransmit(b); err == nil {
+			s.RetransInterval = int(p.Interval) * 1000
+			s.RetransMax = int(p.MaxRetries)
+			s.RetransMode = p.Mode
+			s.retransmitReported = true
 		}
-		if mt == 5 {
-			prio = 200
-		}
-		e.Register(mt, prio, name, func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-			for _, v := range id.Envelope(mt) {
-				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025, Value: cloneBytes(v)})
-			}
-			return true
-		})
 	}
 }
 
-func cloneBytes(b []byte) []byte {
-	out := make([]byte, len(b))
-	copy(out, b)
-	return out
+func vendorElement(typ uint16, value []byte) capwap.Element {
+	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, typ, []capwap.PrivElementValue{{Type: typ, Value: value}})}
+}
+func cloneBytes(b []byte) []byte { return append([]byte(nil), b...) }
+
+// Count the active/master AP database view without acquiring AP mutexes.
+// A physical RUN session in standby is not an active WTP (6632bc).
+func (e *Engine) ActiveAPCount() uint16 {
+	e.meshMu.Lock()
+	defer e.meshMu.Unlock()
+	count := 0
+	for _, row := range e.meshAPs {
+		if row.AP.ConfigurationActive() {
+			count++
+		}
+	}
+	return uint16(min(65535, count))
 }

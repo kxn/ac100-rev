@@ -7,7 +7,8 @@ import (
 	"uacgo/store"
 )
 
-// StoreWserviceConfig adapts the SQLite stores to the engine's
+// StoreWserviceConfig is a legacy SQLite encoding projection. Production
+// Join/Config handlers do not query it. It adapts the SQLite stores to the
 // WserviceConfig interface (wserv_tbl rows → SSID envelopes;
 // rdmngrTable rows → radio parameter envelopes).
 //

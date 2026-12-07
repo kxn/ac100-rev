@@ -1,42 +1,17 @@
-# V4 CAPWAP gap matrix (offline audit)
+# V4 行为核验状态（2026-12-07）
 
-Last updated: 2026-12-01, HEAD `edaf583` + Wservice radio params.
+此文件替换2026-12-01的缺项清单。旧清单中的“未实现”与若干协议推断已不适用于当前源码，追加入口/定时器反查见[追加报告](ac-entry-callback-reaudit-20261207.md)。完整证据和验证入口见[本次报告](ac-dynamic-path-review-20261207.md)。基准为SHA256 `ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68` 的V4生产UAC，而非.data示例报文。
 
-This file records the **known** remaining gaps after the V4 listener/state audit. It is not a claim of completeness. The reference remains the AC100 V4 `uac` binary; 3007 traces are cross-checks only.
+| 旧缺项/错误结论 | 当前处理 |
+| --- | --- |
+| Join缺public21预置、32按AP请求门控、8f未合成 | 注册全链前预置21，32无条件；能力58控制8f，注册表顺序95/2/44 |
+| ACPDT与APMNGR合并，Config使用示例字段 | 独立优先级与生产字段；3d为账号128字节，软件mask6f/value2e，Config仅按上报清理legacy WLAN，cap4/51不删除 |
+| Multi-link只解析、不持有控制器checksum | 主/备分支、cap4/51、预期checksum持久化与主链路配置回调均已接入 |
+| APDB51只存Session | 按硬件/固件学习、原厂hash分配、默认固件、7f/90 RRST缓存并跨重启恢复 |
+| Mesh策略/拓扑/重操作缺数据库 | 跨连接节点视图、已知节点拓扑、13字节16、角色/父CAP回调、1800秒临时漫游、RF同步均接入 |
+| 校时事务/重传是旁路 | 全局TDCP事务与物理CAP FIFO共享，重传由会话管理 |
+| 响应定时重传、通知等ACK | 响应仅重复请求重放；59/66/c0无ACK单次发送，57仍ACK |
+| AP编号全为0、每次Join当首次 | 独立库存持久化、旧数据迁移、Discovery/Join角色门控 |
+| 射频走TDCP或中间提交OFF | 原厂CAPWAP OFF→完整ON连续入队，无中间提交/等待；双频优选同样走CAPWAP |
 
-## Message listeners
-
-- msg1/3/5:
-  - `0x90` role/control conditions and persistence are partial.
-  - msg1 `0x76/0x10`, msg5 `0x76/0x1b/0x0f/0x0a` go through mesh handlers, but the mesh DB state machine is incomplete.
-  - msg3 `0x32` / `0x8f` / `0x1b` conditions are only partly modelled (`0x32` is a live snapshot, not a registry).
-  - msg3 `0x21` result-code pre-add: original adds before the chain; Go still adds inside `wsta`, so a msg3 with no station listener can lack `0x21`.
-  - msg3 sensor `0x8c`, apupd `0x27`, mesh-policy branches are not complete.
-  - msg5 acpdt 5/200 (`0x10/0x28/0x02`) is still merged into the apmngr handler.
-- msg9:
-  - `0x6e` audit is parsed and dispatched.
-  - `0xa5` passthrough is parsed and dispatched; no response semantics beyond the original request.
-  - `0x40/0x41` multi-link replies cover the common 2/3/4 path and `0x85`; replies are gated on AP-entry `0x250` bit 4 / `0x254` bit 19; the pending change is stored per AP in the Engine and survives reconnect.
-  - mesh `0x76` subtypes 1/4/6/7/0x15/0x16 depend on mesh DB rows; `0x15` is stored on the session, not the vendor mesh table.
-- msg13:
-  - `0x38` LED status is stored and exposed as `ap_status.led_status`.
-  - `0x8d` AP time drift is decoded and triggers a msg7 vendor-0x83 TDCP time sync; vendor retransmit/global-id semantics remain.
-
-## Private elements
-
-- Parsers/tests exist for 0x03, 0x06, 0x07, 0x0e, 0x1c, 0x23, 0x38/0x39, 0x40, 0x41, 0x51, 0x55, 0x5f, 0x68, 0x6e, 0x7f, 0x83, 0x8b, 0x8d, 0xa5, 0xb1, 0xc0.
-- 0x0e frame statistics and 0x06/0x07 radio state have no known V4 event entry yet.
-- Remaining private elements from the `0x00..0xc0` table are not all wired; do not infer a gap from a missing `case` alone, search `ParsePriv*` first.
-- 0x8f sub-capability table is parsed from AP Join but not synthesized into an AC capability registry.
-
-## Config / production wiring
-
-- `RegisterWserviceHandlers` is registered from `admin/server.go` via `adminWservice`. It emits `0x1e` on msg 5 plus `0x09` (open) / `0x63` (PSK) service parameters from persisted services, filtered by the service's `aps`/`groups` selectors and per-AP/radio `bindings` (VLAN from the binding). Radio `0x08/0x0a` are built from the handler-provided AP snapshot (falling back to `defaultAPRadio`) and the default rate policy; enterprise/WEP payloads are still skipped until verified.
-- AP log, LLDP and sensor callbacks are surfaced to admin events; they are not persisted to AP state/DB.
-- APDB `0x51` blobs are stored on the session (>=16 bytes); apdb negotiation DB is absent.
-
-## Verification
-
-- `go test ./...` passes.
-- `go test -race ./...` passes.
-- `ac100-go.service` is inactive; nothing has been deployed.
+0e帧统计仍是无已知V4生产消费者的codec；06/07编码不代表存在事件监听器。WIPS传感器、远程审计等属于先前明确排除的产品功能，不能冒充保留AC行为的待办或已实现功能。真正设备层的运行效果与故障复现仍须在允许切换的独立环境验证；本次未部署。

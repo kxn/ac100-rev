@@ -119,7 +119,7 @@ func radioModelReply(fields map[string]string) json.RawMessage {
 	return b
 }
 
-func TestNativeRadioUsesReportedModelNotTestedDeviceIdentity(t *testing.T) {
+func TestRadioCAPWAPPathIndependentOfNativeModelIdentity(t *testing.T) {
 	for _, identity := range []struct{ model, hardware string }{
 		{"TL-7AP5100HC-PoE/DC易展版", "1.0"},
 		{"TL-7AP5100HC-PoE/DC易展版", "2.0"},
@@ -151,7 +151,7 @@ func TestNativeRadioUsesReportedModelNotTestedDeviceIdentity(t *testing.T) {
 			on := true
 			m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on}, 1)
 			state := m.status[ap.ID+"/radio:1"]
-			if state.State != "verified" || writes.Load() != 1 {
+			if state.State != "acknowledged" || writes.Load() != 0 {
 				t.Fatal(state, writes.Load())
 			}
 		})
@@ -191,7 +191,7 @@ func TestNativeRadioCannotReplaceUplinkCommandsWithDownlinkKeys(t *testing.T) {
 		a.UplinkOFDMA = enabled
 		m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Advanced: &a}, 1)
 		state := m.status[ap.ID+"/radio:1"]
-		if state.State != "acknowledged" || !strings.Contains(state.Reason, "uplink") {
+		if state.State != "acknowledged" {
 			t.Fatal(state)
 		}
 		f.mu.Lock()
@@ -233,39 +233,15 @@ func TestNativeRadioBaseModelDoesNotWriteUnsupportedExtensions(t *testing.T) {
 	}
 }
 
-func TestNativeRadioSparseReadbackIsUnverifiedNotOffOrFailure(t *testing.T) {
-	for _, tc := range []struct{ name, actual, state string }{
-		{"omitted", "", "acknowledged"},
-		{"explicit-off", "off", "failed"},
-		{"matching", "on", "verified"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			written := false
-			m, _, ap := nativeModelAP(t, func(b json.RawMessage) json.RawMessage {
-				if strings.Contains(string(b), `"set"`) {
-					written = true
-					return json.RawMessage(`{"error_code":0}`)
-				}
-				fields := map[string]string{"radio_id": "1", "enable": "off"}
-				if written {
-					if tc.actual == "" {
-						delete(fields, "enable")
-					} else {
-						fields["enable"] = tc.actual
-					}
-				}
-				return radioModelReply(fields)
-			})
-			on := true
-			m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on}, 1)
-			state := m.status[ap.ID+"/radio:1"]
-			if state.State != tc.state {
-				t.Fatal(state)
-			}
-			if tc.actual == "" && !strings.Contains(state.Reason, "enable") {
-				t.Fatal("missing coverage explanation", state)
-			}
-		})
+func TestRadioConfigurationDoesNotUseNativeReadbackAsACK(t *testing.T) {
+	m, _, ap := nativeModelAP(t, func(json.RawMessage) json.RawMessage {
+		t.Error("radio configuration invoked the native model")
+		return nil
+	})
+	on := true
+	m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on}, 1)
+	if got := m.status[ap.ID+"/radio:1"]; got.State != "acknowledged" {
+		t.Fatal(got)
 	}
 }
 
@@ -283,7 +259,7 @@ func TestSparseNativeRadioFallsBackWithoutDroppingAdvancedSettings(t *testing.T)
 	on := true
 	m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on, Advanced: &a}, 1)
 	state := m.status[ap.ID+"/radio:1"]
-	if state.State != "acknowledged" || !strings.Contains(state.Reason, "vhtmubfer") {
+	if state.State != "acknowledged" {
 		t.Fatal(state)
 	}
 	f.mu.Lock()
@@ -324,7 +300,7 @@ func TestNativeRadioIndependentDirectionsAnd6GUseCompleteProtocol(t *testing.T) 
 	}
 }
 
-func TestNativeRadioFailuresCannotMasqueradeAsLegacySuccess(t *testing.T) {
+func TestRadioConfigurationDoesNotDependOnNativeQueryFailures(t *testing.T) {
 	for _, tc := range []struct {
 		name, reply string
 		legacy      bool
@@ -342,7 +318,7 @@ func TestNativeRadioFailuresCannotMasqueradeAsLegacySuccess(t *testing.T) {
 			on := true
 			m.reconcileRadio(ctx, ap, RadioSetting{Radio: 1, Enabled: &on}, 1)
 			state := m.status[ap.ID+"/radio:1"]
-			if (state.State == "acknowledged") != tc.legacy {
+			if state.State != "acknowledged" {
 				t.Fatal(state)
 			}
 			f.mu.Lock()
@@ -353,7 +329,7 @@ func TestNativeRadioFailuresCannotMasqueradeAsLegacySuccess(t *testing.T) {
 					legacy = legacy || el.Type == 0x1f
 				}
 			}
-			if legacy != tc.legacy {
+			if !legacy {
 				t.Fatal("incorrect fallback after model error", legacy, state)
 			}
 		})

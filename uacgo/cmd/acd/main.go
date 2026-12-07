@@ -194,7 +194,6 @@ func main() {
 		log.Fatal(err)
 	}
 	manager.EnsureRuntimeV4Defaults()
-	e.V4WLANEntries = manager.V4WLANEntries
 	var dhcp *dhcpserver.Runtime
 	if *dhcpConfig != "off" {
 		dhcp, err = dhcpserver.NewRuntimeFrom(ctx, filepath.Join(*dataDir, "ap-dhcp.json"), *dhcpConfig, e.BoundInterface(), events)
@@ -263,10 +262,10 @@ func (f fileIdentity) ACDescriptor() capwap.ACDescriptor {
 		Stations: 0, StationLim: 10000, ActiveStas: 0, ActiveLim: uint16(limit),
 		Status: 2, RStatus: 2, SlaveStatus: 4,
 		SubElements: []capwap.ACDescriptorSubElement{
-			{Vendor: vendor, Type: 4,
-				Data: capwap.PaddedString(f.id.ACName+" "+f.id.ACVersion, 64)},
 			{Vendor: vendor, Type: 5,
-				Data: capwap.PaddedString(f.id.ACFirmware, 64)},
+				Data: []byte(f.id.ACFirmware)},
+			{Vendor: vendor, Type: 4,
+				Data: []byte(f.id.ACName + " " + f.id.ACVersion)},
 		},
 	}
 }
@@ -296,11 +295,11 @@ func (f fileIdentity) ControlAddress() ([4]byte, uint16) {
 			copy(ip[:], p.To4())
 		}
 	}
-	port := f.port
-	if port == 0 {
-		port = f.id.ControlPort
+	var count uint16
+	if f.engine != nil {
+		count = f.engine.ActiveAPCount()
 	}
-	return ip, port
+	return ip, count
 }
 
 func (f fileIdentity) LocalAddress() [4]byte {

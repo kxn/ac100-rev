@@ -80,6 +80,7 @@ func (e *Engine) RegisterObservationHandlers() {
 		return true
 	})
 	observe := func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		seenRadio := false
 		privateElements(req, func(typ uint16, b []byte) {
 			if ctx.Session.apEntry != nil {
 				if typ == 0x7f {
@@ -141,14 +142,20 @@ func (e *Engine) RegisterObservationHandlers() {
 				}
 				return
 			}
-			if typ != 0x25 || len(b) != 5 || b[0] == 0 || b[0] >= 32 {
+			if typ != 0x25 || seenRadio {
 				return
 			}
+			seenRadio = true // rdmngr's listener consumes the first private25.
 			s := ctx.Session
+			row, ok := parseRadioObservation(s, b)
+			if !ok {
+				return
+			}
 			if s.radioStatus == nil {
 				s.radioStatus = map[uint8]RadioStatus{}
 			}
-			s.radioStatus[b[0]] = RadioStatus{Radio: b[0], Mode: b[1], Channel: b[2], Power: binary.BigEndian.Uint16(b[3:]), Seen: time.Now()}
+			row.Seen = time.Now()
+			s.radioStatus[row.Radio] = row
 			if e.OnRadioObservation != nil {
 				e.OnRadioObservation(sessionID(s), s.Created, s.radioStatus[b[0]])
 			}
@@ -209,98 +216,11 @@ func (e *Engine) RegisterObservationHandlers() {
 			if e.OnAPTimeDrift != nil {
 				e.OnAPTimeDrift(sessionID(ctx.Session), ctx.Session.Created, sync, skew)
 			}
-			s := ctx.Session
-			if s.apEntry == nil || !s.apEntry.HasCapability(49) {
-				return
-			}
-			seq := e.tdcpSeq.Add(1)
-			if seq == 0 {
-				seq = e.tdcpSeq.Add(1)
-			}
-			body := timeSyncJSON(time.Now())
-			var raw []byte
-			raw = binary.BigEndian.AppendUint32(raw, seq)
-			raw = binary.BigEndian.AppendUint32(raw, uint32(len(body)))
-			raw = append(raw, 0) // 0 = one-way, do not install an RPC waiter
-			raw = append(raw, body...)
-			el := capwap.Element{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x83,
-				[]capwap.PrivElementValue{{Type: 0x83, Value: raw}})}
-			if _, err := e.sendRequestRetransmitLocked(s, 7, []capwap.Element{el}); err != nil {
-				e.Events.Context(context.Background(), "tdcp.time_sync_failed", "ap_id", sessionID(s), "error", errorText(err))
-				return
-			}
-			e.Events.Context(context.Background(), "tdcp.time_sync_sent", "ap_id", sessionID(s), "transaction", seq)
+			_, _ = e.QueueTimeSync(context.Background(), ctx.Session.statusLocked())
 		})
 		return true
 	})
-	// _multi_link_pkt_wtp_evt_req_listen @0x664354, priority 100.  The
-	// response code depends on the multi-link state machine, which uacgo does
-	// not mirror yet; expose the parsed request without inventing a reply.
-	e.Register(9, 100, "multi_link_request", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		if ctx.Session.apEntry == nil {
-			// The original listener rejects multi-link events for an AP that is
-			// not in apmngr_db; a CAPWAP session without an AP entry is the same
-			// condition.
-			return true
-		}
-		apID := sessionID(ctx.Session)
-		if e.multiLinkChanged(apID) {
-			ctx.Session.multiChanged = true
-		}
-		defer e.setMultiLinkChanged(apID, ctx.Session.multiChanged)
-		var link *uint32
-		var sum *[16]byte
-		privateElements(privatePacketForTypes(req, []uint16{0x40, 0x41}), func(typ uint16, b []byte) {
-			switch typ {
-			case 0x40:
-				if v, err := capwap.ParsePrivAPSwitchLink(b); err == nil {
-					link = &v
-				}
-			case 0x41:
-				if v, err := capwap.ParsePrivAPConfigChecksum(b); err == nil {
-					sum = &v
-				}
-			}
-		})
-		if !ctx.Session.apEntry.HasCapability(4) && !ctx.Session.apEntry.HasCapability(51) {
-			// _multi_link_pkt_wtp_evt_req_listen @0x664354 only answers when
-			// the AP entry has 0x250 bit 4 or 0x254 bit 19 set.
-			if sum != nil {
-				ctx.Session.multiLinkChecksumChanged(*sum)
-			}
-			return true
-		}
-		var checksumChanged *bool
-		if link == nil && sum != nil {
-			changed := ctx.Session.multiLinkChecksumChanged(*sum)
-			checksumChanged = &changed
-		}
-		code, haveCode := ctx.Session.evalMultiLink(link, sum)
-		if (link != nil || sum != nil) && e.OnMultiLink != nil {
-			e.OnMultiLink(sessionID(ctx.Session), ctx.Session.Created, link, sum)
-		}
-		if e.MultiLinkResult != nil {
-			if c, ok := e.MultiLinkResult(sessionID(ctx.Session), link, sum); ok {
-				code, haveCode = c, true
-			}
-		}
-		if haveCode {
-			v := []byte{byte(code >> 24), byte(code >> 16), byte(code >> 8), byte(code)}
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
-				Value: capwap.VendorEnvelopeValue(0x12345678, 0x40,
-					[]capwap.PrivElementValue{{Type: 0x40, Value: v}})})
-		}
-		if checksumChanged != nil {
-			b := byte(0)
-			if *checksumChanged {
-				b = 1
-			}
-			rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x0025,
-				Value: capwap.VendorEnvelopeValue(0x12345678, 0x85,
-					[]capwap.PrivElementValue{{Type: 0x85, Value: []byte{b}}})})
-		}
-		return true
-	})
+	e.registerMultiLink()
 	// _audit_client_pkt_wtp_event_listener @0x50aab8, priority 80.
 	e.Register(9, 80, "audit_sniffing", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		privateElements(privatePacketForTypes(req, []uint16{0x6e}), func(typ uint16, b []byte) {
@@ -407,81 +327,4 @@ func stationEventPacket(p *capwap.ParsedPacket) *capwap.ParsedPacket {
 	out := *p
 	out.Elements = nil
 	return &out
-}
-
-// multiLinkChecksumChanged updates and reports whether the 0x41 checksum
-// differs from the last one. Caller holds s.mu.
-func (s *Session) multiLinkChecksumChanged(sum [16]byte) bool {
-	changed := !s.multiSumSet || sum != s.multiChecksum
-	s.multiChecksum, s.multiSumSet = sum, true
-	s.multiChanged = changed
-	return changed
-}
-
-// evalMultiLink mirrors the reply part of
-// _multi_link_pkt_wtp_evt_req_listen@0x664354 for the common 0x40 case:
-// unchanged -> 2, switch to master -> 3, switch to standby -> 2, and a
-// changed 0x41 checksum while staying on the same link -> 4.
-func (s *Session) evalMultiLink(link *uint32, sum *[16]byte) (uint32, bool) {
-	// Caller (handleSessionPacket) holds s.mu for the whole dispatch.
-	if link == nil {
-		if sum != nil {
-			s.multiLinkChecksumChanged(*sum)
-		}
-		return 0, false
-	}
-	desired := *link
-	if sum != nil {
-		s.multiLinkChecksumChanged(*sum)
-	}
-	if !s.multiLinkSet {
-		s.multiLink, s.multiLinkSet = desired, true
-		return 2, true
-	}
-	if desired != s.multiLink {
-		s.multiLink = desired
-		if desired == 1 {
-			// The original returns 4 when the stored config-changed flag is
-			// set at the moment of switching to master, then clears it.
-			if s.multiChanged {
-				s.multiChanged = false
-				return 4, true
-			}
-			return 3, true
-		}
-		s.multiChanged = false
-		return 2, true
-	}
-	if s.multiChanged {
-		s.multiChanged = false
-		return 4, true
-	}
-	return 2, true
-}
-
-// multiLinkChanged persists g_multi_link_config_changed_array across CAPWAP
-// sessions; the original array is indexed by AP id and survives disconnect.
-func (e *Engine) multiLinkChanged(ap string) bool {
-	if ap == "" {
-		return false
-	}
-	e.multiMu.Lock()
-	defer e.multiMu.Unlock()
-	return e.multiChanged[ap]
-}
-
-func (e *Engine) setMultiLinkChanged(ap string, changed bool) {
-	if ap == "" {
-		return
-	}
-	e.multiMu.Lock()
-	defer e.multiMu.Unlock()
-	if e.multiChanged == nil {
-		e.multiChanged = map[string]bool{}
-	}
-	if changed {
-		e.multiChanged[ap] = true
-	} else {
-		delete(e.multiChanged, ap)
-	}
 }

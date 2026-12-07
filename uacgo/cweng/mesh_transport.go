@@ -19,6 +19,16 @@ func (s *Session) transportRoot() *Session {
 	return s
 }
 
+// cw_ac_data_manager_packet_event_process@58b9b8 maps forwarded Image/Reset
+// to Config Update for the CAP's FSM. The outer transport still owns its
+// send gate and retransmit timeout; the logical child's state is separate.
+func meshTransportMessageType(kind uint32) uint32 {
+	if kind == 15 || kind == 17 {
+		return 7
+	}
+	return kind
+}
+
 // Dispatch before the parent's sequence/FSM processing: public Mesh packets
 // carry the child's identity and ordinary inner elements. They must never be
 // interpreted as the parent's stations, configuration or command ACKs.
@@ -90,8 +100,9 @@ func (e *Engine) handleMeshPublic(parent *Session, req *capwap.ParsedPacket) boo
 				child.meshParent = parent
 				child.apEntry = ap
 				child.transportGeneration = parent.transportGeneration
-				child.onAPState = e.OnAPState
+				child.onAPState = e.observeSessionState
 				child.onTeardown = e.removeSession
+				child.onEntTeardown = e.notifySessionTeardown
 				child.onDelete = e.removeSession
 				child.onEnterRun = func(s *Session) error {
 					if e.OnEntRun != nil {
@@ -157,4 +168,57 @@ func (e *Engine) sendMeshSession(s *Session, b []byte) error {
 }
 func meshControlPublicElement(b []byte) capwap.Element {
 	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x75, []capwap.PrivElementValue{{Type: 0x75, Value: b}})}
+}
+
+// A forwarded Discovery remains session-less for the child, but its response
+// must be wrapped and sent on the authenticated CAP transport, not treated
+// as the CAP's own discovery or as a child Join.
+func (e *Engine) handleMeshDiscovery(parent *Session, req *capwap.ParsedPacket) bool {
+	b, found := firstPrivateElement(req, 0x75)
+	if !found {
+		return false
+	}
+	macs, elements, err := capwap.ParseMeshPublic(b)
+	if err != nil {
+		return true
+	}
+	parent.mu.Lock()
+	valid := !parent.dead && parent.State == StateRun && parent.apEntry.HasCapability(44) && parent.meshParent == nil
+	parentID, created, addr := sessionID(parent), parent.Created, parent.Addr
+	if e.legacyDTLS != nil && parent.transportGeneration != e.legacyDTLS.Generation(addr.String()) {
+		valid = false
+	}
+	parent.mu.Unlock()
+	if !valid {
+		return true
+	}
+	for _, id := range macs {
+		if id == parentID || e.meshChildAuthorize == nil || !e.meshChildAuthorize(parentID, created, id, 1) {
+			continue
+		}
+		inner := *req
+		inner.Elements = elements
+		if _, nested := firstPrivateElement(&inner, 0x75); nested {
+			continue
+		}
+		entry, err := ParseAPEntry(&inner)
+		if err != nil || entry.MAC != "" && entry.MAC != id || entry.MeshParent != "" && entry.MeshParent != parentID {
+			continue
+		}
+		rsp, _ := capwap.NewParsedPacket(capwap.MsgDiscoveryResponse)
+		rsp.Header.Rid = 0
+		rsp.Header.Wbid = 1
+		rsp.Header.T = 1
+		rsp.Control.SeqNum = req.Control.SeqNum
+		e.reg.handleMsg(&Ctx{Peer: addr, MeshParent: parentID, WTPMAC: id}, capwap.MsgDiscoveryRequest, &inner, rsp)
+		wrapped, err := capwap.AssembleMeshPublic([]string{id}, rsp.Elements)
+		if err != nil {
+			continue
+		}
+		rsp.Elements = []capwap.Element{meshControlPublicElement(wrapped)}
+		parent.mu.Lock()
+		_ = e.sendSession(parent, rsp.Assemble())
+		parent.mu.Unlock()
+	}
+	return true
 }

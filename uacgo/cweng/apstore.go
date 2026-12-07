@@ -3,6 +3,7 @@ package cweng
 import (
 	"database/sql"
 	"fmt"
+	"time"
 )
 
 func (e *Engine) UseStore(st APStore) { e.apStore = st }
@@ -65,6 +66,7 @@ func (st *SQLiteAPStore) UpsertAP(ap *APEntry, initialize func(first bool) error
 
 // Shared by directly authenticated and Mesh-encapsulated Join paths.
 func (e *Engine) registerAPJoin(s *Session) error {
+	e.restoreMeshPolicy(s)
 	initialize := func(first bool) error {
 		if e.apdb != nil {
 			e.apdb.ResolveIdentity(s.apEntry)
@@ -78,8 +80,15 @@ func (e *Engine) registerAPJoin(s *Session) error {
 		}
 		return nil
 	}
+	var err error
 	if e.apStore != nil {
-		return e.apStore.UpsertAP(s.apEntry, initialize)
+		err = e.apStore.UpsertAP(s.apEntry, initialize)
+	} else {
+		err = initialize(true)
 	}
-	return initialize(true)
+	if err == nil {
+		e.rememberMeshAP(s.statusLocked(), true)
+		e.addStandbyAP(s, time.Now())
+	}
+	return err
 }

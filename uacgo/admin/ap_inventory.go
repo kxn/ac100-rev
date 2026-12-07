@@ -1,0 +1,141 @@
+package admin
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"uacgo/cweng"
+)
+
+type apIdentity struct {
+	ID    uint32 `json:"entry_id"`
+	Model uint32 `json:"model_id"`
+}
+
+func (m *Manager) inventoryPath() string {
+	return filepath.Join(filepath.Dir(m.path), "ap-identities.json")
+}
+func (m *Manager) loadAPIdentities() error {
+	m.identities = map[string]apIdentity{}
+	b, err := os.ReadFile(m.inventoryPath())
+	if err == nil {
+		if err = json.Unmarshal(b, &m.identities); err != nil {
+			return err
+		}
+		used := map[uint32]bool{}
+		for _, row := range m.identities {
+			if used[row.ID] {
+				return fmt.Errorf("AP inventory has duplicate entry ID %d", row.ID)
+			}
+			used[row.ID] = true
+		}
+		return nil
+	}
+	if !os.IsNotExist(err) {
+		return err
+	}
+	// Migrate older observation-only inventories deterministically. Early Go
+	// versions left EntryID zero on every AP; never keep those collisions.
+	ids := make([]string, 0, len(m.known))
+	for id := range m.known {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	used := map[uint32]bool{}
+	for _, id := range ids {
+		ap := m.known[id]
+		n := ap.EntryID
+		if used[n] {
+			for n = 0; used[n]; n++ {
+			}
+		}
+		used[n] = true
+		m.identities[id] = apIdentity{n, ap.ModelID}
+		ap.EntryID = n
+		m.known[id] = ap
+	}
+	if len(ids) > 0 {
+		return atomicJSON(m.inventoryPath(), m.identities)
+	}
+	return nil
+}
+
+// UpsertAP implements cweng.APStore using the standalone inventory. Allocate
+// and persist identity before acknowledging Join; retain it across reconnect.
+// inventoryMu serializes registration, without holding Manager.mu across the
+// initialization callback (which performs template/group configuration).
+func (m *Manager) UpsertAP(ap *cweng.APEntry, initialize func(bool) error) error {
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
+	id := ap.MAC
+	if id == "" {
+		id = ap.Serial
+	}
+	if id == "" {
+		return fmt.Errorf("AP inventory requires an identity")
+	}
+	old, exists := m.identities[id]
+	row := old
+	if !exists {
+		used := map[uint32]bool{}
+		for _, r := range m.identities {
+			used[r.ID] = true
+		}
+		for used[row.ID] {
+			row.ID++
+		}
+	}
+	ap.EntryID = row.ID
+	if exists && ap.ModelID == 0 {
+		ap.ModelID = row.Model
+	}
+	if initialize != nil {
+		if err := initialize(!exists); err != nil {
+			return err
+		}
+	}
+	row.Model = ap.ModelID
+	next := make(map[string]apIdentity, len(m.identities)+1)
+	for id, r := range m.identities {
+		next[id] = r
+	}
+	next[id] = row
+	if err := atomicJSON(m.inventoryPath(), next); err != nil {
+		return err
+	}
+	m.identities = next
+	m.mu.Lock()
+	if _, known := m.known[id]; !known {
+		m.known[id] = cweng.APStatus{ID: id, MAC: ap.MAC, Serial: ap.Serial, EntryID: ap.EntryID, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshParent: ap.MeshParent, State: "OFFLINE"}
+	}
+	m.mu.Unlock()
+	return nil
+}
+
+// Discovery can create the original AP entry before a CAPWAP session exists.
+// A later Join reuses that entry and cannot apply the model template twice.
+func (m *Manager) registerDiscoveryAP(ap cweng.APStatus) error {
+	// 557ee0 creates authorization entries only for root CAP-XVR/router
+	// roles 2/3. Ordinary APs and forwarded children are first registered
+	// at Join; Discovery must not apply their model template early.
+	role := roamingRole(ap)
+	if role != 2 && role != 3 {
+		return nil
+	}
+	entry := &cweng.APEntry{MAC: ap.MAC, Serial: ap.Serial, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, Name: ap.Name, ProductType: ap.ProductType, MeshParent: ap.MeshParent}
+	err := m.UpsertAP(entry, func(first bool) error { ap.EntryID = entry.EntryID; return m.registerAPJoin(ap, first) })
+	if err != nil {
+		return err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	existing := m.known[ap.ID]
+	if !existing.Online {
+		ap.EntryID = entry.EntryID
+		// Discovery is not an authenticated session or an online transition.
+		m.known[ap.ID] = ap
+	}
+	return nil
+}

@@ -122,15 +122,50 @@ func meshPolicyEnabled(p *MeshConfig, ap cweng.APStatus, cfg Config) bool {
 	}
 	return enabled
 }
+func meshCredentials(p *MeshConfig, ap cweng.APStatus, policy bool) []capwap.Element {
+	if p == nil {
+		return nil
+	}
+	enabled := *p
+	enabled.Enabled = true
+	elements := meshPolicyElements(&enabled, ap, Config{})
+	rows, err := capwap.ParseVendorList(elements[0].Value[10:])
+	if err != nil {
+		return nil
+	}
+	var credentials []capwap.VendorRecord
+	if policy && ap.SubCapabilities[44]&(1<<5) != 0 {
+		credentials = append(credentials, capwap.VendorRecord{Type: 27, Value: []byte{0, 0, 0, 0x3f, 0, 0, 0, 0x19}})
+	}
+	for _, typ := range []uint16{15, 10} {
+		for _, r := range rows {
+			if r.Type == typ {
+				credentials = append(credentials, r)
+				break
+			}
+		}
+	}
+	return []capwap.Element{meshSetting(credentials...)}
+}
+func meshCredentialVersion(p *MeshConfig, connection time.Time) string {
+	if p == nil {
+		return ""
+	}
+	return configurationKey(struct{ SSID, Key, Token, Password string }{p.SSID, p.Key, p.Token, p.WebPassword}, connection)
+}
 func (m *Manager) meshConfigure(ap cweng.APStatus) []capwap.Element {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.config.Mesh == nil {
 		return nil
 	}
-	els := meshPolicyElements(m.config.Mesh, ap, m.config)
-	return append(els, m.meshMemberSettingLocked(ap.ID))
+	if m.meshCredentialVersions == nil {
+		m.meshCredentialVersions = map[string]string{}
+	}
+	m.meshCredentialVersions[ap.ID] = meshCredentialVersion(m.config.Mesh, ap.ConnectedAt)
+	return meshCredentials(m.config.Mesh, ap, true)
 }
+
 func (m *Manager) meshAuthorize(parent string, connection time.Time, child string, kind uint8) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -181,19 +216,53 @@ func (m *Manager) meshAuthorize(parent string, connection time.Time, child strin
 	return known && (childAP.MeshParent == parent || p.AutoAdd && kind <= 1)
 }
 func (m *Manager) applyMesh(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	if !ap.HasCapability(44) || cfg.Mesh == nil && !m.policyOwned(ap.ID, "mesh-network") {
 		return
 	}
 	m.mu.Lock()
 	members := m.meshMembersLocked(ap.ID)
-	memberSetting := meshMembersElement(members)
+	previousCredentials := m.meshCredentialVersions[ap.ID]
 	m.mu.Unlock()
+	elements := []capwap.Element{}
+	credentials := meshCredentialVersion(cfg.Mesh, ap.ConnectedAt)
+	if cfg.Mesh != nil && previousCredentials != credentials {
+		elements = append(elements, meshCredentials(cfg.Mesh, ap, false)...)
+	}
+	// mesh_wtp_packet_send@4bcc94: CAP RE-list, CAP switch, auto-switch,
+	// then capability-selected backhaul mode. They are separate ACK requests.
+	if ap.MeshParent == "" {
+		elements = append(elements, meshMembersElement(members))
+		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 21, Value: []byte{0, boolean(meshPolicyEnabled(cfg.Mesh, ap, cfg))}}))
+	}
+	automatic := cfg.Mesh != nil && cfg.Mesh.AutoAdd
+	root := ap.ID
+	if ap.MeshParent != "" {
+		root = ap.MeshParent
+	}
+	automatic = automatic || m.engine.MeshTemporaryRoaming(root)
+	elements = append(elements, meshSetting(capwap.VendorRecord{Type: 14, Value: []byte{boolean(automatic), 1}}))
+	if ap.SupportsMeshBackhaulMode() && cfg.Mesh != nil {
+		elements = append(elements, meshSetting(capwap.VendorRecord{Type: 23, Value: []byte{cfg.Mesh.BackhaulMode}}))
+	}
 	m.applyPolicy(ctx, ap, "mesh-network", struct {
-		Members []string
-		Policy  *MeshConfig
-		Options APOptions
-		Sub     uint32
-	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44]}, append(meshPolicyElements(cfg.Mesh, ap, cfg), memberSetting))
+		Members   []string
+		Policy    *MeshConfig
+		Options   APOptions
+		Sub       uint32
+		Automatic bool
+	}{members, cfg.Mesh, func() APOptions { o, _ := effectiveAPOptions(cfg, ap); return o }(), ap.SubCapabilities[44], automatic}, elements)
+	m.mu.Lock()
+	if m.masterPolicyCurrentLocked(ap, generation) && m.status[ap.ID+"/mesh-network"].State == "acknowledged" {
+		if m.meshCredentialVersions == nil {
+			m.meshCredentialVersions = map[string]string{}
+		}
+		m.meshCredentialVersions[ap.ID] = credentials
+	}
+	m.mu.Unlock()
 }
 func (m *Manager) meshJobsPath() string { return filepath.Join(filepath.Dir(m.path), "mesh-jobs.json") }
 func (m *Manager) loadMeshJobs() error {
@@ -517,4 +586,27 @@ func meshMembersElement(members []string) capwap.Element {
 }
 func (m *Manager) meshMemberSettingLocked(parent string) capwap.Element {
 	return meshMembersElement(m.meshMembersLocked(parent))
+}
+
+// mesh_cb state and apmngr_set_ap_mesh_switch@4c2b18: when the global
+// switch agrees with the CAP report, enabling its local switch is durable.
+func (m *Manager) observeMeshEnabled(id string, on bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	next := m.config
+	next.APProfiles = append([]APProfile(nil), next.APProfiles...)
+	found := false
+	for i := range next.APProfiles {
+		if next.APProfiles[i].AP == id {
+			next.APProfiles[i].Options.Mesh = &on
+			found = true
+			break
+		}
+	}
+	if !found {
+		next.APProfiles = append(next.APProfiles, APProfile{AP: id, Options: APOptions{Mesh: &on}})
+	}
+	if err := m.saveAPEventConfig(next); err != nil {
+		m.event("mesh.switch_persist_failed", "ap_id", id, "error", err.Error())
+	}
 }

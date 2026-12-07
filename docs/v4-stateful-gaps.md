@@ -1,106 +1,17 @@
-# V4 stateful gaps
+# V4 有状态路径核验（2026-12-07）
 
-These are the remaining places where a CAPWAP reply or side effect depends on
-state that uacgo does not model yet.  They are listed separately from parsed
-elements: parsing a private element is not evidence that its command was
-reproduced.
+旧版条目已由实现与回归替换。当前说明以[完整报告](ac-dynamic-path-review-20261207.md)、[合同](uac-web-behavior-contracts.json)及源码为准。
 
-## Mesh enable 0x76/0x15
+- **定时器追加复核**：单会话单FSM timer；245秒standby兜底/10秒扫描、封装role5子设备主备回调和物理CAP重传到期路径已补齐，见[追加报告](ac-entry-callback-reaudit-20261207.md)。
+- **接入失败**：Change State的非零public21在listener前进入失败FSM；Join应答21非零时不发送该应答，7保留等待，其余拆会话。普通msg9不套用此门禁。
+- **多链路**：比较控制器预期marker；cap4必须有40，cap51可checksum报告触发主链路并回答85。cap4 checksum-only不答85。保持同链路返回2，master切换按changed返回3/4；函数尾把changed设为1，不是返回4就消费。standby不运行配置协调。
+- **Mesh Join**：76/sub10为flag加父MAC；parent运行/角色/全局Mesh检查独立于封装传输资格。配置显式成员和退役身份是独立程序的持久许可规则。
+- **Mesh策略与拓扑**：策略跨连接保存；拓扑只更新已知同CAP节点，角色/根CAP变化触发原厂成员删加与子树处理。
+- **Mesh16**：计数后每项13字节；81字节属于另一类发现记录。根据策略和当前状态安排pair2/unpair9，不能当查询返回固定值。
+- **Mesh15**：全局允许、CAP且本地未开时接受1并同步enable，配置与状态分别保存；临时许可20同样进入ACK队列。
+- **Mesh回调**：角色变化触发1800秒临时漫游、期满恢复；射频按频段序号/2与3射频域映射复制；Config凭据与RUN成员/开关/auto/模式各自下发。
+- **校时**：8d→83，cap49筛选，全局非零TDCP事务及同FIFO/ACK；参数按物理CAP，cap11决定普通重传。
+- **能力**：32无条件，V4模块默认与注册后为`ef67ffdf 8f3a1e67 000abfee 00000000`；8f由general58门控，内部按95、2、44注册顺序序列化。
+- **状态保留**：AP身份编号、协商APDB、控制器checksum持久化；LLDP/日志等运行观察仍与配置分开，不以历史观察冒充在线会话。
 
-`_mesh_pkt_wtp_event_req_listen@0x4c2520` treats subtype 0x15 as the
-desired mesh switch: zero is illegal, a changed value flips the AP mesh
-switch and sends the vendor enable request.  uacgo stores the value on the
-session, exposes it as `mesh_enabled`, calls `Engine.OnMeshEnable`, and sends
-msg 7 with 0x25/0x76/0x15=1 when enabling (gated on capability bit 44).
-
-## Multi-link
-
-`_multi_link_pkt_wtp_evt_req_listen@0x664354` reads private 0x40 (switch
-link) and 0x41 (config checksum), then answers a `0x25` envelope with field
-0x40 and a four-byte status (2/3/4 depending on the multi-link state).  Go
-answers from the stored link: unchanged -> 2, switch to master -> 3, switch to
-standby -> 2, changed checksum on the same link -> 4.  A checksum-only report
-(no 0x40 element) gets the original's `0x85` one-byte reply: 1 when the
-checksum changed, 0 when it matches.  Go now keeps a per-AP `multiChanged` flag in the Engine: a checksum mismatch
-sets it, a match clears it, switching to master while it is set returns 4,
-and a returned 4 consumes the flag. The Engine map is keyed by AP MAC, so the
-flag survives CAPWAP disconnect/reconnect like the original AP-indexed array.  The
-handler is also gated on the same AP-entry bits the original checks at
-`0x250` bit 4 and `0x254` bit 19: without either bit it updates the checksum
-state but sends no `0x40`/`0x85` reply.  The original's array is indexed by AP id; the Engine map is the equivalent
-per-AP state.
-
-## Mesh
-
-`_mesh_pkt_join_req_listen@0x4c1838`:
-
-- private 0x76 subelement 0x10 is `u8 flag + child MAC[6]`;
-- a rejected child gets result reply 1 (not 0x15);
-- acceptance depends on parent/child AP DB entries, their running state and
-  mesh configuration.
-
-`_mesh_pkt_join_req_policy_listen@0x4c0a78` reads 0x76 subelement 0x1b as two
-BE32 values and writes them into the AP DB entry.  Go parses it, dispatches `OnMeshPolicy`, and stores mask/policy on the AP
-session (exposed as `mesh_policy_mask`/`mesh_policy` in `/api/aps`); it does
-not write a separate mesh DB.
-
-Accepted child joins are recorded on the Engine, keyed by parent MAC, so the
-parent/child relation survives a CAPWAP reconnect and is merged into
-`/api/aps` `mesh_children`.  This is only the relation; the vendor 0x40-byte
-mesh rows, mesh configuration and re-operation state are still missing.
-
-`_mesh_pkt_wtp_event_req_listen@0x4c2520` handles 0x76 subtypes 1/4/6/7/0x15/
-0x16 by reading a 0x40-byte mesh row (child MAC, parent MAC, IP, state) and
-updating the mesh DB.  These cannot be answered without the DB.
-
-## TDCP time sync
-
-`_apmngr_pkt_echo_req_listen@0x55afe4` reads 0x38 LED; the sub-device echo
-listener reads 0x8d (`BE32 AP time + BE32 threshold`) and, when the threshold
-is exceeded, sends CAPWAP msg 7 with a vendor 0x25/0x83 TDCP JSON
-`{"method":"do","system":{"set_time":{"date":"YYYY/MM/DD","time":"<epoch+1>"}}}`.
-Go implements the packet, capability-49 gate, `OnAPTimeDrift`, and the
-3s/backoff/`Session.RetransMax` CAPWAP retransmit timer for this msg 7
-(capability word0 bit `0x800`, stopped by the matching response).  The generic
-command queue now shares the same `Session.RetransMax`/`RetransInterval`
-(3s doubling, 60s cap) but blocks its worker while waiting; exhaustion raises
-the FSM timeout event and tears the session down.  The 0x83 transaction
-id is allocated globally like `g_send_tdcp_request_id`.
-
-## Capability advertisements
-
-Join 0x32 now uses the live AC100 V4 bitmap when the AP sends 0x32.  It is a
-vendor snapshot, not a per-module registry; several live bits have no matching
-`apmngr_support_capacity_register` call.  Msg 3's conditional 0x8f
-sub-capability response is also not synthesized.
-
-## Admin persistence
-
-LLDP, AP log, LED and sensor callbacks exist, but the admin layer does not
-persist them.  This is outside the CAPWAP wire, but it means the state is lost
-on restart.
-
-## 0x76/0x16 mesh re-operation
-
-`_mesh_pkt_wtp_event_req_listen@0x4c2520` treats `0x76/0x16` as a list of
-0x51-byte mesh DB rows (child MAC at +0, parent MAC at +8) and, for each row,
-looks up the AP/pap entries and issues `mesh_pkt_re_operation_request_send`
-for rows whose stored state differs.  It is not a query: it can start mesh
-re-operation.  uacgo does not implement it because the mesh DB row layout and
-the re-operation request are still missing; replying with a fixed value would
-change AP state.
-
-## Join 0x8f and 0x32
-
-`_apmngr_pkt_join_req_listen@0x555d80` adds public `0x32` unconditionally
-after `apmngr_support_capacity_get`.  The 3007 fixture has no `0x32` in its
-Join response, so the implementation gates `0x32` on the AP sending it; the
-live 7AP capture does send it.  Making the add unconditional was tried and
-rejected by `cw_join_rsp_0074efe8.bin`, which is an original capture; the
-unconditional `cw_service_msg_add` in the decompiled snippet is therefore
-inside a condition not visible in that excerpt.  The gate stays.
-
-The private `0x8f` envelope is added only when AP capability bit 26
-(`0x04000000`) is set.  Its value comes from
-`apmngr_support_sub_capacity_get`, which fills a 0xc0-byte table; uacgo has no
-equivalent sub-capability registry, so it does not send `0x8f`.
+保留的原厂缺陷修正及未进行实机长期验证的边界见完整报告，不把上述分支回归解释为穷尽硬件行为证明。

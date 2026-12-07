@@ -72,6 +72,10 @@ func supportsPool(ap cweng.APStatus) bool {
 	return ap.HasCapability(98) && ap.SubCapabilities[0x5f]&8 != 0
 }
 func (m *Manager) applyPools(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	if !supportsPool(ap) {
 		return
 	}
@@ -85,8 +89,11 @@ func (m *Manager) applyPools(ctx context.Context, ap cweng.APStatus, cfg Config)
 			continue
 		}
 		c, cancel := context.WithTimeout(ctx, 4*time.Second)
-		m.dirtyAP(ap.ID)
-		_, err := m.engine.Request(c, ap.ID, 7, []capwap.Element{poolElement(p)})
+		if !m.dirtyConfiguration(ap, generation) {
+			cancel()
+			return
+		}
+		_, err := m.requestMasterPolicy(c, ap, []capwap.Element{poolElement(p)})
 		cancel()
 		st := ApplyStatus{AP: ap.ID, Service: "vlan-pool:" + strconv.Itoa(int(p.ID)), State: "acknowledged", At: time.Now()}
 		if err != nil {
@@ -94,6 +101,10 @@ func (m *Manager) applyPools(ctx context.Context, ap cweng.APStatus, cfg Config)
 			st.Error = err.Error()
 		}
 		m.mu.Lock()
+		if !m.masterPolicyCurrentLocked(ap, generation) {
+			m.mu.Unlock()
+			return
+		}
 		m.applied[key] = version
 		m.status[key] = st
 		m.mu.Unlock()

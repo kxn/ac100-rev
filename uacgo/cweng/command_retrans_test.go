@@ -9,6 +9,7 @@ import (
 func TestCommandQueueUsesV4RetransmitParameters(t *testing.T) {
 	e, s, sent := requestTestSession(t)
 	s.mu.Lock()
+	s.apEntry.GeneralCapabilities[0] |= 1 << 11
 	s.RetransInterval = 20
 	s.RetransMax = 1
 	ap := s.statusLocked()

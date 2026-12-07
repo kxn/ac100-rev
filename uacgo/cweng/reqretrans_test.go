@@ -1,8 +1,10 @@
 package cweng
 
 import (
+	"context"
 	"testing"
 	"time"
+	"uacgo/capwap"
 )
 
 func TestRequestRetransmitBackoffStopsAtMax(t *testing.T) {
@@ -12,7 +14,7 @@ func TestRequestRetransmitBackoffStopsAtMax(t *testing.T) {
 	s.RetransMax = 2
 
 	s.mu.Lock()
-	_, err := e.sendRequestRetransmitLocked(s, 7, nil)
+	_, err := e.QueueAP(context.Background(), s.statusLocked(), 7, nil)
 	s.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)
@@ -43,14 +45,17 @@ func TestRequestRetransmitStopsOnMatchingResponse(t *testing.T) {
 	s.RetransMax = 5
 
 	s.mu.Lock()
-	_, err := e.sendRequestRetransmitLocked(s, 7, nil)
+	_, err := e.QueueAP(context.Background(), s.statusLocked(), 7, nil)
 	s.mu.Unlock()
 	if err != nil {
 		t.Fatal(err)
 	}
 	p := <-sent
 	s.mu.Lock()
-	s.stopReqRetransmitLocked(p.Control.SeqNum)
+	ack, _ := capwap.NewParsedPacket(8)
+	ack.Control.SeqNum = p.Control.SeqNum
+	ack.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 0}}}
+	s.acknowledge(ack)
 	s.mu.Unlock()
 
 	select {

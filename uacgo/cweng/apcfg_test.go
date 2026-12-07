@@ -2,7 +2,6 @@ package cweng
 
 import (
 	"bytes"
-	"net"
 	"testing"
 
 	"uacgo/capwap"
@@ -11,10 +10,7 @@ import (
 // The AP config bundle framing: envelope(0x05)+envelope(0x3c)+0x0c+0x17+
 // envelope(0x3d), one msg 7, out-seq advanced once.
 func TestAPConfigBundle(t *testing.T) {
-	e, _ := NewEngine(0)
-	s := newSession(&net.UDPAddr{}, &AcDataCounters{})
-	var sent [][]byte
-	e.sendToForTest = func(_ *net.UDPAddr, b []byte) error { sent = append(sent, b); return nil }
+	e, s, read := queuedControlTestSession(t)
 
 	cfg := APConfig{
 		BasePara:    capwap.PrivApBasePara{KeepAlive: 10, ClientKeepAlive: 20},
@@ -26,10 +22,7 @@ func TestAPConfigBundle(t *testing.T) {
 	if err := e.SendAPConfigBundle(s, cfg); err != nil {
 		t.Fatal(err)
 	}
-	if s.OutSeq != 1 {
-		t.Fatalf("out seq = %d", s.OutSeq)
-	}
-	pkt, err := capwap.ParsePacket(sent[0])
+	pkt, err := capwap.ParsePacket(read().Assemble())
 	if err != nil || pkt.Control.MsgType != capwap.MsgConfigurationUpdateRequest {
 		t.Fatalf("bundle packet: %v", err)
 	}

@@ -152,12 +152,12 @@ func TestJoinContinuesPastFailedPrecheckAndDoesNotReinitialize(t *testing.T) {
 
 // The allowed sets are pinned to both versions' recv_pkt_check functions,
 // including their final conditional return (which previously hid Join/Config).
-func TestAttachGateSetsMatchBothFirmwareVersions(t *testing.T) {
+func TestAttachGateSetsFollowV4Firmware(t *testing.T) {
 	for _, tc := range []struct {
 		state   uint32
 		allowed []uint32
 	}{
-		{StateJoinWait, []uint32{0, 3}}, {StateJoinFinish, []uint32{3, 5, 15}},
+		{StateJoinWait, []uint32{3}}, {StateJoinFinish, []uint32{3, 5, 15}},
 		{StateConfigure, []uint32{5, 11}}, {StateImageData, []uint32{13, 15, 16}},
 		{StateDateCheck, []uint32{9, 11, 13}},
 	} {

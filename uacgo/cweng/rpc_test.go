@@ -131,7 +131,9 @@ func TestTDCPTransportGatesBothReplyModesAndSharesTransactions(t *testing.T) {
 	s.apEntry.GeneralCapabilities = []uint32{0, 1 << 17}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	var previous uint32
+	// Clock sync and other APs have already consumed the global counter.
+	e.tdcpSeq.Store(40)
+	previous := uint32(40)
 	for _, notify := range []bool{true, false, true} {
 		done := make(chan error, 1)
 		go func() {

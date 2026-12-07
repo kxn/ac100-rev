@@ -24,28 +24,24 @@ func (e *Engine) ApdbInfo(s *Session, info capwap.PrivApdbInfo) {
 }
 
 // RegisterApdbHandlers wires the msg 1 and msg 3 listeners that pull 0x51
-// out of discovery/join requests. Runs last (priority 256) like the vendor.
+// out of discovery/join requests. Runs first (priority 256) like the vendor.
 func (e *Engine) RegisterApdbHandlers(sink ApdbSink) {
 	handler := func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		for _, el := range req.Elements {
-			if el.Type != 0x0025 || len(el.Value) < 6 {
-				continue
-			}
-			v := el.Value[6:]
-			for len(v) >= 4 {
-				t := capwap.Uint16BE(v)
-				l := capwap.Uint16BE(v[2:])
-				if int(l)+4 > len(v) {
-					break
-				}
-				if t == 0x51 {
-					if info, err := capwap.ParsePrivApdbInfo(v[4 : 4+int(l)]); err == nil {
-						sink.ApdbInfo(ctx.Session, info)
-					}
-				}
-				v = v[4+int(l):]
+		if !successfulResponse(rsp) {
+			return true
+		}
+		info, ok := firstPrivateElement(req, 0x51)
+		if !ok || len(info) < 16 {
+			return true
+		}
+		if e.apdb != nil {
+			if err := e.apdb.learnPacket(req, info); err != nil {
+				setStationResult(rsp, 1)
+				e.Events.Event("apdb.negotiation_failed", "error", err.Error())
+				return true
 			}
 		}
+		sink.ApdbInfo(ctx.Session, capwap.PrivApdbInfo(info))
 		return true
 	}
 	e.Register(capwap.MsgDiscoveryRequest, 256, "apdb_discover", handler)

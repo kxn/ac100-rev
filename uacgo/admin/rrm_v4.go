@@ -168,7 +168,7 @@ func (r *rrmRun) projectV4Mesh(index int, neighbors []capwap.RrmNeigh, cfg Confi
 			continue
 		}
 		for _, ap := range known {
-			if !ap.Online || !ap.HasCapability(27) || apMAC(ap) != heard.MAC || role == 0 && roamingRole(ap) == 0 {
+			if !ap.ConfigurationActive() || !ap.HasCapability(27) || apMAC(ap) != heard.MAC || role == 0 && roamingRole(ap) == 0 {
 				continue
 			}
 			to := first5(parent(ap))

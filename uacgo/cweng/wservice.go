@@ -1,18 +1,13 @@
 package cweng
 
-import (
-	"bytes"
-
-	"uacgo/capwap"
-)
+import "uacgo/capwap"
 
 // wserv / rdmngr subsystems.
 //
 // Registry evidence (registry.tsv): uac_wservice registers msg 5 (cfg status)
 // listener at priority 100; rdmngr registers msg 3 (join, 0x73=115),
-// msg 5 (0x5a=90) and msg 9 (0x5a). Their listeners add the SSID/radio
-// envelopes to the shared response (0x25 payloads 0x1e wlan list, 0x09/0x63
-// wsrv para, 0x08 adv rd para, 0x0a rate).
+// msg 5 (0x5a=90) and msg 9 (0x5a). These registrations do not
+// authorize copying the .data sample RF/service configuration into replies.
 
 // WlanService mirrors one wserv_tbl row (SSID service).
 type WlanService struct {
@@ -48,85 +43,33 @@ type WserviceConfig interface {
 	Radios(st APStatus) []RadioConfig
 }
 
-// RegisterWserviceHandlers wires the wserv (msg5 prio 100) and rdmngr
-// (msg3 prio 115, msg5 prio 90) listeners.
-func (e *Engine) RegisterWserviceHandlers(cfg WserviceConfig) {
+// RegisterWserviceHandlers preserves the embedding API; desired RF/WLAN
+// configuration is sent by the RUN producers, not in Join/Config replies.
+// V4 rdmngr Config listener@612030 is a no-op; Join@612038 learns b2 AX
+// defaults (already materialized by ParseAPEntry/finalizeRadioCapabilities).
+func (e *Engine) RegisterWserviceHandlers(_ WserviceConfig) {
 	e.wservice = true
-	// rdmngr msg 5 (prio 0x5a=90): radio parameters first
-	e.Register(5, 90, "rdmngr_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		for _, r := range cfg.Radios(ctx.Session.statusLocked()) {
-			if r.HasAdv {
-				adv := r.AdvRd
-				rsp.Elements = append(rsp.Elements, capwap.Element{
-					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
-						[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
-			}
-			if r.Rate.RadioID != 0 {
-				rate := r.Rate
-				rsp.Elements = append(rsp.Elements, capwap.Element{
-					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x0a,
-						[]capwap.PrivElementValue{{Type: 0x0a, Value: rate.AssembleValue()}})})
-			}
-		}
-		return true
-	})
-	// uac_wservice msg 5 (prio 100): wlan list + per-radio wsrv para
-	e.Register(5, 100, "uac_wserv_cfg_status", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		svcs := cfg.WlanServices(ctx.Session.statusLocked())
-		if len(svcs) == 0 {
-			return true
-		}
-		l := capwap.PrivWlanList{A: uint32(len(svcs))}
-		for _, s := range svcs {
-			l.Entries = append(l.Entries, capwap.PrivWlanEntry{
-				RadioID: s.RadioID, SSID: append([]byte(nil), s.SSID[:]...)})
-		}
-		rsp.Elements = append(rsp.Elements, capwap.Element{
-			Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x1e,
-				[]capwap.PrivElementValue{{Type: 0x1e, Value: l.AssembleValue()}})})
-		for _, s := range svcs {
-			p := capwap.PrivWsrvPara{
-				A: s.Para.A, B: s.Para.B, C: s.Para.C, D: s.Para.D,
-				E: s.Para.E, F: s.Para.F, G: s.Para.G, Tail: s.Tail,
-			}
-			typ := uint16(0x09)
-			if s.Para.G != 0 {
-				typ = 0x63
-			}
-			rsp.Elements = append(rsp.Elements, capwap.Element{
-				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, typ,
-					[]capwap.PrivElementValue{{Type: typ, Value: p.AssembleValue()}})})
-		}
-		return true
-	})
-	// rdmngr msg 3 (prio 0x73=115): radio parameters on join too
-	e.Register(3, 115, "rdmngr_join", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
-		for _, r := range cfg.Radios(ctx.Session.statusLocked()) {
-			adv := r.AdvRd
-			rate := r.Rate
-			if r.HasAdv {
-				rsp.Elements = append(rsp.Elements, capwap.Element{
-					Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x08,
-						[]capwap.PrivElementValue{{Type: 0x08, Value: packAdvRd(&adv)}})})
-			}
-			rsp.Elements = append(rsp.Elements, capwap.Element{
-				Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x0a,
-					[]capwap.PrivElementValue{{Type: 0x0a, Value: rate.AssembleValue()}})})
-		}
-		return true
-	})
+	e.Register(5, 90, "rdmngr_cfg_status", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool { return true })
+	e.Register(3, 115, "rdmngr_join", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool { return true })
+	e.Register(5, 100, "uac_wserv_cfg_status", handleWlanConfigStatus)
 }
 
-// packAdvRd serialises the adv-rd-para value at its wire length
-// (15-byte head + even-length pad byte, per cw_priv_adv_rd_para_parse).
-func packAdvRd(a *capwap.PrivAdvRdPara) []byte {
-	return a.AssembleValue()
+// _uac_wserv_pkt_wlan_list_proc@5e78b0: 1e is an AP inventory report
+// (operation1), not the desired SSID list. Legacy APs receive operation2
+// for the reported rows; cap4/51 APs keep them for master/checksum sync.
+func handleWlanConfigStatus(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+	b, ok := firstPrivateElement(req, 0x1e)
+	if !ok {
+		return true
+	}
+	report, err := capwap.ParsePrivWlanList(b)
+	if err != nil || report.A != 1 || report.B == 0 {
+		return true
+	}
+	if ctx.Session != nil && ctx.Session.apEntry != nil && (ctx.Session.apEntry.HasCapability(4) || ctx.Session.apEntry.HasCapability(51)) {
+		return true
+	}
+	report.A = 2
+	rsp.Elements = append(rsp.Elements, vendorElement(0x1e, report.AssembleValue()))
+	return true
 }
-
-// envelopeTLV wraps one private TLV into an envelope value.
-func envelopeTLV(field uint16, v []byte) []byte {
-	out := []byte{byte(field >> 8), byte(field), byte(len(v) >> 8), byte(len(v))}
-	return append(out, v...)
-}
-
-var _ = bytes.Equal

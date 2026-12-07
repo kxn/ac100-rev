@@ -163,7 +163,7 @@ func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
 	}
 
 	cfg.Radios = out
-	return cfg
+	return meshRadioConfig(cfg, ap)
 }
 
 // rdmngr_db_init_comPara @726b98 initializes controller-owned RF state for

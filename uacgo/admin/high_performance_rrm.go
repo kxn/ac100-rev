@@ -12,7 +12,7 @@ func (m *Manager) startHighPerformanceRRMJobLocked(j RRMJob) (RRMJob, error) {
 	j.CommonChannelPhase, j.CommonChannel = true, true
 	j.CollectUntil = time.Now().Add(highPerformanceTimeout(m.config.Mobility) + 5*time.Second)
 	for id, ap := range m.known {
-		if ap.Online {
+		if ap.ConfigurationActive() {
 			j.Targets[id] = ap.ConnectedAt
 			for _, r := range effectiveRadioConfig(m.config, ap).Radios {
 				if r.AP != id {
@@ -78,7 +78,7 @@ func (m *Manager) finishHighPerformanceRRMJobLocked(j RRMJob) RRMJob {
 	j.Changes = nil
 	for id, connection := range j.Targets {
 		ap, ok := m.known[id]
-		if !ok || !ap.Online || ap.ConnectedAt != connection {
+		if !ok || !ap.ConfigurationActive() || ap.ConnectedAt != connection {
 			delete(j.Targets, id)
 			continue
 		}

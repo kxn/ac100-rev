@@ -1,0 +1,474 @@
+{
+  "meaning": "Production AC whitelist evidence and matching XAP3007 compiled-interface availability;32 is controller/generic UI capacity, not this AP implementation capacity.",
+  "binaries": [
+    {
+      "id": "ac-v4",
+      "path": "firmware/usr/sbin/uac",
+      "format": "mips-be",
+      "sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "anchors": [
+        {
+          "name": "_uac_wserv_igmp_white_list_to_ap",
+          "address": "0x5e741c",
+          "size": 676,
+          "sha256": "93e06aa2027dbe019bcdc48c9998cde4146dfbb93e720b1ac2f90f78143e5376"
+        },
+        {
+          "name": "uac_wservice_igmp_white_list_collect",
+          "address": "0x5f5638",
+          "size": 304,
+          "sha256": "2c1b503f7cf2ceed25fe066a972bcd91c2be8e9dcf6792864c9727d501aaa7fe"
+        },
+        {
+          "name": "_uac_wserv_pkt_igmp_group_policy_send",
+          "address": "0x5e88d4",
+          "size": 636,
+          "sha256": "71732445725ea898c0c64f1a04321ebff180c5de1f981469f0aa08b4cd3b9e83"
+        },
+        {
+          "name": "cw_priv_igmp_snooping_group_policy_assemble",
+          "address": "0x5b3a20",
+          "size": 284,
+          "sha256": "6b8bbbe324a52b17fc93ca7e632e369eafc91069e19e2e5a35e72f1a2f373acd"
+        },
+        {
+          "name": "cw_protocol_restore_ip",
+          "address": "0x572214",
+          "size": 284,
+          "sha256": "729480df7049f3dc30ab28c23cde1e56d43ee559a214a8247a6a4a5ca159e01a"
+        }
+      ]
+    },
+    {
+      "id": "xap3007-dms",
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/bin/dms",
+      "format": "arm-le",
+      "sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+      "anchors": [
+        {
+          "name": "CWWTPGetAPCapabilities",
+          "address": "0x81040",
+          "size": 920,
+          "sha256": "0c11415ae2c4146319866d7909a0ae6a2e627a5a7383d1ee2053e61cb7a1abd7"
+        },
+        {
+          "name": "vendorPayloadsInit",
+          "address": "0x7d540",
+          "size": 1212,
+          "sha256": "fa600591b051bb26fdbcb83630fd77c40017dadd6db9a272f24d2c1f5849e09f"
+        },
+        {
+          "name": "isWtpCapabilitySupported",
+          "address": "0xa5754",
+          "size": 8,
+          "sha256": "007f34a6c3441b0240da53f253e513b959105da2d8803255e1856aa48f48db47"
+        },
+        {
+          "name": "CWGetVendorPayloadInfo",
+          "address": "0x7ce48",
+          "size": 48,
+          "sha256": "c8a6651c23f5d2238aea1287567e08e85d6c095d694f7ade5934b8cc68a93819"
+        },
+        {
+          "name": "miscWlanVapConfig",
+          "address": "0x30ad0c",
+          "size": 664,
+          "sha256": "177704749b019f149d2f41e718d6d9418d8ac172229dae7f9695f24ee8303349"
+        },
+        {
+          "name": "wlanProfileReloadAll",
+          "address": "0x304ad0",
+          "size": 372,
+          "sha256": "2e265224a5166db73161983a29077f61a8be750024decaea94d51967faccafc5"
+        },
+        {
+          "name": "native_driver_setparam",
+          "address": "0x305fec",
+          "size": 36,
+          "sha256": "50ffed1b22da11c03c4ac721628a0836466601db86046da49669b2ec3577cf29"
+        },
+        {
+          "name": "native_wireless_capability_fill",
+          "address": "0x26c11c",
+          "size": 116,
+          "sha256": "059417363cc554a255c6f7f766d49842cf5e03810c6e5588cf9adf6e9fb3e9ad"
+        },
+        {
+          "name": "passthroughFilter",
+          "address": "0xdab88",
+          "size": 392,
+          "sha256": "546948aea1709ea471eaf48d5647d61dd6ebc4f5c5abcc89f82722cd55a2ee69"
+        }
+      ]
+    },
+    {
+      "id": "xap3007-umac",
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/lib/modules/4.4.60/umac.ko",
+      "format": "arm-rel",
+      "sha256": "48fc8df4621a0b234cdbff85cea49f01c7672c488869b02ea69ed7c09cc71ce9",
+      "anchors": [
+        {
+          "name": "ieee80211_ioctl_setmedenyentry",
+          "section": ".text",
+          "offset": "0xbaeb4",
+          "size": 76,
+          "sha256": "aff844168d5da436d9f2f392858712b30e906a919ff51207dea7240336a66c68"
+        },
+        {
+          "name": "dp_me_mcast_convert",
+          "section": ".text",
+          "offset": "0x193348",
+          "size": 1868,
+          "sha256": "ba1458a4cfe4de6e2691d96d4b2718b72fac4293e248022dd8c39b779043db77"
+        },
+        {
+          "name": "dp_me_attach",
+          "section": ".text",
+          "offset": "0x193a94",
+          "size": 168,
+          "sha256": "b64007c1f4f61d2ef8290045f1d03e6fa501f55e78ad0a3b8e400922b536e22c"
+        },
+        {
+          "name": "dp_igmp_me_mcast_convert",
+          "section": ".text",
+          "offset": "0x192f34",
+          "size": 504,
+          "sha256": "9db0589025d08a549b0a063f56805b9a8045b11c8f5a3e73168b037da220ce0b"
+        },
+        {
+          "name": "dp_me_mcast_filter",
+          "section": ".text",
+          "offset": "0x193210",
+          "size": 312,
+          "sha256": "34abe419a4cb730c98a5b6cddf664076124703c7d7107bd6d48a56483fc6b057"
+        },
+        {
+          "name": "dp_add_deny_list",
+          "section": ".text",
+          "offset": "0x193e5c",
+          "size": 292,
+          "sha256": "dba625477e8aba42f213b47968f3fc6f32dd36846ddc7f991a52cfcfb7f56534"
+        },
+        {
+          "name": "dp_add_hmmc",
+          "section": ".text",
+          "offset": "0x193b3c",
+          "size": 292,
+          "sha256": "98654b795c2fe5dfa7e6a790620b7970ca4180b4601e31250bc1d67bc65167aa"
+        },
+        {
+          "name": "dp_del_hmmc",
+          "section": ".text",
+          "offset": "0x193c60",
+          "size": 280,
+          "sha256": "562d95f0bf149fe82dadfa2a7588644cd4afafd94f699f42cbd0c0a8a103810f"
+        },
+        {
+          "name": "dp_parse_multicast_packet",
+          "section": ".text",
+          "offset": "0x192518",
+          "size": 860,
+          "sha256": "9521e8a8ed72bdf1540e0628a5bb1c9bf2cea0461ea5db2829a2eb151b037d8d"
+        },
+        {
+          "name": "dp_convert_to_all_associated",
+          "section": ".text",
+          "offset": "0x19312c",
+          "size": 220,
+          "sha256": "4f77f911facc7719039e5954aae6f0cedfb43d1412c398314fa78985ae2009d1"
+        },
+        {
+          "name": "dp_me_update_mcast_table",
+          "section": ".text",
+          "offset": "0x192ad8",
+          "size": 304,
+          "sha256": "561682f14e9c4638ddf339bacf6ac3b0befcaada619b0c50ca4dde111c320b28"
+        },
+        {
+          "name": "dp_me_convert_ucast",
+          "section": ".text",
+          "offset": "0x192e7c",
+          "size": 184,
+          "sha256": "d0416b0a8e823094b402cc6b0b332f250e96e8f68a1ec15086d0f5901a59b87f"
+        },
+        {
+          "name": "tp_mcs_nl_receive",
+          "section": ".text",
+          "offset": "0x101180",
+          "size": 896,
+          "sha256": "c34e26a0e71ddeed31f36ed0d9983a5c101d5ce6d0efb195d280e1c9bcca5fcd"
+        },
+        {
+          "name": "tp_mcs_init_netlink",
+          "section": ".text",
+          "offset": "0x101500",
+          "size": 248,
+          "sha256": "b132e67d996998c85f61e8844921ce55fc25174ee7015c18e0ae70ac33439e81"
+        },
+        {
+          "name": "ieee80211_ucfg_me_list",
+          "section": ".text",
+          "offset": "0x691c",
+          "size": 392,
+          "sha256": "0737e1d84104fa851906e0e909656daf0e2ef817b0704f5ae12f91574414337f"
+        },
+        {
+          "name": "wlan_set_me_denyentry",
+          "section": ".text",
+          "offset": "0x2ad08",
+          "size": 8,
+          "sha256": "6dcd5e75586fe6683156c0d559d4827b73bd48d501fa5781a1c6099aacd7c877"
+        },
+        {
+          "name": "wlan_set_param",
+          "section": ".text",
+          "offset": "0x2b174",
+          "size": 25308,
+          "sha256": "152a4081edee42f3c6276e4d751007507852c93f0a63f2ec8f6fad5984e1e208"
+        },
+        {
+          "name": "ieee80211_ucfg_setparam",
+          "section": ".text",
+          "offset": "0xf2fc",
+          "size": 34304,
+          "sha256": "b2b24d5cd2d498647ee1c6385e3034f9880da5f3181928e279ffd7bc5ab32952"
+        }
+      ]
+    },
+    {
+      "id": "xap3007-qca-ol",
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/lib/modules/4.4.60/qca_ol.ko",
+      "format": "arm-rel",
+      "sha256": "e7445ef94208581ab90c876e7ac0e4f0ffa45c279330dcffe244e27e6d5e4c1e",
+      "anchors": [
+        {
+          "name": "ol_ath_vap_set_param",
+          "section": ".text",
+          "offset": "0x1d908",
+          "size": 13844,
+          "sha256": "2d4a489cd95d101641f4cf8b7adae04cbfab2251c0b087beb6dcea7f73b123bc"
+        },
+        {
+          "name": "osif_nss_vdev_me_add_hmmc_member",
+          "section": ".text",
+          "offset": "0x693f4",
+          "size": 192,
+          "sha256": "369889d0693aa25db68ba04e1fa230a9e05d0f3bb345bf0f6afeac29e1b2b17e"
+        },
+        {
+          "name": "osif_nss_vdev_me_update_hifitlb",
+          "section": ".text",
+          "offset": "0x6b8a0",
+          "size": 936,
+          "sha256": "a1664fa1080d93e5cc72f876385ed545cfee4d026b5bd1897182b77042176fe1"
+        }
+      ]
+    },
+    {
+      "id": "xap3007-mcsd",
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/usr/sbin/mcsd",
+      "format": "arm-le",
+      "sha256": "c7a8d93c3248f781e7cd453f081a3cc05432fa290e5d5e4acde52c848b5059c7",
+      "anchors": [
+        {
+          "name": "mcManagerMCProcess",
+          "address": "0x6904",
+          "size": 1684,
+          "sha256": "7c394362f85e234cac54322f4b0f01916393f86ab2e326a7680a89c9e7b3de82"
+        },
+        {
+          "name": "mcManagerAddIFEntry",
+          "address": "0x62d0",
+          "size": 272,
+          "sha256": "cb0c1a8905f384073f7695821e162be1c2001533f7e219ef713607023ebe0367"
+        },
+        {
+          "name": "mcManagerAddIFMember",
+          "address": "0x63e0",
+          "size": 344,
+          "sha256": "84e965813d1c73a43eef5c4e45ed04fec9232c6a887b62abc88bc44916b6901e"
+        },
+        {
+          "name": "WLAN5G_UpdateForwardTable",
+          "address": "0x929c",
+          "size": 456,
+          "sha256": "93486c17fe0fc00e80d797d5743fd0fe615dbbaf1aa809d57e63d671281c3f75"
+        },
+        {
+          "name": "WLAN2G_UpdateForwardTable",
+          "address": "0x94bc",
+          "size": 476,
+          "sha256": "51bd298cfcf5e88ed0d9120d25d54a7a7353e8dfd0421490e7fa28ee7ee9b64e"
+        },
+        {
+          "name": "wlanManagerCreateNLSock",
+          "address": "0x7b0c",
+          "size": 408,
+          "sha256": "384f43e4ae415e6d4741f33dd54b6c4bda483cc465e03ed9ccfc5f250ffd6ac4"
+        }
+      ]
+    },
+    {
+      "id": "xap3007-wifi3",
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/lib/modules/4.4.60/wifi_3_0.ko",
+      "format": "arm-rel",
+      "sha256": "2d59f03939a71746bc375fa47588a0fea115279c3de129394344c05f2248616d",
+      "anchors": [
+        {
+          "name": "dp_get_peer_mac_list",
+          "section": ".text",
+          "offset": "0x2e59c",
+          "size": 612,
+          "sha256": "88c3b66851b7ca85e418e6ae006f98bd5642ba0cbfde71be1cdff7c87e16e50a"
+        }
+      ]
+    }
+  ],
+  "ui_sources": [
+    {
+      "path": ".local/ac100/v4-review/rootfs/usr/lib/lua/luci/view/userrpm/apmng_igmp_ip.htm",
+      "sha256": "1fb1bffc6d920f116085ac33243401102ed52808a21f256e2d13430762805b62"
+    },
+    {
+      "path": ".local/ac100/v4-review/rootfs/usr/lib/lua/luci/controller/admin/apmng_wserv.lua",
+      "sha256": "f650bca9fa2aad4d9037c85eb4529657397f9665b479d2c46f0d60696307646e"
+    },
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/web/static/js/ap-mini.js",
+      "sha256": "f4989fe2dab220cb6827be5c862526e713c3e376915f8d1a02def569dbc9ddb3"
+    }
+  ],
+  "ap_capability_words": [
+    3477465327,
+    103420967,
+    1828,
+    0
+  ],
+  "registered_vendor_payloads": {
+    "0x0": "0x3cff30",
+    "0x1": "0x3d0244",
+    "0x2": "0x3d03c4",
+    "0x3": "0x3d02a4",
+    "0x4": "0x3d0304",
+    "0x5": "0x3cf3e4",
+    "0x6": "0x3cf144",
+    "0x7": "0x3cfed0",
+    "0x8": "0x3cff90",
+    "0x9": "0x3cfff0",
+    "0xa": "0x3d0904",
+    "0xb": "0x3d07e4",
+    "0x12": "0x3d0544",
+    "0x13": "0x3d0364",
+    "0x1a": "0x3cefc4",
+    "0x1b": "0x3cf024",
+    "0x1c": "0x3cfc2c",
+    "0x1d": "0x3cfaac",
+    "0x1e": "0x3d0a28",
+    "0x1f": "0x3d0484",
+    "0x20": "0x3cf384",
+    "0x23": "0x3d00b0",
+    "0x25": "0x3d0ba8",
+    "0x26": "0x3d04e4",
+    "0x27": "0x3cfa4c",
+    "0x28": "0x3cfe10",
+    "0x29": "0x3cfd50",
+    "0x2a": "0x3cfe70",
+    "0x2b": "0x3cf98c",
+    "0x2c": "0x3cf084",
+    "0x2d": "0x3d09c4",
+    "0x37": "0x3cf204",
+    "0x38": "0x3cf4a4",
+    "0x39": "0x3cf444",
+    "0x3a": "0x3d0664",
+    "0x3c": "0x3d01e4",
+    "0x3d": "0x3d0604",
+    "0x3e": "0x3d0964",
+    "0x3f": "0x3d0724",
+    "0x40": "0x3cf324",
+    "0x41": "0x3cf264",
+    "0x42": "0x3cfdb0",
+    "0x45": "0x3d0ae8",
+    "0x46": "0x3cf80c",
+    "0x47": "0x3cf68c",
+    "0x48": "0x3cf6ec",
+    "0x49": "0x3d0a88",
+    "0x4d": "0x3d0c14",
+    "0x51": "0x3cf0e4",
+    "0x55": "0x3cf8cc",
+    "0x57": "0x3d0844",
+    "0x59": "0x3d0b48",
+    "0x5a": "0x3d0424",
+    "0x5b": "0x3cfb6c",
+    "0x5c": "0x3d0124",
+    "0x5d": "0x3d0184",
+    "0x61": "0x3cf7ac",
+    "0x62": "0x3cf86c",
+    "0x63": "0x3d0050",
+    "0x66": "0x3d0784",
+    "0x67": "0x3cf564",
+    "0x6f": "0x3cf504",
+    "0x75": "0x3cf628",
+    "0x76": "0x3cf5c4",
+    "0x83": "0x3cf92c",
+    "0x85": "0x3cf2c4",
+    "0x86": "0x3cfbcc",
+    "0x8d": "0x3cfc8c",
+    "0x8e": "0x3cfcec",
+    "0x8f": "0x3cf9ec",
+    "0x9b": "0x3d08a4",
+    "0x9d": "0x3d06c4",
+    "0x9f": "0x3d05a4",
+    "0xa4": "0x3cfb0c"
+  },
+  "native_sources": [
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/conf/model.xml",
+      "sha256": "0d2ad75d6ff7c561ff7f778e01cab9b1139a5a32ef528d29ecd70ccb291f1e52"
+    },
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/conf/template/wireless.json",
+      "sha256": "e3b1f599b3a8d57099f24305e4082c12d099c7d4dbdcd954ca030ee9440b4950"
+    },
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/etc/init.d/mcsd",
+      "sha256": "9db42680f77478ff6e78313687b1da86018d2a125fc87412f092705e38b4b95b"
+    },
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/usr/sbin/cfg80211tool",
+      "sha256": "7ab584e05369a394c03a00cc61c18017cf7068c3675a2bc53aa837bec6a19085"
+    },
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/usr/sbin/mcsctl",
+      "sha256": "444af781e6456a51ab2001ea6069bc9811f6093bd1cccadb55169e9a51b78dba"
+    },
+    {
+      "path": ".local/ac100/ap-report-review/xap3007-rootfs/lib/wifi/qcacommands_vap.xml",
+      "sha256": "6195aa4c34ae8fb83a0592bb2ca7d6ee69fee97eede0e0044346022aa02460e5"
+    }
+  ],
+  "native_behavior": {
+    "normal_vap_reload": {
+      "parameter": 94,
+      "mcastenhance": 5
+    },
+    "local_igmp_control_conversion": {
+      "mcastenhance_required": 6,
+      "igmpmcasten": 1,
+      "meaning": "IGMP/MLD control frames; not a substitute for UDP IPTV membership"
+    },
+    "hmmc": {
+      "slots": 8,
+      "IPv4_mask": true,
+      "matching": "(IPv4_destination & mask) == base",
+      "destinations": "all current vdev peers except deleted entries; up to64, no group subscription lookup",
+      "native_json_setter_found": false
+    },
+    "dynamic_if_table": {
+      "groups": 64,
+      "members_per_group": 8,
+      "entry_bytes": 600,
+      "origin": "mcsd AddIFEntry/AddIFMember; not CAPWAP whitelist"
+    },
+    "transport": "mcsd AF_NETLINK/protocol31/type7 -> UMAC tp_mcs_nl_receive -> dp_me_update_mcast_table -> NSS/host conversion"
+  }
+}

@@ -119,3 +119,42 @@ func TestMeshMembershipIsPersistentPolicyNotTopologyQuery(t *testing.T) {
 		t.Fatal("RE allowlist mislabeled as harmless topology query")
 	}
 }
+
+func TestMeshConfigCredentialsAndRUNCallbacksUseSeparateOriginalOrder(t *testing.T) {
+	m, e := testController(t)
+	f, ap := newDeferredAP(t, e)
+	ap.GeneralCapabilities = []uint32{0, 1 << 12}
+	ap.SubCapabilities = map[uint16]uint32{44: 2 | (1 << 5)}
+	m.config.Mesh = meshFixture()
+	m.known[ap.ID] = ap
+	configured := m.meshConfigure(ap)
+	rows, err := capwap.ParseVendorList(configured[0].Value[10:])
+	if err != nil || len(rows) != 3 || rows[0].Type != 27 || rows[1].Type != 15 || rows[2].Type != 10 {
+		t.Fatal("Config credentials/policy order", rows, err)
+	}
+	m.applyMesh(context.Background(), ap, m.config)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var types []uint16
+	for _, packet := range f.packets {
+		for _, el := range packet.Elements {
+			if el.Type != 0x25 || len(el.Value) < 10 || binary.BigEndian.Uint16(el.Value[6:]) != 0x76 {
+				continue
+			}
+			records, err := capwap.ParseVendorList(el.Value[10:])
+			if err != nil || len(records) != 1 {
+				t.Fatal("RUN callbacks must use separate ACK requests", records, err)
+			}
+			types = append(types, records[0].Type)
+		}
+	}
+	want := []uint16{11, 21, 14, 23}
+	if len(types) != len(want) {
+		t.Fatal(types)
+	}
+	for i, typ := range want {
+		if types[i] != typ {
+			t.Fatal("wrong RUN callback order", types)
+		}
+	}
+}

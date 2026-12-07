@@ -1,0 +1,802 @@
+{
+  "source": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "routines": [
+    {
+      "address": "0x599c78",
+      "size": 268,
+      "sha256": "dfd2db691c6282775de5296e7886f45d28b5675ae147c8b35d930a79928668a7"
+    },
+    {
+      "address": "0x599eec",
+      "size": 296,
+      "sha256": "5d1822b466add0a751d3de2df3cbb025dd9aaab4b2f7b22d60118269c82d9b9b"
+    },
+    {
+      "address": "0x599368",
+      "size": 392,
+      "sha256": "244e0c17571bdd4690dcc6449965a396273d134793b06f73fa0b5686140a800d"
+    },
+    {
+      "address": "0x598998",
+      "size": 188,
+      "sha256": "4b32a63d83a6743175926e2a9d77b9f6c4666820849cd1e12e24f167c764896e"
+    },
+    {
+      "address": "0x599b88",
+      "size": 88,
+      "sha256": "1de816666e0c3fdcf7c78ea363a41dc889eaf35805f0b29000e63da1b76b9347"
+    },
+    {
+      "address": "0x59a0c8",
+      "size": 44,
+      "sha256": "2b70d5f161451c300d5c150ab20f36a8948e0d5a179ea24d641a4dc7afbcd797"
+    },
+    {
+      "address": "0x599be0",
+      "size": 152,
+      "sha256": "e36ca93ba14912c33c3f952fd8438a9632df2409292ce6b88b5b1e2ec98612dd"
+    },
+    {
+      "address": "0x59a014",
+      "size": 180,
+      "sha256": "f6a8d01b91e1bc7f11dbc029467e10caedccfd038836be328d34cb97feebf52d"
+    },
+    {
+      "address": "0x51ad90",
+      "size": 80,
+      "sha256": "b4194e13351bbb239ce87f94b955a8a416dcdc5845b64a6015e43c92e59c7890"
+    },
+    {
+      "address": "0x51ade0",
+      "size": 116,
+      "sha256": "da026ee49371cb81087cd1a1ba57508cfa5305d06b7b825fbc5fb4eb2c08f1ca"
+    },
+    {
+      "address": "0x51aec8",
+      "size": 120,
+      "sha256": "612c79b16bf861cd239b146f9323e0af12aafbe9d016f52a5d08fa1b8fd72b7d"
+    },
+    {
+      "address": "0x51b02c",
+      "size": 116,
+      "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f"
+    },
+    {
+      "address": "0x51b0a0",
+      "size": 120,
+      "sha256": "f04613cb581272d09a38428f37b0e329e2b9a0bda9d809a605cd45f069db2734"
+    },
+    {
+      "address": "0x51b190",
+      "size": 120,
+      "sha256": "d54a7db814ecfb945945aec2aac9fce7bd67362c56178f4135dd50087c395ba4"
+    },
+    {
+      "address": "0x4081b0",
+      "size": 16,
+      "sha256": "eecbaca9f317e60971704884a63beb1158047e3581144f0a096267db30d3cef5"
+    },
+    {
+      "address": "0x408680",
+      "size": 16,
+      "sha256": "80e58324c1d61a074a4aac79ec4eda852134be891dff86ed8c6349f52b60ae6b"
+    },
+    {
+      "address": "0x4086b0",
+      "size": 16,
+      "sha256": "305e280c4708cfd3afb932ed5aab16525f6fe2482c54e975401a16800caccd50"
+    },
+    {
+      "address": "0x408170",
+      "size": 16,
+      "sha256": "8345c144355dfbc977aca63422432bcddad86f45bbf03bd2bb5a88422fdf6640"
+    },
+    {
+      "address": "0x408500",
+      "size": 16,
+      "sha256": "258920528044cf89868a58a062e700f85e8845683b595fbd8c1b2b0932e98b5e"
+    }
+  ],
+  "vectors": [
+    {
+      "priorities": [
+        80,
+        90,
+        100
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        1,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        90,
+        100
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        1,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        90,
+        100
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        1,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        90,
+        100
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        1,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        100,
+        90
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        2,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        100,
+        90
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        2,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        100,
+        90
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        2,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        80,
+        100,
+        90
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        2,
+        0
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        80,
+        100
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        0,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        80,
+        100
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        0,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        80,
+        100
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        0,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        80,
+        100
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        2,
+        0,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        100,
+        80
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        0,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        100,
+        80
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        0,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        100,
+        80
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        0,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        90,
+        100,
+        80
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        0,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        80,
+        90
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        2,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        80,
+        90
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        2,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        80,
+        90
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        2,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        80,
+        90
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        2,
+        1
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        90,
+        80
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        1,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        90,
+        80
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        1,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        90,
+        80
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        1,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        100,
+        90,
+        80
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        0,
+        1,
+        2
+      ],
+      "observed_priorities": [
+        100,
+        90,
+        80
+      ]
+    },
+    {
+      "priorities": [
+        120,
+        100,
+        120,
+        256,
+        1,
+        80
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        3,
+        0,
+        2,
+        1,
+        5,
+        4
+      ],
+      "observed_priorities": [
+        256,
+        120,
+        120,
+        100,
+        80,
+        1
+      ]
+    },
+    {
+      "priorities": [
+        120,
+        100,
+        120,
+        256,
+        1,
+        80
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        3,
+        0,
+        2,
+        1,
+        5,
+        4
+      ],
+      "observed_priorities": [
+        256,
+        120,
+        120,
+        100,
+        80,
+        1
+      ]
+    },
+    {
+      "priorities": [
+        120,
+        100,
+        120,
+        256,
+        1,
+        80
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        3,
+        0,
+        2,
+        1,
+        5,
+        4
+      ],
+      "observed_priorities": [
+        256,
+        120,
+        120,
+        100,
+        80,
+        1
+      ]
+    },
+    {
+      "priorities": [
+        120,
+        100,
+        120,
+        256,
+        1,
+        80
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        3,
+        0,
+        2,
+        1,
+        5,
+        4
+      ],
+      "observed_priorities": [
+        256,
+        120,
+        120,
+        100,
+        80,
+        1
+      ]
+    },
+    {
+      "priorities": [
+        0,
+        65535,
+        256,
+        65535,
+        1
+      ],
+      "entity": false,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        3,
+        2,
+        4,
+        0
+      ],
+      "observed_priorities": [
+        65535,
+        65535,
+        256,
+        1,
+        0
+      ]
+    },
+    {
+      "priorities": [
+        0,
+        65535,
+        256,
+        65535,
+        1
+      ],
+      "entity": false,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        3,
+        2,
+        4,
+        0
+      ],
+      "observed_priorities": [
+        65535,
+        65535,
+        256,
+        1,
+        0
+      ]
+    },
+    {
+      "priorities": [
+        0,
+        65535,
+        256,
+        65535,
+        1
+      ],
+      "entity": true,
+      "callbacks_return_failure": false,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        3,
+        2,
+        4,
+        0
+      ],
+      "observed_priorities": [
+        65535,
+        65535,
+        256,
+        1,
+        0
+      ]
+    },
+    {
+      "priorities": [
+        0,
+        65535,
+        256,
+        65535,
+        1
+      ],
+      "entity": true,
+      "callbacks_return_failure": true,
+      "unregister_twice": false,
+      "callback_indices": [
+        1,
+        3,
+        2,
+        4,
+        0
+      ],
+      "observed_priorities": [
+        65535,
+        65535,
+        256,
+        1,
+        0
+      ]
+    }
+  ]
+}

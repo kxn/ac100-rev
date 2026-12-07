@@ -34,8 +34,9 @@ func MergeVAPStatistics(previous, updates []capwap.APVAPStatistics, radios int) 
 	return out
 }
 
-// V6 stats_pkt_init @0x007b5d6c runs at priority80, before roaming90
-// and station lifecycle100. A packet can carry both statistics and a trigger.
+// stats_pkt_init runs at priority80, after roaming90 and station lifecycle100.
+// V4 serv_msg_mngr_register sorts descending; a compound trigger consumes
+// the previous statistics, then this listener updates them for the next one.
 func (e *Engine) registerWirelessStatistics(sink ClientSink) {
 	e.Register(9, 80, "v6_wireless_statistics", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
 		s := ctx.Session

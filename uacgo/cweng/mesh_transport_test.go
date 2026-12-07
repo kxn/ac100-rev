@@ -5,10 +5,63 @@ import (
 	"encoding/binary"
 	"net"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 	"uacgo/capwap"
 )
+
+func meshTransportChildForTest(e *Engine, parent *Session) *Session {
+	child := newSession(parent.Addr, e.acData)
+	child.meshParent = parent
+	child.State = StateRun
+	child.apEntry = &APEntry{MAC: "02:00:00:00:00:09"}
+	return child
+}
+
+func TestMeshCommandsUsePhysicalCAPSendGateAndTimeout(t *testing.T) {
+	for _, reply := range []bool{false, true} {
+		for _, kind := range []uint32{7, 15, 17} {
+			t.Run(strconv.FormatUint(uint64(kind), 10)+"/ack="+strconv.FormatBool(reply), func(t *testing.T) {
+				e, parent, sent := requestTestSession(t)
+				parent.imageTransfer = true
+				child := meshTransportChildForTest(e, parent)
+				ticket, err := e.queueAP(context.Background(), child.statusLocked(), kind, nil, reply)
+				if err != nil {
+					t.Fatal(err)
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+				defer cancel()
+				if _, err = ticket.Wait(ctx); err == nil {
+					t.Fatal("child bypassed physical CAP's image gate")
+				}
+				if len(sent) != 0 {
+					t.Fatal("gated command reached CAP transport")
+				}
+			})
+		}
+	}
+	t.Run("retry-timeout-belongs-to-CAP", func(t *testing.T) {
+		e, parent, sent := requestTestSession(t)
+		parent.RetransInterval, parent.RetransMax, parent.retransmitReported = 10, 0, true
+		child := meshTransportChildForTest(e, parent)
+		ticket, err := e.QueueAP(context.Background(), child.statusLocked(), 7, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		if _, err = ticket.Wait(ctx); err == nil {
+			t.Fatal("unanswered Mesh request succeeded")
+		}
+		parent.mu.Lock()
+		dead := parent.dead
+		parent.mu.Unlock()
+		if !dead || len(sent) != 1 || e.acData.RetransTimeout.Load() != 1 {
+			t.Fatal("timeout left physical CAP alive", dead, len(sent), e.acData.RetransTimeout.Load())
+		}
+	})
+}
 
 func wrapMeshTest(t *testing.T, id string, p *capwap.ParsedPacket) []byte {
 	t.Helper()
@@ -29,7 +82,8 @@ func TestMeshChildLifecycleCommandsAndParentIsolation(t *testing.T) {
 	parent.apEntry = &APEntry{MAC: "02:00:00:00:00:01", GeneralCapabilities: []uint32{0, 1 << 12}}
 	childID := "02:00:00:00:00:09"
 	e.RegisterMeshControl(nil, func(_ string, _ time.Time, id string, _ uint8) bool { return id == childID })
-	e.Register(3, 1, "join", func(_ *Ctx, _, rsp *capwap.ParsedPacket) bool {
+	e.Register(3, 1, "join", func(ctx *Ctx, _, rsp *capwap.ParsedPacket) bool {
+		ctx.Session.apEntry.Capabilities = []RadioCapability{{RadioID: 1, MaxPower: 24}, {RadioID: 2, MaxPower: 27}}
 		rsp.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 0}}}
 		return true
 	})
@@ -207,5 +261,33 @@ func TestMeshAdmissionUsesLiveSharedBudgetAboveOldDefault(t *testing.T) {
 	e.handlePlainDatagram(wire, parent.Addr)
 	if e.findAP(id) == nil {
 		t.Fatal("Mesh still limited by original 1024-session field")
+	}
+}
+
+func TestMeshDiscoveryUsesCAPTransportWithoutCreatingChildSession(t *testing.T) {
+	e, parent, sent := requestTestSession(t)
+	parent.apEntry.MAC = "02:00:00:00:00:01"
+	parent.apEntry.GeneralCapabilities = []uint32{0, 1 << 12}
+	e.RegisterAttachHandlers(fixtureIdentity{})
+	e.RegisterMeshControl(nil, func(_ string, _ time.Time, id string, _ uint8) bool { return id == "02:00:00:00:00:09" })
+	req, _ := capwap.NewParsedPacket(1)
+	req.Control.SeqNum = 90
+	value, err := capwap.AssembleMeshPublic([]string{"02:00:00:00:00:09"}, []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 17}})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Elements = []capwap.Element{meshControlPublicElement(value)}
+	e.handleDiscovery(req.Assemble(), parent.Addr)
+	select {
+	case rsp := <-sent:
+		macs, els, err := capwap.ParseMeshPublic(rsp.Elements[0].Value[10:])
+		if err != nil || rsp.Control.MsgType != 2 || rsp.Control.SeqNum != 90 || len(macs) != 1 || macs[0] != "02:00:00:00:00:09" || len(els) == 0 {
+			t.Fatal("wrong forwarded Discovery response", rsp, err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("forwarded Discovery was dropped")
+	}
+	if len(e.sessionList()) != 1 || parent.State != StateRun {
+		t.Fatal("Discovery created a child session or changed CAP state")
 	}
 }

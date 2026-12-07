@@ -14,7 +14,44 @@ import (
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
+	"uacgo/firmware"
 )
+
+func TestUpgradeJoinConfirmsWireVersionBeforeRUNAndRejectsSameFirmwareID(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		product  uint8
+		matching bool
+		want     string
+	}{
+		{"matching", 0, true, "completed"},
+		{"same-firmware-ID-wrong-version", 0, false, "failed"},
+		{"router-confirmation-exception", 1, false, "completed"},
+		{"xvr-confirmation-exception", 3, false, "completed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m, _ := testController(t)
+			old := time.Now().Add(-time.Minute)
+			wire := []byte{0, 1, 0, 2, 0, 3, 7, 233, 3, 17, 0, 0, 1, 2}
+			m.upgrades.Images["image"] = firmware.Image{ID: "image", FirmwareID: "same", WireVersion: wire}
+			m.upgrades.Jobs["job"] = UpgradeJob{ID: "job", AP: "ap", Image: "image", State: "waiting_reconnect", Connection: old}
+			ap := cweng.APStatus{ID: "ap", FirmwareID: "same", State: "JOIN_WAIT", ProductType: tc.product, ConnectedAt: old.Add(time.Second)}
+			reported := append([]byte(nil), wire...)
+			if !tc.matching {
+				reported[3]++
+			}
+			m.confirmUpgradeJoin(ap, reported)
+			if j := m.upgrades.Jobs["job"]; j.State != tc.want {
+				t.Fatal("Join confirmation did not use source version/role rules", j)
+			}
+			m.upgrades.Jobs["old"] = UpgradeJob{ID: "old", AP: "ap", Image: "image", State: "waiting_reconnect", Connection: ap.ConnectedAt}
+			m.confirmUpgradeJoin(ap, wire)
+			if m.upgrades.Jobs["old"].State != "waiting_reconnect" {
+				t.Fatal("same connection completed an upgrade")
+			}
+		})
+	}
+}
 
 func upgradeFixture(size int) []byte {
 	if size < 4096 {

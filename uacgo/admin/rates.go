@@ -125,6 +125,10 @@ func rateElements(p RatePolicy, ap cweng.APStatus) []capwap.Element {
 	return out
 }
 func (m *Manager) applyRates(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	configured := cfg.Rates != nil && serviceTargets(Service{APs: cfg.Rates.APs, Groups: cfg.Rates.Groups}, ap.ID, cfg)
 	if !configured && !m.policyOwned(ap.ID, "rates") {
 		return
@@ -150,9 +154,11 @@ func (m *Manager) applyRates(ctx context.Context, ap cweng.APStatus, cfg Config)
 		err = m.touchPolicy(ap.ID, "rates")
 	}
 	if err == nil {
-		m.dirtyAP(ap.ID)
+		if !m.dirtyConfiguration(ap, generation) {
+			return
+		}
 		for _, el := range rateElements(p, ap) {
-			if _, err = m.engine.Request(ctx, ap.ID, 7, []capwap.Element{el}); err != nil {
+			if _, err = m.requestMasterPolicy(ctx, ap, []capwap.Element{el}); err != nil {
 				break
 			}
 		}
@@ -163,6 +169,10 @@ func (m *Manager) applyRates(ctx context.Context, ap cweng.APStatus, cfg Config)
 		st.Error = err.Error()
 	}
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
 	m.applied[key] = version
 	m.status[key] = st
 	m.mu.Unlock()

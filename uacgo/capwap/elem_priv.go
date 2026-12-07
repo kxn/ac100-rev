@@ -73,6 +73,9 @@ func ParsePrivWlanList(v []byte) (*PrivWlanList, error) {
 		A: binary.BigEndian.Uint32(v),
 		B: binary.BigEndian.Uint32(v[4:]),
 	}
+	if uint64(l.B)*33 != uint64(len(v)-8) {
+		return nil, ErrLenMismatch
+	}
 	off := 8
 	for off+0x21 <= len(v) {
 		ssid := append([]byte(nil), v[off+1:off+0x21]...)

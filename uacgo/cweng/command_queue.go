@@ -8,7 +8,7 @@ import (
 	"uacgo/internal/eventlog"
 )
 
-// CommandTicket separates submission from AP acknowledgement. Firmware
+// CommandTicket separates submission from delivery or AP acknowledgement. Firmware
 // serv_packet_send queues an immutable packet; business policies must not
 // wait for one AP's ACK before issuing another AP's command.
 type CommandTicket struct {
@@ -32,6 +32,7 @@ type queuedCommand struct {
 	ctx     context.Context
 	packet  *capwap.ParsedPacket
 	ticket  *CommandTicket
+	reply   bool
 }
 type commandQueue struct {
 	jobs []queuedCommand
@@ -42,6 +43,17 @@ type commandQueue struct {
 // session lock, so event callbacks may submit responses to their own AP.
 // The worker rechecks identity, RUN state and the pinned session before send.
 func (e *Engine) QueueAP(ctx context.Context, ap APStatus, kind uint32, elements []capwap.Element) (*CommandTicket, error) {
+	return e.queueAP(ctx, ap, kind, elements, true)
+}
+
+// QueueSendAP mirrors serv_packet_send(..., 0). It shares the immutable FIFO
+// with requests, but completes after sending once without an ACK waiter.
+// Like QueueAP, it is safe inside a callback holding the AP session lock.
+func (e *Engine) QueueSendAP(ctx context.Context, ap APStatus, kind uint32, elements []capwap.Element) (*CommandTicket, error) {
+	return e.queueAP(ctx, ap, kind, elements, false)
+}
+
+func (e *Engine) queueAP(ctx context.Context, ap APStatus, kind uint32, elements []capwap.Element, reply bool) (*CommandTicket, error) {
 	s := ap.liveSession
 	if s == nil || !s.Created.Equal(ap.ConnectedAt) {
 		return nil, errors.New("AP snapshot has no matching live session")
@@ -53,9 +65,12 @@ func (e *Engine) QueueAP(ctx context.Context, ap APStatus, kind uint32, elements
 	if err != nil {
 		return nil, err
 	}
-	return e.queueOnSession(PinAP(ctx, ap), s, p, elements)
+	return e.queuePacket(PinAP(ctx, ap), s, p, elements, reply)
 }
 func (e *Engine) queueOnSession(ctx context.Context, s *Session, p *capwap.ParsedPacket, elements []capwap.Element) (*CommandTicket, error) {
+	return e.queuePacket(ctx, s, p, elements, true)
+}
+func (e *Engine) queuePacket(ctx context.Context, s *Session, p *capwap.ParsedPacket, elements []capwap.Element, reply bool) (*CommandTicket, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -91,9 +106,21 @@ func (e *Engine) queueOnSession(ctx context.Context, s *Session, p *capwap.Parse
 	}
 	if e.Events.Enabled() {
 		ctx = eventlog.With(ctx, "command_id", ticket.ID, "ap_id", sessionID(s), "session", s.Created, "message_type", p.Control.MsgType)
-		e.Events.Context(ctx, "command.queued", "queue_depth", len(q.jobs)+1, "elements", elementSummary(p.Elements))
+		e.Events.Context(ctx, "command.queued", "queue_depth", len(q.jobs)+1, "expect_reply", reply, "elements", elementSummary(p.Elements))
 	}
-	q.jobs = append(q.jobs, queuedCommand{s, ctx, p, ticket})
+	// An accepted serv_packet_send belongs to the CAP session. A caller
+	// timing out stops waiting, not the ACK/retry lifecycle or FIFO item.
+	if p.Control.MsgType == 7 {
+		if b, ok := firstPrivateElement(p, 0x41); ok && len(b) == 16 {
+			var sum [16]byte
+			copy(sum[:], b)
+			if err := e.noteConfigChecksum(sessionID(s), sum); err != nil {
+				e.outboundMu.Unlock()
+				return nil, err
+			}
+		}
+	}
+	q.jobs = append(q.jobs, queuedCommand{s, context.WithoutCancel(ctx), p, ticket, reply})
 	select {
 	case q.wake <- struct{}{}:
 	default:
@@ -130,8 +157,13 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 		q.jobs[0] = queuedCommand{}
 		q.jobs = q.jobs[1:]
 		e.outboundMu.Unlock()
-		job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
-		outcome := "acknowledged"
+		if job.reply {
+			job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
+		} else {
+			job.ticket.err = e.sendOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
+			job.ticket.result = CommandResult{Status: "sent", Type: job.packet.Control.MsgType, Sequence: job.packet.Control.SeqNum}
+		}
+		outcome := job.ticket.result.Status
 		if job.ticket.err != nil {
 			outcome = "failed"
 		}

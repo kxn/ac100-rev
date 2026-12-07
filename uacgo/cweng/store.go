@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Identity is the AC identity data loaded from identity.json.
@@ -50,11 +51,14 @@ func LoadIdentity(path string) (*Identity, error) {
 
 // APDB is the AP capability database (apdb.json).
 type APDB struct {
-	Version     string            `json:"version"`
-	Vendor      int               `json:"vendor"`
-	APList      []APDBModel       `json:"ap_list"`
-	MultiAPList []APDBModel       `json:"multi_ap_list"`
-	Negotiated  []NegotiatedModel `json:"-"`
+	reportMu       sync.RWMutex
+	reportedModels []reportedModel
+	reportPath     string
+	Version        string            `json:"version"`
+	Vendor         int               `json:"vendor"`
+	APList         []APDBModel       `json:"ap_list"`
+	MultiAPList    []APDBModel       `json:"multi_ap_list"`
+	Negotiated     []NegotiatedModel `json:"-"`
 }
 type APDBModel struct {
 	APName       string `json:"ap_name"`
@@ -115,6 +119,19 @@ func LoadAPDB(path string) (*APDB, error) {
 			return nil, fmt.Errorf("apdb negotiated cache: %w", err)
 		}
 		db.Negotiated = cache.Items
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+	db.reportPath = filepath.Join(filepath.Dir(path), "apdb-reported.json")
+	if raw, err := os.ReadFile(db.reportPath); err == nil {
+		if err = json.Unmarshal(raw, &db.reportedModels); err != nil {
+			return nil, fmt.Errorf("apdb reported cache: %w", err)
+		}
+		for _, m := range db.reportedModels {
+			if _, err := ParseAPCapabilities(m.Info); err != nil {
+				return nil, fmt.Errorf("apdb reported cache: %w", err)
+			}
+		}
 	} else if !os.IsNotExist(err) {
 		return nil, err
 	}

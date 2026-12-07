@@ -32,17 +32,19 @@ func (m *Manager) queueRoaming(ap string, connection time.Time, r capwap.PrivRoa
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	source, ok := m.known[ap]
-	if !ok || !source.Online || source.ConnectedAt != connection {
+	if !ok || !source.ConfigurationActive() || source.ConnectedAt != connection {
 		m.event("roaming.trigger_ignored", "ap_id", ap, "session", connection, "reason", "stale_or_offline_session")
 		return
 	}
 	m.event("roaming.trigger", "ap_id", ap, "session", connection, "radio", r.Radio, "channel_load", r.ChannelLoad, "noise_floor", r.NoiseFloor, "stations", len(r.Stations))
+	source.RadioStatistics = append([]cweng.RadioStatistics(nil), source.RadioStatistics...)
 	for i, stats := range source.RadioStatistics {
 		if stats.Radio == r.Radio {
 			source.RadioStatistics[i].ChannelLoad = r.ChannelLoad
 			source.RadioStatistics[i].NoiseFloor = r.NoiseFloor
 		}
 	}
+	m.nextAPStateRevisionLocked(ap)
 	m.known[ap] = source
 	if m.roamJobs == nil {
 		m.roamJobs = map[string][]*roamJob{}
@@ -57,7 +59,7 @@ func (m *Manager) queueRoaming(ap string, connection time.Time, r capwap.PrivRoa
 		m.event("roaming.result_created", "job_id", job.ID, "source_ap", ap, "session", connection, "result", result)
 		for _, mac := range result.APs {
 			id := net.HardwareAddr(mac[:]).String()
-			if target, ok := m.known[id]; ok && target.Online && target.HasCapability(25) {
+			if target, ok := m.known[id]; ok && target.ConfigurationActive() && target.HasCapability(25) {
 				job.Targets = append(job.Targets, target)
 			}
 		}
@@ -196,8 +198,8 @@ func roamingRole(ap cweng.APStatus) uint8 {
 func (m *Manager) candidateLocked(mac [6]byte, ap cweng.APStatus, radio, wlan uint8, bssid [6]byte, rssi int8, rate bool) (mobility.Candidate, bool) {
 	stats, ok := radioStats(ap, radio)
 	band := radioBand(ap, radio)
-	if !ok || !ap.Online || band < 0 || radioDisabled(m.config, ap.ID, radio) || m.roamingRadioReset[radioSlot{ap.ID, radio}] {
-		m.event("roaming.neighbor_ignored", "ap_id", ap.ID, "radio", radio, "client", eventMAC(mac), "reason", "missing_statistics_offline_or_radio_unavailable", "statistics_present", ok, "online", ap.Online, "band", band)
+	if !ok || !ap.ConfigurationActive() || band < 0 || radioDisabled(m.config, ap.ID, radio) || m.roamingRadioReset[radioSlot{ap.ID, radio}] {
+		m.event("roaming.neighbor_ignored", "ap_id", ap.ID, "radio", radio, "client", eventMAC(mac), "reason", "missing_statistics_offline_or_radio_unavailable", "statistics_present", ok, "online", ap.ConfigurationActive(), "band", band)
 		return mobility.Candidate{}, false
 	}
 	n := mobility.Candidate{AP: ap.ID, Radio: radio, WLAN: wlan, BSSID: mobility.MAC(bssid), Channel: stats.Channel, Band: band, RSSI: rssi, Rate: -1, Load: stats.ChannelLoad}
@@ -269,23 +271,18 @@ func (m *Manager) calculateRoamingLocked(ap cweng.APStatus, report capwap.PrivRo
 		out.APs = append(out.APs, mac)
 		return len(out.APs) - 1
 	}
-	// V6 builds the non-BSTM list first, then appends the BSTM list.
-	// V4 iterates the report's station array in place
-	// (_wsta_roam_pkt_roaming_trigger_request @0x48847c), so keep the
-	// received order on the V4 path.
+	// Both firmwares build the non-BSTM list first and append the BSTM
+	// list (V4 488b7c -> uac_list_move@51b274).
 	stations := append([]capwap.RoamTriggerStation{}, report.Stations...)
-	ordered := stations
-	if roamingPolicy(m.config) == mobility.V6Policy {
-		ordered = make([]capwap.RoamTriggerStation, 0, len(stations))
-		for _, s := range stations {
-			if len(s.Neighbors) == 0 {
-				ordered = append(ordered, s)
-			}
+	ordered := make([]capwap.RoamTriggerStation, 0, len(stations))
+	for _, s := range stations {
+		if len(s.Neighbors) == 0 {
+			ordered = append(ordered, s)
 		}
-		for _, s := range stations {
-			if len(s.Neighbors) > 0 {
-				ordered = append(ordered, s)
-			}
+	}
+	for _, s := range stations {
+		if len(s.Neighbors) > 0 {
+			ordered = append(ordered, s)
 		}
 	}
 	for _, sta := range ordered {
@@ -321,10 +318,9 @@ func (m *Manager) calculateRoamingLocked(ap cweng.APStatus, report capwap.PrivRo
 						}
 						continue
 					}
-					// V4's _roaming_nbr_select keeps -1 candidates and orders
-					// them by RSSI (legacy_select.compare); only V6's
-					// roam_nbr_select@0x4e5638 rejects unknown rates.
-					if n.Rate == -1 && roamingPolicy(m.config) == mobility.V6Policy {
+					// Both BSTM builders drop failed estimates. Only the
+					// separate RSSI-table path intentionally supplies -1.
+					if n.Rate == -1 {
 						continue
 					}
 					neighbors = append(neighbors, n)
@@ -417,7 +413,7 @@ func (m *Manager) submitRoamingLocked(source string, job *roamJob) {
 	for _, target := range job.Targets {
 		ctx := m.commandContext(context.Background(), target, m.config.Version, "roaming_result")
 		m.event("roaming.result_dispatch", "job_id", job.ID, "source_ap", source, "target_ap", target.ID, "stations", len(job.Result.Stations), "aps", len(job.Result.APs))
-		ticket, err := m.engine.QueueAP(ctx, target, 7, []capwap.Element{privateSetting(0x59, job.Result.AssembleValue())})
+		ticket, err := m.engine.QueueSendAP(ctx, target, 7, []capwap.Element{privateSetting(0x59, job.Result.AssembleValue())})
 		if err != nil {
 			m.event("roaming.dispatch_failed", "job_id", job.ID, "target_ap", target.ID, "error", err.Error())
 			m.status[target.ID+"/roaming-result"] = ApplyStatus{AP: target.ID, Service: "roaming-result", State: "failed", Error: err.Error(), At: time.Now()}
@@ -427,7 +423,7 @@ func (m *Manager) submitRoamingLocked(source string, job *roamJob) {
 		target := target
 		go func() {
 			_, err := ticket.Wait(context.Background())
-			st := ApplyStatus{AP: target.ID, Service: "roaming-result", State: "acknowledged", At: time.Now()}
+			st := ApplyStatus{AP: target.ID, Service: "roaming-result", State: "sent", At: time.Now()}
 			if err != nil {
 				st.State = "failed"
 				st.Error = err.Error()

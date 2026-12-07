@@ -177,6 +177,12 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 					if binary.BigEndian.Uint16(v) == 0x51 {
 						if c, err := ParseAPCapabilities(v[4 : 4+n]); err == nil {
 							e.ProductType = c.ProductType
+							if e.ModelID == 0 {
+								e.ModelID = c.ModelID
+							}
+							if e.HardwareVersion == "" {
+								e.HardwareVersion = c.HardwareVersion
+							}
 							e.MeshDevice = c.MeshDevice
 							e.Model = c.Model
 							e.HardwareID = c.HardwareID

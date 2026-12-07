@@ -24,6 +24,7 @@ type ImageResult func(ap string, connection time.Time, result, code uint32)
 
 // ImageHooks groups the V4 apupd response callbacks. Nil hooks are ignored.
 type ImageHooks struct {
+	Join         func(APStatus, []byte)
 	Action       ImageAction
 	LargeInfo    ImageInfoConfirm
 	SubImageInfo ImageSubInfoConfirm
@@ -31,6 +32,28 @@ type ImageHooks struct {
 }
 
 func (e *Engine) RegisterImageActions(h ImageHooks) {
+	e.Register(3, 100, "apupd_join_confirmation", func(ctx *Ctx, req, rsp *capwap.ParsedPacket) bool {
+		if !successfulResponse(rsp) || h.Join == nil {
+			return true
+		}
+		el, ok := elementOf(req, 0x27)
+		if !ok {
+			return true
+		}
+		descriptor, err := capwap.ParseWTPDescriptor(el.Value)
+		if err != nil {
+			return true
+		}
+		for _, sub := range descriptor.SubElements {
+			if sub.Type == 1 {
+				if len(sub.Value) == 14 {
+					h.Join(ctx.Session.statusLocked(), append([]byte(nil), sub.Value...))
+				}
+				break
+			}
+		}
+		return true
+	})
 	handleAction := func(ctx *Ctx, req *capwap.ParsedPacket, reply *capwap.ParsedPacket) bool {
 		b, ok := firstPrivateElement(req, 0xb1)
 		if !ok {

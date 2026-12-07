@@ -8,9 +8,9 @@ import (
 	"uacgo/cweng"
 )
 
-// adminWservice adapts the persisted service configuration to the V4
-// wserv/rdmngr handlers. Radio advance parameters are intentionally not
-// synthesized here: they are per-AP settings, not global service settings.
+// adminWservice is a legacy encoding projection kept for compatibility tests.
+// Production Join/Config replies do not query it; desired RF/WLAN settings
+// are sent by Manager.reconcileAP after RUN/master entry.
 type adminWservice struct{ m *Manager }
 
 func (a adminWservice) WlanServices(st cweng.APStatus) []cweng.WlanService {
@@ -110,10 +110,12 @@ func (a adminWservice) Radios(st cweng.APStatus) []cweng.RadioConfig {
 		return nil
 	}
 	cfg := a.m.snapshot()
-	settings := inheritedRadioSettings(cfg, st.ID)
+	settings := effectiveRadioConfig(cfg, st).Radios
 	byRadio := make(map[uint8]RadioSetting, len(settings))
 	for _, r := range settings {
-		byRadio[r.Radio] = r
+		if r.AP == st.ID {
+			byRadio[r.Radio] = r
+		}
 	}
 	var out []cweng.RadioConfig
 	for _, c := range st.Capabilities {

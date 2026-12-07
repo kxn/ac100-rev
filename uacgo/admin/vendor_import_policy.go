@@ -222,6 +222,9 @@ func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorIm
 		rule.Channel = uciOn(opt, "chnl_enable", false)
 		rule.Power = uciOn(opt, "pwr_enable", false)
 		rule.Band2G.Channels = uciInts(opt, "chnl_2g_set")
+		// The export owns the channel domain. Do not retain the editor's
+		// default 5 GHz channels when importing a different set.
+		rule.Band5G.Channels = nil
 		for _, key := range []string{"chnl_5g1_set"} {
 			for _, ch := range uciInts(opt, key) {
 				if !hasInt(rule.Band5G.Channels, ch) {

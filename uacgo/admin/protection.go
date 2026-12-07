@@ -277,20 +277,60 @@ func protectionElements(p *ProtectionConfig, r ProtectionRule, ap cweng.APStatus
 	return els
 }
 func (m *Manager) applyProtection(ctx context.Context, ap cweng.APStatus, cfg Config) {
-	if cfg.Protection == nil && !m.policyOwned(ap.ID, "protection") {
+	m.applyProtectionStage(ctx, ap, cfg, false)
+	m.applyProtectionStage(ctx, ap, cfg, true)
+}
+
+// ARP/ND master callbacks have priority90, after RD; DHCP has priority10,
+// after statistics and before roaming. Keep their wire phases separate.
+func (m *Manager) applyProtectionStage(ctx context.Context, ap cweng.APStatus, cfg Config, dhcp bool) {
+	kind := "protection-arp"
+	if dhcp {
+		kind = "protection-dhcp"
+	}
+	if cfg.Protection == nil && !m.policyOwned(ap.ID, "protection") && !m.policyOwned(ap.ID, kind) {
+		return
+	}
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
 		return
 	}
 	r := protectionFor(cfg.Protection, ap.ID, cfg)
 	if err := validateProtectionForAP(cfg.Protection, r, ap); err != nil {
 		m.mu.Lock()
-		m.status[ap.ID+"/protection"] = ApplyStatus{AP: ap.ID, Service: "protection", State: "blocked", Error: err.Error(), At: time.Now()}
+		if m.masterPolicyCurrentLocked(ap, generation) {
+			m.status[ap.ID+"/protection"] = ApplyStatus{AP: ap.ID, Service: "protection", State: "blocked", Error: err.Error(), At: time.Now()}
+		}
 		m.mu.Unlock()
 		return
 	}
-	els := protectionElements(cfg.Protection, r, ap)
-	if len(els) > 0 {
-		m.applyPolicy(ctx, ap, "protection", els, els)
+	var els []capwap.Element
+	for _, el := range protectionElements(cfg.Protection, r, ap) {
+		typ := binary.BigEndian.Uint16(el.Value[6:8])
+		if (typ == 0x47 || typ == 0x61) == dhcp {
+			els = append(els, el)
+		}
 	}
+	if len(els) > 0 {
+		m.applyPolicy(ctx, ap, kind, els, els)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		return
+	}
+	state := m.status[ap.ID+"/"+kind]
+	if len(els) == 0 {
+		state = ApplyStatus{AP: ap.ID, Service: kind, State: "not_applicable", At: time.Now()}
+	}
+	for _, other := range []string{"protection-arp", "protection-dhcp"} {
+		applicable := other == "protection-arp" && (ap.HasCapability(16) || ap.HasCapability(31)) || other == "protection-dhcp" && (ap.HasCapability(15) || ap.HasCapability(30))
+		if s := m.status[ap.ID+"/"+other]; applicable && (s.State == "failed" || s.State == "blocked" || state.State == "not_applicable" && s.State != "") {
+			state = s
+		}
+	}
+	state.Service = "protection"
+	m.status[ap.ID+"/protection"] = state
 }
 func (m *Manager) protectionRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/protection", func(w http.ResponseWriter, r *http.Request) {

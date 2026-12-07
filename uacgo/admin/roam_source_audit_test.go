@@ -109,6 +109,8 @@ func TestRoamingMeshRateUsesRoleAndCurrentParent(t *testing.T) {
 		ap := plain
 		ap.ProductType = kind
 		ap.Encapsulated = kind == 1
+		// A role5 AP reaches the estimator only after its CAP master callback.
+		ap.MultiLink, ap.MultiLinkSet = 1, true
 		n, ok := m.candidateLocked(mac, ap, 1, 1, bssid, -60, true)
 		if !ok || (n.Rate != -1) != (kind == 3) {
 			t.Fatal("role gate differs from 4eb314", kind, n, ok)
@@ -120,7 +122,7 @@ func TestRoamingCurrentUnsupportedRoleKeepsUnknownRate(t *testing.T) {
 	m, _ := testController(t)
 	mac := [6]byte{2, 1, 2, 3, 4, 5}
 	now := time.Now()
-	source := cweng.APStatus{ID: "02:00:00:00:00:01", MAC: "02:00:00:00:00:01", Online: true, ProductType: 1, Encapsulated: true,
+	source := cweng.APStatus{ID: "02:00:00:00:00:01", MAC: "02:00:00:00:00:01", Online: true, ProductType: 1, Encapsulated: true, MultiLink: 1, MultiLinkSet: true,
 		Capabilities: []cweng.RadioCapability{{RadioID: 1, Band: "5 GHz", TxStreams: 2}}, RadioStatistics: []cweng.RadioStatistics{{APRadioStatistics: capwap.APRadioStatistics{Radio: 1}}}}
 	target := source
 	target.ID, target.MAC, target.ProductType, target.Encapsulated = "02:00:00:00:00:02", "02:00:00:00:00:02", 0, false

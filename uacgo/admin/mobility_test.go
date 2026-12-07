@@ -111,7 +111,9 @@ func TestRoamingTriggerAcrossTwoUDPSimulatedAPs(t *testing.T) {
 	for {
 		m.mu.Lock()
 		_, pending := m.roamJobs[a.ID]
-		handled := len(m.roamHistory) > 0 && m.status[a.ID+"/roaming-result"].State == "acknowledged" && m.status[b.ID+"/roaming-result"].State == "failed"
+		// The AP's unsolicited negative ACK does not change a one-way
+		// delivery into a failed request or produce another decision.
+		handled := len(m.roamHistory) > 0 && m.status[a.ID+"/roaming-result"].State == "sent" && m.status[b.ID+"/roaming-result"].State == "sent"
 		m.mu.Unlock()
 		if handled && !pending {
 			break

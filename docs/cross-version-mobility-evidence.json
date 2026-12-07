@@ -1106,7 +1106,7 @@
           "contracts": [
             "roaming-statistics-authority"
           ],
-          "note": "msg9 priority80：按A/B/C控制52/54/53接收，独立处理bd索引；发生在priority90选择之前。"
+          "note": "msg9 priority80：按A/B/C控制52/54/53接收，独立处理bd索引；按降序分发，发生在priority90选择之后；先前升序解释已更正。"
         },
         {
           "source": {
@@ -3341,7 +3341,7 @@
           "contracts": [
             "roaming-statistics-authority"
           ],
-          "note": "msg9 priority80：按A/B/C控制52/54/53接收，独立处理bd索引；发生在priority90选择之前。"
+          "note": "msg9 priority80：按A/B/C控制52/54/53接收，独立处理bd索引；按降序分发，发生在priority90选择之后；先前升序解释已更正。"
         },
         {
           "source": {

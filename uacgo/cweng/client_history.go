@@ -128,20 +128,38 @@ func (t *ClientTable) DisconnectStation(mac [6]byte, at time.Time) {
 	})
 }
 
-// AP lifecycle, rather than an arbitrary station age cutoff, releases the
-// old epoch's DB membership. Newer RUN events and late old teardowns cannot
+// AP lifecycle releases the old epoch's DB membership. The separate idle
+// timer only ages RSSI-reporting stations. Late old teardowns cannot
 // delete one another's station records.
-func (t *ClientTable) APState(ap string, connection time.Time, online bool, at time.Time) {
+func (t *ClientTable) APState(ap string, connection time.Time, online bool, at time.Time, rssiReporting ...bool) {
+	t.apState(ap, connection, online, at, 0, rssiReporting...)
+}
+
+// APStateRevision orders callbacks within the same connection (e.g.
+// master/standby), after the caller releases its own configuration mutex.
+func (t *ClientTable) APStateRevision(ap string, connection time.Time, online bool, at time.Time, rssiReporting bool, revision uint64) {
+	t.apState(ap, connection, online, at, revision, rssiReporting)
+}
+func (t *ClientTable) apState(ap string, connection time.Time, online bool, at time.Time, revision uint64, rssiReporting ...bool) {
 	t.mu.Lock()
 	after := t.transitionSeq
 	if t.epochs == nil {
 		t.epochs = map[string]clientEpoch{}
 	}
-	if epoch := t.epochs[ap]; epoch.Connection.After(connection) {
+	if epoch := t.epochs[ap]; epoch.Connection.After(connection) || epoch.Connection.Equal(connection) && revision != 0 && revision < epoch.Revision {
 		t.mu.Unlock()
 		return
 	}
-	t.epochs[ap] = clientEpoch{connection, online}
+	if prior := t.epochs[ap]; revision == 0 && prior.Connection.Equal(connection) {
+		revision = prior.Revision
+	}
+	reports := false
+	if len(rssiReporting) > 0 {
+		reports = rssiReporting[0]
+	} else if prior, ok := t.epochs[ap]; ok && prior.Connection.Equal(connection) {
+		reports = prior.RSSIReporting
+	}
+	t.epochs[ap] = clientEpoch{Connection: connection, Online: online, RSSIReporting: reports, Revision: revision}
 	for mac, old := range t.m {
 		if old.APID != ap || old.State != "connected" {
 			continue
@@ -164,6 +182,63 @@ func (t *ClientTable) APState(ap string, connection time.Time, online bool, at t
 }
 
 type clientEpoch struct {
-	Connection time.Time
-	Online     bool
+	Connection    time.Time
+	Online        bool
+	RSSIReporting bool
+	Revision      uint64
+}
+
+// Tick mirrors _wsta_idle_timer_handle@63e1dc: a 300s timer, only rows
+// marked by capability0 at association (role5 excluded), age strictly >904s.
+// IP/device/native membership facts cannot refresh the RSSI idle clock.
+func (t *ClientTable) Tick(now time.Time) {
+	t.mu.Lock()
+	after := t.transitionSeq
+	defer t.unlockAndNotify(after)
+	if t.nextIdleSweep.IsZero() {
+		t.nextIdleSweep = now.Add(300 * time.Second)
+		return
+	}
+	if now.Before(t.nextIdleSweep) {
+		return
+	}
+	t.nextIdleSweep = now.Add(300 * time.Second)
+	for _, old := range t.m {
+		if old.State != "connected" || !old.idleReporting || old.idleAt.IsZero() || now.Unix()-old.idleAt.Unix() <= 904 {
+			continue
+		}
+		if old.MLD != nil {
+			t.disconnectMLOLocked(old, now, "rssi_idle")
+		} else {
+			next := old
+			next.State, next.Kind, next.Seen = "disconnected", "rssi_idle", now
+			t.m[old.MAC] = next
+			t.recordTransition(old, true, next)
+		}
+	}
+}
+
+// DisableLocation is _uac_wsta_rd_disable@632a98 / wlan_disable@632904.
+// WLAN zero selects the entire radio. These are DB leave callbacks, not
+// station-delete requests; the radio/WLAN command itself removes the AP VAP.
+func (t *ClientTable) DisableLocation(ap string, connection time.Time, radio, wlan uint8, at time.Time) {
+	t.mu.Lock()
+	after := t.transitionSeq
+	defer t.unlockAndNotify(after)
+	if epoch, ok := t.epochs[ap]; ok && !epoch.Connection.Equal(connection) {
+		return
+	}
+	for _, old := range t.m {
+		if old.State != "connected" || old.APID != ap || old.RadioID != radio || wlan != 0 && old.WLANID != uint32(wlan) || !old.Connection.IsZero() && !old.Connection.Equal(connection) || old.Seen.After(at) {
+			continue
+		}
+		if old.MLD != nil {
+			t.disconnectMLOLocked(old, at, "location_disabled")
+		} else {
+			next := old
+			next.State, next.Kind, next.Seen = "disconnected", "location_disabled", at
+			t.m[old.MAC] = next
+			t.recordTransition(old, true, next)
+		}
+	}
 }

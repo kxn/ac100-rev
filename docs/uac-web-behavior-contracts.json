@@ -1,6 +1,6 @@
 {
   "firmware": "TL-AC100 V6.0 1.0.3 Build 260817 Rel.68871n",
-  "meaning": "Executable source-to-implementation-to-test branch contracts. Callee references pin the supporting source chain; they do not claim every instruction of storage/platform helpers is recreated. Passing named vectors is not exhaustive parameter/model equivalence. Original binaries/devices are never used as algorithm oracles.",
+  "meaning": "Source-to-implementation-to-executed-test branch contracts. The legacy firmware field identifies the V6 source inventory; active behavior is aligned to the pinned V4 reference. Callee hashes verify source identity, not exhaustive equivalence. The separate audit_v4_pure_functions.py executes isolated original MIPS leaves and FSM gates without firmware services or network; normal regression tests use synthetic APs. The retained-location-reset contract is now an explicit Go difference: executing the real timer worker and async/hash chain disproves the former full-path equivalence claim.",
   "contracts": [
     {
       "id": "session-fsm",
@@ -55,7 +55,7 @@
       "id": "command-session-isolation",
       "feature": "transport",
       "origin": "standalone-go",
-      "behavior": "配置命令与异步 JSON 回复固定同一会话，断开取消；队列提交和 ACK 分离。Go 并发架构合同。",
+      "behavior": "配置命令与异步 JSON 回复固定同一会话，断开取消；队列提交和 ACK 分离。Go 并发架构合同。 请求入队后由会话持有，调用方超时只终止等待，不撤销已接收的命令。 请求入队后由会话持有，调用方超时只终止等待，不撤销已接收的命令。",
       "sources": [],
       "implementation": [
         {
@@ -1643,7 +1643,7 @@
       "id": "pmk-cache",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "PMK 固定 101 字节、逻辑服务隔离、原 operation/result；断连 60 秒分钟清理，重关联撤销删除。 查找失败清当前站点和 MLO 组，向原所在 AP（不是请求 AP）提交 msg25/0x12 后再发生命周期通知。 operation3受能力66门禁，直接关联且携带旧DB RSSI，缺旧条目为0；不能重跑均衡。",
+      "behavior": "PMK 固定 101 字节、逻辑服务隔离、原 operation/result；断连 60 秒分钟清理，重关联撤销删除。 查找失败清当前站点和 MLO 组，向原所在 AP（不是请求 AP）提交 msg25/0x12 后再发生命周期通知。 operation3受能力66门禁，直接关联且携带旧DB RSSI，缺旧条目为0；不能重跑均衡。 同服务跨AP关联取消删除；切换服务保留旧PMK删除，旧位置event1先于新位置event0；回调直接按AP/radio/WLAN映射服务，不受UI配置settlement标签影响。",
       "sources": [
         {
           "kind": "uac",
@@ -1714,6 +1714,62 @@
           "address": "0x004df2fc",
           "size": 164,
           "sha256": "38fd655bb2cfd07163da81f3783c0ed978f7d5a2a460c3120145ea019884732d"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_roam_sta_assoc_callback",
+          "address": "0x47f130",
+          "size": 224,
+          "sha256": "1168fe892f7951e481c288f38fa6042016286abc2d8a7055b8ef2168ddcec853",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_db_sta_assoc",
+          "address": "0x63c5e0",
+          "size": 6004,
+          "sha256": "9724566538c1123ffd733c4c558b8262c1b1662c1771382b22837d4c81afef03",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_roam_start_delete_timer",
+          "address": "0x4805f8",
+          "size": 96,
+          "sha256": "69c105879270587154594b95d656c8e28898470cc90b937e25b849ffbf6b6e6d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_roam_db_pmk_start_del_timer",
+          "address": "0x4821f4",
+          "size": 172,
+          "sha256": "18f9dbeb93a5c77147d4ce80b0baf37d5514e9f80dcf242c1c3f5576cedbfd77",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_roam_db_pmk_expiretime_set",
+          "address": "0x4822a0",
+          "size": 160,
+          "sha256": "a2fd3380129caa0fea5376ed83a903c1c8c95e4e73a541fc95e484efd69e1592",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_roam_pmk_idle_timer_handle",
+          "address": "0x480eec",
+          "size": 252,
+          "sha256": "7cd7c6a67dd46c63fb6b3fcfd5a84f1b0b88a9b96c635e15a5cb288662490b21",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_roam_idle_pmk_delete",
+          "address": "0x480d9c",
+          "size": 84,
+          "sha256": "92c7894c5ad715aa68cccb939bd27a412730e93c27914a4821fb67fa14706bc4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
         }
       ],
       "implementation": [
@@ -1736,12 +1792,20 @@
         {
           "path": "uacgo/cweng/client_history.go",
           "symbol": "AssociatePMK"
+        },
+        {
+          "path": "uacgo/mobility/pmk.go",
+          "symbol": "Associate"
+        },
+        {
+          "path": "uacgo/admin/pmk.go",
+          "symbol": "observePMKTransition"
         }
       ],
       "tests": [
         {
           "path": "uacgo/mobility/pmk_test.go",
-          "name": "TestPMKLookupStatusesAndDisconnectTimerFollowFirmware"
+          "name": "TestPMKLookupStatusesAndAssocTimersFollowFirmware"
         },
         {
           "path": "uacgo/admin/roam_source_audit_test.go",
@@ -1754,6 +1818,14 @@
         {
           "path": "uacgo/admin/roaming_branch_audit_test.go",
           "name": "TestPMKWireOperationsCapabilityAndFailureResults"
+        },
+        {
+          "path": "uacgo/mobility/pmk_test.go",
+          "name": "TestPMKDifferentServiceKeepsDisassociationExpiry"
+        },
+        {
+          "path": "uacgo/admin/pmk_lifetime_test.go",
+          "name": "TestPMKRoamCallbacksKeepSameServiceAndExpireDifferentService"
         }
       ]
     },
@@ -1761,7 +1833,7 @@
       "id": "station-statistics-lifetime",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "断连统计保留 905 秒并按 60 秒 sweep；邻居最多 12、按统计间隔老化；缺测与真实 RSSI 分离。",
+      "behavior": "断连统计保留905秒并按实际执行时钟60秒清扫；保留历史PHY不等于当前统计ready，重关联须等待新52恢复估速；邻居最多12、按统计间隔老化；缺测与真实RSSI分离。",
       "sources": [
         {
           "kind": "uac",
@@ -2705,10 +2777,6 @@
         },
         {
           "path": "uacgo/cweng/station_policy_test.go",
-          "name": "TestV6ExtraNormalAssociationAndDeviceMetadata"
-        },
-        {
-          "path": "uacgo/cweng/station_policy_test.go",
           "name": "TestMLOMissingLinkSentinelDoesNotForgeRSSISample"
         },
         {
@@ -3442,7 +3510,7 @@
       "id": "model-fallback-error-classification",
       "feature": "band-steering",
       "origin": "standalone-go",
-      "behavior": "TDCP 原生读写/遥测统一使用原 V4/V6 的通用能力49，不以 AX70、PMK66 或已测型号/HW筛选。模型缺失或明确不支持才回 CAPWAP；成功应答缺字段只标未验证；繁忙、禁止、参数错误、格式错误、超时仍失败。独立上行 MU/OFDMA 通过完整 CAPWAP 下发。枚举适配是 Go 的原生模型适配，不宣称原 AC 使用同一适配路径。",
+      "behavior": "射频重配和双频优选均走原厂 CAPWAP 路径，不由 TDCP 查询结果选择配置传输；原生模型仅作只读诊断。TDCP 通用透传仍按能力49分配共享事务，缺字段不冒充已验证。",
       "sources": [
         {
           "kind": "file",
@@ -3501,8 +3569,8 @@
           "symbol": "applyBandNavigation"
         },
         {
-          "path": "uacgo/admin/native_radio.go",
-          "symbol": "tryNativeRadio"
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reconcileRadio"
         },
         {
           "path": "uacgo/cweng/rpc.go",
@@ -3520,7 +3588,7 @@
       "tests": [
         {
           "path": "uacgo/admin/roaming_branch_audit_test.go",
-          "name": "TestBandNavigationModelFailuresCannotMasqueradeAsLegacySuccess"
+          "name": "TestBandNavigationConfigurationDoesNotDependOnModelQueries"
         },
         {
           "path": "uacgo/admin/native_radio_test.go",
@@ -3532,7 +3600,7 @@
         },
         {
           "path": "uacgo/admin/native_radio_test.go",
-          "name": "TestNativeRadioUsesReportedModelNotTestedDeviceIdentity"
+          "name": "TestRadioCAPWAPPathIndependentOfNativeModelIdentity"
         },
         {
           "path": "uacgo/admin/native_radio_test.go",
@@ -3548,7 +3616,7 @@
         },
         {
           "path": "uacgo/admin/native_radio_test.go",
-          "name": "TestNativeRadioSparseReadbackIsUnverifiedNotOffOrFailure"
+          "name": "TestRadioConfigurationDoesNotUseNativeReadbackAsACK"
         },
         {
           "path": "uacgo/admin/native_radio_test.go",
@@ -3556,11 +3624,11 @@
         },
         {
           "path": "uacgo/admin/native_radio_test.go",
-          "name": "TestNativeRadioFailuresCannotMasqueradeAsLegacySuccess"
+          "name": "TestRadioConfigurationDoesNotDependOnNativeQueryFailures"
         },
         {
           "path": "uacgo/admin/band_navigation_test.go",
-          "name": "TestBandNavigationSparseReadbackDoesNotInventMismatch"
+          "name": "TestBandNavigationUsesCAPWAPIndependentlyOfNativeModel"
         }
       ]
     },
@@ -3703,7 +3771,7 @@
       "id": "v4-fixed-high-performance-coordinator",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "显式来源标记的V4固定高性能模式1：加入/手工/上报传播与ACS完成分开；ACS双频AP用overall-best5，加入用low5优先；报表求和、拒绝分支、6秒缺省容器等待、cap72/cap25独立。V4来源的候选/估速/PMK分支另见跨版本合同；未标记的V6基线策略不改写；自动模式的进入/回退另列合同；不声称是1.4.4完整控制器。",
+      "behavior": "显式来源标记的V4固定高性能模式1：加入/手工/上报传播与ACS完成分开；ACS双频AP用overall-best5，加入用low5优先；报表求和、拒绝分支、6秒缺省容器等待、cap72/cap25独立。V4来源的候选/估速/PMK分支另见跨版本合同；未标记的V6基线策略不改写；自动模式的进入/回退另列合同；不声称是1.4.4完整控制器。 全局mode切换的9d/57生产者仅作用于主链路与角色mask0x15f0000；过渡优先级仅保留至本轮9d/57成功，失败保留重试，之后master回调恢复统计55之后的漫游阶段，兼容模式不沿用一次性的9d。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -3964,6 +4032,22 @@
           "kind": "v4-file",
           "path": "usr/lib/lua/luci/view/userrpm/apmng_roaming_wireless_mode.htm",
           "sha256": "aaee4f9ff6920edf6c353415043df13c198aca4b51c89f46fa9b109951208297"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_get_addr_by_capacity",
+          "address": "0x536828",
+          "size": 1752,
+          "sha256": "5399ca7f899d92ff952bd9caf1bc61f746a5448f17b25c91b3e023bc6f946618",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "local_wsta_intelligent_roam_set_params_cb",
+          "address": "0x489ae4",
+          "size": 104,
+          "sha256": "fbb97a30cc87cb1de1277eb83451105174ff9a00f0b814fb99eb97996eca92d9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
         }
       ],
       "implementation": [
@@ -4026,6 +4110,14 @@
         {
           "path": "uacgo/admin/rrm_jobs.go",
           "symbol": "startRRMMeasurementLocked"
+        },
+        {
+          "path": "uacgo/admin/mobility.go",
+          "symbol": "applyMobility"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigLocked"
         }
       ],
       "tests": [
@@ -4072,6 +4164,18 @@
         {
           "path": "uacgo/admin/high_performance_test.go",
           "name": "TestV4HighPerformanceManualAndRRMScansWaitForModeWrites"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionCompletedModeChangeDoesNotReorderLaterMaster"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionFailedModeWriteRetainsPendingTarget"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionGlobalModeTargetsMatchNativeAddressFilter"
         }
       ]
     },
@@ -5442,7 +5546,7 @@
         },
         {
           "path": "uacgo/mobility/pmk_test.go",
-          "name": "TestPMKLookupStatusesAndDisconnectTimerFollowFirmware"
+          "name": "TestPMKLookupStatusesAndAssocTimersFollowFirmware"
         },
         {
           "path": "uacgo/cweng/roaming_branches_test.go",
@@ -5455,6 +5559,10 @@
         {
           "path": "uacgo/admin/roaming_policy_test.go",
           "name": "TestV4AndV6BalanceUseTheirOwnMLOCountingSemantics"
+        },
+        {
+          "path": "uacgo/admin/four_round_review_test.go",
+          "name": "TestFourRoundFourLongRunRoamingLifecycle"
         }
       ]
     },
@@ -6073,7 +6181,7 @@
         },
         {
           "path": "uacgo/cweng/apstore_test.go",
-          "name": "TestJoinPrechecksRunBeforeRegistrationAndDuplicateDoesNotReinitialize"
+          "name": "TestJoinContinuesPastFailedPrecheckAndDoesNotReinitialize"
         },
         {
           "path": "uacgo/admin/ap_registration_test.go",
@@ -6085,7 +6193,7 @@
       "id": "ap-attach-retry-gates",
       "feature": "transport",
       "origin": "firmware",
-      "behavior": "两版接入状态报文门禁完整允许集合，Join/Config重复请求重发而非重初始化；恢复状态的RUN/失败/超时边界与删除会话的取消语义。",
+      "behavior": "V4 收发入口、Join/Config重复请求重放、恢复状态及断开取消；558组门禁向量来自隔离执行的原厂MIPS指令。V6只作来源对照。",
       "sources": [
         {
           "kind": "comparison-uac",
@@ -6293,7 +6401,7 @@
       "tests": [
         {
           "path": "uacgo/cweng/apstore_test.go",
-          "name": "TestAttachGateSetsMatchBothFirmwareVersions"
+          "name": "TestAttachGateSetsFollowV4Firmware"
         },
         {
           "path": "uacgo/cweng/apstore_test.go",
@@ -6301,7 +6409,7 @@
         },
         {
           "path": "uacgo/cweng/apstore_test.go",
-          "name": "TestJoinPrechecksRunBeforeRegistrationAndDuplicateDoesNotReinitialize"
+          "name": "TestJoinContinuesPastFailedPrecheckAndDoesNotReinitialize"
         }
       ]
     },
@@ -6349,6 +6457,2846 @@
         {
           "path": "uacgo/terminal/recognition_test.go",
           "name": "TestIEEEAmbiguousAndRandomIdentityDoNotInventBrand"
+        }
+      ]
+    },
+    {
+      "id": "v4-production-attach",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "生产监听器与.data示例分开：Join结果码预置、无条件32、能力58的8f及子能力顺序、能力74的1b；Config账户128字节、软件开关mask6f/value2e、独立ACPDT优先级；应答仅由重复请求重放。 射频Join/Config监听器不返回期望配置；Config的1e仅删除AP报告的legacy WLAN，cap4/51保留存量。 射频Join/Config监听器不返回期望配置；Config的1e仅删除AP报告的legacy WLAN，cap4/51保留存量。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "serv_mngr_handle",
+          "address": "0x599368",
+          "size": 392,
+          "sha256": "244e0c17571bdd4690dcc6449965a396273d134793b06f73fa0b5686140a800d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_config_status_req_listen",
+          "address": "0x55516c",
+          "size": 568,
+          "sha256": "89494106b7e2c7fbe597c9ff6a385df8117db56cea0bb9667c885c5dc80f7608",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "acpdt_capwap_callback_configuration_status_reqeust_listen",
+          "address": "0x6650d8",
+          "size": 620,
+          "sha256": "0ee9be371bb222995f6fbb32494732f25d769ad083107d0cc3b7ae14dab674d6",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_msg_handle",
+          "address": "0x59270c",
+          "size": 6748,
+          "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_support_capacity_init",
+          "address": "0x52a9a4",
+          "size": 76,
+          "sha256": "e5798d36324559297cda7775f5303da98a54096f13ccfd8a858b8e54d0bae32b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/attach.go",
+          "symbol": "RegisterAttachHandlers"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "handleMsg"
+        },
+        {
+          "path": "uacgo/cweng/v4defaults.go",
+          "symbol": "v4ACSubCapabilities"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/v4_fixture_test.go",
+          "name": "TestV4FixtureResponses"
+        },
+        {
+          "path": "uacgo/cweng/v4_fixture_test.go",
+          "name": "TestV4ConfigStatusDeletesReportedWLANsWithoutDesiredProvider"
+        },
+        {
+          "path": "uacgo/cweng/retrans_test.go",
+          "name": "TestResponseRetransmit"
+        },
+        {
+          "path": "uacgo/cweng/fsm_original_test.go",
+          "name": "TestFSMGatesAgainstOriginalInstructions"
+        },
+        {
+          "path": "uacgo/cweng/v4_fixture_test.go",
+          "name": "TestConfigStatusAddsConfiguredAPAccount"
+        }
+      ]
+    },
+    {
+      "id": "v4-command-lifecycle",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "普通ACK请求与无ACK通知共享不可变FIFO；接收应答先校验序号/类型再分发监听器；物理CAP重传参数与能力11门控，常间隔/零次重试、Reset及升级忙状态受原FSM约束。 Change State失败先进入FSM失败路径，Join拒绝不发送应答，结果7保留等待状态。 匹配ACK/NACK一旦被接收，不得被已排队的重传超时重新发包或拆CAP；未匹配响应不取消当前事务。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "local_serv_packet_send_single",
+          "address": "0x5994f0",
+          "size": 552,
+          "sha256": "4f4e586c97ba3386a8d576e7c1da8dd2faae3bf77a8cf4f4eb7fedb97662d70e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_ac_pkt_retransmit_para_fixed",
+          "address": "0x592480",
+          "size": 188,
+          "sha256": "f5c01e409b747c3b6c91ac891726cc3233b88286faf263e7b319f097d2001a87",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_send_packet_retrans_need",
+          "address": "0x590590",
+          "size": 180,
+          "sha256": "2db917d2c267987036145e7a10a77496de6249bd8c05fd7bbd2fe8c8dd6bb36a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_run_send_pkt_check",
+          "address": "0x5a051c",
+          "size": 344,
+          "sha256": "93a65552e3de6a9e82e18dc4183ed79c5e320ac79473e02b8abd5b8088c53e99",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_run_send_pkt",
+          "address": "0x5a0674",
+          "size": 332,
+          "sha256": "70de22e9f926527ddddd04496311a2737cd519689b8ea36d430773424827742a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_reset_recv_pkt",
+          "address": "0x59fc30",
+          "size": 500,
+          "sha256": "26f7beee689137065bd3e8bfeb389dbf5368eb593e778ae8cd38b3fdc0089451",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_packet_is_right",
+          "address": "0x5904a4",
+          "size": 164,
+          "sha256": "2bfe00797a2287a8d4361b16fc7a5d5e80c55c1227cf6b2aa4c7acef9d7eb14f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_msg_handle",
+          "address": "0x59270c",
+          "size": 6748,
+          "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_ac_retransmit_timer_stop",
+          "address": "0x592648",
+          "size": 196,
+          "sha256": "8a5bef8a791c05a9e62b3dbea1aab383e48330948314e5400088483ef99369d3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "queuePacket"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "executeOnSession"
+        },
+        {
+          "path": "uacgo/cweng/fsm.go",
+          "symbol": "fsmRun"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "expirePendingCommand"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/command_lifecycle_test.go",
+          "name": "TestAcceptedCommandSurvivesCallerDeadlineAndRetainsFIFO"
+        },
+        {
+          "path": "uacgo/cweng/command_lifecycle_test.go",
+          "name": "TestImageTransferGatesConfigurationAndResetACKClosesSuccessfully"
+        },
+        {
+          "path": "uacgo/cweng/command_lifecycle_test.go",
+          "name": "TestOneWayResetDeletesSessionAfterSend"
+        },
+        {
+          "path": "uacgo/cweng/dynamic_parity_test.go",
+          "name": "TestUnmatchedResponseDoesNotReachStatefulListeners"
+        },
+        {
+          "path": "uacgo/cweng/dynamic_parity_test.go",
+          "name": "TestJoinRejectionAndChangeStateResultFollowOriginalDispatch"
+        },
+        {
+          "path": "uacgo/cweng/retransmit_expiry_test.go",
+          "name": "TestAcceptedResponseCancelsQueuedRetransmitExpiry"
+        },
+        {
+          "path": "uacgo/cweng/retransmit_expiry_test.go",
+          "name": "TestUnmatchedResponseDoesNotCancelPhysicalRetransmitExpiry"
+        }
+      ]
+    },
+    {
+      "id": "v4-master-and-checksum",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "AP报告与控制器配置校验值分开；能力4要求主链路声明，能力51由报告触发主链路处理；changed标记保留到回调尾；控制器marker跨重连/重启保存，standby会话不作为活跃配置对象。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_pkt_wtp_evt_req_listen",
+          "address": "0x664354",
+          "size": 1336,
+          "sha256": "e519ce286771612065efefe8f7f4db93439cd38d5e4382b595834509f769d714",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_enter_run_cb",
+          "address": "0x663cf0",
+          "size": 1064,
+          "sha256": "e0fa130d7e1a68037e9e952ffca46936020c57ce0dc3e47c5b0de1d3c3494a17",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_status_switch",
+          "address": "0x6632bc",
+          "size": 404,
+          "sha256": "45bb8992ed4e5ee9ab147b0be7af8400e70b5f9e539eaf29f265116fd4a5d1e4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_checksum_send",
+          "address": "0x663190",
+          "size": 300,
+          "sha256": "bc84ac635c84f4ca3fc3007c152a39ffda07c8c70eabe581992b968be6aa3764",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_active_ap_num_get",
+          "address": "0x53903c",
+          "size": 12,
+          "sha256": "3e70462a74f21cb6ea8dbdb4b5555b8d380a2ce44a4b114998370c1402b1bdef",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "registerMultiLink"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "UseConfigChecksumStore"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "ConfigurationActive"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "resyncConfiguration"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/multi_link_test.go",
+          "name": "TestControllerChecksumTracksAcceptedMarkerAcrossRestart"
+        },
+        {
+          "path": "uacgo/cweng/multi_link_test.go",
+          "name": "TestMultiLinkCapability51PromotesOnChecksumButCapability4RequiresLink"
+        },
+        {
+          "path": "uacgo/cweng/observed_test.go",
+          "name": "TestMultiLinkChecksumReportsChange"
+        },
+        {
+          "path": "uacgo/admin/dynamic_parity_test.go",
+          "name": "TestMasterClaimGatesRuntimeConfigurationAndActiveAPCount"
+        }
+      ]
+    },
+    {
+      "id": "v4-apdb-negotiation",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "Discovery/Join首个private51按版本/厂商/flags/必需射频字段校验；失败Join不学习；型号与固件索引、FF默认绑定及原始RRST一起持久化；硬件/固件回退不串型；型号0分配使用原uac_hash_update。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_apdb_pkt_discover_req_listen",
+          "address": "0x611b28",
+          "size": 204,
+          "sha256": "4e64ccc774aa6cdcc6c47cf9898dc8b096ab6f2dc6532da6b8ab68196051b204",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apdb_pkt_join_req_listen",
+          "address": "0x611bf4",
+          "size": 208,
+          "sha256": "734c003d5cc533865195cf72d3237b5ef816c972d7562e854cf233e012d04408",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apdb_pkt_manage",
+          "address": "0x60ef1c",
+          "size": 11276,
+          "sha256": "0eb138998f5b4b668449d058e8aca021b4793013e81cb05c685e7c1e20584f20",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apdb_hw_exist",
+          "address": "0x602e68",
+          "size": 212,
+          "sha256": "15227ca2193fd093f55256970e1b0a54a1e1e8c49ee0c1f4b2cbfb7e51f72fb7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_hash_update",
+          "address": "0x5194d4",
+          "size": 220,
+          "sha256": "4e1daf7b9064b9580a3822e3fb7838941018ae034beeac9506d7fb68130060fd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/apdb_learning.go",
+          "symbol": "learnPacket"
+        },
+        {
+          "path": "uacgo/cweng/apdb_learning.go",
+          "symbol": "resolveReported"
+        },
+        {
+          "path": "uacgo/cweng/apdb_learning.go",
+          "symbol": "apdbHash"
+        },
+        {
+          "path": "uacgo/cweng/privctrl.go",
+          "symbol": "RegisterApdbHandlers"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/apdb_learning_test.go",
+          "name": "TestAPDBLearningSurvivesRestartAndUsesFirmwareHardwareKey"
+        },
+        {
+          "path": "uacgo/cweng/apdb_learning_test.go",
+          "name": "TestAPDBNegotiationGatesAndFirstPrivateElement"
+        },
+        {
+          "path": "uacgo/cweng/apdb_learning_test.go",
+          "name": "TestAPDBHashOriginalInstructionVectors"
+        }
+      ]
+    },
+    {
+      "id": "v4-radio-reinitialization",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "射频关闭与完整开启连续入队，禁止在中间提交OFF或等待一秒；配置入口不走TDCP模型set。保留既有负应答恢复保证，恢复开启后与WLAN重建一起提交。关闭请求只携带admin-state2。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_wtp_pkt_send",
+          "address": "0x6165c8",
+          "size": 1208,
+          "sha256": "3adb29121d799a716e1b8c015ab90e074f8d7467c53a3010148899965aac887f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_packet_create",
+          "address": "0x614988",
+          "size": 7232,
+          "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_update_reinit_state",
+          "address": "0x61ea28",
+          "size": 348,
+          "sha256": "d0e14c02e3a76f7a63e050c5ce15d0b5002d4b8370376f28350da875ee73b5ed",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_update_radio_op",
+          "address": "0x61e854",
+          "size": 468,
+          "sha256": "54c47260021ff74157c548c7c4f0348b52528f30d6f055aa1a3453710e7c4cc0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reconcileRadio"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "sendRadio"
+        },
+        {
+          "path": "uacgo/admin/band_navigation.go",
+          "symbol": "applyBandNavigation"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/reconcile_integration_test.go",
+          "name": "TestAdvancedReinitDoesNotCommitTransientDisableOnFailure"
+        },
+        {
+          "path": "uacgo/admin/native_radio_test.go",
+          "name": "TestRadioCAPWAPPathIndependentOfNativeModelIdentity"
+        },
+        {
+          "path": "uacgo/admin/band_navigation_test.go",
+          "name": "TestBandNavigationUsesCAPWAPIndependentlyOfNativeModel"
+        }
+      ]
+    },
+    {
+      "id": "v4-radio-observation-validation",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "首个25报告校验radio数量、模式<14、255归零、rcInf全局信道/50dBm表及AP型号最大功率；有效实际报告替换工作集合，未知信道移除旧贡献。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_capwap_callback_wtp_event_request_listen",
+          "address": "0x6143f0",
+          "size": 1432,
+          "sha256": "0e4318ac8b2747aed7eaf7bdfcca3f0b330911fc005f287140e183fb47e67436",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_db_init",
+          "address": "0x621330",
+          "size": 2324,
+          "sha256": "68585ecf8e196b0f99f3d6b01d975468fe5e03fc2c9a809fcbe0cc15b9b63f0d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_roam_rd_chnl_changed_by_subdev",
+          "address": "0x485e48",
+          "size": 376,
+          "sha256": "9e2c816a2c05e1ce326b8fdabcbd587e381783613027e1f5967963305e485909",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/radio_observation.go",
+          "symbol": "parseRadioObservation"
+        },
+        {
+          "path": "uacgo/admin/working_channel.go",
+          "symbol": "workingRadioChannels"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/radio_observation_test.go",
+          "name": "TestRadioObservationControllerAndModelBounds"
+        }
+      ]
+    },
+    {
+      "id": "v4-mesh-callbacks",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "Mesh enable/临时授权/成员变更走ACK FIFO；Join10字段指向父节点；16为13字节重操作记录；拓扑只修改已知同CAP节点，策略与身份跨连接保存，角色变化重建父子关系并启动临时漫游恢复。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_pkt_join_req_listen",
+          "address": "0x4c1838",
+          "size": 1772,
+          "sha256": "287badff597d4a2bfb05971f0d77d9bdbaabeccdbd586de88a3f4cab42d68bc5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_pkt_wtp_event_req_listen",
+          "address": "0x4c2520",
+          "size": 3216,
+          "sha256": "99e2445d2735f7d572457c02bdf140667d1649954513435e591aa96a582236f1",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_ap_role_change",
+          "address": "0x4bd194",
+          "size": 776,
+          "sha256": "d094757e42a0112afefad3e504f35719a5cc25efcb6d0d7c3e8836d97f58883f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_ap_cap_change",
+          "address": "0x4bd49c",
+          "size": 244,
+          "sha256": "6cc619d1a82862b176907654460421835b53650fb079c5c5f48823a56f6071e5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_tmp_re_roam_timer_start",
+          "address": "0x4c115c",
+          "size": 168,
+          "sha256": "680d055ab963a999087923cdf48b76f575453c23fb4b8e0c7ab6d17797b47521",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_tmp_re_roam_timer_timeout",
+          "address": "0x4c1018",
+          "size": 164,
+          "sha256": "1d56193c814b6f0bdd0b40ab7aa41e612f478a98cc971dcf2e913e229d91ed6c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_enable_request_send",
+          "address": "0x4c2278",
+          "size": 680,
+          "sha256": "e9c9258b4866a84192c5376d67882b6eb1bd5b7df2300f98288827e86b47e1d4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_mesh_private_control_parse",
+          "address": "0x57bd6c",
+          "size": 7156,
+          "sha256": "0e389e7556b1392cdc8f8956f18b930ff6c24aaa18eabc98b2a30c8cc815adab",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/mesh_control.go",
+          "symbol": "RegisterMeshControl"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "rememberMeshAP"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "startMeshTemporaryRoaming"
+        },
+        {
+          "path": "uacgo/cweng/mesh_reoperation.go",
+          "symbol": "meshReoperationReport"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshPairTemporaryAdmissionPrecedesPermission"
+        },
+        {
+          "path": "uacgo/cweng/mesh_control_test.go",
+          "name": "TestMeshChildJoinRefusedGetsResultCodeOne"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshCAPChangeQueuesDeleteThenAddAtRealOwners"
+        },
+        {
+          "path": "uacgo/cweng/mesh_reoperation_test.go",
+          "name": "TestMeshReoperationUses13ByteWireRowsAndOriginalBranches"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshKnownRunningChildRemainsVisibleWhileItsCallbackOwnsLock"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshPolicySurvivesConnectionReplacement"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshMovingAnREDoesNotMigrateItsChildrenToAnotherCAP"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshCAPBecomingREDisconnectsDescendantsAndRejectsLateState"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshTemporaryRoamingTimerRestoresOffAndRejectsOldGeneration"
+        },
+        {
+          "path": "uacgo/cweng/mesh_transport_test.go",
+          "name": "TestMeshDiscoveryUsesCAPTransportWithoutCreatingChildSession"
+        },
+        {
+          "path": "uacgo/admin/mesh_test.go",
+          "name": "TestMeshConfigCredentialsAndRUNCallbacksUseSeparateOriginalOrder"
+        }
+      ]
+    },
+    {
+      "id": "v4-mesh-radio-callbacks",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "Mesh RF联动按频段内序号复制启用状态；2射频CAP与3射频RE依据回传模式和信道域决定复制/保留；mode/bw按子AP能力回退，最大客户端数钳制，不复制无关字段。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_cb_for_rd_op",
+          "address": "0x4bc630",
+          "size": 388,
+          "sha256": "bf8e6c220d7473a2290a35c9905641d20b4cd0e03b902fde260ed31713a78fb0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_cb_child_rd_op",
+          "address": "0x4bca58",
+          "size": 572,
+          "sha256": "6088b4b6d4c04ea4d810f160adc05113c3df469d533c1f07ec15cb9b4eac27ff",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_set_rd_cfg_to_re_handle",
+          "address": "0x4bea34",
+          "size": 1468,
+          "sha256": "79df9d52148746dc07ade1ade8e3360603dac498c64bc8439432fbe7979de8ab",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_sync_rf_entry_to_re_cb",
+          "address": "0x4bf094",
+          "size": 224,
+          "sha256": "4c2019910246db2b9c97710d60cd3c9dfb28d419bdaf6ec658f961e4b763562a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_radio.go",
+          "symbol": "meshRadioConfig"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio.go",
+          "symbol": "meshParentRadio"
+        },
+        {
+          "path": "uacgo/admin/radio_inheritance.go",
+          "symbol": "effectiveRadioConfig"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_radio_test.go",
+          "name": "TestMeshRadioCallbacksMapBandOrdinalsAndCopyOnlyControlledFields"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_test.go",
+          "name": "TestMeshRadioBandOrdinalUsesLastParentOnlyForRemainingChildren"
+        },
+        {
+          "path": "uacgo/admin/mesh_radio_test.go",
+          "name": "TestMeshRadioAbsolutePowerOverrideUsesCAPLevelInChildRange"
+        }
+      ]
+    },
+    {
+      "id": "v4-ap-inventory",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "AP编号/型号索引跨重连和重启持久化，首次初始化不能重复；仅根CAP-XVR/router发现创建授权条目，普通AP和封装子设备留到Join注册；Mesh发现使用父CAP传输且不创建子会话。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_discover_req_listen",
+          "address": "0x557ee0",
+          "size": 3680,
+          "sha256": "1a6a09d4b0dab6161467f482002fbf92fb03d378a5df954b3e2b46f5454f56cc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_add",
+          "address": "0x52cf4c",
+          "size": 1092,
+          "sha256": "7f376e2590269905c961a14bec95b498664f10cae431d0cdec1d46ff02014eb9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "loadAPIdentities"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "UpsertAP"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "registerDiscoveryAP"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/ap_inventory_test.go",
+          "name": "TestInventoryIdentityPersistsUniqueIDsAndInitializesOnlyOnce"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory_test.go",
+          "name": "TestDiscoveryInventoryPreventsJoinFromRecopyingModelTemplate"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory_test.go",
+          "name": "TestDiscoveryDoesNotCreateOrdinaryOrForwardedAPEntries"
+        }
+      ]
+    },
+    {
+      "id": "v4-upgrade-join-confirmation",
+      "feature": "operations",
+      "origin": "firmware",
+      "behavior": "重连Join先用描述符软件版本确认升级；普通AP不能凭相同FirmwareID冒充版本一致，router/XVR及大镜像保留原厂例外，旧连接不能完成新升级。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apupd_capwap_callback_join_request_listen",
+          "address": "0x64389c",
+          "size": 532,
+          "sha256": "d7cdc260df7310487e9f22258f0cc391ac1bbcfd6277179a22556dd3959110c2",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apupd_db_update_wtp_join_request_confirm",
+          "address": "0x65b110",
+          "size": 1660,
+          "sha256": "e8c698b56e6c2be1aaf61ca148b5e15ab5d2e51cad0c928e946e3850081c5eeb",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/upgrade.go",
+          "symbol": "confirmUpgradeJoin"
+        },
+        {
+          "path": "uacgo/cweng/apupd.go",
+          "symbol": "RegisterImageActions"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/upgrade_test.go",
+          "name": "TestUpgradeJoinConfirmsWireVersionBeforeRUNAndRejectsSameFirmwareID"
+        }
+      ]
+    },
+    {
+      "id": "v4-fsm-timer-ownership",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "单会话单FSM定时器，重设或取消使已开始等待mutex的旧回调失效；重传定时器独立于FSM计时。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_timer_set",
+          "address": "0x59cb34",
+          "size": 612,
+          "sha256": "4bf8a8ff121ae171cdfc7247561d17c450242d8c73611d245901eb9f59080efc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_timer_clear",
+          "address": "0x59ca38",
+          "size": 252,
+          "sha256": "c6d45928de4cf8964d9a0aa88cda6760cf9681062a09a8d1e07c82a0902a278e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_timeout",
+          "address": "0x59d570",
+          "size": 184,
+          "sha256": "844bc53b6c91b2395b2c871d7b01100699e06801a05b1bad8df41ac334c3eda1",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/session.go",
+          "symbol": "setTimer"
+        },
+        {
+          "path": "uacgo/cweng/session.go",
+          "symbol": "expireFSMTimer"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/fsm_timer_test.go",
+          "name": "TestFSMTransitionsReplaceSingleOriginalTimer"
+        },
+        {
+          "path": "uacgo/cweng/fsm_timer_test.go",
+          "name": "TestFSMRearmedAndCancelledTimersRejectAlreadyStartedCallbacks"
+        }
+      ]
+    },
+    {
+      "id": "v4-wservice-production-status",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "射频Config listener为空，Join仅学习b2 AX默认值；WLAN Config只处理首个AP上报1e/op1，legacy返回op2原清单，cap4/51不删除，不按期望数据库提前发送08/0a/09/63。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_capwap_callback_cfg_status_request_listen",
+          "address": "0x612030",
+          "size": 8,
+          "sha256": "648cbc77d024f6d08bc8ff4e3bdf1cebf2a933937ee1cebef4690d015808bd9c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_capwap_callback_join_req_listen",
+          "address": "0x612038",
+          "size": 640,
+          "sha256": "edadfc4afc1b83aac761bd601012c80e76e822cab6f518fb86f593f540fd67fb",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_pkt_config_status_req_listener",
+          "address": "0x5e7d08",
+          "size": 592,
+          "sha256": "d6432e312ce018da155bd0c5ab0ee276deb0d035e835bcac36bd17798d398c2a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_pkt_wlan_list_proc",
+          "address": "0x5e78b0",
+          "size": 1112,
+          "sha256": "01b529ed8f1261a4d8d181c09969750a2d7181561d7c40e2f4673b3ae07ce707",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_wlan_list_parse",
+          "address": "0x5cba28",
+          "size": 432,
+          "sha256": "18d0fd5e08ad61d80af5eeb5d74a2d7b50879e1f51e65898668f21746019525d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/wservice.go",
+          "symbol": "RegisterWserviceHandlers"
+        },
+        {
+          "path": "uacgo/cweng/wservice.go",
+          "symbol": "handleWlanConfigStatus"
+        },
+        {
+          "path": "uacgo/capwap/elem_priv.go",
+          "symbol": "ParsePrivWlanList"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/wservice_test.go",
+          "name": "TestWserviceHandlers"
+        },
+        {
+          "path": "uacgo/cweng/wservice_test.go",
+          "name": "TestWserviceConfigOnlyDeletesReportedLegacyWLANs"
+        },
+        {
+          "path": "uacgo/capwap/elem_priv_test.go",
+          "name": "TestWLANInventoryCountMatchesWireRows"
+        }
+      ]
+    },
+    {
+      "id": "v4-standby-fallback",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "Join刷新standby时间，每10秒扫描，严格超过245秒且未成为master时触发主链路同步；正常master移除，旧连接/停机后不重启定时器。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "add_standby_ap",
+          "address": "0x541afc",
+          "size": 284,
+          "sha256": "1c5685fd145bf5b39d60ecfdf9fe381eb049beff1d9d9d5f3b364aee19d24a08",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "standby_ap_list_thread",
+          "address": "0x533c80",
+          "size": 300,
+          "sha256": "fc6e4dfd34d9eb4352f92babd749ed15842712a5ad3b082d0b0c4efddf2b3c1c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "standby_ap_list_hash_node",
+          "address": "0x533dac",
+          "size": 216,
+          "sha256": "1ae923b8f8acc30b61e3c3e5f232416d80b8a1e2e1577409aa1649949fc917f8",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "multi_link_status_switch_by_inner",
+          "address": "0x664118",
+          "size": 372,
+          "sha256": "b58e1c10031c5aca5fe3fa1e6078ec48518d6e903d40e2b0028e5dd9bcb6038a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/standby.go",
+          "symbol": "addStandbyAP"
+        },
+        {
+          "path": "uacgo/cweng/standby.go",
+          "symbol": "sweepStandbyAPs"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/standby_test.go",
+          "name": "TestStandbyFallbackUses245SecondJoinAgeAndRefreshesOnReconnect"
+        },
+        {
+          "path": "uacgo/cweng/standby_test.go",
+          "name": "TestStandbyMasterRemovalAndShutdownInvalidateOldSweep"
+        }
+      ]
+    },
+    {
+      "id": "v4-mesh-transport-and-master",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "封装15/17在物理CAP发送门禁中映射7；不能绕过CAP镜像忙状态，重传耗尽由CAP FSM处理；role5封装router进入RUN及后续父CAP主备切换均跟随父节点。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "cw_ac_data_manager_packet_event_process",
+          "address": "0x58b9b8",
+          "size": 1340,
+          "sha256": "0219971f8a8433a4358dbf466064387194bc09af9d4fea05ebdf1c63b3f34a8c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "local_serv_packet_send",
+          "address": "0x59a474",
+          "size": 2092,
+          "sha256": "06f7e45e455eb4cea3a47f4f348e06acfa066027fe8ec9be578a94fa222b03de",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_enter_run_cb",
+          "address": "0x663cf0",
+          "size": 1064,
+          "sha256": "e0fa130d7e1a68037e9e952ffca46936020c57ce0dc3e47c5b0de1d3c3494a17",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_child_status_set",
+          "address": "0x663af4",
+          "size": 108,
+          "sha256": "00e3dedb06835b995617f1063d2ded7cf6a86bd90c1ae4ee8de98f9870032513",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "executeOnSession"
+        },
+        {
+          "path": "uacgo/cweng/mesh_transport.go",
+          "symbol": "meshTransportMessageType"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "inheritEncapsulatedLink"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "refreshEncapsulatedLink"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/mesh_multilink_test.go",
+          "name": "TestEncapsulatedRouterInheritsCAPMasterAndStandbyCallbacks"
+        },
+        {
+          "path": "uacgo/cweng/mesh_transport_test.go",
+          "name": "TestMeshCommandsUsePhysicalCAPSendGateAndTimeout"
+        }
+      ]
+    },
+    {
+      "id": "v4-master-time-sync",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "主链路建立/配置重同步经原厂ac_passthrough优先级130回调校时，位于RF/WLAN/报告生产者之后；与8d漂移共用事务ID、无JSON等待及ACK FIFO，普通收敛轮询去重。 checksum相等也执行校时回调，但不重置未变的RF配置。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "ac_passthrough_init",
+          "address": "0x50fda4",
+          "size": 724,
+          "sha256": "13184626e399fc421ee00bd2b845a2598ff9546711bc04f0150cd3d40cb5a2ab",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_passthrough_multilink_switch_to_master",
+          "address": "0x50ed70",
+          "size": 8,
+          "sha256": "95934ea0fee55eca87794da2a047fbfeb924a04498adfdf57dda65dc431841fd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_passthrough_time_stamp_sync_to_ap",
+          "address": "0x50ecd0",
+          "size": 160,
+          "sha256": "d00304b8499442bd7beb2e880258c3c75c00e63fcf68764e37e6d64eb123e66f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/time_sync.go",
+          "symbol": "QueueTimeSync"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "applyMasterTimeSync"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterTimeSyncNeeded"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/time_sync_test.go",
+          "name": "TestMasterTimeSyncQueuesOnceAndRepeatsOnMasterResync"
+        },
+        {
+          "path": "uacgo/cweng/multi_link_test.go",
+          "name": "TestMasterCallbackRunsEvenWithMatchingChecksum"
+        }
+      ]
+    },
+    {
+      "id": "v4-multicast-white-list",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "白名单32个单IP槽位，无prefix/mask；relay1=单播转发，relay0=组播转发，不是允许/阻止。仅向声明cap43的AP下发74；AP固件的接口可用性由独立AP指令核验工具确认。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_igmp_white_list_collect",
+          "address": "0x5f5638",
+          "size": 304,
+          "sha256": "2c1b503f7cf2ceed25fe066a972bcd91c2be8e9dcf6792864c9727d501aaa7fe",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_pkt_igmp_group_policy_send",
+          "address": "0x5e88d4",
+          "size": 636,
+          "sha256": "71732445725ea898c0c64f1a04321ebff180c5de1f981469f0aa08b4cd3b9e83",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_igmp_snooping_group_policy_assemble",
+          "address": "0x5b3a20",
+          "size": 284,
+          "sha256": "6b8bbbe324a52b17fc93ca7e632e369eafc91069e19e2e5a35e72f1a2f373acd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_protocol_restore_ip",
+          "address": "0x572214",
+          "size": 284,
+          "sha256": "729480df7049f3dc30ab28c23cde1e56d43ee559a214a8247a6a4a5ca159e01a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "validateMulticastGroups"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "multicastGroupValue"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/multicast_groups_test.go",
+          "name": "TestMulticastListWireAndRemovalThroughUDP"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups_test.go",
+          "name": "TestMulticastWhiteListLimitAndNoPrefixEncoding"
+        }
+      ]
+    },
+    {
+      "id": "v4-master-address-callbacks",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "主链路回调先按general34发送独立ACK的public1e/36地址，再执行业务回调；checksum匹配和重复cap51报告也执行；legacy及封装router进入RUN不能漏master回调；匹配checksum仍重送AP管理配置，但不失效未变RF。IPv6仅选择绑定接口2000::/3地址。 ent回调返回失败也继续遍历其余优先级。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_pkt_ac_ipaddr_pkt_send",
+          "address": "0x55a844",
+          "size": 808,
+          "sha256": "3ade864b3e9f554dd3a55737cd65b5cc9bd339ce2ff258d95e63883adf5cacd7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_local_ipv4_add",
+          "address": "0x555c18",
+          "size": 196,
+          "sha256": "e1821fb29b1e06394b19643395890bf83d5b62c8923916bbb09a2fd616cf4216",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_local_ipv6_add",
+          "address": "0x558fd8",
+          "size": 232,
+          "sha256": "e214649de38df7e838e0b27727128b2e864393f5a2725f4c5230610ad1bd8b70",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "capwap_socket_ifindex_to_addr",
+          "address": "0x5605d8",
+          "size": 1044,
+          "sha256": "0333a18c61700312961dbd693b3a7dc2cf23919a1801b271350dc94544885ef0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_status_switch",
+          "address": "0x6632bc",
+          "size": 404,
+          "sha256": "45bb8992ed4e5ee9ab147b0be7af8400e70b5f9e539eaf29f265116fd4a5d1e4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_multilink_switch_to_master",
+          "address": "0x52d47c",
+          "size": 372,
+          "sha256": "32a60d0d49aea2657165baba2f96dd1f11d0ace45b218b5b4a3d23aa74869153",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "serv_ent_handle",
+          "address": "0x598998",
+          "size": 188,
+          "sha256": "4b32a63d83a6743175926e2a9d77b9f6c4666820849cd1e12e24f167c764896e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "queueMasterAddresses"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "observeSessionState"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterTimeSyncNeeded"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "fireEnt"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/multi_link_test.go",
+          "name": "TestMasterAddressesPrecedeCallbacksAndUseCapability34"
+        },
+        {
+          "path": "uacgo/admin/time_sync_test.go",
+          "name": "TestMasterTimeSyncQueuesOnceAndRepeatsOnMasterResync"
+        },
+        {
+          "path": "uacgo/cweng/v4_fixture_test.go",
+          "name": "TestEntityCallbacksContinueAfterFailureInPriorityOrder"
+        }
+      ]
+    },
+    {
+      "id": "v4-mesh-private-join-lifecycle",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "事件9 private76/sub4携带MAC6+公共TLV，调用Join注册链并直接进入子设备RUN，sub5返回Join结果；role5继承CAP主备并按checksum返回40=2/3/4；重复父事件只重发缓存；sub7 op1清理同CAP子连接；逻辑子设备无独立Echo timer，父关闭清理子epoch。保留独立程序已有许可边界。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "serv_mngr_handle_for_child",
+          "address": "0x598a54",
+          "size": 2324,
+          "sha256": "075a9e1d93cdeea172cfaa633e6f63a683f971a74bf84b4404e7f1155af51c2f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_mesh_private_control_parse",
+          "address": "0x57bd6c",
+          "size": 7156,
+          "sha256": "0e389e7556b1392cdc8f8956f18b930ff6c24aaa18eabc98b2a30c8cc815adab",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_mesh_private_control_assemble",
+          "address": "0x578f20",
+          "size": 4280,
+          "sha256": "87cbced6243152e05ecfd551d72325dc5588b3f0a8be44ad59772a9842cf64c2",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_enter_run_cb",
+          "address": "0x663cf0",
+          "size": 1064,
+          "sha256": "e0fa130d7e1a68037e9e952ffca46936020c57ce0dc3e47c5b0de1d3c3494a17",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/mesh_private_join.go",
+          "symbol": "preparePrivateMeshEvent"
+        },
+        {
+          "path": "uacgo/cweng/engine.go",
+          "symbol": "handleSessionPacket"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/mesh_private_join_test.go",
+          "name": "TestMeshPrivateJoinEntersRunAndReturnsInheritedChecksum"
+        },
+        {
+          "path": "uacgo/cweng/mesh_private_join_test.go",
+          "name": "TestMeshPrivateJoinRejectsUnapprovedAndMalformedChildren"
+        }
+      ]
+    },
+    {
+      "id": "v4-station-lifetime-callbacks",
+      "feature": "association",
+      "origin": "firmware",
+      "behavior": "每300秒仅清理capability0且非role5的关联记录，RSSI存活时钟年龄严格>904秒；仅有效-95..-1的RSSI/52刷新该时钟，IP/设备/原生成员表刷新不替代RSSI。RD/WLAN禁用及RD临时close/open在命令成功入队后、不等待ACK时触发离开；清理目标槽位/MLO组、PMK/统计生命周期及候选有效性，旧epoch/入队失败不清新连接。MLO缺测-95刷新DB存活但不冒充真实信号样本。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_idle_timer_handle",
+          "address": "0x63e1dc",
+          "size": 1192,
+          "sha256": "d06b4e15f02169424f0e1941a077468e8e58bd599ff23b04689bb7be80711e32",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_db_sta_update_rssi",
+          "address": "0x638934",
+          "size": 348,
+          "sha256": "5c5c50e6f627e28c9c763143829b8b59c6d9a80642d058867ce33996e984ff73",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_db_sta_assoc",
+          "address": "0x63c5e0",
+          "size": 6004,
+          "sha256": "9724566538c1123ffd733c4c558b8262c1b1662c1771382b22837d4c81afef03",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wsta_rd_disable",
+          "address": "0x632a98",
+          "size": 364,
+          "sha256": "d39b6f4cd3e187eb934a86fa7cef0d3b0ee448c28213d6dcee7ddf3c3f572608",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wsta_wlan_disable",
+          "address": "0x632904",
+          "size": 380,
+          "sha256": "4757c5839e94e297a247145cc935251cbcf7996a19a7cea8d5490f8c75630092",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_db_free_wlan_sta",
+          "address": "0x63be18",
+          "size": 1428,
+          "sha256": "d707e130a1d91264f2595d1768f16a7b7eb8cc461012de79a07ae69c15e942ac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_rd_disable_cb",
+          "address": "0x672c90",
+          "size": 120,
+          "sha256": "446db18b971baa5f1fc30fdef74b68d0d70af026d481f2da346d606aecde2e37",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_rd_enable_cb",
+          "address": "0x672d08",
+          "size": 120,
+          "sha256": "526bb3bf2d2ae546935c22df0b3875e804f1e9eb43ec960d6e99d6d376c5adce",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_wlan_disable",
+          "address": "0x672e04",
+          "size": 168,
+          "sha256": "74667932fb741e30d5d88f5bc8a4d9b5292a33088aa321ad6e307d7c35fda07f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_pkt_sta_request",
+          "address": "0x6736f0",
+          "size": 808,
+          "sha256": "3de872a0af71d842d7aff2dfbd6e895c8f5812c094b6b37d87661adcb574dde5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_capacity_support",
+          "address": "0x5364bc",
+          "size": 876,
+          "sha256": "99d27c45a7a1bfaf2962f491535151e0803a72b6073a506033e198b727788acc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wstation_init",
+          "address": "0x633e5c",
+          "size": 836,
+          "sha256": "99930aee57bdec77b60f70b7adef1b8586a637b8b96a9f5df87c15288b186588",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/client_history.go",
+          "symbol": "Tick"
+        },
+        {
+          "path": "uacgo/cweng/client_history.go",
+          "symbol": "DisableLocation"
+        },
+        {
+          "path": "uacgo/cweng/wsta.go",
+          "symbol": "StationEvent"
+        },
+        {
+          "path": "uacgo/cweng/station_extra.go",
+          "symbol": "MLOStatisticsMissing"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "requestLocationDisable"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reconcileRadio"
+        },
+        {
+          "path": "uacgo/admin/mobility_statistics.go",
+          "symbol": "observeLocationDisabled"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/station_lifetime_test.go",
+          "name": "TestStationIdleTimerUsesRSSIClockAndFirmwareBoundaries"
+        },
+        {
+          "path": "uacgo/cweng/station_lifetime_test.go",
+          "name": "TestStationDisableLocationScopesEpochRadioWLANAndMLO"
+        },
+        {
+          "path": "uacgo/cweng/station_lifetime_test.go",
+          "name": "TestStationMLOMissingReportKeepsDBLivenessWithoutSignalSample"
+        },
+        {
+          "path": "uacgo/admin/pmk_lifetime_test.go",
+          "name": "TestPMKLocationDisableDoesNotWaitForACKAndArmsExpiry"
+        },
+        {
+          "path": "uacgo/admin/pmk_lifetime_test.go",
+          "name": "TestPMKIdleReportingCapabilityExcludesRoleFive"
+        },
+        {
+          "path": "uacgo/admin/pmk_lifetime_test.go",
+          "name": "TestPMKFailedDisableSubmissionKeepsAssociation"
+        },
+        {
+          "path": "uacgo/admin/pmk_lifetime_test.go",
+          "name": "TestPMKRadioReinitClearsCandidateReadinessUntilFreshReport"
+        }
+      ]
+    },
+    {
+      "id": "v4-callback-snapshot-order",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "保持原厂按当前AP地址/会话接受生命周期回调的顺序约束。Go轮询快照不能覆盖收集期间发生的新连接、master/standby、实际信道/负载回调；通知终端DB时同连接内也按revision拒绝旧状态；缺失/离线/standby的轮询兜底进入实际站点离开链。回调写入RF/统计采用独立slice，不能改变已交给读取者的旧快照。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_enter_reset_cb",
+          "address": "0x554ae0",
+          "size": 672,
+          "sha256": "311aef3aa051dbea348655a59e567b82e2b383d8209b3cd94c6b178fcc2a8976",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_pkt_enter_run_cb",
+          "address": "0x554d80",
+          "size": 828,
+          "sha256": "2434d1b5a6f667026a04aa7be48f0c893c9a816eed306a59b4677c2fd592b760",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_status_switch",
+          "address": "0x6632bc",
+          "size": 404,
+          "sha256": "45bb8992ed4e5ee9ab147b0be7af8400e70b5f9e539eaf29f265116fd4a5d1e4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_capwap_callback_wtp_event_request_listen",
+          "address": "0x6143f0",
+          "size": 1432,
+          "sha256": "0e4318ac8b2747aed7eaf7bdfcca3f0b330911fc005f287140e183fb47e67436",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_pkt_ap_request",
+          "address": "0x673b88",
+          "size": 748,
+          "sha256": "f862abcbf59fea0c43ae1a2e194e95364335b5ac99dfd949a4e60fcd791fd213",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "APs"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "notifyClientAPState"
+        },
+        {
+          "path": "uacgo/cweng/client_history.go",
+          "symbol": "APStateRevision"
+        },
+        {
+          "path": "uacgo/admin/high_performance.go",
+          "symbol": "observeHighPerformanceRadio"
+        },
+        {
+          "path": "uacgo/admin/mobility_statistics.go",
+          "symbol": "observeRSSIStatistics"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/reconnect_lifecycle_test.go",
+          "name": "TestReconnectSnapshotCannotUndoNewerLifecycle"
+        },
+        {
+          "path": "uacgo/admin/reconnect_lifecycle_test.go",
+          "name": "TestReconnectSnapshotPreservesSameEpochMasterSwitch"
+        },
+        {
+          "path": "uacgo/admin/reconnect_lifecycle_test.go",
+          "name": "TestReconnectDelayedOfflineNotificationCannotReleaseNewMasterClients"
+        },
+        {
+          "path": "uacgo/admin/reconnect_lifecycle_test.go",
+          "name": "TestReconnectInventoryFallbackUsesClientLeaveCallback"
+        },
+        {
+          "path": "uacgo/admin/reconnect_lifecycle_test.go",
+          "name": "TestReconnectSnapshotCannotRevertDriverChannelObservation"
+        },
+        {
+          "path": "uacgo/admin/reconnect_lifecycle_test.go",
+          "name": "TestReconnectStatisticsCallbacksKeepSnapshotsImmutable"
+        }
+      ]
+    },
+    {
+      "id": "v4-teardown-notification-lifetime",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "自然teardown先移除会话，再按全部优先级分发ent0，随后回收本连接占用的Join/RUN计数；Reset进入ent2并离开RUN，最终session_delete不额外发ent0。重复关闭/旧连接/未计数的private76逻辑子连接不能减掉新AP计数；private76 sub7只发原有ent2。 DATA_CHECK恢复先变更RUN状态及计数再调用enter_run，与Configure顺序不同；显式RUN进入标记保证两条路径都执行master回调/role5继承，不从当前State猜测是否首次进入。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_teardown",
+          "address": "0x59d0b0",
+          "size": 416,
+          "sha256": "e20038d68b6eb4801092de9c80291388bfca1140bcb6b605ea27863f2578268c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_session_delete",
+          "address": "0x59d250",
+          "size": 296,
+          "sha256": "dfa5f5894bab0d4221919b63651fba8ab9e421e715e3ff72ab767b831ab4ee9f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_stat_dec",
+          "address": "0x59cd98",
+          "size": 112,
+          "sha256": "a6d517e853dcacc2077927703018ec47276661e1c0bc24a5956044b10c696934",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_enter_reset",
+          "address": "0x59ced8",
+          "size": 272,
+          "sha256": "0c101bb7d6032f4fd8449d72874927d93f435dd2181198b55f4f874c209b438e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_run_send_pkt",
+          "address": "0x5a0674",
+          "size": 332,
+          "sha256": "70de22e9f926527ddddd04496311a2737cd519689b8ea36d430773424827742a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "serv_mngr_handle_for_child",
+          "address": "0x598a54",
+          "size": 2324,
+          "sha256": "075a9e1d93cdeea172cfaa633e6f63a683f971a74bf84b4404e7f1155af51c2f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_ac_data_manager_session_delete_process",
+          "address": "0x5895cc",
+          "size": 116,
+          "sha256": "11e0e78730c6db90fd10819e25719811fc3019abae060b7ce2e08d6c5f8138f5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_data_check_recv_pkt",
+          "address": "0x59dcd0",
+          "size": 676,
+          "sha256": "f5e70250d31fe7897aff74761e902f9c9593b760e5ca20d33ca920d47b0adfbd",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/session.go",
+          "symbol": "closeSession"
+        },
+        {
+          "path": "uacgo/cweng/session.go",
+          "symbol": "delete"
+        },
+        {
+          "path": "uacgo/cweng/session.go",
+          "symbol": "releaseFSMCounts"
+        },
+        {
+          "path": "uacgo/cweng/engine.go",
+          "symbol": "notifySessionTeardown"
+        },
+        {
+          "path": "uacgo/cweng/mesh_private_join.go",
+          "symbol": "preparePrivateMeshEvent"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "observeSessionState"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/teardown_lifecycle_test.go",
+          "name": "TestTeardownEmitsEntZeroAfterRemovalAndReturnsOccupancy"
+        },
+        {
+          "path": "uacgo/cweng/teardown_lifecycle_test.go",
+          "name": "TestTeardownResetDeletionKeepsEntTwoSeparateFromEntZero"
+        },
+        {
+          "path": "uacgo/cweng/teardown_lifecycle_test.go",
+          "name": "TestTeardownOldConnectionCannotConsumeReplacementOccupancy"
+        },
+        {
+          "path": "uacgo/cweng/mesh_private_join_test.go",
+          "name": "TestMeshPrivateJoinEntersRunAndReturnsInheritedChecksum"
+        },
+        {
+          "path": "uacgo/cweng/teardown_lifecycle_test.go",
+          "name": "TestTeardownDataCheckRecoveryRetainsRunMasterCallbacks"
+        }
+      ]
+    },
+    {
+      "id": "v4-mesh-temporary-roaming-callback-order",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "Mesh临时漫游1800秒窗口替换旧timer，原厂先提交ON再重设计时；到期恢复与新窗口发布必须有同一串行次序。Go在读取全局配置后重新检查generation，并将代次检查、窗口状态和各目标FIFO提交保持同一临界区，旧到期回调不得在新ON后追加OFF。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_pkt_tmp_re_roam_timer_start",
+          "address": "0x4c115c",
+          "size": 168,
+          "sha256": "680d055ab963a999087923cdf48b76f575453c23fb4b8e0c7ab6d17797b47521",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_mesh_tmp_re_roam_timer_timeout",
+          "address": "0x4c1018",
+          "size": 164,
+          "sha256": "1d56193c814b6f0bdd0b40ab7aa41e612f478a98cc971dcf2e913e229d91ed6c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_ap_entry_tmp_re_roam_timer_op",
+          "address": "0x4b73bc",
+          "size": 612,
+          "sha256": "96cba2509586167c3f20165ee6d8db077cb5e1cff3ce9142ed88eb5fad976453",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_db_ap_entry_child_foreach_proc",
+          "address": "0x4b797c",
+          "size": 328,
+          "sha256": "587251b3cbd0696019bd4d8333f5fd6e53e8e1352f4c01bacfb7ff0be123efdc",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "startMeshTemporaryRoaming"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "finishMeshTemporaryRoaming"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "queueMeshAutoSwitchLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/mesh_database_test.go",
+          "name": "TestMeshTemporaryRoamingTimerRestoresOffAndRejectsOldGeneration"
+        },
+        {
+          "path": "uacgo/cweng/mesh_timer_order_test.go",
+          "name": "TestMeshTemporaryRoamingRetriggerCannotBeOvertakenByExpiredRestore"
+        }
+      ]
+    },
+    {
+      "id": "station-statistics-current-readiness",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "V4/V6离开清当前统计ready位但保留历史PHY最大值；重新关联只撤销删除、不重启估速数据；新52恢复ready。同位置重复关联不伪造离开，跨AP/服务先event1再event0。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_sta_get",
+          "address": "0x66cb40",
+          "size": 220,
+          "sha256": "082ae9d4acd16434194304e24f96d6b673f3f1447995cb228f1b8ba23a453256",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_sta_start_del_timer_by_mac",
+          "address": "0x66d4d0",
+          "size": 164,
+          "sha256": "8c96950232bf531cffc7ebed25af00877f0b4b91e857d4c6bf2804f57e0a1f4e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_sta_update_cnt_target",
+          "address": "0x66d0d8",
+          "size": 1016,
+          "sha256": "6fe0afc9cd3c607cfd4b5a5256c1e21e574bf8e4eeb720d712e3e2a62995dd89",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_sta_update",
+          "address": "0x66c750",
+          "size": 800,
+          "sha256": "6a40a8dca3b7d53f357fc51f28d6cef216965f414c2e0a8e381e22da2c5a807b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_sta_caps_calculate",
+          "address": "0x48a928",
+          "size": 520,
+          "sha256": "79565c7d52ec40fea5f03df28297bc74656ed1f278eb976b3f73a76eaf845c48",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/mobility/station_db.go",
+          "symbol": "Capabilities"
+        },
+        {
+          "path": "uacgo/mobility/station_db.go",
+          "symbol": "Disconnect"
+        },
+        {
+          "path": "uacgo/admin/pmk.go",
+          "symbol": "observePMKTransition"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/mobility/statistics_test.go",
+          "name": "TestFourRoundOneStatisticsRetentionDoesNotResurrectReadiness"
+        },
+        {
+          "path": "uacgo/admin/four_round_review_test.go",
+          "name": "TestFourRoundOneRoamWaitsForFreshStationStatistics"
+        }
+      ]
+    },
+    {
+      "id": "periodic-sweep-execution-clock",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "PMK/终端统计60秒和均衡发现300秒扫表使用实际执行时间，执行后重新计时。事件循环延迟不回算到理想扫描点；两次实际回调之间的数据包不凭空产生额外清扫。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_roam_pmk_idle_timer_handle",
+          "address": "0x480eec",
+          "size": 252,
+          "sha256": "7cd7c6a67dd46c63fb6b3fcfd5a84f1b0b88a9b96c635e15a5cb288662490b21",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_roam_idle_pmk_delete",
+          "address": "0x480d9c",
+          "size": 84,
+          "sha256": "92c7894c5ad715aa68cccb939bd27a412730e93c27914a4821fb67fa14706bc4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_sta_idle_timer_handle",
+          "address": "0x6689c4",
+          "size": 252,
+          "sha256": "25394d4e31b6a00c74faed6ba1c58380b00ac4c556c1647bce18405783618c49",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_sta_idle_entry_delete",
+          "address": "0x668cb8",
+          "size": 48,
+          "sha256": "72df154ed7bce4bd323bc184ca62a34a4c4ad871979b29a4c3d15c0978440d94",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "balance_thread_callback",
+          "address": "0x45aaf8",
+          "size": 88,
+          "sha256": "3ef7c8af9ae1c1a50f377121818cbda03f3daea6fe1ba4188af1715afe8c4d34",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "balance_cnt_wtp_delete_timer_callback",
+          "address": "0x45b128",
+          "size": 576,
+          "sha256": "0d6ca7320fca99c22d7b5a374719a9421432947ef18a94efb488dc22c5f19475",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/mobility/pmk.go",
+          "symbol": "Tick"
+        },
+        {
+          "path": "uacgo/mobility/station_db.go",
+          "symbol": "Tick"
+        },
+        {
+          "path": "uacgo/mobility/balance.go",
+          "symbol": "Tick"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/mobility/statistics_test.go",
+          "name": "TestFourRoundTwoDelayedSweepsUseActualExecutionTime"
+        },
+        {
+          "path": "uacgo/mobility/statistics_test.go",
+          "name": "TestTimerCatchupDoesNotInventImmediateExpiry"
+        }
+      ]
+    },
+    {
+      "id": "failed-retransmission-lifecycle",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "初次发送失败按发送分支返回；重传的FSM门禁或写出失败后继续保留事务、序号和FIFO占用，按重传模式重设计时，直到匹配ACK或耗尽拆除物理会话。每次重传重新核验FSM，成功写出再次发SEND_PKT事件。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "cw_ac_retransmit_timeout_handler",
+          "address": "0x591828",
+          "size": 700,
+          "sha256": "5ce0cd035cf319700f163514b098d7b889109c485e1e55c877dab5e1a6c723a5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_retransmit_packet_send",
+          "address": "0x59157c",
+          "size": 684,
+          "sha256": "383aea58e5e4d256ea7518407756cf36c8a1f0ce4cec0545f074a51cddbda94f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_fsm_ac_run",
+          "address": "0x5a091c",
+          "size": 924,
+          "sha256": "0db72d611cff7dca5b7b4a7c2c3f1ad20dae74a4b80969e6d5a9cc3a46abc409",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_ac_data_manager_packet_event_process",
+          "address": "0x58b9b8",
+          "size": 1340,
+          "sha256": "0219971f8a8433a4358dbf466064387194bc09af9d4fea05ebdf1c63b3f34a8c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "executeOnSession"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "expirePendingCommand"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/four_round_review_test.go",
+          "name": "TestFourRoundThreeFailedRetransmitKeepsTransaction"
+        },
+        {
+          "path": "uacgo/cweng/retransmit_expiry_test.go",
+          "name": "TestAcceptedResponseCancelsQueuedRetransmitExpiry"
+        }
+      ]
+    },
+    {
+      "id": "station-statistics-sender-slot-gate",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "V4/V6的52按MAC和当前radio/WLAN匹配，不额外匹配当前AP；合法其他AP的匹配统计更新现有RSSI/保活和PHY，不移动关联。未知/断连终端、不同radio/WLAN和过时上报连接不能复活状态。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_stats_pkt_sta_request",
+          "address": "0x6736f0",
+          "size": 808,
+          "sha256": "3de872a0af71d842d7aff2dfbd6e895c8f5812c094b6b37d87661adcb574dde5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_db_sta_update_rssi",
+          "address": "0x638934",
+          "size": 348,
+          "sha256": "5c5c50e6f627e28c9c763143829b8b59c6d9a80642d058867ce33996e984ff73",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_sta_update",
+          "address": "0x66c750",
+          "size": 800,
+          "sha256": "6a40a8dca3b7d53f357fc51f28d6cef216965f414c2e0a8e381e22da2c5a807b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/wsta.go",
+          "symbol": "StationEvent"
+        },
+        {
+          "path": "uacgo/admin/mobility_statistics.go",
+          "symbol": "observeStationStatistics"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/convergence_review_test.go",
+          "name": "TestConvergenceStationStatisticsMatchRadioWLANWithoutMovingAP"
+        },
+        {
+          "path": "uacgo/admin/convergence_review_test.go",
+          "name": "TestConvergenceStationStatisticsUseOriginalSenderAndSlotGate"
+        },
+        {
+          "path": "uacgo/admin/convergence_review_test.go",
+          "name": "TestConvergenceWeeklongRoamingWithLateReportsAndRadioReinit"
+        }
+      ]
+    },
+    {
+      "id": "working-channel-current-config-snapshot",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "工作信道位图在发送时读取当前DB工作集合；Go将当前配置、AP状态及本地WLAN映射在同一锁内取值并提交66/c0。旧收敛任务恢复时不能将旧配置推导的位图排到新回调后。当前快照也按发布时刻评估服务日程并读取当前Mesh关系；不能将日程结果写回持久配置。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_working_channel_send_by_ap_id",
+          "address": "0x613fe8",
+          "size": 968,
+          "sha256": "ae74a386ab19d79ea1bddb7f81f69f5f6a05bc26f042be0d1169f857f103c45d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_working_channel_set_update",
+          "address": "0x613428",
+          "size": 356,
+          "sha256": "dd995a8d50c663ac03c6f6758f3792bf3a80189333b46b77f38f7c31b5ac5baf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/working_channel.go",
+          "symbol": "queueWorkingChannels"
+        },
+        {
+          "path": "uacgo/admin/working_channel.go",
+          "symbol": "syncWorkingChannels"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/convergence_review_test.go",
+          "name": "TestConvergenceDelayedPolicyCannotRestoreOldWorkingChannels"
+        },
+        {
+          "path": "uacgo/admin/working_channel_test.go",
+          "name": "TestWorkingChannelConcurrentCallbacksNeverRestoreOlderBitmap"
+        },
+        {
+          "path": "uacgo/admin/convergence_review_test.go",
+          "name": "TestConvergenceWorkingChannelsHonorCurrentSchedule"
+        }
+      ]
+    },
+    {
+      "id": "statistics-retained-location-reset",
+      "feature": "roaming",
+      "origin": "standalone-go",
+      "behavior": "Go保留按真实AP/radio/WLAN及连接代次规范化已断连统计行的905秒寿命，并以AP通知revision拒绝旧通知；standby不是AP Leave。这是有意的Go行为差异，不能声称完整路径等价：原V4 timer→异步wrapper→hash→visitor把指针字节误作位置，已用原始指令链复现。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_stats_sta_ap_leave_handle",
+          "address": "0x66894c",
+          "size": 120,
+          "sha256": "468a2e4f7ee545567ff4515b9ae6a408b138f3529c869b1d433b96af23df4a09",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_sta_rd_leave_handle",
+          "address": "0x6688c4",
+          "size": 136,
+          "sha256": "d32ada60b8407aacef51acc7d8660f5b4226f692e6a6c0f5a714650569525d2f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_sta_ssid_leave_handle",
+          "address": "0x66883c",
+          "size": 136,
+          "sha256": "c5fd4264a17b278861fc763f24d8d5113314f03ff4a7e6e54a8d3aa591c8d902",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_callback_wtp_leave",
+          "address": "0x669ce4",
+          "size": 256,
+          "sha256": "2da32f593a067c8b8d3d4767dc005079bebfa4cc944f4b58b2d67c7033ed9a55",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_callback_wtp_leave_async",
+          "address": "0x66837c",
+          "size": 80,
+          "sha256": "49044e41417876e7fd3e0a974d9e338c30a4c9686b9ca37b06499d4bf0f9aa2a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_callback_rd_leave_async",
+          "address": "0x66832c",
+          "size": 80,
+          "sha256": "51e9b135d3406ab1c0099cc34fb27284f9f6df450e61e3e63854e3e2972c69a5",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_callback_ssid_leave_async",
+          "address": "0x6682dc",
+          "size": 80,
+          "sha256": "02563bf555713da02fb18a63aed7cfb78e598450ebb2c398da9c05c4fb2e8436",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_radio_reset",
+          "address": "0x670a84",
+          "size": 872,
+          "sha256": "e3ce062bc337907d9c2fd7ab317bb246b7c0067a9f3898afbb5c250e6dc24a31",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_db_ssid_reset",
+          "address": "0x670768",
+          "size": 796,
+          "sha256": "db621eb014ad34d455eab8fc4915c8827bad4b804d51b73aa1ba729bdd685020",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_callback_proc",
+          "address": "0x52a504",
+          "size": 540,
+          "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_timer_add",
+          "address": "0x5251d4",
+          "size": 1128,
+          "sha256": "59f97f1cdeca4fe3179e45a6ccb88080a17fbb55a042251ec9d6259893df5607",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_hash_for_each",
+          "address": "0x519244",
+          "size": 276,
+          "sha256": "7c12bc9ebcde644f456bfe1c000eaf63aa7bf4201f0cc4f317f6930dc8b782d6",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/mobility/station_db.go",
+          "symbol": "AssociateLocation"
+        },
+        {
+          "path": "uacgo/mobility/station_db.go",
+          "symbol": "DisconnectLocation"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "notifyClientAPState"
+        },
+        {
+          "path": "uacgo/admin/mobility_statistics.go",
+          "symbol": "observeLocationDisabled"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/mobility/convergence_review_test.go",
+          "name": "TestGoScopedLocationResetIncludesRetainedStatistics"
+        },
+        {
+          "path": "uacgo/admin/convergence_review_test.go",
+          "name": "TestGoScopedDisableResetsStatisticsAfterStationAlreadyLeft"
+        },
+        {
+          "path": "uacgo/admin/convergence_review_test.go",
+          "name": "TestGoScopedRetainedStatisticsAPLeaveRequiresCurrentNotification"
+        }
+      ],
+      "equivalence_status": "intentional-go-difference; previous full-path alignment claim withdrawn"
+    },
+    {
+      "id": "tdcp-signed-sequence-lifetime",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "RPC、通知和校时共享TDCP编号；原厂有符号32位加一后非正数回到1，不能进入0x80000000..0xffffffff。Go以CAS原子分配，在边界并发不产生重复。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "ac_passthrough_send_packet_handle",
+          "address": "0x50b3a8",
+          "size": 1560,
+          "sha256": "4aa6e6e7f3f4ef8d7bf1595e078378467b943da03fd39b370237b76b683ee49b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/time_sync.go",
+          "symbol": "nextTDCPSequence"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/indirect_timer_review_test.go",
+          "name": "TestIndirectTimerTDCPSequenceUsesSignedFirmwareRange"
+        },
+        {
+          "path": "uacgo/cweng/indirect_timer_review_test.go",
+          "name": "TestIndirectTimerConcurrentTDCPSequenceWrapDoesNotDuplicate"
+        },
+        {
+          "path": "uacgo/cweng/indirect_timer_review_test.go",
+          "name": "TestIndirectTimerTimeSyncAndNotifyShareWrappedID"
+        }
+      ]
+    },
+    {
+      "id": "callback-priority-and-initialization-order",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "消息与ent回调按unsigned16优先级降序；相同优先级按原main初始化顺序，监听器失败不截断分发。100关联先于90漫游，再到80统计，private0b最后；同级multi_link先于wsta，RD先于roam，49/58先于9c。Join86在全部业务回调前读取。Go扩展回调没有原厂模块顺序，保留扩展内部注册顺序。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "serv_msg_mngr_register",
+          "address": "0x599c78",
+          "size": 268,
+          "sha256": "dfd2db691c6282775de5296e7886f45d28b5675ae147c8b35d930a79928668a7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "serv_ent_mngr_register",
+          "address": "0x599eec",
+          "size": 296,
+          "sha256": "5d1822b466add0a751d3de2df3cbb025dd9aaab4b2f7b22d60118269c82d9b9b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "serv_mngr_handle",
+          "address": "0x599368",
+          "size": 392,
+          "sha256": "244e0c17571bdd4690dcc6449965a396273d134793b06f73fa0b5686140a800d",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "serv_ent_handle",
+          "address": "0x598998",
+          "size": 188,
+          "sha256": "4b32a63d83a6743175926e2a9d77b9f6c4666820849cd1e12e24f167c764896e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "main",
+          "address": "0x40a2c0",
+          "size": 3396,
+          "sha256": "3a626c3a27712487fb8b5d52331718704e419366a661bc14f4df371162c5f52c",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "ac_msg_handle",
+          "address": "0x59270c",
+          "size": 6748,
+          "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_list_insert_before",
+          "address": "0x51b0a0",
+          "size": 120,
+          "sha256": "f04613cb581272d09a38428f37b0e329e2b9a0bda9d809a605cd45f069db2734",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_list_insert_last",
+          "address": "0x51b02c",
+          "size": 116,
+          "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "Register"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "RegisterEnt"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "firmwareListenerOrder"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "registrationBefore"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "handleMsg"
+        },
+        {
+          "path": "uacgo/cweng/registry.go",
+          "symbol": "fireEnt"
+        },
+        {
+          "path": "uacgo/cweng/attach.go",
+          "symbol": "applyJoinTransportParameters"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/callback_order_review_test.go",
+          "name": "TestCallbackOrderMatchesOriginalRegistrationAndDispatch"
+        },
+        {
+          "path": "uacgo/cweng/callback_order_review_test.go",
+          "name": "TestCallbackOrderCompoundAssociationRoamingAndStatistics"
+        },
+        {
+          "path": "uacgo/cweng/callback_order_review_test.go",
+          "name": "TestCallbackOrderBuiltinTiesUseOriginalInitialization"
+        },
+        {
+          "path": "uacgo/cweng/callback_order_review_test.go",
+          "name": "TestCallbackOrderRepeatedReassociationDoesNotConsumeFutureStatistics"
+        },
+        {
+          "path": "uacgo/cweng/callback_order_review_test.go",
+          "name": "TestCallbackOrderJoinTransportParametersPrecedeAllListeners"
+        },
+        {
+          "path": "uacgo/cweng/callback_order_review_test.go",
+          "name": "TestCallbackOrderMasterSwitchPrecedesSamePacketAssociation"
+        }
+      ]
+    },
+    {
+      "id": "master-send-phase-order",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "主链路回调按signed8降序，Mesh125、管理121、频段/均衡100、RD/ARP90、WLAN80、统计/DHCP/漫游10，130校时为-126。普通初始化先WLAN/组播再55，再显式66/c0及57；全局模式切换保留9d先于RF的独立路径。单个管理回调失败不截断后续回调，Go失败批次不提交。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "multi_link_reg",
+          "address": "0x663b60",
+          "size": 176,
+          "sha256": "5e641551052531e74d4478e73d6ca3363ce19f15621d1c2ca862dcfba28868b2",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_status_switch",
+          "address": "0x6632bc",
+          "size": 404,
+          "sha256": "45bb8992ed4e5ee9ab147b0be7af8400e70b5f9e539eaf29f265116fd4a5d1e4",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_multilink_callback_init",
+          "address": "0x530a3c",
+          "size": 164,
+          "sha256": "d478a1819ed529262b545c4bbb9aa441c0498afd03c7a1383d994e8e1cff5783",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rdmngr_init",
+          "address": "0x617ee8",
+          "size": 1060,
+          "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_wservice_init",
+          "address": "0x5e01a0",
+          "size": 3584,
+          "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_wserv_ap_enter_run",
+          "address": "0x5e76c0",
+          "size": 496,
+          "sha256": "95cde77b6c74abd37083e616297c52d58f4470262480e260e91de22b02204a52",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "stats_pkt_init",
+          "address": "0x674774",
+          "size": 252,
+          "sha256": "67e7997ac8a57a35a683ef18121d116b0a6536414ce3f711fdffaf2c7e9485a0",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_ctl_pkt_send_cb",
+          "address": "0x6744dc",
+          "size": 380,
+          "sha256": "419cec0ebd7ec1dcd3dc3d1b5ab62728182344d4d22fd1f021fcce06d4f1247b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "wsta_roam_pkt_init",
+          "address": "0x489f2c",
+          "size": 820,
+          "sha256": "c87b6d6f6eb51a5d98b5b0814d758dabb2e8770e6f880bb80dd43ed428d6bfb3",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+          "address": "0x489930",
+          "size": 436,
+          "sha256": "b4322c2ea1367e77d957607d031bc0c791411b8ab80db93e0cd7dc5e07a68940",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_mesh_init",
+          "address": "0x4c01f4",
+          "size": 1028,
+          "sha256": "7a6a9a92af80bfb0402332d1a24ccc128c663b12bd9a2836b71ea3cf5ad42071",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "arp_defend_init",
+          "address": "0x47736c",
+          "size": 664,
+          "sha256": "112848f2d0782e9633f8a7681eb7d931191dbbd05126d64908b0c04400ac27bf",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "uac_dhcpdef_init",
+          "address": "0x4661dc",
+          "size": 836,
+          "sha256": "cf2835f53a0fe2e04ae46b10d3603da02b5a60994080b862d234b5c079499ac1",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "reconcileAP"
+        },
+        {
+          "path": "uacgo/admin/mobility.go",
+          "symbol": "applyBalance"
+        },
+        {
+          "path": "uacgo/admin/mobility.go",
+          "symbol": "applyMobility"
+        },
+        {
+          "path": "uacgo/admin/working_channel.go",
+          "symbol": "queueRoamingWorkingChannels"
+        },
+        {
+          "path": "uacgo/admin/protection.go",
+          "symbol": "applyProtectionStage"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingWLANAndStatisticsPrecedeRoamingOnMaster"
+        },
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingManagementFailureDoesNotSuppressOtherMasterCallbacks"
+        },
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingDefenseStagesFollowRDWLANAndStatistics"
+        }
+      ]
+    },
+    {
+      "id": "matching-master-runtime-replay",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "再次进入master及cap51匹配checksum回调仍重发运行控制55/66/57等，RF/rates/WLAN保持原checksum门禁；相同payload运行重发不增加批次revision或制造41标记。cap51匹配报告连续到来不能形成marker/report反馈。普通轮询不重复master重发。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_pkt_wtp_evt_req_listen",
+          "address": "0x664354",
+          "size": 1336,
+          "sha256": "e519ce286771612065efefe8f7f4db93439cd38d5e4382b595834509f769d714",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_stats_ctl_pkt_send_cb",
+          "address": "0x6744dc",
+          "size": 380,
+          "sha256": "419cec0ebd7ec1dcd3dc3d1b5ab62728182344d4d22fd1f021fcce06d4f1247b",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+          "address": "0x489930",
+          "size": 436,
+          "sha256": "b4322c2ea1367e77d957607d031bc0c791411b8ab80db93e0cd7dc5e07a68940",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_multi_link_checksum_send",
+          "address": "0x663190",
+          "size": 300,
+          "sha256": "bc84ac635c84f4ca3fc3007c152a39ffda07c8c70eabe581992b968be6aa3764",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_multilink_switch_to_master",
+          "address": "0x52d47c",
+          "size": 372,
+          "sha256": "32a60d0d49aea2657165baba2f96dd1f11d0ace45b218b5b4a3d23aa74869153",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "band_navigation_wtp_packt_send",
+          "address": "0x55f244",
+          "size": 572,
+          "sha256": "d744a14a700bb288fb9a9b75411226b7c41057caa576ce5c4d2061c9dd83ae68",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "balance_multilink_callback_balance_wtp_add",
+          "address": "0x4596d4",
+          "size": 716,
+          "sha256": "fb1ed4958a4d4062722305259578eb8fd6a8f37ff36d365424123821259ee72a",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wtp_packet_send",
+          "address": "0x4bcc94",
+          "size": 1280,
+          "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterTimeSyncNeeded"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "dirtyMasterPolicy"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "applyReporting"
+        },
+        {
+          "path": "uacgo/admin/mobility.go",
+          "symbol": "applyPolicy"
+        },
+        {
+          "path": "uacgo/admin/working_channel.go",
+          "symbol": "queueWorkingChannelsFor"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingMatchingChecksumReplaysRuntimeWithoutRFOrWLAN"
+        },
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingRepeatedMasterAndPollCyclesKeepRuntimeOrder"
+        },
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingCapability51MatchingReportsDoNotCreateCommitLoop"
+        }
+      ]
+    },
+    {
+      "id": "master-policy-generation-and-wakeup",
+      "feature": "transport",
+      "origin": "standalone-go",
+      "behavior": "主链路、changed-checksum重同步、离线/备用/换连接及RRM恢复均作废旧批次；射频/WLAN/速率/VLAN池与运行控制在FIFO提交和ACK后回写时检查连接及generation，旧WLAN不得新增staging或释放槽位，旧Mesh任务不得声称已发送凭据。重同步也作废被前置OnMaster唤醒的批次；RRM恢复清除上一提交的settlement并唤醒新批次。已接受的FIFO报文保留，旧worker完成立即唤醒新代次。Go并发调度合同，非原线程结构复制，也不证明任意时间交错等价。 配置写入中的实际AP控制输入变化（包含自动模式、共同信道、漫游阈值及统计周期）也作废旧批次；配置快照绑定独立dispatch generation，旧快照不能取得新master epoch。名称/备注/程序容量/未来RRM计划不作此失效，防止有效RF被无关编辑反复打断。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterPolicyContext"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterPolicyCurrentLocked"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "requestMasterPolicy"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "Run"
+        },
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "commitAP"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "queueMasterCommand"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "dirtyConfiguration"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "resyncConfiguration"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "observeAPState"
+        },
+        {
+          "path": "uacgo/admin/ap_lifecycle.go",
+          "symbol": "mergeAPSnapshotLocked"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reconcileRadio"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "apply"
+        },
+        {
+          "path": "uacgo/admin/rates.go",
+          "symbol": "applyRates"
+        },
+        {
+          "path": "uacgo/admin/vlan_pool.go",
+          "symbol": "applyPools"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "stageCurrentWLAN"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "settleWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/rrm_jobs.go",
+          "symbol": "invalidateRadioSettingsLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh.go",
+          "symbol": "applyMesh"
+        },
+        {
+          "path": "uacgo/admin/telemetry.go",
+          "symbol": "applyTelemetry"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "configurationDispatchKey"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "configurationBatchContext"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "snapshot"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingLateReportingACKCannotConsumeNewMasterEvent"
+        },
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingObsoleteBatchCannotPublishRuntimeOrCommit"
+        },
+        {
+          "path": "uacgo/admin/send_timing_review_test.go",
+          "name": "TestSendTimingMasterWakeDuringPendingACKReplaysWithoutPollingDelay"
+        },
+        {
+          "path": "uacgo/admin/master_interleave_review_test.go",
+          "name": "TestMasterInterleaveLateRadioACKCannotConsumeChangedMaster"
+        },
+        {
+          "path": "uacgo/admin/master_interleave_review_test.go",
+          "name": "TestMasterInterleaveResyncInvalidatesAlreadyWokenBatch"
+        },
+        {
+          "path": "uacgo/admin/master_interleave_review_test.go",
+          "name": "TestMasterInterleaveLateWLANACKCannotConsumeChangedMaster"
+        },
+        {
+          "path": "uacgo/admin/master_interleave_review_test.go",
+          "name": "TestMasterInterleaveLateAuxiliaryACKCannotConsumeInvalidation"
+        },
+        {
+          "path": "uacgo/admin/master_interleave_review_test.go",
+          "name": "TestMasterInterleaveRRMRestoreCancelsPreviousSettlement"
+        },
+        {
+          "path": "uacgo/admin/master_interleave_review_test.go",
+          "name": "TestMasterInterleaveObsoleteMeshCannotClaimNewCredentials"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionModeChangeStopsOldACKBatch"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionStaleSnapshotCannotAcquireFreshEpoch"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionCompletedModeChangeDoesNotReorderLaterMaster"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionMetadataDoesNotInterruptRadio"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionRuntimeEditsSupersedeOldRoaming"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionFailedModeWriteRetainsPendingTarget"
+        },
+        {
+          "path": "uacgo/admin/policy_transition_review_test.go",
+          "name": "TestPolicyTransitionGlobalModeTargetsMatchNativeAddressFilter"
         }
       ]
     }
@@ -6449,5 +9397,10 @@
       "sha256": "8955aaf3a04002ca953b526e34a3bb6e10f08bcabce8443b37f46abae8e73f5a",
       "reason": "Original small OUI-table matcher intentionally replaced by complete IEEE MA-L/MA-M/MA-S/IAB lookup at user request; not an active policy-equivalence claim."
     }
-  ]
+  ],
+  "active_behavior_reference": {
+    "version": "TL-AC100 V4 1.4.3 Build240715 Rel.80898n",
+    "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+    "report": "ac-dynamic-path-review-20261207.md"
+  }
 }

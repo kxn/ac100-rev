@@ -16,12 +16,16 @@ public class ExportEntryReferences extends GhidraScript {
             if (fields.length == 4) symbols.put(Long.parseLong(fields[0], 16), fields[3]);
         }
         for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
-            if (!f.getName().matches(args[1])) continue;
+            // Targeted projects can retain FUN_* names even when a trusted
+            // external symbol file names the same address. Select roots by
+            // that file rather than silently omitting unrenamed functions.
+            String rootName = symbols.getOrDefault(f.getEntryPoint().getOffset(), f.getName());
+            if (!rootName.matches(args[1])) continue;
             for (Instruction i : currentProgram.getListing().getInstructions(f.getBody(), true)) {
                 for (Reference r : i.getReferencesFrom()) {
                     String target = symbols.get(r.getToAddress().getOffset());
                     if (target == null || r.getReferenceType().isFlow()) continue;
-                    rows.add(f.getName() + "\t" + i.getAddress() + "\t" + target + "\t" + r.getToAddress());
+                    rows.add(rootName + "\t" + i.getAddress() + "\t" + target + "\t" + r.getToAddress());
                 }
             }
         }

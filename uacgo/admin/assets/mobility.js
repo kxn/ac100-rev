@@ -88,9 +88,9 @@ function renderSyncDetails(kinds) {
   const bad = rows.filter((s) =>
     ["failed", "failed_recovered", "blocked"].includes(s.state),
   ).length;
-  const pending = rows.filter((s) => s.state === "applying").length;
+  const pending = rows.filter((s) => ["applying", "queued"].includes(s.state)).length;
   const ok = rows.filter((s) =>
-    ["acknowledged", "verified"].includes(s.state),
+    ["acknowledged", "verified", "sent"].includes(s.state),
   ).length;
   const summary = !rows.length
     ? "设备同步状态（暂无待同步项）"

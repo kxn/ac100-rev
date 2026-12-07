@@ -1,8 +1,9 @@
 package cweng
 
 import (
+	"context"
 	"encoding/binary"
-	"fmt"
+	"errors"
 
 	"uacgo/capwap"
 )
@@ -50,36 +51,29 @@ func (e *Engine) SendConfigUpdate(s *Session, envelopeValues [][]byte) error {
 	return e.sendACRequest(s, capwap.MsgConfigurationUpdateRequest, privs...)
 }
 
-// sendACRequest assigns the session's outgoing sequence number
-// (session+0xa4 counter, wrapping 0xff → 1) and sends.
+// The vendor API submits an immutable request to the worker, rather than
+// writing directly from a policy/timer caller. All control helpers therefore
+// share ACK tracking, session pinning, fragmentation and DTLS validation.
 func (e *Engine) sendACRequest(s *Session, msgType uint32, privs ...capwap.PrivElementValue) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if len(s.pending) != 0 {
-		return fmt.Errorf("AP already has a pending command")
-	}
-	next := s.OutSeq + 1
-	if s.OutSeq == 0xff { // signed-char -1 wrap in the binary
-		next = 1
-	}
-	s.OutSeq = next
-
-	pkt, err := capwap.NewParsedPacket(msgType)
-	if err != nil {
-		return err
-	}
-	pkt.Header.Rid = 1
-	pkt.Control.SeqNum = next
+	var elements []capwap.Element
 	for _, p := range privs {
-		var v []byte
 		if p.Raw {
-			v = append([]byte(nil), p.Value...)
+			elements = append(elements, capwap.Element{Type: 0x25, Value: append([]byte(nil), p.Value...)})
 		} else {
-			v = capwap.VendorEnvelopeValue(0x12345678, p.Type, []capwap.PrivElementValue{{Type: p.Type, Value: p.Value}})
+			elements = append(elements, vendorElement(p.Type, p.Value))
 		}
-		pkt.Elements = append(pkt.Elements, capwap.Element{Type: 0x0025, Value: v})
 	}
-	return e.sendSession(s, pkt.Assemble())
+	return e.queueSessionRequest(s, msgType, elements)
+}
+func (e *Engine) queueSessionRequest(s *Session, kind uint32, elements []capwap.Element) error {
+	if s == nil {
+		return errors.New("missing AP session")
+	}
+	s.mu.Lock()
+	ap := s.statusLocked()
+	s.mu.Unlock()
+	_, err := e.QueueAP(context.Background(), ap, kind, elements)
+	return err
 }
 
 func encodeU32(v uint32) []byte {

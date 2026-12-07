@@ -418,8 +418,8 @@ func TestMultiLinkDefaultStatusReply(t *testing.T) {
 	if got := handle(0); got != 2 {
 		t.Fatalf("initial standby = %d, want 2", got)
 	}
-	if got := handle(1); got != 3 {
-		t.Fatalf("switch to master = %d, want 3", got)
+	if got := handle(1); got != 4 {
+		t.Fatalf("switch to master after standby reply = %d, want 4", got)
 	}
 	if got := handle(1); got != 2 {
 		t.Fatalf("unchanged master = %d, want 2", got)
@@ -437,7 +437,7 @@ func TestMultiLinkChecksumReportsChange(t *testing.T) {
 	defer e.Close()
 	e.RegisterObservationHandlers()
 	s := newSession(&net.UDPAddr{}, e.acData)
-	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0x10, 0x00080000}}
+	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0, 0x00080000}}
 	handle := func(sum byte) byte {
 		req, _ := capwap.NewParsedPacket(capwap.MsgWTPEvent)
 		req.Elements = []capwap.Element{{Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41,
@@ -455,8 +455,14 @@ func TestMultiLinkChecksumReportsChange(t *testing.T) {
 	if got := handle(1); got != 1 {
 		t.Fatalf("first checksum changed = %d, want 1", got)
 	}
+	if got := handle(1); got != 1 {
+		t.Fatalf("repeated stale checksum became valid: %d", got)
+	}
+	if err := e.noteConfigChecksum(sessionID(s), [16]byte{1}); err != nil {
+		t.Fatal(err)
+	}
 	if got := handle(1); got != 0 {
-		t.Fatalf("same checksum changed = %d, want 0", got)
+		t.Fatalf("controller checksum did not match: %d", got)
 	}
 	if got := handle(2); got != 1 {
 		t.Fatalf("new checksum changed = %d, want 1", got)
@@ -471,8 +477,8 @@ func TestMultiLinkMasterSwitchUsesPendingChecksumChange(t *testing.T) {
 	if code, ok := s.evalMultiLink(&master, nil); !ok || code != 4 {
 		t.Fatalf("switch to master with pending checksum change = %d/%v, want 4/true", code, ok)
 	}
-	// The pending flag is consumed by the status-4 reply; a repeat report
-	// must not keep answering 4.
+	// A repeated master value is unchanged and always returns2, independent
+	// of the retained changed flag (which the original sets again at exit).
 	if code, ok := s.evalMultiLink(&master, nil); !ok || code != 2 {
 		t.Fatalf("repeat master switch = %d/%v, want 2/true", code, ok)
 	}
@@ -512,5 +518,33 @@ func TestMultiLinkChangedPersistsPerAP(t *testing.T) {
 	e.setMultiLinkChanged("aa:bb:cc:dd:ee:01", false)
 	if e.multiLinkChanged("aa:bb:cc:dd:ee:01") {
 		t.Fatal("change was not cleared")
+	}
+}
+
+func TestRadioObservationUsesFirstRecordAndNormalizesUnavailableChannel(t *testing.T) {
+	e, err := NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	e.RegisterObservationHandlers()
+	s := newSession(&net.UDPAddr{}, e.acData)
+	s.apEntry = &APEntry{RadioCount: 2, Capabilities: []RadioCapability{{RadioID: 1, MaxPower: 30}, {RadioID: 2, MaxPower: 30}}}
+	observe := func(rows ...[]byte) {
+		req, _ := capwap.NewParsedPacket(9)
+		for _, row := range rows {
+			req.Elements = append(req.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x25, []capwap.PrivElementValue{{Type: 0x25, Value: row}})})
+		}
+		e.reg.handleMsg(&Ctx{Session: s}, 9, req, nil)
+	}
+	observe([]byte{1, 13, 255, 0, 20}, []byte{2, 13, 36, 0, 20})
+	if row, ok := s.radioStatus[1]; !ok || row.Channel != 0 || len(s.radioStatus) != 1 {
+		t.Fatalf("first-record semantics or unavailable sentinel lost: %+v", s.radioStatus)
+	}
+	// An invalid first record must not fall through to a second valid one.
+	observe([]byte{1, 14, 11, 0, 20}, []byte{1, 13, 6, 0, 20})
+	observe([]byte{3, 13, 36, 0, 20})
+	if s.radioStatus[1].Channel != 0 || len(s.radioStatus) != 1 {
+		t.Fatalf("invalid driver report mutated radio state: %+v", s.radioStatus)
 	}
 }

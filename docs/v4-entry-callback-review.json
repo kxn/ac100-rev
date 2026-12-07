@@ -1,0 +1,5246 @@
+{
+  "binary": "firmware/usr/sbin/uac",
+  "sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "meaning": "Fresh full-init non-flow export scoped to retained modules and supporting infrastructure. Rows include containers/cleanup/platform entries, not just business callbacks. This pins review coverage, not complete algorithm equivalence. Cloud-only upgrade reporting and original host time setters remain outside product scope.",
+  "roots": [
+    {
+      "name": "_apdb_fwid_hash_init",
+      "address": "0x5fbdf0",
+      "size": 128,
+      "sha256": "809525c6bdd48b849068f1f95bd133f3e4c85b358b55b73070a2ef055d23770a",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/apdb_learning.go"
+      ]
+    },
+    {
+      "name": "ac_passthrough_init",
+      "address": "0x50fda4",
+      "size": 724,
+      "sha256": "13184626e399fc421ee00bd2b845a2598ff9546711bc04f0150cd3d40cb5a2ab",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/rpc.go"
+      ]
+    },
+    {
+      "name": "ac_passthrough_reponse_init",
+      "address": "0x50e180",
+      "size": 320,
+      "sha256": "ba46c4befab891c8ef5528af3f59355f6d375d3115022a29baea02d03ed65466",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/rpc.go"
+      ]
+    },
+    {
+      "name": "acpdt_init",
+      "address": "0x665fd0",
+      "size": 772,
+      "sha256": "5e73440a8876686038c05d1d36625e68cbf86e68ee0c588404b40a00a1999f78",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/attach.go"
+      ]
+    },
+    {
+      "name": "apdb_init",
+      "address": "0x60687c",
+      "size": 1116,
+      "sha256": "3328db9c572bca86a973a76b8720851ca9db9ce7428f352128b0dfacc2de2ff1",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/cweng/apdb_learning.go"
+      ]
+    },
+    {
+      "name": "apdb_pkt_init",
+      "address": "0x611da8",
+      "size": 364,
+      "sha256": "dc0824d434a22457466db8f85b4980942a9f9bc542aa5f9c813529d764d0f480",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/apdb_learning.go"
+      ]
+    },
+    {
+      "name": "apmngr_db_init",
+      "address": "0x541dec",
+      "size": 1484,
+      "sha256": "72bd8e196388508e3ea921d329e90eb943c0399570326078d0e750f8cf81fe93",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/ap_lifecycle.go"
+      ]
+    },
+    {
+      "name": "apmngr_db_sqlite_init",
+      "address": "0x547a30",
+      "size": 244,
+      "sha256": "cc16b3fef8c76c32a21c7b7683fe97584a6df189b6dfb91d567d263a86bd6892",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/ap_lifecycle.go"
+      ]
+    },
+    {
+      "name": "apmngr_init",
+      "address": "0x530ae0",
+      "size": 3212,
+      "sha256": "879245743789d23384ec5b509c8d89f06bb8a3989f81be7fe5359fb16c45e1e0",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/ap_lifecycle.go"
+      ]
+    },
+    {
+      "name": "apmngr_multilink_callback_init",
+      "address": "0x530a3c",
+      "size": 164,
+      "sha256": "d478a1819ed529262b545c4bbb9aa441c0498afd03c7a1383d994e8e1cff5783",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/ap_lifecycle.go"
+      ]
+    },
+    {
+      "name": "apmngr_pkt_init",
+      "address": "0x55b75c",
+      "size": 764,
+      "sha256": "819f7f23379c1d8d0637627d835617f99d722a741a9a4f891a93564a26ccc774",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/ap_lifecycle.go"
+      ]
+    },
+    {
+      "name": "apupd_db_init",
+      "address": "0x651e98",
+      "size": 2728,
+      "sha256": "93bf2bd25be0790579dc523dab109bd647f931723e6d140bdd8af339923dd028",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/upgrade.go"
+      ]
+    },
+    {
+      "name": "apupd_init",
+      "address": "0x648ff8",
+      "size": 1992,
+      "sha256": "80ad21131f145766b804e0ac182b70394e3e5649de254ce520c60c4c15bae7c3",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/upgrade.go"
+      ]
+    },
+    {
+      "name": "arp_defend_db_init",
+      "address": "0x47e69c",
+      "size": 1528,
+      "sha256": "7642d647b407e89da14c1e5736dcb758a8c4422e03e8e3413bab2cbf12520a1c",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/protection.go"
+      ]
+    },
+    {
+      "name": "arp_defend_init",
+      "address": "0x47736c",
+      "size": 664,
+      "sha256": "112848f2d0782e9633f8a7681eb7d931191dbbd05126d64908b0c04400ac27bf",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/protection.go"
+      ]
+    },
+    {
+      "name": "balance_db_init",
+      "address": "0x45bf34",
+      "size": 1644,
+      "sha256": "a1e7c304c122e141286e4354af0debf4726298cfe33fee657870169f62781106",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/mobility/balance.go"
+      ]
+    },
+    {
+      "name": "balance_init",
+      "address": "0x4590a8",
+      "size": 1248,
+      "sha256": "ec4448a44252ed0362c8f63a483a079e7d7e34b35746d1aebc4b8f8108158b97",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/mobility/balance.go"
+      ]
+    },
+    {
+      "name": "band_navigation_init",
+      "address": "0x55f964",
+      "size": 356,
+      "sha256": "0ef5a31acbb75c3f65e58df3a5b950e16ebbb8d811a7c3b75fb902b4576e15cb",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/band_navigation.go"
+      ]
+    },
+    {
+      "name": "capwap_dtls_data_init",
+      "address": "0x597914",
+      "size": 192,
+      "sha256": "4d2dd3181bc7eb319fb914f9756b71a0d5286acca4354bd7b45261b13887af19",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/engine.go"
+      ]
+    },
+    {
+      "name": "capwap_network_session_init",
+      "address": "0x595e58",
+      "size": 428,
+      "sha256": "15128e44e3ffebe13d299ac32f6b25b4a22decdadbb7c8f2a57d627d01ddd8d7",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/engine.go"
+      ]
+    },
+    {
+      "name": "dhcpdef_sqlite_init",
+      "address": "0x472bbc",
+      "size": 896,
+      "sha256": "f49bf2b4c06926414b855e3f32ae6ffd6180ded1b50de8afea24fe620acd939b",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/protection.go"
+      ]
+    },
+    {
+      "name": "mesh_db_init",
+      "address": "0x4bacb4",
+      "size": 524,
+      "sha256": "a13cec3726cab0be1ec2de7dd992b33e2449594a109269cba261df78d6703d42",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/cweng/mesh_database.go"
+      ]
+    },
+    {
+      "name": "mesh_pkt_init",
+      "address": "0x4c58ac",
+      "size": 384,
+      "sha256": "06df46d024f21a0e1860d304095bb7ee48febaf26b1e302f4ce67bc409e3d8db",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/mesh_database.go"
+      ]
+    },
+    {
+      "name": "multi_link_init",
+      "address": "0x664990",
+      "size": 656,
+      "sha256": "ed59593f7ed29a5e66ee07a87b639a337b32a0377dee8b1845685cfaeea9d4e8",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/multi_link.go"
+      ]
+    },
+    {
+      "name": "rate_info_init",
+      "address": "0x55ca6c",
+      "size": 200,
+      "sha256": "32ad2e4d3c394c98e2ad9a3f5681815fd2b22673f282d95d62c33f1a40190350",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/mobility/rate.go"
+      ]
+    },
+    {
+      "name": "rdmngr_db_init",
+      "address": "0x621330",
+      "size": 2324,
+      "sha256": "68585ecf8e196b0f99f3d6b01d975468fe5e03fc2c9a809fcbe0cc15b9b63f0d",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/radio.go"
+      ]
+    },
+    {
+      "name": "rdmngr_init",
+      "address": "0x617ee8",
+      "size": 1060,
+      "sha256": "4096861f772c889a1638c02485c3e5357efcc5be4a80cc470e8bdb2a67ea2a88",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/radio.go"
+      ]
+    },
+    {
+      "name": "stats_db_init",
+      "address": "0x66b778",
+      "size": 1904,
+      "sha256": "9b013963c1d1ca3b8e2880a72e9ec4928f83aa3d8324a91720e305436a9a0096",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/cweng/wireless_statistics.go"
+      ]
+    },
+    {
+      "name": "stats_pkt_init",
+      "address": "0x674774",
+      "size": 252,
+      "sha256": "67e7997ac8a57a35a683ef18121d116b0a6536414ce3f711fdffaf2c7e9485a0",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/wireless_statistics.go"
+      ]
+    },
+    {
+      "name": "stats_pkt_uninit",
+      "address": "0x674870",
+      "size": 104,
+      "sha256": "05e46373cb6d42a2373cd586b22a575ad5ed391d7d3d836f25b2e18d7d939c4d",
+      "classification": "cleanup",
+      "counterparts": [
+        "uacgo/cweng/wireless_statistics.go"
+      ]
+    },
+    {
+      "name": "systime_init",
+      "address": "0x66656c",
+      "size": 264,
+      "sha256": "52b2814b72ef3c54a21f77847e4c917f8d52354a6e6fe8c8d1088f6cc5a856c0",
+      "classification": "platform/event infrastructure; Go queues and timers replace original IPC/host service",
+      "counterparts": [
+        "uacgo/cweng/time_sync.go"
+      ]
+    },
+    {
+      "name": "tdcp_init",
+      "address": "0x512488",
+      "size": 192,
+      "sha256": "af8b9f930b3587898af6c792d3e628026cbbbca7c456f77d23958865ac9d3782",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/rpc.go"
+      ]
+    },
+    {
+      "name": "tdcp_thread_init",
+      "address": "0x5123a8",
+      "size": 224,
+      "sha256": "e96da3699e18936270130339635b14b756b3c05a9a4f835b62bcb1af53dd452c",
+      "classification": "platform/event infrastructure; Go queues and timers replace original IPC/host service",
+      "counterparts": [
+        "uacgo/cweng/rpc.go"
+      ]
+    },
+    {
+      "name": "uac_arp_defend_init",
+      "address": "0x476bb4",
+      "size": 328,
+      "sha256": "c0978f4596369ab035240602088b0553fbaa0a11061f33d9eff0ff1143ad8bbd",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/protection.go"
+      ]
+    },
+    {
+      "name": "uac_bcast_storm_ctrl_init",
+      "address": "0x45f0b8",
+      "size": 352,
+      "sha256": "ad129d1e87d42ab7f415cfb4a142b1987524ba095575e5f33c3493b7c5a9076b",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/storm.go"
+      ]
+    },
+    {
+      "name": "uac_dhcpdef_init",
+      "address": "0x4661dc",
+      "size": 836,
+      "sha256": "cf2835f53a0fe2e04ae46b10d3603da02b5a60994080b862d234b5c079499ac1",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/protection.go"
+      ]
+    },
+    {
+      "name": "uac_lldp_init",
+      "address": "0x4a45c4",
+      "size": 320,
+      "sha256": "e88cc023b2f4c69a3bf8a023698556ae3746a6adc51a12d8539e75063aa72fc0",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/observed.go"
+      ]
+    },
+    {
+      "name": "uac_lldp_pkt_init",
+      "address": "0x4a441c",
+      "size": 112,
+      "sha256": "358cc961cffa4c9b85fae3080737d6afbfa32a8f2e24f7c7f36f927c9ac3544a",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/observed.go"
+      ]
+    },
+    {
+      "name": "uac_lldp_pkt_uninit",
+      "address": "0x4a448c",
+      "size": 112,
+      "sha256": "9586ad391ba1e33beb19159158ea4d9af86a8c852d1c55e0b7f19f96022ebe89",
+      "classification": "cleanup",
+      "counterparts": [
+        "uacgo/cweng/observed.go"
+      ]
+    },
+    {
+      "name": "uac_md5_timer_init",
+      "address": "0x51d400",
+      "size": 832,
+      "sha256": "fbd6453645c5861ccaabec0505da336949cb2a8f8e3a5a1a55a2c08f661d1477",
+      "classification": "platform/event infrastructure; Go queues and timers replace original IPC/host service",
+      "counterparts": [
+        "uacgo/admin/commit.go"
+      ]
+    },
+    {
+      "name": "uac_mesh_init",
+      "address": "0x4c01f4",
+      "size": 1028,
+      "sha256": "7a6a9a92af80bfb0402332d1a24ccc128c663b12bd9a2836b71ea3cf5ad42071",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/mesh.go"
+      ]
+    },
+    {
+      "name": "uac_nms_report_init",
+      "address": "0x49e3c4",
+      "size": 1440,
+      "sha256": "037802eb81f66fa8cd321f068843938356711111ca87a84dc48983ff187255de",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/telemetry.go"
+      ]
+    },
+    {
+      "name": "uac_report_init",
+      "address": "0x4b5a28",
+      "size": 308,
+      "sha256": "bd546f0f5d10894641252faf39d272a0cc233199ba355a4b2b252ae7ef20a62d",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/telemetry.go"
+      ]
+    },
+    {
+      "name": "uac_rrm_init",
+      "address": "0x4af92c",
+      "size": 1928,
+      "sha256": "bd6550b005d6f6f3e3430f24109789536aaf372c51cf431f735209d43a0b7943",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/rrm.go"
+      ]
+    },
+    {
+      "name": "uac_stats_init",
+      "address": "0x673228",
+      "size": 1072,
+      "sha256": "66fd8afa76d9dbe5888c51273a22b47cfd12b6913348ed889df83055b398eba8",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/wireless_statistics.go"
+      ]
+    },
+    {
+      "name": "uac_timer_init",
+      "address": "0x52598c",
+      "size": 900,
+      "sha256": "67d3893058d468cbecac26a2be2884794f68556c537078b22442d1da1f55123e",
+      "classification": "platform/event infrastructure; Go queues and timers replace original IPC/host service",
+      "counterparts": [
+        "uacgo/cweng/session.go"
+      ]
+    },
+    {
+      "name": "uac_wservice_init",
+      "address": "0x5e01a0",
+      "size": 3584,
+      "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/server.go"
+      ]
+    },
+    {
+      "name": "uac_wservice_pkt_init",
+      "address": "0x5e8b50",
+      "size": 124,
+      "sha256": "bc08dfd1a98ae44538b31ad4637757937851f18b7c527d0f21257d3ecf617d29",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/admin/server.go"
+      ]
+    },
+    {
+      "name": "uac_wservice_pkt_uninit",
+      "address": "0x5e8bcc",
+      "size": 124,
+      "sha256": "58a9c44e143411b3948e93c9b7c1a4fb22b0ee24b3ea62934a1acee7caaa712a",
+      "classification": "cleanup",
+      "counterparts": [
+        "uacgo/admin/server.go"
+      ]
+    },
+    {
+      "name": "uac_wstation_init",
+      "address": "0x633e5c",
+      "size": 836,
+      "sha256": "99930aee57bdec77b60f70b7adef1b8586a637b8b96a9f5df87c15288b186588",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "uac_wstation_pkt_init",
+      "address": "0x6363d0",
+      "size": 140,
+      "sha256": "3898b2f3e9d09cd5022043ddbcbc889e01f8f70c3ea34a91b9c5c3f2c12a2529",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "uac_wstation_pkt_uninit",
+      "address": "0x63645c",
+      "size": 192,
+      "sha256": "f0eef5ff1af029afa848ae6ef123e4db01c6eb0bef9cc648162eff3f466bec81",
+      "classification": "cleanup",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "wserv_db_init",
+      "address": "0x5eb584",
+      "size": 1832,
+      "sha256": "fbbb8709766791dcd2214aa10b6f6c1a87eb7a5ae02ac1d39f4f10b5b76d3bab",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/server.go"
+      ]
+    },
+    {
+      "name": "wserv_db_uninit",
+      "address": "0x5eb1a4",
+      "size": 992,
+      "sha256": "817d769e287f3ba3b437cf75a1989ab9db3b832da7db588ae77ac0f0baab4f23",
+      "classification": "cleanup",
+      "counterparts": [
+        "uacgo/admin/server.go"
+      ]
+    },
+    {
+      "name": "wserv_sqlite_init",
+      "address": "0x5f93c8",
+      "size": 700,
+      "sha256": "68f1019a2c5d7683dfd02f62102eed6c7dcd95971c65b172174315d3e08122d9",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/admin/server.go"
+      ]
+    },
+    {
+      "name": "wsta_db_init",
+      "address": "0x637b5c",
+      "size": 1988,
+      "sha256": "e91f3c4f4a8154f94fe46ce407c371fc719cd7c2be29cf310e520171e11e07c0",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "wsta_roam_db_init",
+      "address": "0x481a54",
+      "size": 848,
+      "sha256": "6c0991447febe05a1e9343b120a2040d75822984ebab8210898ad5f0be92d439",
+      "classification": "database/timer/container registration; standalone state replaces SQLite workers",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "wsta_roam_init",
+      "address": "0x480748",
+      "size": 932,
+      "sha256": "ec7ef758b129875f95fd7750deef46b9a393e86b0e0a24a628ac100046c55979",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "wsta_roam_pkt_init",
+      "address": "0x489f2c",
+      "size": 820,
+      "sha256": "c87b6d6f6eb51a5d98b5b0814d758dabb2e8770e6f880bb80dd43ed428d6bfb3",
+      "classification": "retained protocol/configuration/lifecycle callback registration",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    },
+    {
+      "name": "wsta_roam_pkt_uninit",
+      "address": "0x48a260",
+      "size": 104,
+      "sha256": "bea2c40a36d33b9dd9b4241820899357fa87070eeeec0211076922be72a0f525",
+      "classification": "cleanup",
+      "counterparts": [
+        "uacgo/cweng/wsta.go"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "name": "__tick_thread",
+      "address": "0x524d70",
+      "size": 620,
+      "sha256": "0daa6734667746219ef93e77553c37b4a494ace0e48b7c10dd3181d828783495"
+    },
+    {
+      "name": "__work_thread",
+      "address": "0x524780",
+      "size": 580,
+      "sha256": "8ac8643c159ef09a72adcbb97650abfd2a3fdd8421cc0c82f895b24b4106d795"
+    },
+    {
+      "name": "_ac_passthrough_jcs_get",
+      "address": "0x50f8d4",
+      "size": 1168,
+      "sha256": "a4d21ee1bb9308d51b4a2215e89a4239db3a1814e8e408cce48e4307446469a8"
+    },
+    {
+      "name": "_ac_passthrough_jcs_set",
+      "address": "0x50e304",
+      "size": 2428,
+      "sha256": "88fea85ade00a9ac8304bd8d02d27e813cd1b65892f4942a326eeff15784956b"
+    },
+    {
+      "name": "_apdb_fwid_hash_cmp_func",
+      "address": "0x5fa328",
+      "size": 32,
+      "sha256": "36b0934077079504aaa6abed94ca51e7ce4c9b0f9cb6c8f20e8be62f0f9e45bd"
+    },
+    {
+      "name": "_apdb_fwid_key_hash_func",
+      "address": "0x5fbe70",
+      "size": 92,
+      "sha256": "caadcad5bea814a3f481a4e7804803bfd0b7459e6d2bdd3687bd177d9969d398"
+    },
+    {
+      "name": "_apdb_fwid_obj_hash_func",
+      "address": "0x5fbecc",
+      "size": 92,
+      "sha256": "bf4fbe93e47d667edcab694381528d787153adf3287aae0781675c66b2c2bcb6"
+    },
+    {
+      "name": "_apdb_jcs_callback_datasync",
+      "address": "0x5fa958",
+      "size": 328,
+      "sha256": "ebe2d9d9501311e941046010b95b6d6087a9bd8a04c82e4cd96324af59b1cc7b"
+    },
+    {
+      "name": "_apdb_jcs_callback_del_all_negotiation",
+      "address": "0x602238",
+      "size": 104,
+      "sha256": "fa0264a87ad0b357e1f14b826f000e57b8c4b8c21fa49cac04e8e6783616b0d4"
+    },
+    {
+      "name": "_apdb_jcs_callback_get_aplist",
+      "address": "0x5faaa0",
+      "size": 440,
+      "sha256": "2b0bea93d5b56a68317309dfda708cbd247ee243c83a4f5fd7373f76fbd77cef"
+    },
+    {
+      "name": "_apdb_jcs_callback_get_unsupport_ap",
+      "address": "0x5fac58",
+      "size": 96,
+      "sha256": "d2a432bddc762351ddb3a9f9f16401ca428d756f3dafacb52ad0401a969e28e3"
+    },
+    {
+      "name": "_apdb_nego_db_manage_num_get",
+      "address": "0x5f9690",
+      "size": 12,
+      "sha256": "a0e1b9f309f56fcced3bb5d4a365a239ada8fca36c4e86f37a8e6792cb3ce4a4"
+    },
+    {
+      "name": "_apdb_pkt_discover_req_listen",
+      "address": "0x611b28",
+      "size": 204,
+      "sha256": "4e64ccc774aa6cdcc6c47cf9898dc8b096ab6f2dc6532da6b8ab68196051b204"
+    },
+    {
+      "name": "_apdb_pkt_join_req_listen",
+      "address": "0x611bf4",
+      "size": 208,
+      "sha256": "734c003d5cc533865195cf72d3237b5ef816c972d7562e854cf233e012d04408"
+    },
+    {
+      "name": "_apdb_unsupport_ap_check",
+      "address": "0x60e244",
+      "size": 720,
+      "sha256": "578e1780cba4c6a1447b187c6e55c944f7c0d37b845a1a3e36d300e3569b4c79"
+    },
+    {
+      "name": "_apmngr_ap_hash_cmp_func",
+      "address": "0x533884",
+      "size": 36,
+      "sha256": "e9844ec6be55862418e5b37a93aa07ced128b7c15e4933fd39ab9d57c5941e89"
+    },
+    {
+      "name": "_apmngr_ap_hash_key_func",
+      "address": "0x533c4c",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_apmngr_ap_hash_obj",
+      "address": "0x533c58",
+      "size": 16,
+      "sha256": "c850be82c2d20c9113e3faf048d780acef5f8f44892f870d0d085b7963ef36b8"
+    },
+    {
+      "name": "_apmngr_pkt_config_status_req_listen",
+      "address": "0x55516c",
+      "size": 568,
+      "sha256": "89494106b7e2c7fbe597c9ff6a385df8117db56cea0bb9667c885c5dc80f7608"
+    },
+    {
+      "name": "_apmngr_pkt_discover_req_listen",
+      "address": "0x557ee0",
+      "size": 3680,
+      "sha256": "1a6a09d4b0dab6161467f482002fbf92fb03d378a5df954b3e2b46f5454f56cc"
+    },
+    {
+      "name": "_apmngr_pkt_echo_req_listen",
+      "address": "0x55afe4",
+      "size": 692,
+      "sha256": "6ecf97d30430cb5de27c4d7cc37e99e002e188f77569f829a3e092f62832a096"
+    },
+    {
+      "name": "_apmngr_pkt_enter_reset_cb",
+      "address": "0x554ae0",
+      "size": 672,
+      "sha256": "311aef3aa051dbea348655a59e567b82e2b383d8209b3cd94c6b178fcc2a8976"
+    },
+    {
+      "name": "_apmngr_pkt_enter_run_cb",
+      "address": "0x554d80",
+      "size": 828,
+      "sha256": "2434d1b5a6f667026a04aa7be48f0c893c9a816eed306a59b4677c2fd592b760"
+    },
+    {
+      "name": "_apmngr_pkt_ifindex_change_cb",
+      "address": "0x55ab6c",
+      "size": 520,
+      "sha256": "eab250b49364a1ab28a9044fd1e57b6551535cac58f29cfb995061e2873b9a85"
+    },
+    {
+      "name": "_apmngr_pkt_join_req_listen",
+      "address": "0x555d80",
+      "size": 8544,
+      "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+    },
+    {
+      "name": "_apmngr_pkt_wtp_event_req_listen",
+      "address": "0x5553a4",
+      "size": 1140,
+      "sha256": "988eaaa0e3ca6c6393ca6044475e13fa8ed1df65ccd8a63dbe666dff859c7659"
+    },
+    {
+      "name": "_apmngr_standby_list_hash_cmp_func",
+      "address": "0x5338a8",
+      "size": 32,
+      "sha256": "7b03a0bddb259ccadbdab3177d83826e7d664ddfbf73a3b87ac632557724c918"
+    },
+    {
+      "name": "_apmngr_standby_list_hash_key_func",
+      "address": "0x533c68",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_apmngr_standby_list_hash_obj",
+      "address": "0x533c74",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_apmngr_systime_callback",
+      "address": "0x52a25c",
+      "size": 384,
+      "sha256": "d6ad917a0fc42c7d842e189273135f02a0d736307fdd667314b35ac2e2ae1877"
+    },
+    {
+      "name": "_apmngr_template_hash_cmp_func",
+      "address": "0x533870",
+      "size": 20,
+      "sha256": "54c2764de0a5733b1438ae7a46967fdf1a0d8bdc8822a1e8e7d563e5f2292cca"
+    },
+    {
+      "name": "_apmngr_template_hash_key_func",
+      "address": "0x533c30",
+      "size": 12,
+      "sha256": "74a41d0733e3289705579142a9d5493bd0649efd13ce4f7281b1352fe50a16bd"
+    },
+    {
+      "name": "_apmngr_template_hash_obj",
+      "address": "0x533c3c",
+      "size": 16,
+      "sha256": "03ef74700ce9baf99bd6dcfcae78808f4ccb9c8e3d53b65e0ee2b1accb58a2e1"
+    },
+    {
+      "name": "_auth_ok_sta_sc_free_cb",
+      "address": "0x668b08",
+      "size": 24,
+      "sha256": "c3a74c8af47b121193fe04937f1b4f80515704ab20ad126c0cb8df091adf81f3"
+    },
+    {
+      "name": "_auth_ok_sta_sc_handle",
+      "address": "0x667dc8",
+      "size": 40,
+      "sha256": "9daa5d33832b4c15f715668ff35e2455f645fbe8101ab8a76e7c5e5af4c2971d"
+    },
+    {
+      "name": "_autorrm_systime_callback",
+      "address": "0x4aa5d8",
+      "size": 316,
+      "sha256": "0844af8bc3d284bcb6c8e283610ffc9a7a8b9638b194e6ad79e63b8f2753368c"
+    },
+    {
+      "name": "_dhcpdef_sqlite_get_msg_len",
+      "address": "0x4707e0",
+      "size": 12,
+      "sha256": "3d075108f84bb3015108b19fa44e5a2d13f1c9b95cbfb9569f9e62fc94bd76a2"
+    },
+    {
+      "name": "_dhcpdef_sqlite_thread_main",
+      "address": "0x471da0",
+      "size": 456,
+      "sha256": "c18a86664a24653bfbecc6970c79bdaeb26e1ef8ac24a62157660846a61d2e7d"
+    },
+    {
+      "name": "_fail_sta_sc_free_cb",
+      "address": "0x668b20",
+      "size": 24,
+      "sha256": "c3a74c8af47b121193fe04937f1b4f80515704ab20ad126c0cb8df091adf81f3"
+    },
+    {
+      "name": "_fail_sta_sc_handle",
+      "address": "0x667da0",
+      "size": 40,
+      "sha256": "3c64316f4f61f9ec4c538669b0be987108c18168ab9902dbba59ab496a39bbf0"
+    },
+    {
+      "name": "_mesh_ap_entry_init_from_ap_entry",
+      "address": "0x4b8a2c",
+      "size": 452,
+      "sha256": "3ae8907426aa06cee18c00cb758a118dced93f9f922c215af47d06dfb3dfc371"
+    },
+    {
+      "name": "_mesh_auto_pair_task",
+      "address": "0x4baec0",
+      "size": 620,
+      "sha256": "efd3081e654210787496c1743ecc0d79807ad4f4f10f34fa26259fcee27ed2f6"
+    },
+    {
+      "name": "_mesh_discover_ap_cmp_func",
+      "address": "0x4b6910",
+      "size": 48,
+      "sha256": "aa87f0c8b80f54b36ec9c1a39d7fa0d4908219b7270874cee679b09ef259c99e"
+    },
+    {
+      "name": "_mesh_discover_ap_key_hash_func",
+      "address": "0x4b6940",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_mesh_discover_ap_obj_hash_func",
+      "address": "0x4b694c",
+      "size": 16,
+      "sha256": "b95001a091a6fcb7c5bc014644762db0e8709ef2ce9efd3132a1be87186a48b3"
+    },
+    {
+      "name": "_mesh_pkt_config_status_req_listen",
+      "address": "0x4c0628",
+      "size": 748,
+      "sha256": "e43970a8a95e60a0e97df856630f2e7126f022f240944bbcdc89fcf5f0316de3"
+    },
+    {
+      "name": "_mesh_pkt_discover_req_listen",
+      "address": "0x4c0914",
+      "size": 232,
+      "sha256": "bab78daef02f5bb3f6161973e33838e656790878b22f67b000f8abdc9532bdd0"
+    },
+    {
+      "name": "_mesh_pkt_join_req_listen",
+      "address": "0x4c1838",
+      "size": 1772,
+      "sha256": "287badff597d4a2bfb05971f0d77d9bdbaabeccdbd586de88a3f4cab42d68bc5"
+    },
+    {
+      "name": "_mesh_pkt_join_req_policy_listen",
+      "address": "0x4c0a78",
+      "size": 304,
+      "sha256": "af34745221072c4accdee7b6f0a496422de6c73ed73d36b8db13f15cd46935fd"
+    },
+    {
+      "name": "_mesh_pkt_wtp_event_req_listen",
+      "address": "0x4c2520",
+      "size": 3216,
+      "sha256": "99e2445d2735f7d572457c02bdf140667d1649954513435e591aa96a582236f1"
+    },
+    {
+      "name": "_multi_link_enter_run_cb",
+      "address": "0x663cf0",
+      "size": 1064,
+      "sha256": "e0fa130d7e1a68037e9e952ffca46936020c57ce0dc3e47c5b0de1d3c3494a17"
+    },
+    {
+      "name": "_multi_link_jcs_global_set",
+      "address": "0x6636e8",
+      "size": 1036,
+      "sha256": "029b7ddbb9e61049c551030eabde9e8e84233ac81ee177e4140843f99bc9f2cb"
+    },
+    {
+      "name": "_multi_link_pkt_discover_or_join_req_listen",
+      "address": "0x663500",
+      "size": 200,
+      "sha256": "6923e61c18fdf354d5787f011f4207c456d921fef7b11e25d6f98d8c99536ee8"
+    },
+    {
+      "name": "_multi_link_pkt_wtp_evt_req_listen",
+      "address": "0x664354",
+      "size": 1336,
+      "sha256": "e519ce286771612065efefe8f7f4db93439cd38d5e4382b595834509f769d714"
+    },
+    {
+      "name": "_rrm_apmngr_reboot_check",
+      "address": "0x4a8ef0",
+      "size": 104,
+      "sha256": "50fe27f88e1006b4b28f67d5f38d5be263e92df27cbbe7f8fe6e1638378d7ee8"
+    },
+    {
+      "name": "_rrm_jcs_manual_rrm_set",
+      "address": "0x4ad8e4",
+      "size": 496,
+      "sha256": "f2ebbfff35923d4ab3bffb36624557a5792dea6ae660d6662193004e142198bf"
+    },
+    {
+      "name": "_rrm_jcs_rrm_para_set",
+      "address": "0x4a95a8",
+      "size": 4144,
+      "sha256": "3b690763f9024c5cd4dde157dc63c356b28ad08381f82025895be7c47a071da2"
+    },
+    {
+      "name": "_rrm_jcs_rrm_state_get",
+      "address": "0x4aa714",
+      "size": 140,
+      "sha256": "ad9e56830dd0929dcca427b363089d6a01743bd49b4179b6fed2c32a5d410429"
+    },
+    {
+      "name": "_rrm_pkt_wtp_event_listener",
+      "address": "0x4ae470",
+      "size": 108,
+      "sha256": "90e9a2d1eb1615d560075ceab7d90be38357e1955d2cbb8bde0d1a52dc381dd2"
+    },
+    {
+      "name": "_rrm_task",
+      "address": "0x4aef30",
+      "size": 2140,
+      "sha256": "9e06953cc0b994b94f54efa68132f6a6edc1904d5535a6342b8d3202f58d84ad"
+    },
+    {
+      "name": "_stats_ap_del_cb",
+      "address": "0x672fa4",
+      "size": 156,
+      "sha256": "31dc0dea7f68bcc401bcff245828ac511499778a34b5d4bee104beeec28d1e07"
+    },
+    {
+      "name": "_stats_ap_disconnect_cb",
+      "address": "0x673040",
+      "size": 156,
+      "sha256": "f8cf503e2772a04c2fdcd4a8490163c19783941e091d1c7442cf5fe75d3db894"
+    },
+    {
+      "name": "_stats_ap_idle_timer_handle",
+      "address": "0x668208",
+      "size": 212,
+      "sha256": "19e8cf84e5b3282e310d6d5a7b6a6751d22b6d23c62a7f31e7b6aaac0e1b28ad"
+    },
+    {
+      "name": "_stats_ap_join_cb",
+      "address": "0x6730dc",
+      "size": 152,
+      "sha256": "c67b9e163e37ed03063ab41bdc0618367307f71df6c6ff48229ba4649d00f36f"
+    },
+    {
+      "name": "_stats_ap_online_cb",
+      "address": "0x672ab0",
+      "size": 480,
+      "sha256": "49d64e6c3f5cb743fccce225dba39180d7d92679d1b18987f538cda7e6f759e9"
+    },
+    {
+      "name": "_stats_bssid_cmp",
+      "address": "0x668bc8",
+      "size": 48,
+      "sha256": "08bcff5db43e9fd95ddcd98fa4954c36a44a7c1f3bc43e4f69d239a593f1b129"
+    },
+    {
+      "name": "_stats_bssid_key",
+      "address": "0x668ce8",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_stats_bssid_obj",
+      "address": "0x668cf4",
+      "size": 8,
+      "sha256": "3fe1347a7851421415e14632c00826587c3a57209e9baef035feeeb8e4bc3f17"
+    },
+    {
+      "name": "_stats_ctl_pkt_send_cb",
+      "address": "0x6744dc",
+      "size": 380,
+      "sha256": "419cec0ebd7ec1dcd3dc3d1b5ab62728182344d4d22fd1f021fcce06d4f1247b"
+    },
+    {
+      "name": "_stats_db_ap_radio_stat_init",
+      "address": "0x669de4",
+      "size": 668,
+      "sha256": "17719792f56a3250aa09efcc73484514de3bfeb8cd2504c4e98decfa72492335"
+    },
+    {
+      "name": "_stats_pkt_wtp_event_listener",
+      "address": "0x6740f0",
+      "size": 340,
+      "sha256": "b531bc7c90866721e345759e4bf82dc9ee5dbf896a96fccb32c3aef74e31f51d"
+    },
+    {
+      "name": "_stats_rd_disable_cb",
+      "address": "0x672c90",
+      "size": 120,
+      "sha256": "446db18b971baa5f1fc30fdef74b68d0d70af026d481f2da346d606aecde2e37"
+    },
+    {
+      "name": "_stats_rd_enable_cb",
+      "address": "0x672d08",
+      "size": 120,
+      "sha256": "526bb3bf2d2ae546935c22df0b3875e804f1e9eb43ec960d6e99d6d376c5adce"
+    },
+    {
+      "name": "_stats_sta_assoc_cb",
+      "address": "0x672eac",
+      "size": 152,
+      "sha256": "d78462ef3e80c1abc0309278d80126d008adaf54bb72449f0cf608295353f083"
+    },
+    {
+      "name": "_stats_sta_deassoc_cb",
+      "address": "0x672f44",
+      "size": 96,
+      "sha256": "c34eacbadc4fd35bc76f0b5c7fa5870de1511eef8fd7db9ac81ddac29931c1a9"
+    },
+    {
+      "name": "_stats_sta_idle_timer_handle",
+      "address": "0x6689c4",
+      "size": 252,
+      "sha256": "25394d4e31b6a00c74faed6ba1c58380b00ac4c556c1647bce18405783618c49"
+    },
+    {
+      "name": "_stats_sta_mac_cmp",
+      "address": "0x668bf8",
+      "size": 48,
+      "sha256": "38d7b3dbd0f2fde5ad794b4a91ca6edc817f078649634f985401ae7dbfbb3006"
+    },
+    {
+      "name": "_stats_sta_mac_key",
+      "address": "0x668cfc",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_stats_sta_mac_obj",
+      "address": "0x668d08",
+      "size": 8,
+      "sha256": "f2453c1f05b6f6006b051c7828a7cbaef7a9ed26037a99d45e6416de50e416a1"
+    },
+    {
+      "name": "_stats_sta_sample_timer_handle",
+      "address": "0x669c2c",
+      "size": 184,
+      "sha256": "7221f552ad144418c39d569639807c778b848ef41562e20f85bda2b99dd31c27"
+    },
+    {
+      "name": "_stats_wlan_disable",
+      "address": "0x672e04",
+      "size": 168,
+      "sha256": "74667932fb741e30d5d88f5bc8a4d9b5292a33088aa321ad6e307d7c35fda07f"
+    },
+    {
+      "name": "_stats_wlan_enable",
+      "address": "0x672d80",
+      "size": 132,
+      "sha256": "7ff16db92adb110ab8097216c6fb6fefcde5c535f9292264dfe6b7921a9b08dc"
+    },
+    {
+      "name": "_tdcp_passthrough_jcs_set",
+      "address": "0x50bfb4",
+      "size": 300,
+      "sha256": "fe879568f9c26bb3e14f2d41def0b273ae9a1d6c2558f0be6cb6b902f9de9925"
+    },
+    {
+      "name": "_tdcp_send_jcs_set",
+      "address": "0x50bf3c",
+      "size": 120,
+      "sha256": "7e49154150c9a7a74ddca84ff09ea80bf717306cd6e422604f125cbf7c9c2e5b"
+    },
+    {
+      "name": "_uac_arp_defend_ap_jcs_get",
+      "address": "0x473b74",
+      "size": 1856,
+      "sha256": "89b44e1ae1ff18a58166571aa095eb58c9635d9a087eefdd002162ba66a7c876"
+    },
+    {
+      "name": "_uac_arp_defend_ap_jcs_set",
+      "address": "0x474b04",
+      "size": 5452,
+      "sha256": "c2924efeff4f6684ba05f5b53fc6968adcaba0b445fbac191a0ee07400de88c2"
+    },
+    {
+      "name": "_uac_arp_defend_arp_jcs_add",
+      "address": "0x473738",
+      "size": 1084,
+      "sha256": "55fb4df3838fe87a0f503ce5fa7c580968d560fcf90c8be8cc51ad4f14df2745"
+    },
+    {
+      "name": "_uac_arp_defend_arp_jcs_del",
+      "address": "0x476050",
+      "size": 2160,
+      "sha256": "e7f3cc596742358478cd5b040a098201923964e24e370ece4e5e61170ba24038"
+    },
+    {
+      "name": "_uac_arp_defend_arp_jcs_get",
+      "address": "0x473000",
+      "size": 8,
+      "sha256": "78aa5094d5ec7291c79f799c009d04f06c2f20187988e3dcc8d35ee5efdbb378"
+    },
+    {
+      "name": "_uac_arp_defend_arp_jcs_set",
+      "address": "0x473138",
+      "size": 1536,
+      "sha256": "c607a52149e9dbdb9d69fbb7e6dfe9b0406364f18773d51693c553fae3b59e5a"
+    },
+    {
+      "name": "_uac_bcast_storm_ctrl_jcs_set",
+      "address": "0x45ed94",
+      "size": 804,
+      "sha256": "2f5179fb3e48347b2112c7f9b529163f53b0f60ed66ed96057b4c4ce872188a6"
+    },
+    {
+      "name": "_uac_bcast_storm_ctrl_pkt_send_to_wtp",
+      "address": "0x45ebc4",
+      "size": 464,
+      "sha256": "5bf23aaaa82ff01ce0993d905edcdc259c94b8c0fab6cbabcc9c922cc033d53e"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_connect_cb",
+      "address": "0x465fd4",
+      "size": 300,
+      "sha256": "d058319e6ce193a0b7cf08188780fe33a65d90c68d7092ee3895524949c0a0b3"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_copy_cb",
+      "address": "0x4636a8",
+      "size": 356,
+      "sha256": "75959ff8edcb8182fccd06e0ed0518b7fdab311fd9814b55d39c94da9374fe24"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_del_cb",
+      "address": "0x463308",
+      "size": 332,
+      "sha256": "dcbdbe50b8444f3ee4ce9327484b7a1aa901adbb858853eed8e0f1c695d07ec1"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_disconnect_cb",
+      "address": "0x465e4c",
+      "size": 392,
+      "sha256": "3593e73c4dc8b49479a6a8195ee761997f843d5c1cca48e5ddf3996bec325182"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_enter_run_cb",
+      "address": "0x465d98",
+      "size": 180,
+      "sha256": "9f92de02ef5c9dec516c731af5ad5a2231f9caa270b3817ec6e0bb592129ea8f"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_firm_cb",
+      "address": "0x463454",
+      "size": 428,
+      "sha256": "535acb3857052e5dc3ff93f442058fb5a467cf8bb387a0997e3d20d22262165a"
+    },
+    {
+      "name": "_uac_dhcpdef_ap_inherit_cb",
+      "address": "0x46380c",
+      "size": 336,
+      "sha256": "6616bb4b8158ff1be1d4d3a75487985e2fa7ecfc6802577bd280286033065905"
+    },
+    {
+      "name": "_uac_dhcpdef_cap_change_cb",
+      "address": "0x463600",
+      "size": 168,
+      "sha256": "2dd9310f67383cebe2c9a11e4a14ef2f21ed525a103f99eb9291c9875c2a356f"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_get_bind_entries",
+      "address": "0x461ee4",
+      "size": 2084,
+      "sha256": "9de8efcf5310cc6bc939a68d971eb7892e263cc57905bce03532c05228251721"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_get_bind_svrs",
+      "address": "0x460b88",
+      "size": 2436,
+      "sha256": "f7d235b2bb2a76dc644908600acebf598e7bdc97183c55c633c1c72888a1f379"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_set_bind_entries",
+      "address": "0x464e6c",
+      "size": 1456,
+      "sha256": "95434ff26353a1e489f1a3514a330fa5e48e546aed80d97d9dfaa52d5fa117ed"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_set_bind_svrs",
+      "address": "0x464454",
+      "size": 2276,
+      "sha256": "462f91b8185955bf37987cf3236d590fdb2f60149f63a9bdd51eb4486ee2f1f0"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_svr_add",
+      "address": "0x462ef4",
+      "size": 1044,
+      "sha256": "cbc4e9912b6ba34afbb967015f30cd48ffbefa1445fe41072646c731c43879ed"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_svr_del",
+      "address": "0x46541c",
+      "size": 2232,
+      "sha256": "da5b941b8cf2afc32d72d9902ab7490770bd3db0ca55c3e6ac14d47b31bfc09a"
+    },
+    {
+      "name": "_uac_dhcpdef_jcs_svr_set",
+      "address": "0x462d68",
+      "size": 396,
+      "sha256": "55f0e912c315615fc950dcd4f5915cad834719e099eb54f32e86301a65ec0862"
+    },
+    {
+      "name": "_uac_lldp_jcs_get",
+      "address": "0x4a37cc",
+      "size": 1096,
+      "sha256": "5ae11ba8174cb4d8a45d90f6a151a5abb865c0f67b1bb57cde7519aa315bb249"
+    },
+    {
+      "name": "_uac_lldp_jcs_set",
+      "address": "0x4a3c14",
+      "size": 1456,
+      "sha256": "ff1823f505f76de6f1b1a4e254daa7bcd72d170a686df2d7c505c4c50ad593dc"
+    },
+    {
+      "name": "_uac_lldp_pkt_echo_req_listen",
+      "address": "0x4a4348",
+      "size": 212,
+      "sha256": "b5befd2e89ac4dfe22242c9e3f40f6750beef90356bb7c33032d2789353d975a"
+    },
+    {
+      "name": "_uac_nms_report_pkt_enter_run_cb",
+      "address": "0x49de50",
+      "size": 136,
+      "sha256": "7006e6158cd120d2ec3c3de3dc84187612cd43b5edc102c6fc489849a290d4f8"
+    },
+    {
+      "name": "_uac_report_jcs_set",
+      "address": "0x4b4e8c",
+      "size": 2584,
+      "sha256": "1882799057171d5aa56b9cfd30b7ede98b151c81cd3ae3d016bdbf2a8eddc58c"
+    },
+    {
+      "name": "_uac_report_work_thread",
+      "address": "0x4b4458",
+      "size": 2156,
+      "sha256": "665a7c019317982272a0c13fe6d007edbf170cd9e3d349585f9972c9f32a6cba"
+    },
+    {
+      "name": "_uac_wserv_ap_cap_change_cb",
+      "address": "0x5d8588",
+      "size": 496,
+      "sha256": "174fd71c5a8f51bdaf8cb18b54cc80c08d6edad1d3418463703d3ceb1ebea2d6"
+    },
+    {
+      "name": "_uac_wserv_ap_connect_cb",
+      "address": "0x5dca28",
+      "size": 368,
+      "sha256": "fc21b3cd3edc8c430e9506f432ca37ed24f3674c223ed083af9217a879fc3439"
+    },
+    {
+      "name": "_uac_wserv_ap_copy",
+      "address": "0x5d76c4",
+      "size": 112,
+      "sha256": "32ecc571353eee81c60bdc04a7890e935263760539473760f4fe81aa2719d0f5"
+    },
+    {
+      "name": "_uac_wserv_ap_del_cb",
+      "address": "0x5dcd80",
+      "size": 368,
+      "sha256": "fbfda776559263ca4902c3cb82bf9cf44002463043d90b7a3489275811943503"
+    },
+    {
+      "name": "_uac_wserv_ap_disconnect_cb",
+      "address": "0x5dd738",
+      "size": 368,
+      "sha256": "f0a7e6219fc0af40af06ef28c80606002e793a8510518aa46e9272bdf76f326a"
+    },
+    {
+      "name": "_uac_wserv_ap_enter_run",
+      "address": "0x5e76c0",
+      "size": 496,
+      "sha256": "95cde77b6c74abd37083e616297c52d58f4470262480e260e91de22b02204a52"
+    },
+    {
+      "name": "_uac_wserv_ap_firm_cb",
+      "address": "0x5dcb98",
+      "size": 488,
+      "sha256": "2e504e1739535e9c402a977252b258d99c8143bf061b1ccae5ea1869ecc2b0c3"
+    },
+    {
+      "name": "_uac_wserv_ap_inherit",
+      "address": "0x5dc4fc",
+      "size": 584,
+      "sha256": "3b4ad5a2acf4a6bc81a31115cbfc42978a32034678cb3c6e01e3c95958a0345a"
+    },
+    {
+      "name": "_uac_wserv_ap_model_update_cb",
+      "address": "0x5d83a8",
+      "size": 480,
+      "sha256": "9084397d537e957cbd46c6446c6e1131fdcbac97c62e1f770b0e9abab111a0fd"
+    },
+    {
+      "name": "_uac_wserv_checksum_update_cb",
+      "address": "0x5ddcc8",
+      "size": 616,
+      "sha256": "52284c76af5a0e8cfa9eba224f5c5ea62781fd4dde0775800710aea2329535b9"
+    },
+    {
+      "name": "_uac_wserv_ip_jcs_add",
+      "address": "0x5e7074",
+      "size": 936,
+      "sha256": "7ce889325d27dfb76161a476fb0cbe5eaa3b1ea5a24b8ff38331acadce9f29ca"
+    },
+    {
+      "name": "_uac_wserv_ip_jcs_del",
+      "address": "0x5e6cf8",
+      "size": 892,
+      "sha256": "954269b69a7d74482a1e792209b0308ae465785de69a18bcadc47d39486a1fa0"
+    },
+    {
+      "name": "_uac_wserv_ip_jcs_set",
+      "address": "0x5e6390",
+      "size": 2408,
+      "sha256": "3a8d89fa02b5d58ad4c95a5e88fd8a893d64104c664100e0698a775254967e76"
+    },
+    {
+      "name": "_uac_wserv_jcs_add",
+      "address": "0x5e410c",
+      "size": 8536,
+      "sha256": "f089fc49e3af9d587a3b50a4787b2fb8998004a2ca93458d1784a8910a529af4"
+    },
+    {
+      "name": "_uac_wserv_jcs_del",
+      "address": "0x5e3d74",
+      "size": 920,
+      "sha256": "aa26188e91a1ed57548cd3add9cae74494f6debdc903e40c7895080b332a6a28"
+    },
+    {
+      "name": "_uac_wserv_jcs_get",
+      "address": "0x5d6c80",
+      "size": 2628,
+      "sha256": "b411962ac1f740f11d6bb0ce85bc7372eb5622d47832d41b7b416cbfe9d3aea9"
+    },
+    {
+      "name": "_uac_wserv_jcs_global_set",
+      "address": "0x5d62dc",
+      "size": 1784,
+      "sha256": "5464817efea82dbb1077f56b9719d9e8489accca0d3e75a7d60784d42ae28f53"
+    },
+    {
+      "name": "_uac_wserv_jcs_set",
+      "address": "0x5e379c",
+      "size": 1496,
+      "sha256": "9ae9ac8c282442dfecb9479a4d24cc7ed360983e887e18e6e13a97f27df6925a"
+    },
+    {
+      "name": "_uac_wserv_pkt_config_status_req_listener",
+      "address": "0x5e7d08",
+      "size": 592,
+      "sha256": "d6432e312ce018da155bd0c5ab0ee276deb0d035e835bcac36bd17798d398c2a"
+    },
+    {
+      "name": "_uac_wserv_rd_change",
+      "address": "0x5dc1d0",
+      "size": 812,
+      "sha256": "8dbde462674775862c50831fb8fdd37ee2e0f4fcad3eaf68884be7f7113cedbf"
+    },
+    {
+      "name": "_uac_wserv_rd_disable",
+      "address": "0x5da950",
+      "size": 680,
+      "sha256": "d5089b32570fd363a060c96842c4e17177180d6e6f7d49b399c475fa958a6562"
+    },
+    {
+      "name": "_uac_wserv_rd_enable",
+      "address": "0x5d9b8c",
+      "size": 400,
+      "sha256": "0a46d9435d9343dfb4cb90e46947c5a0f442553d46ecad11d80ccccab66934cf"
+    },
+    {
+      "name": "_uac_wserv_rd_rrm_is_end",
+      "address": "0x5d9a5c",
+      "size": 304,
+      "sha256": "cb35c2cb8411fe14e513c980792d6a14db1ea4da091e1bbb4f0e66ce90c61634"
+    },
+    {
+      "name": "_uac_wsta_ap_disconnect",
+      "address": "0x632d78",
+      "size": 264,
+      "sha256": "42fa280807c497f483a83d0997a5ad09d04ab5671cea8aaa49dd5df009f257ef"
+    },
+    {
+      "name": "_uac_wsta_ap_switch_to_standby",
+      "address": "0x632c1c",
+      "size": 348,
+      "sha256": "97f34e630c34a51bb8cc9c1371303671edd21623e359132d30f1cf7aa16d974a"
+    },
+    {
+      "name": "_uac_wsta_jcs_backup",
+      "address": "0x630828",
+      "size": 496,
+      "sha256": "00dcf065edb966477340d868af68d14b710582d3129f841df418343cfea95c54"
+    },
+    {
+      "name": "_uac_wsta_jcs_del",
+      "address": "0x63135c",
+      "size": 512,
+      "sha256": "444d4a22942bf2fbec7dfe682c5d708a0b5988ca7da9fe8109c505bb4c78ddd6"
+    },
+    {
+      "name": "_uac_wsta_jcs_del_by_mac",
+      "address": "0x630ce8",
+      "size": 568,
+      "sha256": "8d8f8cf781d51ca8138310130cfa7e55e7356fe30def70c810e14d33d015843a"
+    },
+    {
+      "name": "_uac_wsta_jcs_get",
+      "address": "0x6316d0",
+      "size": 1688,
+      "sha256": "bd93d80bb8ddd6dec0c55572dc037f5c528504cfd16be5e4fccfe7f96b5eafbf"
+    },
+    {
+      "name": "_uac_wsta_jcs_set",
+      "address": "0x63155c",
+      "size": 372,
+      "sha256": "f71027947f455e58cfd64e617d2ec1a8192eb6f336d7fb05bf96c2b0a120b902"
+    },
+    {
+      "name": "_uac_wsta_pkt_wtp_event_listener",
+      "address": "0x6360ec",
+      "size": 740,
+      "sha256": "0e8f67db44796c327140287c0da99f1a366606fa5b5c7e5c741f1522e8d94d12"
+    },
+    {
+      "name": "_uac_wsta_rd_disable",
+      "address": "0x632a98",
+      "size": 364,
+      "sha256": "d39b6f4cd3e187eb934a86fa7cef0d3b0ee448c28213d6dcee7ddf3c3f572608"
+    },
+    {
+      "name": "_uac_wsta_wlan_disable",
+      "address": "0x632904",
+      "size": 380,
+      "sha256": "4757c5839e94e297a247145cc935251cbcf7996a19a7cea8d5490f8c75630092"
+    },
+    {
+      "name": "_wserv_del_ap_hash_cb",
+      "address": "0x5e9e34",
+      "size": 76,
+      "sha256": "f848db7a9fec58289bdde43387db956bd3d4d0e88e09b0ee836d601c65368462"
+    },
+    {
+      "name": "_wserv_del_rd_hash_cb",
+      "address": "0x5eae14",
+      "size": 548,
+      "sha256": "6e3a3495f501bb43248a01e4b2665fe361b52f85147558a31efb3b0a0e77d3cd"
+    },
+    {
+      "name": "_wserv_entry_hash_cmp_func",
+      "address": "0x5eb038",
+      "size": 104,
+      "sha256": "a33fbf52f5b2ae751435be58f9a9b59d677c34222139e32a3ad1fb115ce270d4"
+    },
+    {
+      "name": "_wserv_entry_hash_key_func",
+      "address": "0x5ea19c",
+      "size": 108,
+      "sha256": "ed44b73dd20a4abc76f9cd3eb205901f383299c5c5176213628d22eac54683a9"
+    },
+    {
+      "name": "_wserv_entry_hash_obj",
+      "address": "0x5ea208",
+      "size": 108,
+      "sha256": "c3c90c20be6b6cd0d8b0ee813f43fa247d5d8eb5cb3e02e947725b94c9d1ec54"
+    },
+    {
+      "name": "_wserv_sqlite_thread_main",
+      "address": "0x5f86fc",
+      "size": 676,
+      "sha256": "7a6687664bcd7cb85cdc02bb40236c7fe8cb1c56b56603b5559e14cd4e8e2398"
+    },
+    {
+      "name": "_wsta_idle_timer_handle",
+      "address": "0x63e1dc",
+      "size": 1192,
+      "sha256": "d06b4e15f02169424f0e1941a077468e8e58bd599ff23b04689bb7be80711e32"
+    },
+    {
+      "name": "_wsta_intelligent_roam_callback_wtp_leave",
+      "address": "0x485294",
+      "size": 656,
+      "sha256": "1ce447e31ee023f81a26f6d554516ce59573e9823d14eb8d2e9fc440a82f490d"
+    },
+    {
+      "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+      "address": "0x489930",
+      "size": 436,
+      "sha256": "b4322c2ea1367e77d957607d031bc0c791411b8ab80db93e0cd7dc5e07a68940"
+    },
+    {
+      "name": "_wsta_intelligent_roam_sta_stats",
+      "address": "0x484d2c",
+      "size": 676,
+      "sha256": "39de13960f4e5de88e6288f89d5a3640e7529ad0cc3a49db066a09cb07ceba77"
+    },
+    {
+      "name": "_wsta_ip_cmp",
+      "address": "0x637488",
+      "size": 136,
+      "sha256": "738cdffd301df0b0872f9f4eb2fbdb78be94cfe50c271b88f4ea51d38243bee5"
+    },
+    {
+      "name": "_wsta_ip_key",
+      "address": "0x637590",
+      "size": 52,
+      "sha256": "c901027984006b73c17e89fa5c8bac14a4bb154cb59ed1db42233aa5aea2ab57"
+    },
+    {
+      "name": "_wsta_ip_obj",
+      "address": "0x6375c4",
+      "size": 16,
+      "sha256": "8a95759494b8dbfa52b613c999c36f24e68ca14f216da7fd10f5b10c4ba3c0c5"
+    },
+    {
+      "name": "_wsta_ipv6_cmp",
+      "address": "0x637400",
+      "size": 136,
+      "sha256": "84310cd64d5aceb9ff7f5e44e6ffbbecde265e869b22942aa9b583ba21b01a00"
+    },
+    {
+      "name": "_wsta_ipv6_key",
+      "address": "0x63754c",
+      "size": 52,
+      "sha256": "c901027984006b73c17e89fa5c8bac14a4bb154cb59ed1db42233aa5aea2ab57"
+    },
+    {
+      "name": "_wsta_ipv6_obj",
+      "address": "0x637580",
+      "size": 16,
+      "sha256": "ec03d632c3348d37f81d93531acd680197c56b481f20c14950b1582436a66f22"
+    },
+    {
+      "name": "_wsta_mac_cmp",
+      "address": "0x637108",
+      "size": 48,
+      "sha256": "da21ac8aa59a99f780852ac8261d3b709cd1f946a4c03025affd16bbb48e7e28"
+    },
+    {
+      "name": "_wsta_mac_key",
+      "address": "0x6375d4",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_wsta_mac_obj",
+      "address": "0x6375e0",
+      "size": 8,
+      "sha256": "e68a909c3a1349030bce697a5f3b4dc9fd500e0690b6b55ca9e08a964d0add79"
+    },
+    {
+      "name": "_wsta_mld_mac_cmp",
+      "address": "0x6370a8",
+      "size": 48,
+      "sha256": "aa87f0c8b80f54b36ec9c1a39d7fa0d4908219b7270874cee679b09ef259c99e"
+    },
+    {
+      "name": "_wsta_mld_mac_key",
+      "address": "0x637524",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_wsta_mld_mac_obj",
+      "address": "0x637530",
+      "size": 8,
+      "sha256": "97cd01f79e0f65e20c66e1b64f416b5c30b9615180e92578ef78536873224741"
+    },
+    {
+      "name": "_wsta_peer_mac_cmp",
+      "address": "0x637078",
+      "size": 48,
+      "sha256": "08bcff5db43e9fd95ddcd98fa4954c36a44a7c1f3bc43e4f69d239a593f1b129"
+    },
+    {
+      "name": "_wsta_peer_mac_key",
+      "address": "0x637510",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_wsta_peer_mac_obj",
+      "address": "0x63751c",
+      "size": 8,
+      "sha256": "f3b896d7e229a10577597f5781ec489ec35cff5574d083f3a95ea67ca25ebf04"
+    },
+    {
+      "name": "_wsta_roam_ap_disconnect_cb",
+      "address": "0x480658",
+      "size": 48,
+      "sha256": "3aa237bffefdcdc71602443d9f56f352e89037855fc2ac5c0aa985d8c926ac17"
+    },
+    {
+      "name": "_wsta_roam_ap_online_cb",
+      "address": "0x47f210",
+      "size": 32,
+      "sha256": "8c3650835446717ba6da9e27cf2b001d093920f8c0a2618f1f1c3db69cf80948"
+    },
+    {
+      "name": "_wsta_roam_jcs_exist_unsupport_ap",
+      "address": "0x47f230",
+      "size": 84,
+      "sha256": "c39f4dc6cafc4dadcd8e6f2f63bb163c5b7449232ec231f48c63e945088319bd"
+    },
+    {
+      "name": "_wsta_roam_jcs_intelligent_set",
+      "address": "0x47f5b0",
+      "size": 4168,
+      "sha256": "04032f02c2fdca29b9cf6de3e5ce5bcdcfed83914c09dabee0d7039ef8fa151c"
+    },
+    {
+      "name": "_wsta_roam_jcs_intelligent_wireless_network_get",
+      "address": "0x47f42c",
+      "size": 172,
+      "sha256": "3ae35bb62c84a236b27091903d2c7220589eedb2d3fe38e586ac2af4cc661418"
+    },
+    {
+      "name": "_wsta_roam_jcs_intelligent_wireless_network_set",
+      "address": "0x47f4d8",
+      "size": 216,
+      "sha256": "2087817f66aa2fe130363c7b9366610002ef546d94dc694e0cfca792869f7500"
+    },
+    {
+      "name": "_wsta_roam_pkt_wtp_event_listener",
+      "address": "0x489380",
+      "size": 228,
+      "sha256": "9451960d2383e2c6b936ae92069c8365b5d7ee58c8739be4a7d84ad7cbecfb4b"
+    },
+    {
+      "name": "_wsta_roam_pmk_idle_timer_handle",
+      "address": "0x480eec",
+      "size": 252,
+      "sha256": "7cd7c6a67dd46c63fb6b3fcfd5a84f1b0b88a9b96c635e15a5cb288662490b21"
+    },
+    {
+      "name": "_wsta_roam_pmk_mac_cmp",
+      "address": "0x481868",
+      "size": 48,
+      "sha256": "4762ee796b0101e062b80e7434c0a388f0d5eb6f55ff56d8f6a8dcb0b98437e0"
+    },
+    {
+      "name": "_wsta_roam_pmk_mac_key",
+      "address": "0x4818ac",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_wsta_roam_pmk_mac_obj",
+      "address": "0x4818b8",
+      "size": 8,
+      "sha256": "8d5c0bbaa8b8a8dcf6a655fcd9693bfb55f50be4778330e8e0aaf630b5b69785"
+    },
+    {
+      "name": "_wsta_roam_rd_chnl_changed_by_subdev",
+      "address": "0x485e48",
+      "size": 376,
+      "sha256": "9e2c816a2c05e1ce326b8fdabcbd587e381783613027e1f5967963305e485909"
+    },
+    {
+      "name": "_wsta_roam_rd_chnl_modify_by_manual",
+      "address": "0x489b60",
+      "size": 160,
+      "sha256": "cdb7b80b7292ef2f9fa4a701bf364c7378abc62b22cc3625b0539ad1ece9da14"
+    },
+    {
+      "name": "_wsta_roam_rssi_interval",
+      "address": "0x480b90",
+      "size": 12,
+      "sha256": "6489d37b867e64a5b4befdc61adb69010a0bf7b14856d880873f68924e039321"
+    },
+    {
+      "name": "_wsta_roam_rssi_switch",
+      "address": "0x480b80",
+      "size": 16,
+      "sha256": "58a8424aeb00a8ff22ef7dbd07d2b378e127004feb295985bf113228294b69bb"
+    },
+    {
+      "name": "_wsta_roam_sta_rcd_mac_cmp",
+      "address": "0x481838",
+      "size": 48,
+      "sha256": "08bcff5db43e9fd95ddcd98fa4954c36a44a7c1f3bc43e4f69d239a593f1b129"
+    },
+    {
+      "name": "_wsta_roam_sta_rcd_mac_key",
+      "address": "0x481898",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_wsta_roam_sta_rcd_mac_obj",
+      "address": "0x4818a4",
+      "size": 8,
+      "sha256": "a8baa6907e45b5b2254f86ac7739c0754a6af8b6c9538c61cb6d28dc6cb3ba91"
+    },
+    {
+      "name": "_wsta_roam_sta_tmprcd_idle_timer_handle",
+      "address": "0x480df0",
+      "size": 252,
+      "sha256": "b7306fef9382f8981f75147a880303208aa2dcf41e0ab0b382a15fd6837f017b"
+    },
+    {
+      "name": "_wsta_tmp_mac_cmp",
+      "address": "0x6370d8",
+      "size": 48,
+      "sha256": "da21ac8aa59a99f780852ac8261d3b709cd1f946a4c03025affd16bbb48e7e28"
+    },
+    {
+      "name": "_wsta_tmp_mac_key",
+      "address": "0x637538",
+      "size": 12,
+      "sha256": "c267bedd8ff6908d176887670d25fbc8a63df3be61963c98881e25e6c72b7884"
+    },
+    {
+      "name": "_wsta_tmp_mac_obj",
+      "address": "0x637544",
+      "size": 8,
+      "sha256": "14d058045b1e88d10dc49d0b09543063b03259b83fcf98257f1388638cf2ebe8"
+    },
+    {
+      "name": "ac_passthrough_callback_wtp_delete",
+      "address": "0x50cb28",
+      "size": 612,
+      "sha256": "c525dd4538aa7367b1e6609c7a89a8ae2c9d244c811b1727ef38da39bde971d0"
+    },
+    {
+      "name": "ac_passthrough_multilink_switch_to_master",
+      "address": "0x50ed70",
+      "size": 8,
+      "sha256": "95934ea0fee55eca87794da2a047fbfeb924a04498adfdf57dda65dc431841fd"
+    },
+    {
+      "name": "ac_passthrough_systime_callback",
+      "address": "0x50f044",
+      "size": 8,
+      "sha256": "a2b66839b2a9b47de1d20ad2d02251a5cb975477ddde1cc31b143620db0f39d1"
+    },
+    {
+      "name": "ac_sub_device_report_pkt_echo_req_listen",
+      "address": "0x50ed78",
+      "size": 320,
+      "sha256": "aaad9093d44c8b9127f7033ef027062e6779ad205ae042c8a6ce2d7489b3985e"
+    },
+    {
+      "name": "ac_sub_device_report_pkt_wtp_event_req_listen",
+      "address": "0x50df74",
+      "size": 148,
+      "sha256": "74c3bfb865e7b610dfe44849c316edead28e7863c2bd12da183c49e1b70bf170"
+    },
+    {
+      "name": "acpdt_capwap_callback_configuration_status_reqeust_listen",
+      "address": "0x6650d8",
+      "size": 620,
+      "sha256": "0ee9be371bb222995f6fbb32494732f25d769ad083107d0cc3b7ae14dab674d6"
+    },
+    {
+      "name": "acpdt_capwap_callback_discovery_reqeust_listen",
+      "address": "0x6653f8",
+      "size": 828,
+      "sha256": "2c7d6ac3a0e2a38b6bd4222c49dccf5f8c3b3f49c19a5b5526774e7af5ee43b0"
+    },
+    {
+      "name": "acpdt_capwap_callback_join_reqeust_listen",
+      "address": "0x665734",
+      "size": 2204,
+      "sha256": "10fbc4bc5662f93fd47408de50f1c0e8323900f84695ebb790b577e5fd1d3918"
+    },
+    {
+      "name": "apmngr_apdb_update_proc",
+      "address": "0x52a0f8",
+      "size": 60,
+      "sha256": "5441f85759c967d9bd682669a05b9ee8f597e48797f88809118aa92e65596ed0"
+    },
+    {
+      "name": "apmngr_db_sqlite_ap_cfg_restore",
+      "address": "0x534db4",
+      "size": 3076,
+      "sha256": "502c31b5cc8d2753efb2bd4dc1eb8cd00a2fbca887bf31ef039f34a7c7eff588"
+    },
+    {
+      "name": "apmngr_db_sqlite_group_restore",
+      "address": "0x5339a0",
+      "size": 656,
+      "sha256": "0e8bf8a772ef86ebbe783e2c49921bb5a503d13081ce41dab216307ded1c7ee0"
+    },
+    {
+      "name": "apmngr_db_sqlite_option_changed_node_num_get",
+      "address": "0x543330",
+      "size": 12,
+      "sha256": "59a94f72edeb2bc53da0cb431f4352b96a1857b1661680b548c23b6e9cd63c24"
+    },
+    {
+      "name": "apmngr_db_sqlite_template_restore",
+      "address": "0x5359b8",
+      "size": 2116,
+      "sha256": "73da4af25b7522871f9712e540bdb25b9c32a79a2bf41cbeaf639081e012cef4"
+    },
+    {
+      "name": "apmngr_id_datasync_timeout",
+      "address": "0x52a4dc",
+      "size": 40,
+      "sha256": "8c6954a89dcbbded6a3645b6ae1c067e9a26139fee6397c867680085426653dd"
+    },
+    {
+      "name": "apmngr_multilink_switch_to_master",
+      "address": "0x52d47c",
+      "size": 372,
+      "sha256": "32a60d0d49aea2657165baba2f96dd1f11d0ace45b218b5b4a3d23aa74869153"
+    },
+    {
+      "name": "apmngr_multilink_switch_to_standby",
+      "address": "0x52a3dc",
+      "size": 12,
+      "sha256": "c5d1f3d6120812e3c25ce9b01f81ef6f9ba8a1b6322d8c15b26310752f530a36"
+    },
+    {
+      "name": "apupd_apdb_callback_apdb_add",
+      "address": "0x643f38",
+      "size": 280,
+      "sha256": "41eb134dda417093e516db08bdc79c39bdb0b506cff16ba013995535f3147f82"
+    },
+    {
+      "name": "apupd_apdb_callback_apdb_update_one",
+      "address": "0x644050",
+      "size": 972,
+      "sha256": "638a77eff0fd90bb1f9782081e1d07ce56c8e50e0a37690dd2d289117f006e73"
+    },
+    {
+      "name": "apupd_apmngr_callback_apupd_group_join",
+      "address": "0x64516c",
+      "size": 152,
+      "sha256": "e204388f9236a7460dbefef9119cdf03a545d2111bc49947aa2f4c42e4d0e8cc"
+    },
+    {
+      "name": "apupd_apmngr_callback_apupd_wtp_del",
+      "address": "0x6432f4",
+      "size": 320,
+      "sha256": "add76e18175d90bd0be91245030bc521fb2502a302d9e1a8901643a39aa3bcc6"
+    },
+    {
+      "name": "apupd_capwap_callback_config_update_response_listen",
+      "address": "0x643d3c",
+      "size": 508,
+      "sha256": "955bc5213264e0c32ac180ef058fdc1746ee82fe03e49601e390cb650b358279"
+    },
+    {
+      "name": "apupd_capwap_callback_image_request_listen",
+      "address": "0x643550",
+      "size": 844,
+      "sha256": "14b4fea101b3f6f3d4a35ad7b729f0cd9b980fb726a1650a7d293538dc058bfa"
+    },
+    {
+      "name": "apupd_capwap_callback_image_response_listen",
+      "address": "0x643ab0",
+      "size": 652,
+      "sha256": "59718b5b2ef11e0d1469ef08a739713da9d84982e206c50033038c5fa03e1425"
+    },
+    {
+      "name": "apupd_capwap_callback_join_request_listen",
+      "address": "0x64389c",
+      "size": 532,
+      "sha256": "d7cdc260df7310487e9f22258f0cc391ac1bbcfd6277179a22556dd3959110c2"
+    },
+    {
+      "name": "apupd_hwid_hash_cmp",
+      "address": "0x64c42c",
+      "size": 120,
+      "sha256": "a2e189c501d12e6b26efd756298ee17261c805dbc3d7c82f042cb91db8a18bac"
+    },
+    {
+      "name": "apupd_hwid_hash_key",
+      "address": "0x650008",
+      "size": 108,
+      "sha256": "1591050c71e61f43750a12fefbdbcd646130418dd15babdabecffd7d6dfb547e"
+    },
+    {
+      "name": "apupd_hwid_hash_obj",
+      "address": "0x650074",
+      "size": 108,
+      "sha256": "16e484d6415ce898c8a8774cede01d5556e5a17823d717293b2329201e8ec9d7"
+    },
+    {
+      "name": "apupd_jcs_callack_apupd_config_set",
+      "address": "0x6430a4",
+      "size": 592,
+      "sha256": "8fc9339dd99dc2385db0cd8275fdb8f6af28b685d2f2bd08695aa58850a2a2b1"
+    },
+    {
+      "name": "apupd_jcs_callback_ap_group_delete",
+      "address": "0x63f610",
+      "size": 456,
+      "sha256": "e2d20883f78baca06cab96ad0f38bb47c943915192bbd531e2a00ead763740cf"
+    },
+    {
+      "name": "apupd_jcs_callback_ap_upgrade_status",
+      "address": "0x63f7d8",
+      "size": 528,
+      "sha256": "fd013ea8f4616f1572fbdb58ed095d2c0a828451a747486cfad41470be180541"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_image_check",
+      "address": "0x6418bc",
+      "size": 912,
+      "sha256": "e6d2940e6fa1b74079dffa0673bf8b2e7c266edf11d35c722e364227faf72eba"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_log_del",
+      "address": "0x6448e4",
+      "size": 540,
+      "sha256": "3bdde4ef621b5330ad725a4e7007c41318c8808799ed020500ca7ed4cfc041cd"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_log_get",
+      "address": "0x641328",
+      "size": 1428,
+      "sha256": "f53acbd2c0cac6ab5794b49e5439388c6d811d74fa61ea052bb9997021178e96"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_model_list_get",
+      "address": "0x63fbd8",
+      "size": 1296,
+      "sha256": "d37f2ef218bcae201e7de37eec6869fa77c703136413f9fb01ee3435d3891d31"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_models_add",
+      "address": "0x647a8c",
+      "size": 5156,
+      "sha256": "926068990d2ca781d12910532ae4dbb5e1754276d06930a5afec2620ef255d82"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_models_del",
+      "address": "0x644e08",
+      "size": 100,
+      "sha256": "d2679a3ae742ff8f5de54a327943ff393fc61d047f09cf1ee14f48c92e53dd5c"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_models_get",
+      "address": "0x641f54",
+      "size": 1728,
+      "sha256": "3e201f511dc297dad127168e4a4c941b6045272049bd897e2a975016acb903b7"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_models_set",
+      "address": "0x646ba0",
+      "size": 3820,
+      "sha256": "8e418271fcf9e150915370f89b3f6be8a43157fc64c94f43bec87e7ce0085eb6"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_set_for_ap",
+      "address": "0x645d44",
+      "size": 3676,
+      "sha256": "ea4f73d02f29b840fda66ad5e4e0fa23210eb8daf8c48a6487d37d6a79467ece"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_status_get",
+      "address": "0x64445c",
+      "size": 200,
+      "sha256": "ceb819bf9d3d1c913a4556594b79bc00e672b9a97c3b644e59350a9e61fa6843"
+    },
+    {
+      "name": "apupd_jcs_callback_apupd_wtp_get",
+      "address": "0x6404fc",
+      "size": 1396,
+      "sha256": "c14b70078171ec960d62c05cade11fd74e688b39f11de9ed8867fbab06d954d7"
+    },
+    {
+      "name": "apupd_jcs_callback_check_allow_update",
+      "address": "0x63f3d8",
+      "size": 568,
+      "sha256": "c3c701a06477bb3e694ba6a299e65e10a15d2e08c58c1ae6d9730c63650490f1"
+    },
+    {
+      "name": "apupd_jcs_large_image_status_get",
+      "address": "0x63f0a4",
+      "size": 820,
+      "sha256": "4afb07134f0110d1603fa43d68a94bdd49af35bcfa427aa868efba1bb2df5849"
+    },
+    {
+      "name": "apupd_jcs_large_image_status_set",
+      "address": "0x63e748",
+      "size": 2396,
+      "sha256": "75949ae97a4f3ec5d85bb6b16f29ef95f962b5991fd78c80c71d4549dd416dba"
+    },
+    {
+      "name": "apupd_model_hash_cmp",
+      "address": "0x64c2b8",
+      "size": 124,
+      "sha256": "f1a958320aa9d8d0e018818966abfbc2a158b3ec0a7ea46f09bfb5ec3f4bc5db"
+    },
+    {
+      "name": "apupd_model_hash_key",
+      "address": "0x6501bc",
+      "size": 108,
+      "sha256": "cc1e5a5bf8f584b779fe9464ea7747bb303d8091bc0b3b451b1e5bf2eb6169fd"
+    },
+    {
+      "name": "apupd_model_hash_obj",
+      "address": "0x650228",
+      "size": 112,
+      "sha256": "d0fc4863d9373c02970cd9e6d16f149edffb212f572eb7fbd13c73670484f5c7"
+    },
+    {
+      "name": "apupd_multilink_callback_apupd_wtp_add",
+      "address": "0x642614",
+      "size": 660,
+      "sha256": "03ea7ca128a6791b3ace625f74029814fd1ff0ffde6ca25655589f0b92757cae"
+    },
+    {
+      "name": "apupd_multilink_callback_apupd_wtp_del",
+      "address": "0x643434",
+      "size": 284,
+      "sha256": "528f5f4b1b26861684c7259904fb00a3e2962cdf96c1c507150a4651dd468ea4"
+    },
+    {
+      "name": "apupd_systime_callback_models_timer_restart",
+      "address": "0x645204",
+      "size": 112,
+      "sha256": "c04931bc05c318848e0393398da52540623e0e702315ff682f0f0ede89e3b874"
+    },
+    {
+      "name": "apupd_thread_callback",
+      "address": "0x65dff8",
+      "size": 2236,
+      "sha256": "8618e50332e5536b5e68081d13e08f3261f4fd9f30ffc91a1c06f02bfca55a78"
+    },
+    {
+      "name": "apupd_timer_thread_callback",
+      "address": "0x64bd14",
+      "size": 300,
+      "sha256": "48ed8a8abbc5015850bcdb54b9b6b8ae91ae0760730a4ac5290641eb174302d1"
+    },
+    {
+      "name": "apupd_update_model_hash_cmp",
+      "address": "0x64c23c",
+      "size": 124,
+      "sha256": "f2fc0e0d679121be2e8dd8e73b828cb94756055aaf8ebda936e33080e9126b12"
+    },
+    {
+      "name": "apupd_update_model_hash_key",
+      "address": "0x64ff2c",
+      "size": 108,
+      "sha256": "f2990c40bad155a83e307a117da3ca648bd457f4162abf632b8ab0d7a471b56a"
+    },
+    {
+      "name": "apupd_update_model_hash_obj",
+      "address": "0x64ff98",
+      "size": 112,
+      "sha256": "9042ed443fc6b82abf27e629a4324fc6fa115086b6f965b5900b44b75dedb9b2"
+    },
+    {
+      "name": "apupd_update_wtp_hash_cmp",
+      "address": "0x64c3b0",
+      "size": 124,
+      "sha256": "5cef5b4334287f4c6618f1d5216b896bad840fcf08e4943d061a49398023284a"
+    },
+    {
+      "name": "apupd_update_wtp_hash_key",
+      "address": "0x64fe50",
+      "size": 108,
+      "sha256": "64f702ccb29094b2587e359177e6603aa626ca4ff597f28d9b360934fd71865c"
+    },
+    {
+      "name": "apupd_update_wtp_hash_obj",
+      "address": "0x64febc",
+      "size": 112,
+      "sha256": "ed0579c2f5cc89c409c0f55e260f4b7b08c59c7c84921afc4e67b9508302a9c1"
+    },
+    {
+      "name": "apupd_wtp_hash_cmp",
+      "address": "0x64c4a4",
+      "size": 124,
+      "sha256": "56dc7c6d3ec6ee53f9746d8ca31737742bf6f706a918e1b93b58289681ff2872"
+    },
+    {
+      "name": "apupd_wtp_hash_key",
+      "address": "0x6500e0",
+      "size": 108,
+      "sha256": "132ddefadf4cfce42ebdfcde46cc9e62e0d6b6a7848d38b20ef4b793637ed656"
+    },
+    {
+      "name": "apupd_wtp_hash_obj",
+      "address": "0x65014c",
+      "size": 112,
+      "sha256": "cfec77e8fb20810f68aaf088c46b8dedf8381a6369439ac2b0ba8ed85c5b1834"
+    },
+    {
+      "name": "arp_defend_api_for_apmngr_cap_change",
+      "address": "0x476f70",
+      "size": 168,
+      "sha256": "e0998865a8a52795d98fb02e8815366e4c8ed340d10ffe95f054914e4987ad9e"
+    },
+    {
+      "name": "arp_defend_api_for_apmngr_copy",
+      "address": "0x477018",
+      "size": 84,
+      "sha256": "101f02cdbebb0609b3938a30983485668be09e1668908f889cc199d21d783d04"
+    },
+    {
+      "name": "arp_defend_api_for_apmngr_del",
+      "address": "0x477124",
+      "size": 32,
+      "sha256": "5d863426a13b1da1305b9acfb5275d7b34241b45069c9dccc205c25f4fff7d86"
+    },
+    {
+      "name": "arp_defend_api_for_apmngr_firm",
+      "address": "0x47706c",
+      "size": 184,
+      "sha256": "d1b86a7cd86912cc66517609b6c28681f1b8fa0740f4ff31627b59771396821e"
+    },
+    {
+      "name": "arp_defend_api_for_apmngr_inherit",
+      "address": "0x476f60",
+      "size": 16,
+      "sha256": "9e392c8b85d20c75d20025f126f6a41734b6af49bfcfd856978bc6d25edb56b3"
+    },
+    {
+      "name": "arp_defend_api_for_apmngr_join",
+      "address": "0x4772b8",
+      "size": 32,
+      "sha256": "b2cd459b315634791f516b40d5eb39faf2d1920b6785ea21b2df974cf0b1bd7c"
+    },
+    {
+      "name": "arp_defend_db_work_task",
+      "address": "0x478cc8",
+      "size": 952,
+      "sha256": "358935503666a1369c5787fc264b1499d995ce59da35470d6cea171105906dde"
+    },
+    {
+      "name": "arp_defend_get_msgq_len",
+      "address": "0x478480",
+      "size": 12,
+      "sha256": "24bea44ff4191e24c166a43d4795a336cbd221972f151fdacff1bff06395415e"
+    },
+    {
+      "name": "arp_defend_multilink_callback_ap_add",
+      "address": "0x478250",
+      "size": 296,
+      "sha256": "9327bb83950066a86f4abcc4696790826decfeb8488463f7a829fbd9eccacfe9"
+    },
+    {
+      "name": "arp_defend_recover_ap_config_cb",
+      "address": "0x476d70",
+      "size": 496,
+      "sha256": "4e06c45239c165ede765e758aa2a7b7fafc484c837203dce5a3087ea2d55cfb8"
+    },
+    {
+      "name": "balance_apmngr_callback_balance_wtp_del",
+      "address": "0x459aec",
+      "size": 320,
+      "sha256": "eddd806d9b39e78691c8060d6a718780f3eddf195d979478c6dd3559118eebdb"
+    },
+    {
+      "name": "balance_capwap_callback_cfg_status_request_listen",
+      "address": "0x458cb4",
+      "size": 340,
+      "sha256": "a1ec142d55fde3db4bf47eae9c44338bada2fef8d6de28090007ca18bb9498cc"
+    },
+    {
+      "name": "balance_capwap_callback_wtp_event_request_listen",
+      "address": "0x459f60",
+      "size": 224,
+      "sha256": "72ed1af1a3274563dcc16b8e624066fdcfff845c95fd2b5b3e0431d9ca19f4cf"
+    },
+    {
+      "name": "balance_dis_sta_hash_cmp",
+      "address": "0x45b730",
+      "size": 120,
+      "sha256": "79eac6b85a2afbcfa868e2aef803fd8f98fc79d8f60416e1a41bda169ce1e731"
+    },
+    {
+      "name": "balance_dis_sta_hash_key",
+      "address": "0x45bd80",
+      "size": 108,
+      "sha256": "233d6533d5c2a9fa4a00a8d0cb1071dcf7c62ca25af672a261bbd4a884fe3593"
+    },
+    {
+      "name": "balance_dis_sta_hash_obj",
+      "address": "0x45bdec",
+      "size": 108,
+      "sha256": "9c7095fd144112841aa4d5b4c242b850d28011e948384ff4ff5153eb245b048d"
+    },
+    {
+      "name": "balance_jcs_callback_balance_set",
+      "address": "0x4583dc",
+      "size": 2264,
+      "sha256": "5d6a60bc527f80eee2a1367ec096b043b2d8496df861cd7a62741665a1d44634"
+    },
+    {
+      "name": "balance_multilink_callback_balance_wtp_add",
+      "address": "0x4596d4",
+      "size": 716,
+      "sha256": "fb1ed4958a4d4062722305259578eb8fd6a8f37ff36d365424123821259ee72a"
+    },
+    {
+      "name": "balance_multilink_callback_balance_wtp_del",
+      "address": "0x459c2c",
+      "size": 244,
+      "sha256": "2dc1518b667c99ff49cae054cf37e03e564a0e4bcfa2702519f65acd257837c5"
+    },
+    {
+      "name": "balance_roam_strategy_get",
+      "address": "0x457f90",
+      "size": 156,
+      "sha256": "1a33c17d559c9030210a061db56da039a89bdefb27e7adc687ecaa2a6b524d52"
+    },
+    {
+      "name": "balance_thread_callback",
+      "address": "0x45aaf8",
+      "size": 88,
+      "sha256": "3ef7c8af9ae1c1a50f377121818cbda03f3daea6fe1ba4188af1715afe8c4d34"
+    },
+    {
+      "name": "balance_wsta_callback_balance_sta_add",
+      "address": "0x457d58",
+      "size": 284,
+      "sha256": "c5eefeb5354af83f09d92f57714ec926d862d53bb84fee81f02394fea4336965"
+    },
+    {
+      "name": "balance_wsta_callback_balance_sta_check",
+      "address": "0x45a1c4",
+      "size": 912,
+      "sha256": "2563c87944049c89fac4727238c5d06ca94a0f6f6418c047223b855a46dd4141"
+    },
+    {
+      "name": "balance_wsta_callback_balance_sta_del",
+      "address": "0x457e74",
+      "size": 284,
+      "sha256": "bc84383a6e9648139869d6ac72b3fe24ba5896241cbf6d617dc548fa355cefaa"
+    },
+    {
+      "name": "balance_wtp_hash_cmp",
+      "address": "0x45b7a8",
+      "size": 124,
+      "sha256": "e7ece05270866c2571421d118e4cf32d499422ce3c8b420bad1a489bf146df89"
+    },
+    {
+      "name": "balance_wtp_hash_key",
+      "address": "0x45be58",
+      "size": 108,
+      "sha256": "165d606baa4809f0c2b93d6b764e01199768ecb340436cbf2304504038bc4d96"
+    },
+    {
+      "name": "balance_wtp_hash_obj",
+      "address": "0x45bec4",
+      "size": 112,
+      "sha256": "f03bb17d98052f9f9d3af0c4e22d2cb25e4986d2250c8755786486abef1924ae"
+    },
+    {
+      "name": "band_navigation_jcs_set",
+      "address": "0x55f480",
+      "size": 1176,
+      "sha256": "73faa8bfdb953c2f12eb1b533bb6dee3a444e092b4bee0e867e9cbd0dd301509"
+    },
+    {
+      "name": "band_navigation_wtp_packt_send",
+      "address": "0x55f244",
+      "size": 572,
+      "sha256": "d744a14a700bb288fb9a9b75411226b7c41057caa576ce5c4d2061c9dd83ae68"
+    },
+    {
+      "name": "capwap_dtls_fsm_process",
+      "address": "0x597b14",
+      "size": 1136,
+      "sha256": "5e1467dbbf08d636677563aad6f0092707a823e3ee34153560fac6193f48a4ed"
+    },
+    {
+      "name": "capwap_network_dump",
+      "address": "0x595a68",
+      "size": 204,
+      "sha256": "192a2306ec16fcac4f593be2c2d51bb104a76d8d1521b28adbc53d3e15ee484c"
+    },
+    {
+      "name": "capwap_network_free",
+      "address": "0x5959b8",
+      "size": 176,
+      "sha256": "90bba10a0fcc2e64369437cf5501fec023d1fa39549b799ccdd2f92ae0eafa61"
+    },
+    {
+      "name": "capwap_packet_decrypt",
+      "address": "0x595b34",
+      "size": 804,
+      "sha256": "7ab177fbd49e73557544ee37ba69c7e603577b431b3d306d11b88e8397dc7306"
+    },
+    {
+      "name": "capwap_packet_send",
+      "address": "0x5957a0",
+      "size": 536,
+      "sha256": "228eec36611fffee73a3079b352a3bd097b78e8a0bb2f32052a67a51926bb509"
+    },
+    {
+      "name": "jcs_callback_rate_set",
+      "address": "0x55ba80",
+      "size": 4000,
+      "sha256": "fcc2d90e3692743b4d78d26f662d137abf91a718666ddbcedb8948c18e5886aa"
+    },
+    {
+      "name": "mesh_cb_for_ap_cap_change",
+      "address": "0x4bd49c",
+      "size": 244,
+      "sha256": "6cc619d1a82862b176907654460421835b53650fb079c5c5f48823a56f6071e5"
+    },
+    {
+      "name": "mesh_cb_for_ap_copy",
+      "address": "0x4bdc18",
+      "size": 160,
+      "sha256": "1790ad6c57dae5a182df0042c59660e7bc3649219fb75d5ebffabe904d57429e"
+    },
+    {
+      "name": "mesh_cb_for_ap_delete",
+      "address": "0x4bd6f8",
+      "size": 468,
+      "sha256": "9b1b6d819d38728eaa43b3279a850e385d559aa6fa8a630e48835026f351bd34"
+    },
+    {
+      "name": "mesh_cb_for_ap_join",
+      "address": "0x4bd590",
+      "size": 320,
+      "sha256": "80f58e41bfdc3493c1d0dda7fcbe7f6f84672d3dd22d88b4646b92b62aec79f5"
+    },
+    {
+      "name": "mesh_cb_for_ap_leave",
+      "address": "0x4bddf0",
+      "size": 96,
+      "sha256": "dee4bcfdda68746de0900802d71436fd555f5e97e5b9ff4b7376854a5285af48"
+    },
+    {
+      "name": "mesh_cb_for_ap_role_change",
+      "address": "0x4bd194",
+      "size": 776,
+      "sha256": "d094757e42a0112afefad3e504f35719a5cc25efcb6d0d7c3e8836d97f58883f"
+    },
+    {
+      "name": "mesh_cb_for_rd_disable",
+      "address": "0x4bc7b4",
+      "size": 8,
+      "sha256": "bfde681a8bc4d991996f716c72c09728cd92cc16425c9b04f181cd77cbd785e0"
+    },
+    {
+      "name": "mesh_cb_for_rd_enable",
+      "address": "0x4bc7bc",
+      "size": 8,
+      "sha256": "6941b1d617cd4ded089846bd723f03c25b799296f465a53d91d25bfdd9c9923e"
+    },
+    {
+      "name": "mesh_jcs_discover_cap_change",
+      "address": "0x4bc2d4",
+      "size": 712,
+      "sha256": "6dada86f897f383292f93ad38883108c6e64a184ba5c3e026a0a4cf008dee8cc"
+    },
+    {
+      "name": "mesh_jcs_discover_list_get",
+      "address": "0x4be2f8",
+      "size": 888,
+      "sha256": "1c993dbe9a199b2266abf89530ba3ca887663d9ff066bdaa47e3375439104983"
+    },
+    {
+      "name": "mesh_jcs_discover_status_get",
+      "address": "0x4bdb58",
+      "size": 192,
+      "sha256": "bc18dd40d252dc9627c7365c33fb59bf8e17f491582f4d8712dd193b95830f9c"
+    },
+    {
+      "name": "mesh_jcs_global_set",
+      "address": "0x4bf6c0",
+      "size": 2400,
+      "sha256": "8f9d1ba3040aea01b6fb1b23fe8aa8f409b580e8926901a803098c533b9f8817"
+    },
+    {
+      "name": "mesh_jcs_stop_discover",
+      "address": "0x4bf67c",
+      "size": 68,
+      "sha256": "45193cba1572018aed26178fd16eee8eccccfc4278ed1901c37037a72acef82e"
+    },
+    {
+      "name": "mesh_jcs_topology_get",
+      "address": "0x4be0c8",
+      "size": 560,
+      "sha256": "ee44091c31d2a9534f1bdb7781ba26295f4e4040b2ff81d0376bac00a37a001a"
+    },
+    {
+      "name": "mesh_jcs_trigger_discover",
+      "address": "0x4bf2e4",
+      "size": 160,
+      "sha256": "c83a4f6bcda79b0c6b2a3f12988e05824a3671ec671fc78fc0c45ba9619d33d7"
+    },
+    {
+      "name": "mesh_jcs_trigger_pair",
+      "address": "0x4bb5e0",
+      "size": 1316,
+      "sha256": "f54d0003f4da70e97ba532f2a4198f3d0940beef375912602f9c69fba2ba168b"
+    },
+    {
+      "name": "mesh_jcs_trigger_pair_all",
+      "address": "0x4bbfb8",
+      "size": 468,
+      "sha256": "ec5ccfc19bcdc3cb8d9d9ed55a52de7dbd01adceadf9b508598055e53679b249"
+    },
+    {
+      "name": "mesh_jcs_wan_status_set",
+      "address": "0x4bb12c",
+      "size": 360,
+      "sha256": "5d336477dbbe601d2a3c8ee1871fe9b717078ba9f6e24ecaa7f126c977d00b1e"
+    },
+    {
+      "name": "mesh_wtp_packet_send",
+      "address": "0x4bcc94",
+      "size": 1280,
+      "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9"
+    },
+    {
+      "name": "multi_link_entry_init",
+      "address": "0x663450",
+      "size": 176,
+      "sha256": "17521c91722f5287c4dbd341162c4ab6bb4aef77717942e28a8d85883b6214ce"
+    },
+    {
+      "name": "nms_callback_cloud_finish_add_wtp",
+      "address": "0x4a0154",
+      "size": 324,
+      "sha256": "5211ff3ea0b9ff08afd84b11c20df370c71862892cb14d19b6160056be8b6546"
+    },
+    {
+      "name": "nms_callback_wtp_add",
+      "address": "0x4a0298",
+      "size": 380,
+      "sha256": "ec80e098321a5c9c6897444ed2aa61331f84375d89e1f43c2ef6b70cc21210aa"
+    },
+    {
+      "name": "nms_callback_wtp_leave",
+      "address": "0x49f1f4",
+      "size": 596,
+      "sha256": "b16fc66542ba6ab4fd87afc8a4edd92db8d659e119e98c626dc79f6e3404ab63"
+    },
+    {
+      "name": "nms_report_timer_cb",
+      "address": "0x49d580",
+      "size": 160,
+      "sha256": "c9c95d1dc5ff5b4076e52b9270a486965362bb8cdf7626927631cb03e8db7274"
+    },
+    {
+      "name": "pull_func",
+      "address": "0x597400",
+      "size": 436,
+      "sha256": "940138c5bf6bd756e51c2e25710d91249a81fc73388f96cccc1cc3858fe586bd"
+    },
+    {
+      "name": "pull_timeout_func",
+      "address": "0x5973e0",
+      "size": 32,
+      "sha256": "5250d6413ad508825e352368f230393017fcba6f518e5557fe23db0b15ad64d4"
+    },
+    {
+      "name": "push_func",
+      "address": "0x5975b4",
+      "size": 320,
+      "sha256": "e44dae1755ee0ff59476cdb0946045046025a80a6b4d3901aa782c6cc8c5230c"
+    },
+    {
+      "name": "rdmgnr_db_work_task",
+      "address": "0x6198a0",
+      "size": 1144,
+      "sha256": "995e7887f168cf5847dee1464ffb56dd22901d378cc9afdeb1fd4ff34d6aa169"
+    },
+    {
+      "name": "rdmngr_api_for_ap_leave",
+      "address": "0x612a0c",
+      "size": 304,
+      "sha256": "5747ed7609ab0500c000f9599aff815310252105e540a98d638b49d1f44d0bbf"
+    },
+    {
+      "name": "rdmngr_api_for_ap_model_update",
+      "address": "0x6128d8",
+      "size": 308,
+      "sha256": "50bc0e49fab5c35048f67e9e115457901d52e9b831e2e94059e6de5640fc7fc0"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_cap_change",
+      "address": "0x617228",
+      "size": 672,
+      "sha256": "aee3e17b7b8fb497d2ef5ef6afc556d494b8098fd61af279b4abbea9c70d67f5"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_connect",
+      "address": "0x612c8c",
+      "size": 508,
+      "sha256": "bf90be63e0da5c185dc1caef41243b06c71291aae2750d2858818dbfa7e67a31"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_copy",
+      "address": "0x612640",
+      "size": 664,
+      "sha256": "43a25283fc2574bc600c6327c35af30cc67cc68c502fe6f276559081bf562a39"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_del",
+      "address": "0x612b3c",
+      "size": 32,
+      "sha256": "c43bf9df94488b8d60bc0b6140a806bdaa6ccc47f235b949f19dd0727f33dd5c"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_firm",
+      "address": "0x612b5c",
+      "size": 304,
+      "sha256": "4e10d2c8a75e1c7f7809bef0883cca49eade5bb02679d8dec76150def30c88e1"
+    },
+    {
+      "name": "rdmngr_api_for_apmngr_inherit",
+      "address": "0x6123f0",
+      "size": 592,
+      "sha256": "44452c4f6f84d7f621b2d8872e5e903ea8725c00c75049a091df29a0bd8ef52b"
+    },
+    {
+      "name": "rdmngr_capwap_callback_cfg_status_request_listen",
+      "address": "0x612030",
+      "size": 8,
+      "sha256": "648cbc77d024f6d08bc8ff4e3bdf1cebf2a933937ee1cebef4690d015808bd9c"
+    },
+    {
+      "name": "rdmngr_capwap_callback_join_req_listen",
+      "address": "0x612038",
+      "size": 640,
+      "sha256": "edadfc4afc1b83aac761bd601012c80e76e822cab6f518fb86f593f540fd67fb"
+    },
+    {
+      "name": "rdmngr_capwap_callback_wtp_event_request_listen",
+      "address": "0x6143f0",
+      "size": 1432,
+      "sha256": "0e4318ac8b2747aed7eaf7bdfcca3f0b330911fc005f287140e183fb47e67436"
+    },
+    {
+      "name": "rdmngr_checksum_update_cb",
+      "address": "0x613130",
+      "size": 448,
+      "sha256": "c75921566e2918eeeb6b2ef2b1accfd482fc59e357d59f01b623f16f7483c877"
+    },
+    {
+      "name": "rdmngr_db_sqlite_cb",
+      "address": "0x61ae80",
+      "size": 2924,
+      "sha256": "c43f359d637ad4c61931dcb7c930b2576de1697c951f55e085239756348a4c9f"
+    },
+    {
+      "name": "rdmngr_get_msgq_len",
+      "address": "0x618350",
+      "size": 12,
+      "sha256": "0270b1e952ffcfc242542f32bb3463c04194ceb08ea6061cf41d3cb61ed964f3"
+    },
+    {
+      "name": "rdmngr_multilink_callback_rdmngr_add",
+      "address": "0x616a80",
+      "size": 944,
+      "sha256": "eabded981bbd5d7a6dd025188c63f40a25ea76898538ab21b9a664fd1b310894"
+    },
+    {
+      "name": "rdmngr_thread_callback",
+      "address": "0x613f8c",
+      "size": 92,
+      "sha256": "2fde63b6f30582373e3cad76031f11bde8ca65bd92b6c9286d76eb69d18e305c"
+    },
+    {
+      "name": "scan_passthrough_waitting_result_list",
+      "address": "0x50b238",
+      "size": 368,
+      "sha256": "769e1a3b7f4df01266bd705a6ea3690a1c4f7250d3b8daf96b1cd38ab22fe873"
+    },
+    {
+      "name": "scan_waitting_response_list",
+      "address": "0x510978",
+      "size": 340,
+      "sha256": "3ba96b384165a740f7daf61484851c7f226749e3cb1a2baefde08846468ed05f"
+    },
+    {
+      "name": "select_nms_aps",
+      "address": "0x49ffd4",
+      "size": 384,
+      "sha256": "e4d9d61646b0768a27ed73e3a493d6d382b3928e5e18e0f6e2ce940ce977779c"
+    },
+    {
+      "name": "standby_ap_list_thread",
+      "address": "0x533c80",
+      "size": 300,
+      "sha256": "fc6e4dfd34d9eb4352f92babd749ed15842712a5ad3b082d0b0c4efddf2b3c1c"
+    },
+    {
+      "name": "stats_db_callback_wtp_leave",
+      "address": "0x669ce4",
+      "size": 256,
+      "sha256": "2da32f593a067c8b8d3d4767dc005079bebfa4cc944f4b58b2d67c7033ed9a55"
+    },
+    {
+      "name": "stats_sta_jcs_report_para_set",
+      "address": "0x66a8dc",
+      "size": 1516,
+      "sha256": "c395984010df858d2e59dba9726f030ab69bcc90198eca36ab73f88fc9bfbb1d"
+    },
+    {
+      "name": "systime_jcs_callback_systime_set",
+      "address": "0x666380",
+      "size": 492,
+      "sha256": "7a342983fd5d18f2ee8adab740207f689feb55d0b8c98d114659787b9d10fe15"
+    },
+    {
+      "name": "tdcpReceiveTask",
+      "address": "0x511c04",
+      "size": 936,
+      "sha256": "6f57d8a960509aa8d702ad1f451d95390cf1b3dec8e9113a3e74ac9c96356931"
+    },
+    {
+      "name": "tdcpSendTask",
+      "address": "0x511158",
+      "size": 600,
+      "sha256": "73f559707bd04d6ce8b7301f4d36d8fff8b3cdf3cd921c27382193142d8381e4"
+    },
+    {
+      "name": "uac_cfg_trigger_changed_by_restore",
+      "address": "0x51329c",
+      "size": 28,
+      "sha256": "591058ee510af0cc48839985efa54281db91638965cbb096dd432de3b1b0ef36"
+    },
+    {
+      "name": "uac_nms_recieve_network_conflict_handle",
+      "address": "0x49d938",
+      "size": 788,
+      "sha256": "5acb458d94c774d40fdfe0690ab5f9afe723072c390ffaa88f92a66173edf498"
+    },
+    {
+      "name": "uac_nms_report_jcs_switch_set",
+      "address": "0x49fe70",
+      "size": 260,
+      "sha256": "f890db528da97eed26c5a1915ea44be5e43a633786e69c46270b15bdfbf49be8"
+    },
+    {
+      "name": "uac_nms_report_msg_thread",
+      "address": "0x49d670",
+      "size": 212,
+      "sha256": "81559f5a1702d51b052b29382036779ee1d6bd8b73dac7de51da9f699d62e807"
+    },
+    {
+      "name": "wserv_sqlite_get_msg_len",
+      "address": "0x5f661c",
+      "size": 12,
+      "sha256": "0c4395abadc59e8c528bde368935eeb68a5e6aa902658e6e9d9ad8ccacc9f038"
+    },
+    {
+      "name": "wsta_roam_sta_assoc_callback",
+      "address": "0x47f130",
+      "size": 224,
+      "sha256": "1168fe892f7951e481c288f38fa6042016286abc2d8a7055b8ef2168ddcec853"
+    },
+    {
+      "name": "wsta_roam_start_delete_timer",
+      "address": "0x4805f8",
+      "size": 96,
+      "sha256": "69c105879270587154594b95d656c8e28898470cc90b937e25b849ffbf6b6e6d"
+    }
+  ],
+  "references": [
+    {
+      "root": "_apdb_fwid_hash_init",
+      "instruction": "0x5fbe0c",
+      "target": "_apdb_fwid_key_hash_func",
+      "address": "0x5fbe70",
+      "opcode": "24a5be70"
+    },
+    {
+      "root": "_apdb_fwid_hash_init",
+      "instruction": "0x5fbe10",
+      "target": "_apdb_fwid_obj_hash_func",
+      "address": "0x5fbecc",
+      "opcode": "2484becc"
+    },
+    {
+      "root": "_apdb_fwid_hash_init",
+      "instruction": "0x5fbe14",
+      "target": "_apdb_fwid_hash_cmp_func",
+      "address": "0x5fa328",
+      "opcode": "24c6a328"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50fe18",
+      "target": "ac_passthrough_multilink_switch_to_master",
+      "address": "0x50ed70",
+      "opcode": "afa20030"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50fe5c",
+      "target": "ac_passthrough_systime_callback",
+      "address": "0x50f044",
+      "opcode": "afa200ac"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50febc",
+      "target": "ac_passthrough_callback_wtp_delete",
+      "address": "0x50cb28",
+      "opcode": "afa20048"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50fefc",
+      "target": "_ac_passthrough_jcs_set",
+      "address": "0x50e304",
+      "opcode": "24c6e304"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50ffa8",
+      "target": "_ac_passthrough_jcs_get",
+      "address": "0x50f8d4",
+      "opcode": "24c6f8d4"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50ffc4",
+      "target": "_tdcp_passthrough_jcs_set",
+      "address": "0x50bfb4",
+      "opcode": "24c6bfb4"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x50ffe0",
+      "target": "_tdcp_send_jcs_set",
+      "address": "0x50bf3c",
+      "opcode": "24c6bf3c"
+    },
+    {
+      "root": "ac_passthrough_init",
+      "instruction": "0x510034",
+      "target": "scan_passthrough_waitting_result_list",
+      "address": "0x50b238",
+      "opcode": "24c6b238"
+    },
+    {
+      "root": "ac_passthrough_reponse_init",
+      "instruction": "0x50e1c4",
+      "target": "ac_sub_device_report_pkt_wtp_event_req_listen",
+      "address": "0x50df74",
+      "opcode": "24c6df74"
+    },
+    {
+      "root": "ac_passthrough_reponse_init",
+      "instruction": "0x50e1e4",
+      "target": "ac_sub_device_report_pkt_echo_req_listen",
+      "address": "0x50ed78",
+      "opcode": "24c6ed78"
+    },
+    {
+      "root": "acpdt_init",
+      "instruction": "0x6660c4",
+      "target": "acpdt_capwap_callback_discovery_reqeust_listen",
+      "address": "0x6653f8",
+      "opcode": "24c653f8"
+    },
+    {
+      "root": "acpdt_init",
+      "instruction": "0x6661a0",
+      "target": "acpdt_capwap_callback_join_reqeust_listen",
+      "address": "0x665734",
+      "opcode": "24c65734"
+    },
+    {
+      "root": "acpdt_init",
+      "instruction": "0x6661b8",
+      "target": "acpdt_capwap_callback_configuration_status_reqeust_listen",
+      "address": "0x6650d8",
+      "opcode": "24c650d8"
+    },
+    {
+      "root": "apdb_init",
+      "instruction": "0x606adc",
+      "target": "_apdb_jcs_callback_get_unsupport_ap",
+      "address": "0x5fac58",
+      "opcode": "24c6ac58"
+    },
+    {
+      "root": "apdb_init",
+      "instruction": "0x606b08",
+      "target": "_apdb_jcs_callback_get_aplist",
+      "address": "0x5faaa0",
+      "opcode": "24c6aaa0"
+    },
+    {
+      "root": "apdb_init",
+      "instruction": "0x606b34",
+      "target": "_apdb_jcs_callback_del_all_negotiation",
+      "address": "0x602238",
+      "opcode": "24c62238"
+    },
+    {
+      "root": "apdb_init",
+      "instruction": "0x606b60",
+      "target": "_apdb_jcs_callback_datasync",
+      "address": "0x5fa958",
+      "opcode": "24c6a958"
+    },
+    {
+      "root": "apdb_init",
+      "instruction": "0x606b9c",
+      "target": "_apdb_nego_db_manage_num_get",
+      "address": "0x5f9690",
+      "opcode": "24a59690"
+    },
+    {
+      "root": "apdb_pkt_init",
+      "instruction": "0x611dbc",
+      "target": "_apdb_pkt_join_req_listen",
+      "address": "0x611bf4",
+      "opcode": "24c61bf4"
+    },
+    {
+      "root": "apdb_pkt_init",
+      "instruction": "0x611de8",
+      "target": "_apdb_pkt_discover_req_listen",
+      "address": "0x611b28",
+      "opcode": "24c61b28"
+    },
+    {
+      "root": "apdb_pkt_init",
+      "instruction": "0x611e24",
+      "target": "_apdb_unsupport_ap_check",
+      "address": "0x60e244",
+      "opcode": "24c6e244"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542054",
+      "target": "_apmngr_standby_list_hash_obj",
+      "address": "0x533c74",
+      "opcode": "24843c74"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542060",
+      "target": "_apmngr_standby_list_hash_key_func",
+      "address": "0x533c68",
+      "opcode": "24a53c68"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542064",
+      "target": "_apmngr_standby_list_hash_cmp_func",
+      "address": "0x5338a8",
+      "opcode": "24c638a8"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542090",
+      "target": "standby_ap_list_thread",
+      "address": "0x533c80",
+      "opcode": "24c63c80"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x5420b8",
+      "target": "_apmngr_ap_hash_obj",
+      "address": "0x533c58",
+      "opcode": "24843c58"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x5420bc",
+      "target": "_apmngr_ap_hash_key_func",
+      "address": "0x533c4c",
+      "opcode": "24a53c4c"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x5420c4",
+      "target": "_apmngr_ap_hash_cmp_func",
+      "address": "0x533884",
+      "opcode": "24c63884"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x5420e8",
+      "target": "_apmngr_template_hash_obj",
+      "address": "0x533c3c",
+      "opcode": "24843c3c"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x5420ec",
+      "target": "_apmngr_template_hash_key_func",
+      "address": "0x533c30",
+      "opcode": "24a53c30"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x5420f4",
+      "target": "_apmngr_template_hash_cmp_func",
+      "address": "0x533870",
+      "opcode": "24c63870"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542110",
+      "target": "apmngr_db_sqlite_group_restore",
+      "address": "0x5339a0",
+      "opcode": "24a539a0"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542120",
+      "target": "apmngr_db_sqlite_template_restore",
+      "address": "0x5359b8",
+      "opcode": "24a559b8"
+    },
+    {
+      "root": "apmngr_db_init",
+      "instruction": "0x542130",
+      "target": "apmngr_db_sqlite_ap_cfg_restore",
+      "address": "0x534db4",
+      "opcode": "24a54db4"
+    },
+    {
+      "root": "apmngr_db_sqlite_init",
+      "instruction": "0x547a90",
+      "target": "apmngr_db_sqlite_option_changed_node_num_get",
+      "address": "0x543330",
+      "opcode": "24a53330"
+    },
+    {
+      "root": "apmngr_init",
+      "instruction": "0x5314a4",
+      "target": "apmngr_apdb_update_proc",
+      "address": "0x52a0f8",
+      "opcode": "afa20064"
+    },
+    {
+      "root": "apmngr_init",
+      "instruction": "0x5314f0",
+      "target": "_apmngr_systime_callback",
+      "address": "0x52a25c",
+      "opcode": "afa201d8"
+    },
+    {
+      "root": "apmngr_init",
+      "instruction": "0x5316b4",
+      "target": "apmngr_id_datasync_timeout",
+      "address": "0x52a4dc",
+      "opcode": "24c6a4dc"
+    },
+    {
+      "root": "apmngr_multilink_callback_init",
+      "instruction": "0x530a70",
+      "target": "apmngr_multilink_switch_to_master",
+      "address": "0x52d47c",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "apmngr_multilink_callback_init",
+      "instruction": "0x530a80",
+      "target": "apmngr_multilink_switch_to_standby",
+      "address": "0x52a3dc",
+      "opcode": "afa20024"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b770",
+      "target": "_apmngr_pkt_echo_req_listen",
+      "address": "0x55afe4",
+      "opcode": "24c6afe4"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b798",
+      "target": "_apmngr_pkt_wtp_event_req_listen",
+      "address": "0x5553a4",
+      "opcode": "24c653a4"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b7b4",
+      "target": "_apmngr_pkt_join_req_listen",
+      "address": "0x555d80",
+      "opcode": "24c65d80"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b7d0",
+      "target": "_apmngr_pkt_discover_req_listen",
+      "address": "0x557ee0",
+      "opcode": "24c67ee0"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b8c4",
+      "target": "_apmngr_pkt_config_status_req_listen",
+      "address": "0x55516c",
+      "opcode": "24c6516c"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b8e0",
+      "target": "_apmngr_pkt_enter_run_cb",
+      "address": "0x554d80",
+      "opcode": "24c64d80"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b978",
+      "target": "_apmngr_pkt_enter_reset_cb",
+      "address": "0x554ae0",
+      "opcode": "26064ae0"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55b9c4",
+      "target": "_apmngr_pkt_enter_reset_cb",
+      "address": "0x554ae0",
+      "opcode": "26064ae0"
+    },
+    {
+      "root": "apmngr_pkt_init",
+      "instruction": "0x55ba10",
+      "target": "_apmngr_pkt_ifindex_change_cb",
+      "address": "0x55ab6c",
+      "opcode": "24c6ab6c"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x65202c",
+      "target": "apupd_model_hash_obj",
+      "address": "0x650228",
+      "opcode": "24840228"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652030",
+      "target": "apupd_model_hash_key",
+      "address": "0x6501bc",
+      "opcode": "24a501bc"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652034",
+      "target": "apupd_model_hash_cmp",
+      "address": "0x64c2b8",
+      "opcode": "24c6c2b8"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x65205c",
+      "target": "apupd_wtp_hash_obj",
+      "address": "0x65014c",
+      "opcode": "2484014c"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652060",
+      "target": "apupd_wtp_hash_key",
+      "address": "0x6500e0",
+      "opcode": "24a500e0"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652068",
+      "target": "apupd_wtp_hash_cmp",
+      "address": "0x64c4a4",
+      "opcode": "24c6c4a4"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652080",
+      "target": "apupd_hwid_hash_obj",
+      "address": "0x650074",
+      "opcode": "24840074"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652084",
+      "target": "apupd_hwid_hash_key",
+      "address": "0x650008",
+      "opcode": "24a50008"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652088",
+      "target": "apupd_hwid_hash_cmp",
+      "address": "0x64c42c",
+      "opcode": "24c6c42c"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x65211c",
+      "target": "apupd_update_model_hash_obj",
+      "address": "0x64ff98",
+      "opcode": "2484ff98"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652120",
+      "target": "apupd_update_model_hash_key",
+      "address": "0x64ff2c",
+      "opcode": "24a5ff2c"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652124",
+      "target": "apupd_update_model_hash_cmp",
+      "address": "0x64c23c",
+      "opcode": "24c6c23c"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652148",
+      "target": "apupd_update_wtp_hash_obj",
+      "address": "0x64febc",
+      "opcode": "2484febc"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x65214c",
+      "target": "apupd_update_wtp_hash_key",
+      "address": "0x64fe50",
+      "opcode": "24a5fe50"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652154",
+      "target": "apupd_update_wtp_hash_cmp",
+      "address": "0x64c3b0",
+      "opcode": "24c6c3b0"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652220",
+      "target": "apupd_thread_callback",
+      "address": "0x65dff8",
+      "opcode": "24c6dff8"
+    },
+    {
+      "root": "apupd_db_init",
+      "instruction": "0x652250",
+      "target": "apupd_timer_thread_callback",
+      "address": "0x64bd14",
+      "opcode": "24c6bd14"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6490a0",
+      "target": "apupd_apdb_callback_apdb_add",
+      "address": "0x643f38",
+      "opcode": "24843f38"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6490bc",
+      "target": "apupd_jcs_callack_apupd_config_set",
+      "address": "0x6430a4",
+      "opcode": "24c630a4"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6490d4",
+      "target": "apupd_jcs_callback_apupd_models_get",
+      "address": "0x641f54",
+      "opcode": "24c61f54"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6490ec",
+      "target": "apupd_jcs_callback_apupd_models_add",
+      "address": "0x647a8c",
+      "opcode": "24c67a8c"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649108",
+      "target": "apupd_jcs_callback_apupd_models_del",
+      "address": "0x644e08",
+      "opcode": "24c64e08"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649118",
+      "target": "apupd_jcs_callback_apupd_models_set",
+      "address": "0x646ba0",
+      "opcode": "24c66ba0"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649138",
+      "target": "apupd_jcs_callback_apupd_image_check",
+      "address": "0x6418bc",
+      "opcode": "24c618bc"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64914c",
+      "target": "apupd_jcs_callback_apupd_log_get",
+      "address": "0x641328",
+      "opcode": "24c61328"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64915c",
+      "target": "apupd_jcs_callback_apupd_log_del",
+      "address": "0x6448e4",
+      "opcode": "24c648e4"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64917c",
+      "target": "apupd_jcs_callback_apupd_status_get",
+      "address": "0x64445c",
+      "opcode": "24c6445c"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649190",
+      "target": "apupd_jcs_callback_apupd_wtp_get",
+      "address": "0x6404fc",
+      "opcode": "24c604fc"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6491a0",
+      "target": "apupd_jcs_callback_apupd_set_for_ap",
+      "address": "0x645d44",
+      "opcode": "24c65d44"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6491c0",
+      "target": "apupd_jcs_callback_apupd_model_list_get",
+      "address": "0x63fbd8",
+      "opcode": "24c6fbd8"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6491d8",
+      "target": "apupd_jcs_callback_ap_upgrade_status",
+      "address": "0x63f7d8",
+      "opcode": "24c6f7d8"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6491f0",
+      "target": "apupd_jcs_callback_ap_group_delete",
+      "address": "0x63f610",
+      "opcode": "24c6f610"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649208",
+      "target": "apupd_jcs_callback_check_allow_update",
+      "address": "0x63f3d8",
+      "opcode": "24c6f3d8"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64921c",
+      "target": "apupd_jcs_large_image_status_get",
+      "address": "0x63f0a4",
+      "opcode": "24c6f0a4"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64922c",
+      "target": "apupd_jcs_large_image_status_set",
+      "address": "0x63e748",
+      "opcode": "24c6e748"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64925c",
+      "target": "apupd_apmngr_callback_apupd_wtp_del",
+      "address": "0x6432f4",
+      "opcode": "afa20030"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64926c",
+      "target": "apupd_apmngr_callback_apupd_group_join",
+      "address": "0x64516c",
+      "opcode": "afa20040"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649290",
+      "target": "apupd_multilink_callback_apupd_wtp_add",
+      "address": "0x642614",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6492a0",
+      "target": "apupd_multilink_callback_apupd_wtp_del",
+      "address": "0x643434",
+      "opcode": "afa20024"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x6492bc",
+      "target": "apupd_capwap_callback_config_update_response_listen",
+      "address": "0x643d3c",
+      "opcode": "24c63d3c"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649500",
+      "target": "apupd_capwap_callback_image_response_listen",
+      "address": "0x643ab0",
+      "opcode": "24c63ab0"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64958c",
+      "target": "apupd_capwap_callback_join_request_listen",
+      "address": "0x64389c",
+      "opcode": "24c6389c"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64960c",
+      "target": "apupd_capwap_callback_image_request_listen",
+      "address": "0x643550",
+      "opcode": "24c63550"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x64963c",
+      "target": "apupd_apdb_callback_apdb_update_one",
+      "address": "0x644050",
+      "opcode": "afa2002c"
+    },
+    {
+      "root": "apupd_init",
+      "instruction": "0x649680",
+      "target": "apupd_systime_callback_models_timer_restart",
+      "address": "0x645204",
+      "opcode": "afa2009c"
+    },
+    {
+      "root": "arp_defend_db_init",
+      "instruction": "0x47e8f0",
+      "target": "arp_defend_db_work_task",
+      "address": "0x478cc8",
+      "opcode": "24c68cc8"
+    },
+    {
+      "root": "arp_defend_db_init",
+      "instruction": "0x47ea94",
+      "target": "arp_defend_get_msgq_len",
+      "address": "0x478480",
+      "opcode": "24a58480"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x477378",
+      "target": "arp_defend_recover_ap_config_cb",
+      "address": "0x476d70",
+      "opcode": "24a56d70"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x4773e0",
+      "target": "arp_defend_api_for_apmngr_join",
+      "address": "0x4772b8",
+      "opcode": "afa20040"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x4773ec",
+      "target": "arp_defend_api_for_apmngr_firm",
+      "address": "0x47706c",
+      "opcode": "afa20048"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x4773f8",
+      "target": "arp_defend_api_for_apmngr_del",
+      "address": "0x477124",
+      "opcode": "afa2004c"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x477404",
+      "target": "arp_defend_api_for_apmngr_inherit",
+      "address": "0x476f60",
+      "opcode": "afa20058"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x477410",
+      "target": "arp_defend_api_for_apmngr_copy",
+      "address": "0x477018",
+      "opcode": "afa2005c"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x477420",
+      "target": "arp_defend_api_for_apmngr_cap_change",
+      "address": "0x476f70",
+      "opcode": "afa20064"
+    },
+    {
+      "root": "arp_defend_init",
+      "instruction": "0x477540",
+      "target": "arp_defend_multilink_callback_ap_add",
+      "address": "0x478250",
+      "opcode": "afa20024"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c33c",
+      "target": "balance_wtp_hash_obj",
+      "address": "0x45bec4",
+      "opcode": "2484bec4"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c340",
+      "target": "balance_wtp_hash_key",
+      "address": "0x45be58",
+      "opcode": "24a5be58"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c34c",
+      "target": "balance_wtp_hash_cmp",
+      "address": "0x45b7a8",
+      "opcode": "24c6b7a8"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c368",
+      "target": "balance_dis_sta_hash_obj",
+      "address": "0x45bdec",
+      "opcode": "2484bdec"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c370",
+      "target": "balance_dis_sta_hash_key",
+      "address": "0x45bd80",
+      "opcode": "24a5bd80"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c378",
+      "target": "balance_dis_sta_hash_cmp",
+      "address": "0x45b730",
+      "opcode": "24c6b730"
+    },
+    {
+      "root": "balance_db_init",
+      "instruction": "0x45c3e0",
+      "target": "balance_thread_callback",
+      "address": "0x45aaf8",
+      "opcode": "24c6aaf8"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x4590e0",
+      "target": "balance_jcs_callback_balance_set",
+      "address": "0x4583dc",
+      "opcode": "24c683dc"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x459120",
+      "target": "balance_apmngr_callback_balance_wtp_del",
+      "address": "0x459aec",
+      "opcode": "afa2005c"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x459148",
+      "target": "balance_multilink_callback_balance_wtp_add",
+      "address": "0x4596d4",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x459158",
+      "target": "balance_multilink_callback_balance_wtp_del",
+      "address": "0x459c2c",
+      "opcode": "afa20024"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x4591c4",
+      "target": "balance_wsta_callback_balance_sta_check",
+      "address": "0x45a1c4",
+      "opcode": "afa20068"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x4592a4",
+      "target": "balance_wsta_callback_balance_sta_add",
+      "address": "0x457d58",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x4593ec",
+      "target": "balance_wsta_callback_balance_sta_del",
+      "address": "0x457e74",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x45943c",
+      "target": "balance_capwap_callback_wtp_event_request_listen",
+      "address": "0x459f60",
+      "opcode": "24c69f60"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x4594cc",
+      "target": "balance_capwap_callback_cfg_status_request_listen",
+      "address": "0x458cb4",
+      "opcode": "24c68cb4"
+    },
+    {
+      "root": "balance_init",
+      "instruction": "0x4594e0",
+      "target": "balance_roam_strategy_get",
+      "address": "0x457f90",
+      "opcode": "24847f90"
+    },
+    {
+      "root": "band_navigation_init",
+      "instruction": "0x55f9c0",
+      "target": "band_navigation_jcs_set",
+      "address": "0x55f480",
+      "opcode": "24c6f480"
+    },
+    {
+      "root": "band_navigation_init",
+      "instruction": "0x55f9f8",
+      "target": "band_navigation_wtp_packt_send",
+      "address": "0x55f244",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "capwap_dtls_data_init",
+      "instruction": "0x597978",
+      "target": "push_func",
+      "address": "0x5975b4",
+      "opcode": "24a575b4"
+    },
+    {
+      "root": "capwap_dtls_data_init",
+      "instruction": "0x597988",
+      "target": "pull_func",
+      "address": "0x597400",
+      "opcode": "24a57400"
+    },
+    {
+      "root": "capwap_dtls_data_init",
+      "instruction": "0x597998",
+      "target": "pull_timeout_func",
+      "address": "0x5973e0",
+      "opcode": "24a573e0"
+    },
+    {
+      "root": "capwap_dtls_data_init",
+      "instruction": "0x5979b4",
+      "target": "capwap_dtls_fsm_process",
+      "address": "0x597b14",
+      "opcode": "ae220064"
+    },
+    {
+      "root": "capwap_network_session_init",
+      "instruction": "0x595f0c",
+      "target": "capwap_packet_send",
+      "address": "0x5957a0",
+      "opcode": "ae420064"
+    },
+    {
+      "root": "capwap_network_session_init",
+      "instruction": "0x595f18",
+      "target": "capwap_packet_decrypt",
+      "address": "0x595b34",
+      "opcode": "ae420068"
+    },
+    {
+      "root": "capwap_network_session_init",
+      "instruction": "0x595f24",
+      "target": "capwap_network_free",
+      "address": "0x5959b8",
+      "opcode": "ae42006c"
+    },
+    {
+      "root": "capwap_network_session_init",
+      "instruction": "0x595f34",
+      "target": "capwap_network_dump",
+      "address": "0x595a68",
+      "opcode": "ae420070"
+    },
+    {
+      "root": "dhcpdef_sqlite_init",
+      "instruction": "0x472e30",
+      "target": "_dhcpdef_sqlite_get_msg_len",
+      "address": "0x4707e0",
+      "opcode": "24a507e0"
+    },
+    {
+      "root": "dhcpdef_sqlite_init",
+      "instruction": "0x472ea0",
+      "target": "_dhcpdef_sqlite_thread_main",
+      "address": "0x471da0",
+      "opcode": "24c61da0"
+    },
+    {
+      "root": "mesh_db_init",
+      "instruction": "0x4bad58",
+      "target": "_mesh_discover_ap_obj_hash_func",
+      "address": "0x4b694c",
+      "opcode": "2484694c"
+    },
+    {
+      "root": "mesh_db_init",
+      "instruction": "0x4bad5c",
+      "target": "_mesh_discover_ap_key_hash_func",
+      "address": "0x4b6940",
+      "opcode": "24a56940"
+    },
+    {
+      "root": "mesh_db_init",
+      "instruction": "0x4bad60",
+      "target": "_mesh_discover_ap_cmp_func",
+      "address": "0x4b6910",
+      "opcode": "24c66910"
+    },
+    {
+      "root": "mesh_db_init",
+      "instruction": "0x4badc8",
+      "target": "_mesh_ap_entry_init_from_ap_entry",
+      "address": "0x4b8a2c",
+      "opcode": "26058a2c"
+    },
+    {
+      "root": "mesh_db_init",
+      "instruction": "0x4baddc",
+      "target": "_mesh_ap_entry_init_from_ap_entry",
+      "address": "0x4b8a2c",
+      "opcode": "26058a2c"
+    },
+    {
+      "root": "mesh_pkt_init",
+      "instruction": "0x4c58c0",
+      "target": "_mesh_pkt_join_req_policy_listen",
+      "address": "0x4c0a78",
+      "opcode": "24c60a78"
+    },
+    {
+      "root": "mesh_pkt_init",
+      "instruction": "0x4c58ec",
+      "target": "_mesh_pkt_wtp_event_req_listen",
+      "address": "0x4c2520",
+      "opcode": "24c62520"
+    },
+    {
+      "root": "mesh_pkt_init",
+      "instruction": "0x4c5908",
+      "target": "_mesh_pkt_join_req_listen",
+      "address": "0x4c1838",
+      "opcode": "24c61838"
+    },
+    {
+      "root": "mesh_pkt_init",
+      "instruction": "0x4c5924",
+      "target": "_mesh_pkt_discover_req_listen",
+      "address": "0x4c0914",
+      "opcode": "24c60914"
+    },
+    {
+      "root": "mesh_pkt_init",
+      "instruction": "0x4c59d8",
+      "target": "_mesh_pkt_config_status_req_listen",
+      "address": "0x4c0628",
+      "opcode": "24c60628"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664aa4",
+      "target": "multi_link_entry_init",
+      "address": "0x663450",
+      "opcode": "afa2002c"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664aac",
+      "target": "multi_link_entry_init",
+      "address": "0x663450",
+      "opcode": "afa20030"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664ac8",
+      "target": "_multi_link_jcs_global_set",
+      "address": "0x6636e8",
+      "opcode": "24c636e8"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664b28",
+      "target": "_multi_link_enter_run_cb",
+      "address": "0x663cf0",
+      "opcode": "24c63cf0"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664b68",
+      "target": "_multi_link_pkt_discover_or_join_req_listen",
+      "address": "0x663500",
+      "opcode": "26063500"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664b7c",
+      "target": "_multi_link_pkt_discover_or_join_req_listen",
+      "address": "0x663500",
+      "opcode": "26063500"
+    },
+    {
+      "root": "multi_link_init",
+      "instruction": "0x664b98",
+      "target": "_multi_link_pkt_wtp_evt_req_listen",
+      "address": "0x664354",
+      "opcode": "24c64354"
+    },
+    {
+      "root": "rate_info_init",
+      "instruction": "0x55cab8",
+      "target": "jcs_callback_rate_set",
+      "address": "0x55ba80",
+      "opcode": "24c6ba80"
+    },
+    {
+      "root": "rdmngr_db_init",
+      "instruction": "0x621684",
+      "target": "uac_cfg_trigger_changed_by_restore",
+      "address": "0x51329c",
+      "opcode": "02c03021"
+    },
+    {
+      "root": "rdmngr_db_init",
+      "instruction": "0x621714",
+      "target": "uac_cfg_trigger_changed_by_restore",
+      "address": "0x51329c",
+      "opcode": "02c03021"
+    },
+    {
+      "root": "rdmngr_db_init",
+      "instruction": "0x621784",
+      "target": "rdmngr_db_sqlite_cb",
+      "address": "0x61ae80",
+      "opcode": "24c6ae80"
+    },
+    {
+      "root": "rdmngr_db_init",
+      "instruction": "0x6219ec",
+      "target": "rdmgnr_db_work_task",
+      "address": "0x6198a0",
+      "opcode": "24c698a0"
+    },
+    {
+      "root": "rdmngr_db_init",
+      "instruction": "0x621adc",
+      "target": "rdmngr_get_msgq_len",
+      "address": "0x618350",
+      "opcode": "24a58350"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617f60",
+      "target": "rdmngr_api_for_apmngr_connect",
+      "address": "0x612c8c",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617f6c",
+      "target": "rdmngr_api_for_apmngr_firm",
+      "address": "0x612b5c",
+      "opcode": "afa20044"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617f78",
+      "target": "rdmngr_api_for_apmngr_del",
+      "address": "0x612b3c",
+      "opcode": "afa20048"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617f84",
+      "target": "rdmngr_api_for_apmngr_inherit",
+      "address": "0x6123f0",
+      "opcode": "afa20054"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617f90",
+      "target": "rdmngr_api_for_apmngr_copy",
+      "address": "0x612640",
+      "opcode": "afa20058"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617f9c",
+      "target": "rdmngr_api_for_apmngr_cap_change",
+      "address": "0x617228",
+      "opcode": "afa20060"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617fa8",
+      "target": "rdmngr_checksum_update_cb",
+      "address": "0x613130",
+      "opcode": "afa2005c"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617fb4",
+      "target": "rdmngr_api_for_ap_leave",
+      "address": "0x612a0c",
+      "opcode": "afa20040"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x617fc0",
+      "target": "rdmngr_api_for_ap_model_update",
+      "address": "0x6128d8",
+      "opcode": "afa2006c"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x618034",
+      "target": "rdmngr_multilink_callback_rdmngr_add",
+      "address": "0x616a80",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x618050",
+      "target": "rdmngr_capwap_callback_wtp_event_request_listen",
+      "address": "0x6143f0",
+      "opcode": "24c643f0"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x61811c",
+      "target": "rdmngr_capwap_callback_cfg_status_request_listen",
+      "address": "0x612030",
+      "opcode": "24c62030"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x6181a8",
+      "target": "rdmngr_capwap_callback_join_req_listen",
+      "address": "0x612038",
+      "opcode": "24c62038"
+    },
+    {
+      "root": "rdmngr_init",
+      "instruction": "0x6181c8",
+      "target": "rdmngr_thread_callback",
+      "address": "0x613f8c",
+      "opcode": "24c63f8c"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66b860",
+      "target": "_stats_sta_mac_obj",
+      "address": "0x668d08",
+      "opcode": "24848d08"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66b864",
+      "target": "_stats_sta_mac_key",
+      "address": "0x668cfc",
+      "opcode": "24a58cfc"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66b868",
+      "target": "_stats_sta_mac_cmp",
+      "address": "0x668bf8",
+      "opcode": "24c68bf8"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66b8a0",
+      "target": "_stats_sta_idle_timer_handle",
+      "address": "0x6689c4",
+      "opcode": "24c689c4"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb00",
+      "target": "_stats_db_ap_radio_stat_init",
+      "address": "0x669de4",
+      "opcode": "24a59de4"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb30",
+      "target": "_stats_bssid_obj",
+      "address": "0x668cf4",
+      "opcode": "24848cf4"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb34",
+      "target": "_stats_bssid_key",
+      "address": "0x668ce8",
+      "opcode": "24a58ce8"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb3c",
+      "target": "_stats_bssid_cmp",
+      "address": "0x668bc8",
+      "opcode": "24c68bc8"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb60",
+      "target": "_fail_sta_sc_handle",
+      "address": "0x667da0",
+      "opcode": "afa20010"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb6c",
+      "target": "_fail_sta_sc_free_cb",
+      "address": "0x668b20",
+      "opcode": "24e78b20"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bb9c",
+      "target": "_auth_ok_sta_sc_handle",
+      "address": "0x667dc8",
+      "opcode": "afa20010"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bba8",
+      "target": "_auth_ok_sta_sc_free_cb",
+      "address": "0x668b08",
+      "opcode": "24e78b08"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bc2c",
+      "target": "_stats_sta_sample_timer_handle",
+      "address": "0x669c2c",
+      "opcode": "8c460000"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bc80",
+      "target": "_stats_ap_idle_timer_handle",
+      "address": "0x668208",
+      "opcode": "24c68208"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bcc8",
+      "target": "stats_db_callback_wtp_leave",
+      "address": "0x669ce4",
+      "opcode": "afa20040"
+    },
+    {
+      "root": "stats_db_init",
+      "instruction": "0x66bd20",
+      "target": "stats_sta_jcs_report_para_set",
+      "address": "0x66a8dc",
+      "opcode": "24c6a8dc"
+    },
+    {
+      "root": "stats_pkt_init",
+      "instruction": "0x674784",
+      "target": "_stats_pkt_wtp_event_listener",
+      "address": "0x6740f0",
+      "opcode": "24c640f0"
+    },
+    {
+      "root": "stats_pkt_init",
+      "instruction": "0x6747f4",
+      "target": "_stats_ctl_pkt_send_cb",
+      "address": "0x6744dc",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "stats_pkt_uninit",
+      "instruction": "0x67488c",
+      "target": "_stats_pkt_wtp_event_listener",
+      "address": "0x6740f0",
+      "opcode": "24c640f0"
+    },
+    {
+      "root": "systime_init",
+      "instruction": "0x6665ac",
+      "target": "systime_jcs_callback_systime_set",
+      "address": "0x666380",
+      "opcode": "24c66380"
+    },
+    {
+      "root": "tdcp_init",
+      "instruction": "0x512510",
+      "target": "scan_waitting_response_list",
+      "address": "0x510978",
+      "opcode": "24c60978"
+    },
+    {
+      "root": "tdcp_thread_init",
+      "instruction": "0x5123c0",
+      "target": "tdcpSendTask",
+      "address": "0x511158",
+      "opcode": "24c61158"
+    },
+    {
+      "root": "tdcp_thread_init",
+      "instruction": "0x51241c",
+      "target": "tdcpReceiveTask",
+      "address": "0x511c04",
+      "opcode": "24c61c04"
+    },
+    {
+      "root": "uac_arp_defend_init",
+      "instruction": "0x476bf4",
+      "target": "_uac_arp_defend_ap_jcs_get",
+      "address": "0x473b74",
+      "opcode": "24c63b74"
+    },
+    {
+      "root": "uac_arp_defend_init",
+      "instruction": "0x476c04",
+      "target": "_uac_arp_defend_ap_jcs_set",
+      "address": "0x474b04",
+      "opcode": "24c64b04"
+    },
+    {
+      "root": "uac_arp_defend_init",
+      "instruction": "0x476c20",
+      "target": "_uac_arp_defend_arp_jcs_get",
+      "address": "0x473000",
+      "opcode": "24c63000"
+    },
+    {
+      "root": "uac_arp_defend_init",
+      "instruction": "0x476c34",
+      "target": "_uac_arp_defend_arp_jcs_add",
+      "address": "0x473738",
+      "opcode": "24c63738"
+    },
+    {
+      "root": "uac_arp_defend_init",
+      "instruction": "0x476c48",
+      "target": "_uac_arp_defend_arp_jcs_del",
+      "address": "0x476050",
+      "opcode": "24c66050"
+    },
+    {
+      "root": "uac_arp_defend_init",
+      "instruction": "0x476c58",
+      "target": "_uac_arp_defend_arp_jcs_set",
+      "address": "0x473138",
+      "opcode": "24c63138"
+    },
+    {
+      "root": "uac_bcast_storm_ctrl_init",
+      "instruction": "0x45f0e4",
+      "target": "_uac_bcast_storm_ctrl_jcs_set",
+      "address": "0x45ed94",
+      "opcode": "24c6ed94"
+    },
+    {
+      "root": "uac_bcast_storm_ctrl_init",
+      "instruction": "0x45f11c",
+      "target": "_uac_bcast_storm_ctrl_pkt_send_to_wtp",
+      "address": "0x45ebc4",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x46634c",
+      "target": "_uac_dhcpdef_jcs_svr_add",
+      "address": "0x462ef4",
+      "opcode": "24c62ef4"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466360",
+      "target": "_uac_dhcpdef_jcs_svr_del",
+      "address": "0x46541c",
+      "opcode": "24c6541c"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466370",
+      "target": "_uac_dhcpdef_jcs_svr_set",
+      "address": "0x462d68",
+      "opcode": "24c62d68"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x46638c",
+      "target": "_uac_dhcpdef_jcs_get_bind_entries",
+      "address": "0x461ee4",
+      "opcode": "24c61ee4"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x46639c",
+      "target": "_uac_dhcpdef_jcs_set_bind_entries",
+      "address": "0x464e6c",
+      "opcode": "24c64e6c"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x4663b8",
+      "target": "_uac_dhcpdef_jcs_get_bind_svrs",
+      "address": "0x460b88",
+      "opcode": "24c60b88"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x4663c8",
+      "target": "_uac_dhcpdef_jcs_set_bind_svrs",
+      "address": "0x464454",
+      "opcode": "24c64454"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466404",
+      "target": "_uac_dhcpdef_ap_connect_cb",
+      "address": "0x465fd4",
+      "opcode": "afa20044"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466410",
+      "target": "_uac_dhcpdef_ap_disconnect_cb",
+      "address": "0x465e4c",
+      "opcode": "afa20048"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x46641c",
+      "target": "_uac_dhcpdef_ap_firm_cb",
+      "address": "0x463454",
+      "opcode": "afa2004c"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466428",
+      "target": "_uac_dhcpdef_ap_del_cb",
+      "address": "0x463308",
+      "opcode": "afa20050"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466434",
+      "target": "_uac_dhcpdef_ap_inherit_cb",
+      "address": "0x46380c",
+      "opcode": "afa2005c"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466440",
+      "target": "_uac_dhcpdef_ap_copy_cb",
+      "address": "0x4636a8",
+      "opcode": "afa20060"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x466450",
+      "target": "_uac_dhcpdef_cap_change_cb",
+      "address": "0x463600",
+      "opcode": "afa20068"
+    },
+    {
+      "root": "uac_dhcpdef_init",
+      "instruction": "0x4664c4",
+      "target": "_uac_dhcpdef_ap_enter_run_cb",
+      "address": "0x465d98",
+      "opcode": "afa20028"
+    },
+    {
+      "root": "uac_lldp_init",
+      "instruction": "0x4a4630",
+      "target": "_uac_lldp_jcs_set",
+      "address": "0x4a3c14",
+      "opcode": "24c63c14"
+    },
+    {
+      "root": "uac_lldp_init",
+      "instruction": "0x4a4680",
+      "target": "_uac_lldp_jcs_get",
+      "address": "0x4a37cc",
+      "opcode": "24c637cc"
+    },
+    {
+      "root": "uac_lldp_pkt_init",
+      "instruction": "0x4a442c",
+      "target": "_uac_lldp_pkt_echo_req_listen",
+      "address": "0x4a4348",
+      "opcode": "24c64348"
+    },
+    {
+      "root": "uac_lldp_pkt_uninit",
+      "instruction": "0x4a449c",
+      "target": "_uac_lldp_pkt_echo_req_listen",
+      "address": "0x4a4348",
+      "opcode": "24c64348"
+    },
+    {
+      "root": "uac_md5_timer_init",
+      "instruction": "0x51d62c",
+      "target": "__work_thread",
+      "address": "0x51c558",
+      "opcode": "24c6c558"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0290",
+      "target": "mesh_cb_for_ap_join",
+      "address": "0x4bd590",
+      "opcode": "afa20078"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c029c",
+      "target": "mesh_cb_for_ap_leave",
+      "address": "0x4bddf0",
+      "opcode": "afa2007c"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c02a8",
+      "target": "mesh_cb_for_ap_delete",
+      "address": "0x4bd6f8",
+      "opcode": "afa20084"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c02b4",
+      "target": "mesh_cb_for_ap_copy",
+      "address": "0x4bdc18",
+      "opcode": "afa20094"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c02c0",
+      "target": "mesh_cb_for_ap_cap_change",
+      "address": "0x4bd49c",
+      "opcode": "afa2009c"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c02d0",
+      "target": "mesh_cb_for_ap_role_change",
+      "address": "0x4bd194",
+      "opcode": "afa200a0"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0300",
+      "target": "mesh_wtp_packet_send",
+      "address": "0x4bcc94",
+      "opcode": "afa20024"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c031c",
+      "target": "mesh_cb_for_rd_enable",
+      "address": "0x4bc7bc",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0328",
+      "target": "mesh_cb_for_rd_disable",
+      "address": "0x4bc7b4",
+      "opcode": "afa20040"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0354",
+      "target": "mesh_jcs_global_set",
+      "address": "0x4bf6c0",
+      "opcode": "24c6f6c0"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0370",
+      "target": "mesh_jcs_trigger_discover",
+      "address": "0x4bf2e4",
+      "opcode": "24c6f2e4"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c038c",
+      "target": "mesh_jcs_stop_discover",
+      "address": "0x4bf67c",
+      "opcode": "24c6f67c"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c03a8",
+      "target": "mesh_jcs_discover_status_get",
+      "address": "0x4bdb58",
+      "opcode": "24c6db58"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c03c4",
+      "target": "mesh_jcs_discover_list_get",
+      "address": "0x4be2f8",
+      "opcode": "24c6e2f8"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c03e0",
+      "target": "mesh_jcs_discover_cap_change",
+      "address": "0x4bc2d4",
+      "opcode": "24c6c2d4"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c03fc",
+      "target": "mesh_jcs_trigger_pair_all",
+      "address": "0x4bbfb8",
+      "opcode": "24c6bfb8"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0418",
+      "target": "mesh_jcs_trigger_pair",
+      "address": "0x4bb5e0",
+      "opcode": "24c6b5e0"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0434",
+      "target": "mesh_jcs_topology_get",
+      "address": "0x4be0c8",
+      "opcode": "24c6e0c8"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c0450",
+      "target": "mesh_jcs_wan_status_set",
+      "address": "0x4bb12c",
+      "opcode": "24c6b12c"
+    },
+    {
+      "root": "uac_mesh_init",
+      "instruction": "0x4c04d4",
+      "target": "_mesh_auto_pair_task",
+      "address": "0x4baec0",
+      "opcode": "24c6aec0"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e548",
+      "target": "uac_nms_report_jcs_switch_set",
+      "address": "0x49fe70",
+      "opcode": "24c6fe70"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e5e8",
+      "target": "nms_callback_wtp_add",
+      "address": "0x4a0298",
+      "opcode": "afa20034"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e61c",
+      "target": "nms_callback_wtp_leave",
+      "address": "0x49f1f4",
+      "opcode": "afa20044"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e62c",
+      "target": "nms_callback_cloud_finish_add_wtp",
+      "address": "0x4a0154",
+      "opcode": "afa20074"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e6b4",
+      "target": "nms_report_timer_cb",
+      "address": "0x49d580",
+      "opcode": "02a03021"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e744",
+      "target": "uac_nms_recieve_network_conflict_handle",
+      "address": "0x49d938",
+      "opcode": "2484d938"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e760",
+      "target": "uac_nms_report_msg_thread",
+      "address": "0x49d670",
+      "opcode": "24c6d670"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e784",
+      "target": "select_nms_aps",
+      "address": "0x49ffd4",
+      "opcode": "24c6ffd4"
+    },
+    {
+      "root": "uac_nms_report_init",
+      "instruction": "0x49e7a8",
+      "target": "_uac_nms_report_pkt_enter_run_cb",
+      "address": "0x49de50",
+      "opcode": "24c6de50"
+    },
+    {
+      "root": "uac_report_init",
+      "instruction": "0x4b5a80",
+      "target": "_uac_report_work_thread",
+      "address": "0x4b4458",
+      "opcode": "24c64458"
+    },
+    {
+      "root": "uac_report_init",
+      "instruction": "0x4b5a98",
+      "target": "_uac_report_jcs_set",
+      "address": "0x4b4e8c",
+      "opcode": "24c64e8c"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4afe90",
+      "target": "_rrm_pkt_wtp_event_listener",
+      "address": "0x4ae470",
+      "opcode": "24c6e470"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4afeb0",
+      "target": "_rrm_jcs_rrm_state_get",
+      "address": "0x4aa714",
+      "opcode": "24c6a714"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4afecc",
+      "target": "_rrm_jcs_rrm_para_set",
+      "address": "0x4a95a8",
+      "opcode": "24c695a8"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4afee8",
+      "target": "_rrm_jcs_manual_rrm_set",
+      "address": "0x4ad8e4",
+      "opcode": "24c6d8e4"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4aff30",
+      "target": "_rrm_apmngr_reboot_check",
+      "address": "0x4a8ef0",
+      "opcode": "afa20034"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4aff78",
+      "target": "_autorrm_systime_callback",
+      "address": "0x4aa5d8",
+      "opcode": "afa20128"
+    },
+    {
+      "root": "uac_rrm_init",
+      "instruction": "0x4affb4",
+      "target": "_rrm_task",
+      "address": "0x4aef30",
+      "opcode": "24c6ef30"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x67329c",
+      "target": "_stats_sta_deassoc_cb",
+      "address": "0x672f44",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x673304",
+      "target": "_stats_sta_assoc_cb",
+      "address": "0x672eac",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x67337c",
+      "target": "_stats_ap_join_cb",
+      "address": "0x6730dc",
+      "opcode": "afa2002c"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x673388",
+      "target": "_stats_ap_disconnect_cb",
+      "address": "0x673040",
+      "opcode": "afa20030"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x673398",
+      "target": "_stats_ap_del_cb",
+      "address": "0x672fa4",
+      "opcode": "afa20038"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x6733c8",
+      "target": "_stats_ap_online_cb",
+      "address": "0x672ab0",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x6733f4",
+      "target": "_stats_rd_enable_cb",
+      "address": "0x672d08",
+      "opcode": "afa20028"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x673400",
+      "target": "_stats_rd_disable_cb",
+      "address": "0x672c90",
+      "opcode": "afa2002c"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x673454",
+      "target": "_stats_wlan_disable",
+      "address": "0x672e04",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "uac_stats_init",
+      "instruction": "0x673544",
+      "target": "_stats_wlan_enable",
+      "address": "0x672d80",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "uac_timer_init",
+      "instruction": "0x525bb8",
+      "target": "__tick_thread",
+      "address": "0x524d70",
+      "opcode": "24c64d70"
+    },
+    {
+      "root": "uac_timer_init",
+      "instruction": "0x525c60",
+      "target": "__work_thread",
+      "address": "0x524780",
+      "opcode": "24c64780"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e0330",
+      "target": "_uac_wserv_jcs_get",
+      "address": "0x5d6c80",
+      "opcode": "24c66c80"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e034c",
+      "target": "_uac_wserv_jcs_add",
+      "address": "0x5e410c",
+      "opcode": "24c6410c"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e0360",
+      "target": "_uac_wserv_jcs_del",
+      "address": "0x5e3d74",
+      "opcode": "24c63d74"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e0374",
+      "target": "_uac_wserv_jcs_set",
+      "address": "0x5e379c",
+      "opcode": "24c6379c"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e038c",
+      "target": "_uac_wserv_jcs_global_set",
+      "address": "0x5d62dc",
+      "opcode": "24c662dc"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e03a0",
+      "target": "_uac_wserv_ip_jcs_add",
+      "address": "0x5e7074",
+      "opcode": "24c67074"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e03b4",
+      "target": "_uac_wserv_ip_jcs_del",
+      "address": "0x5e6cf8",
+      "opcode": "24c66cf8"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e03c4",
+      "target": "_uac_wserv_ip_jcs_set",
+      "address": "0x5e6390",
+      "opcode": "24c66390"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06a8",
+      "target": "_uac_wserv_ap_connect_cb",
+      "address": "0x5dca28",
+      "opcode": "afa200f4"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06b4",
+      "target": "_uac_wserv_ap_disconnect_cb",
+      "address": "0x5dd738",
+      "opcode": "afa200f8"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06c0",
+      "target": "_uac_wserv_ap_firm_cb",
+      "address": "0x5dcb98",
+      "opcode": "afa200fc"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06cc",
+      "target": "_uac_wserv_ap_del_cb",
+      "address": "0x5dcd80",
+      "opcode": "afa20100"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06d8",
+      "target": "_uac_wserv_ap_inherit",
+      "address": "0x5dc4fc",
+      "opcode": "afa2010c"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06e4",
+      "target": "_uac_wserv_ap_copy",
+      "address": "0x5d76c4",
+      "opcode": "afa20110"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06f0",
+      "target": "_uac_wserv_checksum_update_cb",
+      "address": "0x5ddcc8",
+      "opcode": "afa20114"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e06fc",
+      "target": "_uac_wserv_ap_cap_change_cb",
+      "address": "0x5d8588",
+      "opcode": "afa20118"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e070c",
+      "target": "_uac_wserv_ap_model_update_cb",
+      "address": "0x5d83a8",
+      "opcode": "afa20124"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e07d0",
+      "target": "_uac_wserv_ap_enter_run",
+      "address": "0x5e76c0",
+      "opcode": "afa20044"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e0820",
+      "target": "_uac_wserv_rd_enable",
+      "address": "0x5d9b8c",
+      "opcode": "afa20078"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e082c",
+      "target": "_uac_wserv_rd_disable",
+      "address": "0x5da950",
+      "opcode": "afa2007c"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e0838",
+      "target": "_uac_wserv_rd_change",
+      "address": "0x5dc1d0",
+      "opcode": "afa20084"
+    },
+    {
+      "root": "uac_wservice_init",
+      "instruction": "0x5e0844",
+      "target": "_uac_wserv_rd_rrm_is_end",
+      "address": "0x5d9a5c",
+      "opcode": "afa20090"
+    },
+    {
+      "root": "uac_wservice_pkt_init",
+      "instruction": "0x5e8b6c",
+      "target": "_uac_wserv_pkt_config_status_req_listener",
+      "address": "0x5e7d08",
+      "opcode": "24c67d08"
+    },
+    {
+      "root": "uac_wservice_pkt_uninit",
+      "instruction": "0x5e8be8",
+      "target": "_uac_wserv_pkt_config_status_req_listener",
+      "address": "0x5e7d08",
+      "opcode": "24c67d08"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633ecc",
+      "target": "_uac_wsta_jcs_get",
+      "address": "0x6316d0",
+      "opcode": "24c616d0"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633ee0",
+      "target": "_uac_wsta_jcs_set",
+      "address": "0x63155c",
+      "opcode": "24c6155c"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633ef4",
+      "target": "_uac_wsta_jcs_del",
+      "address": "0x63135c",
+      "opcode": "24c6135c"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633f0c",
+      "target": "_uac_wsta_jcs_del_by_mac",
+      "address": "0x630ce8",
+      "opcode": "24c60ce8"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633f24",
+      "target": "_uac_wsta_jcs_backup",
+      "address": "0x630828",
+      "opcode": "24c60828"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633f64",
+      "target": "_uac_wsta_ap_disconnect",
+      "address": "0x632d78",
+      "opcode": "afa200a4"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633f68",
+      "target": "_uac_wsta_ap_disconnect",
+      "address": "0x632d78",
+      "opcode": "afa200ac"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633f70",
+      "target": "_uac_wsta_ap_disconnect",
+      "address": "0x632d78",
+      "opcode": "afa200b0"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633f94",
+      "target": "_uac_wsta_rd_disable",
+      "address": "0x632a98",
+      "opcode": "afa20068"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x633fd8",
+      "target": "_uac_wsta_wlan_disable",
+      "address": "0x632904",
+      "opcode": "afa2004c"
+    },
+    {
+      "root": "uac_wstation_init",
+      "instruction": "0x634008",
+      "target": "_uac_wsta_ap_switch_to_standby",
+      "address": "0x632c1c",
+      "opcode": "afa20024"
+    },
+    {
+      "root": "uac_wstation_pkt_init",
+      "instruction": "0x6363ec",
+      "target": "_uac_wsta_pkt_wtp_event_listener",
+      "address": "0x6360ec",
+      "opcode": "24c660ec"
+    },
+    {
+      "root": "uac_wstation_pkt_uninit",
+      "instruction": "0x6364b8",
+      "target": "_uac_wsta_pkt_wtp_event_listener",
+      "address": "0x6360ec",
+      "opcode": "24c660ec"
+    },
+    {
+      "root": "wserv_db_init",
+      "instruction": "0x5eb688",
+      "target": "_wserv_entry_hash_obj",
+      "address": "0x5ea208",
+      "opcode": "2484a208"
+    },
+    {
+      "root": "wserv_db_init",
+      "instruction": "0x5eb68c",
+      "target": "_wserv_entry_hash_key_func",
+      "address": "0x5ea19c",
+      "opcode": "24a5a19c"
+    },
+    {
+      "root": "wserv_db_init",
+      "instruction": "0x5eb694",
+      "target": "_wserv_entry_hash_cmp_func",
+      "address": "0x5eb038",
+      "opcode": "24c6b038"
+    },
+    {
+      "root": "wserv_db_uninit",
+      "instruction": "0x5eb368",
+      "target": "_wserv_del_ap_hash_cb",
+      "address": "0x5e9e34",
+      "opcode": "02202821"
+    },
+    {
+      "root": "wserv_db_uninit",
+      "instruction": "0x5eb408",
+      "target": "_wserv_del_rd_hash_cb",
+      "address": "0x5eae14",
+      "opcode": "02802821"
+    },
+    {
+      "root": "wserv_sqlite_init",
+      "instruction": "0x5f9464",
+      "target": "wserv_sqlite_get_msg_len",
+      "address": "0x5f661c",
+      "opcode": "24a5661c"
+    },
+    {
+      "root": "wserv_sqlite_init",
+      "instruction": "0x5f947c",
+      "target": "_wserv_sqlite_thread_main",
+      "address": "0x5f86fc",
+      "opcode": "24c686fc"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f20",
+      "target": "_wsta_mac_obj",
+      "address": "0x6375e0",
+      "opcode": "248475e0"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f24",
+      "target": "_wsta_mac_key",
+      "address": "0x6375d4",
+      "opcode": "24a575d4"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f28",
+      "target": "_wsta_mac_cmp",
+      "address": "0x637108",
+      "opcode": "24c67108"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f50",
+      "target": "_wsta_ip_obj",
+      "address": "0x6375c4",
+      "opcode": "248475c4"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f54",
+      "target": "_wsta_ip_key",
+      "address": "0x637590",
+      "opcode": "24a57590"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f5c",
+      "target": "_wsta_ip_cmp",
+      "address": "0x637488",
+      "opcode": "24c67488"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f78",
+      "target": "_wsta_ipv6_obj",
+      "address": "0x637580",
+      "opcode": "24847580"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f7c",
+      "target": "_wsta_ipv6_key",
+      "address": "0x63754c",
+      "opcode": "24a5754c"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637f84",
+      "target": "_wsta_ipv6_cmp",
+      "address": "0x637400",
+      "opcode": "24c67400"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637fa0",
+      "target": "_wsta_tmp_mac_obj",
+      "address": "0x637544",
+      "opcode": "24847544"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637fa4",
+      "target": "_wsta_tmp_mac_key",
+      "address": "0x637538",
+      "opcode": "24a57538"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637fac",
+      "target": "_wsta_tmp_mac_cmp",
+      "address": "0x6370d8",
+      "opcode": "24c670d8"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637fd4",
+      "target": "_wsta_mld_mac_obj",
+      "address": "0x637530",
+      "opcode": "24847530"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637fd8",
+      "target": "_wsta_mld_mac_key",
+      "address": "0x637524",
+      "opcode": "24a57524"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637fe0",
+      "target": "_wsta_mld_mac_cmp",
+      "address": "0x6370a8",
+      "opcode": "24c670a8"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x637ffc",
+      "target": "_wsta_peer_mac_obj",
+      "address": "0x63751c",
+      "opcode": "2484751c"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x638000",
+      "target": "_wsta_peer_mac_key",
+      "address": "0x637510",
+      "opcode": "24a57510"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x638004",
+      "target": "_wsta_peer_mac_cmp",
+      "address": "0x637078",
+      "opcode": "24c67078"
+    },
+    {
+      "root": "wsta_db_init",
+      "instruction": "0x638038",
+      "target": "_wsta_idle_timer_handle",
+      "address": "0x63e1dc",
+      "opcode": "24c6e1dc"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481af0",
+      "target": "_wsta_roam_pmk_mac_obj",
+      "address": "0x4818b8",
+      "opcode": "248418b8"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481af4",
+      "target": "_wsta_roam_pmk_mac_key",
+      "address": "0x4818ac",
+      "opcode": "24a518ac"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481af8",
+      "target": "_wsta_roam_pmk_mac_cmp",
+      "address": "0x481868",
+      "opcode": "24c61868"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481b30",
+      "target": "_wsta_roam_pmk_idle_timer_handle",
+      "address": "0x480eec",
+      "opcode": "24c60eec"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481b94",
+      "target": "_wsta_roam_sta_rcd_mac_obj",
+      "address": "0x4818a4",
+      "opcode": "248418a4"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481b98",
+      "target": "_wsta_roam_sta_rcd_mac_key",
+      "address": "0x481898",
+      "opcode": "24a51898"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481b9c",
+      "target": "_wsta_roam_sta_rcd_mac_cmp",
+      "address": "0x481838",
+      "opcode": "24c61838"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481bcc",
+      "target": "_wsta_roam_sta_tmprcd_idle_timer_handle",
+      "address": "0x480df0",
+      "opcode": "24c60df0"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481bf8",
+      "target": "_wsta_roam_rssi_switch",
+      "address": "0x480b80",
+      "opcode": "24840b80"
+    },
+    {
+      "root": "wsta_roam_db_init",
+      "instruction": "0x481c00",
+      "target": "_wsta_roam_rssi_interval",
+      "address": "0x480b90",
+      "opcode": "24a50b90"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x4807bc",
+      "target": "wsta_roam_sta_assoc_callback",
+      "address": "0x47f130",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x48081c",
+      "target": "wsta_roam_start_delete_timer",
+      "address": "0x4805f8",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x480894",
+      "target": "_wsta_roam_ap_disconnect_cb",
+      "address": "0x480658",
+      "opcode": "afa20030"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x48089c",
+      "target": "_wsta_roam_ap_disconnect_cb",
+      "address": "0x480658",
+      "opcode": "afa20038"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x4808cc",
+      "target": "_wsta_roam_ap_online_cb",
+      "address": "0x47f210",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x4808e4",
+      "target": "_wsta_roam_jcs_intelligent_set",
+      "address": "0x47f5b0",
+      "opcode": "24c6f5b0"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x48090c",
+      "target": "_wsta_roam_jcs_intelligent_wireless_network_set",
+      "address": "0x47f4d8",
+      "opcode": "24c6f4d8"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x480928",
+      "target": "_wsta_roam_jcs_intelligent_wireless_network_get",
+      "address": "0x47f42c",
+      "opcode": "24c6f42c"
+    },
+    {
+      "root": "wsta_roam_init",
+      "instruction": "0x480948",
+      "target": "_wsta_roam_jcs_exist_unsupport_ap",
+      "address": "0x47f230",
+      "opcode": "24c6f230"
+    },
+    {
+      "root": "wsta_roam_pkt_init",
+      "instruction": "0x489f3c",
+      "target": "_wsta_roam_pkt_wtp_event_listener",
+      "address": "0x489380",
+      "opcode": "24c69380"
+    },
+    {
+      "root": "wsta_roam_pkt_init",
+      "instruction": "0x489fc0",
+      "target": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+      "address": "0x489930",
+      "opcode": "afa20020"
+    },
+    {
+      "root": "wsta_roam_pkt_init",
+      "instruction": "0x48a008",
+      "target": "_wsta_intelligent_roam_sta_stats",
+      "address": "0x484d2c",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "wsta_roam_pkt_init",
+      "instruction": "0x48a03c",
+      "target": "_wsta_roam_rd_chnl_changed_by_subdev",
+      "address": "0x485e48",
+      "opcode": "afa20038"
+    },
+    {
+      "root": "wsta_roam_pkt_init",
+      "instruction": "0x48a04c",
+      "target": "_wsta_roam_rd_chnl_modify_by_manual",
+      "address": "0x489b60",
+      "opcode": "afa2003c"
+    },
+    {
+      "root": "wsta_roam_pkt_init",
+      "instruction": "0x48a080",
+      "target": "_wsta_intelligent_roam_callback_wtp_leave",
+      "address": "0x485294",
+      "opcode": "afa20030"
+    },
+    {
+      "root": "wsta_roam_pkt_uninit",
+      "instruction": "0x48a27c",
+      "target": "_wsta_roam_pkt_wtp_event_listener",
+      "address": "0x489380",
+      "opcode": "24c69380"
+    }
+  ]
+}

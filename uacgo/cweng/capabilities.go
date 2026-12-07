@@ -25,6 +25,7 @@ type RadioCapability struct {
 	MaxClients       int                   `json:"max_clients"`
 	MinPower         int                   `json:"min_power_dbm"`
 	MaxPower         int                   `json:"max_power_dbm"`
+	ProtocolMaxPower int                   `json:"protocol_max_power_dbm,omitempty"`
 	DefaultPower     int                   `json:"default_power_dbm"`
 	RealMaxPower     int                   `json:"real_max_power_dbm,omitempty"`
 	RealMinPower     int                   `json:"real_min_power_dbm,omitempty"`
@@ -66,13 +67,15 @@ func parseRadioFeatureDefaults(b []byte) *RadioFeatureDefaults {
 }
 
 type APCapabilities struct {
-	ProductType  uint8
-	MeshDevice   bool
-	ExtWirePhys  int
-	SupportTrunk bool
-	HardwareID   string
-	Model        string
-	Radios       []RadioCapability
+	ModelID         uint32
+	HardwareVersion string
+	ProductType     uint8
+	MeshDevice      bool
+	ExtWirePhys     int
+	SupportTrunk    bool
+	HardwareID      string
+	Model           string
+	Radios          []RadioCapability
 }
 
 func (a *APEntry) HasCapability(bit int) bool {
@@ -135,7 +138,9 @@ func parseAPCapabilities(b []byte, depth int) (APCapabilities, error) {
 	if len(b) < 16 || depth > 2 {
 		return out, fmt.Errorf("apdb: short header")
 	}
-	count := binary.BigEndian.Uint32(b[12:16])
+	out.ModelID = binary.BigEndian.Uint32(b[4:])
+	out.HardwareVersion = fmt.Sprintf("%d.%d", b[2], b[3])
+	count := uint32(b[15]) // byte14 is an independent APDB table selector.
 	if uint64(count) > uint64((len(b)-16)/2) {
 		return out, fmt.Errorf("apdb: item count exceeds payload")
 	}
@@ -290,6 +295,9 @@ func parseAPCapabilities(b []byte, depth int) (APCapabilities, error) {
 // when a physical bound is zero. Normalize the shared capability view so
 // the editor, validation, level conversion and RRM use the same units.
 func effectiveRadioPower(c RadioCapability, physical bool) RadioCapability {
+	if c.ProtocolMaxPower == 0 {
+		c.ProtocolMaxPower = c.MaxPower
+	}
 	if physical {
 		if c.RealMaxPower != 0 {
 			c.MaxPower = c.RealMaxPower
@@ -335,6 +343,9 @@ func (e *Engine) UseAPDB(db *APDB) { e.apdb = db }
 // exact model ID and hardware revision in the firmware DB; never borrow a
 // different hardware revision's capabilities.
 func (db *APDB) ResolveCapabilities(ap *APEntry) {
+	if db.resolveReported(ap) {
+		return
+	}
 	if len(ap.Capabilities) > 0 {
 		return
 	}
@@ -376,6 +387,20 @@ func (db *APDB) ResolveIdentity(ap *APEntry) {
 		if match(model) {
 			return
 		}
+	}
+	db.reportMu.RLock()
+	for _, m := range db.reportedModels {
+		if m.Hardware != ap.HardwareVersion {
+			continue
+		}
+		if c, err := ParseAPCapabilities(m.Info); err == nil && c.Model == ap.Model {
+			ap.ModelID = m.ID
+			break
+		}
+	}
+	db.reportMu.RUnlock()
+	if ap.ModelID != 0 {
+		return
 	}
 	for _, entry := range db.Negotiated {
 		for _, model := range entry.APList {

@@ -67,6 +67,10 @@ func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Con
 	if !ap.HasCapability(24) {
 		return
 	}
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	key := ap.ID + "/reporting"
 	value := reportingControl(cfg, ap.ID).AssembleValue()
 	version := configurationKey(value, ap.ConnectedAt)
@@ -80,19 +84,27 @@ func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Con
 	c, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	// V6 baseline frame 84: statistics enable and three 120-second periods.
-	_, err := m.engine.Request(c, ap.ID, 7, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x55, []capwap.PrivElementValue{{Type: 0x55, Value: value}})}})
+	_, err := m.requestMasterPolicy(c, ap, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x55, []capwap.PrivElementValue{{Type: 0x55, Value: value}})}})
 	state := ApplyStatus{AP: ap.ID, Service: "reporting", State: "acknowledged", At: time.Now()}
 	if err != nil {
 		state.State = "failed"
 		state.Error = err.Error()
 	}
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
 	m.applied[key] = version
 	m.status[key] = state
 
 	m.mu.Unlock()
 }
 func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, revision uint64) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	ctx = m.itemContext(ctx, fmt.Sprintf("radio:%d", r.Radio))
 	key := ap.ID + "/radio:" + strconv.Itoa(int(r.Radio))
 	version := configurationKey(r, ap.ConnectedAt)
@@ -111,66 +123,45 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 			cap = v
 		}
 	}
-	var err error
-	var native nativeRadioResult
 	recovered := false
-	if err = validateAdvanced(r, ap, cap); err == nil {
-		m.dirtyAP(ap.ID)
-		native, err = m.tryNativeRadio(c, ap, r, cap)
-		if !native.used && err == nil {
-			if r.Advanced != nil && (r.Enabled == nil || *r.Enabled) {
-				// The vendor cycles the radio before applying advanced parameters.
-				off := false
-				_, err = m.engine.Request(c, ap.ID, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: &off}))
+	err := validateAdvanced(r, ap, cap)
+	if err == nil {
+		if !m.dirtyConfiguration(ap, generation) {
+			return
+		}
+		if r.Enabled != nil && !*r.Enabled {
+			// rdmngr_packet_create@614988 emits only admin-state2 when off.
+			err = m.requestLocationDisable(c, ap, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: r.Enabled}), r.Radio, 0)
+		} else if r.Advanced != nil {
+			// 62978c: enqueue close, then the complete open configuration.
+			// Both precede the batch checksum; no intermediate commit/sleep
+			// and no native TDCP write may apply the transient OFF cache.
+			off, on := false, true
+			_, err = m.queueMasterCommand(c, ap, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: &off}))
+			if err == nil {
+				m.observeLocationDisabled(ap, r.Radio, 0, time.Now())
+				command := r
+				command.Enabled = &on
+				var ticket *cweng.CommandTicket
+				ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(command, ap, cap))
 				if err == nil {
-					err = m.checkpoint(c, ap.ID, struct {
-						Phase    string
-						Radio    RadioSetting
-						Revision uint64
-					}{"radio-off", r, revision})
-				}
-				if err == nil {
-					timer := time.NewTimer(time.Second)
-					select {
-					case <-c.Done():
-						err = c.Err()
-					case <-timer.C:
-					}
-					timer.Stop()
-				}
-				if err == nil {
-					on := true
-					command := r
-					command.Enabled = &on
-					err = m.sendRadio(c, ap.ID, advancedRadioElements(command, ap, cap))
+					_, err = ticket.Wait(c)
 				}
 				if err != nil {
-					on := true
-					recoverCtx, recoverCancel := context.WithTimeout(ctx, 8*time.Second)
-					_, recoverErr := m.engine.Request(recoverCtx, ap.ID, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: &on}))
-					if recoverErr == nil {
-						recoverErr = m.checkpoint(recoverCtx, ap.ID, struct {
-							Phase string
-							At    time.Time
-						}{"radio-recovery", time.Now()})
+					// Retain the existing recovery guarantee after a rejected
+					// complete ON request, but commit only after WLAN rebuild.
+					_, recoveryErr := m.requestMasterPolicy(c, ap, radioElements(RadioSetting{Radio: r.Radio, Enabled: &on}))
+					recovered = recoveryErr == nil
+					if recoveryErr != nil {
+						err = fmt.Errorf("%w; radio recovery failed: %v", err, recoveryErr)
 					}
-					if recoverErr != nil {
-						err = fmt.Errorf("%w; radio recovery failed: %v", err, recoverErr)
-					} else {
-						recovered = true
-					}
-					recoverCancel()
 				}
-			} else {
-				err = m.sendRadio(c, ap.ID, advancedRadioElements(r, ap, cap))
 			}
+		} else {
+			_, err = m.requestMasterPolicy(c, ap, advancedRadioElements(r, ap, cap))
 		}
 	}
-
-	state := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "acknowledged", Reason: native.reason, At: time.Now()}
-	if native.verified && err == nil {
-		state.State = "verified"
-	}
+	state := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "acknowledged", At: time.Now()}
 	if err != nil {
 		state.State = "failed"
 		if recovered {
@@ -179,6 +170,10 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 		state.Error = err.Error()
 	}
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
 	m.applied[key] = version
 	m.status[key] = state
 	if err == nil || recovered {
@@ -191,9 +186,8 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 
 }
 
-// Keep base radio elements together and acknowledge vendor extensions
-// individually. Each 0x25 envelope must contain exactly one private TLV;
-// CWParseVendorPayload rejects trailing bytes after that TLV.
+// Keep the radio configuration in one request, with one private TLV per
+// vendor envelope. CWParseVendorPayload rejects extra TLVs in an envelope.
 func radioBatches(elements []capwap.Element) [][]capwap.Element {
 	// The vendor sends the base radio parameters and every 0x25 extension in
 	// one Config Update Request (cw_cfg_update_req_0074ede0.bin has 0x1f/0x406/
@@ -330,10 +324,33 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 // slots while disabled; every subsequent radio change invalidates service
 // application keys so enabling rebuilds the service before the batch commit.
 func radioDisabled(cfg Config, ap string, radio uint8) bool {
+	if peer, ok := cfg.meshInventory[ap]; ok && peer.MeshParent != "" {
+		for _, r := range effectiveRadioConfig(cfg, peer).Radios {
+			if r.AP == ap && r.Radio == radio && r.Enabled != nil {
+				return !*r.Enabled
+			}
+		}
+	}
 	for _, r := range inheritedRadioSettings(cfg, ap) {
 		if r.AP == ap && r.Radio == radio && r.Enabled != nil {
 			return !*r.Enabled
 		}
 	}
 	return false
+}
+
+// Original RD/WLAN DB callbacks follow successful queue submission, without
+// waiting for the AP ACK. A failed submission must not release stations.
+func (m *Manager) requestLocationDisable(ctx context.Context, ap cweng.APStatus, kind uint32, elements []capwap.Element, radio, wlan uint8) error {
+	ctx, _, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return fmt.Errorf("AP master callback superseded")
+	}
+	ticket, err := m.queueMasterCommand(ctx, ap, kind, elements)
+	if err != nil {
+		return err
+	}
+	m.observeLocationDisabled(ap, radio, wlan, time.Now())
+	_, err = ticket.Wait(ctx)
+	return err
 }

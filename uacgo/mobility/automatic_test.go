@@ -50,6 +50,9 @@ func TestV4AutomaticActivityIncludesIdleAndUnknownStatistics(t *testing.T) {
 	s.ObserveActivity(mac, 2, 0)
 	s.AssociateAt(mac, "b", now)
 	s.Disconnect(mac, now)
+	// Simulate the actual900s callback before checking between callbacks.
+	// A first delayed callback at905 would already delete this idle row.
+	s.Tick(now.Add(900 * time.Second))
 	if s.ActiveStationsOnAP("a", now) != 0 || s.ActiveStationsOnAP("b", now.Add(905*time.Second)) != 1 {
 		t.Fatal("idle/location or sweep lifetime changed")
 	}

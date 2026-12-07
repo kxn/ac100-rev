@@ -207,6 +207,10 @@ func apExtraSetting(kind uint16, value []byte) capwap.Element {
 	return privateSetting(0xc8, b)
 }
 func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg Config) error {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return nil
+	}
 	o, err := effectiveAPOptions(cfg, ap)
 	if err == nil && o.LEDSchedule != nil && o.LEDSchedule.Enabled {
 		v := o.LEDSchedule.active(time.Now())
@@ -229,9 +233,11 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		var els []capwap.Element
 		els, err = managementElements(o, ap)
 		if err == nil {
-			m.dirtyAP(ap.ID)
+			if !m.dirtyMasterPolicy(ap, generation, "ap-settings", version) {
+				return nil
+			}
 			for _, batch := range radioBatches(els) {
-				if _, err = m.engine.Request(ctx, ap.ID, 7, batch); err != nil {
+				if _, err = m.requestMasterPolicy(ctx, ap, batch); err != nil {
 					break
 				}
 			}
@@ -245,6 +251,10 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		state.Error = err.Error()
 	}
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return nil
+	}
 	m.status[key] = state
 	m.applied[key] = version
 	m.mu.Unlock()

@@ -3,7 +3,10 @@
 // TL-AC100 `uac` binary (re/notes/00-architecture.md §6-7, registry.tsv).
 package cweng
 
-import "fmt"
+import (
+	"fmt"
+	"uacgo/capwap"
+)
 
 // FSM states — PTR_s_START_006e4510 name table, cw_fsm_get_state_name @0x59c800.
 const (
@@ -190,7 +193,7 @@ func (s *Session) fsmDTLSTeardown(ev *Event) error {
 func (s *Session) fsmJoinWaitRecv(ev *Event) error {
 	if ev.ID == EventCheckPassed && ev.MsgType == MsgJoin {
 		s.setState(StateJoinFinish)
-		s.acData.JoinCount.Add(1)
+		s.countJoin()
 		return nil
 	}
 	s.teardown()
@@ -239,7 +242,7 @@ func (s *Session) fsmConfigureRecv(ev *Event) error {
 	case MsgChangeStateEvent:
 		s.setTimer(TimerEchoInterval)
 		s.enterRun()
-		s.acData.RunCount.Add(1)
+		s.countRun()
 		s.setState(StateRun)
 	case MsgConfigStatus:
 		// stay in CONFIGURE
@@ -262,8 +265,8 @@ func (s *Session) fsmJoinWait(ev *Event) error {
 		}
 		return fmt.Errorf("JOIN_WAIT: invalid timeout timer %d", ev.Timer)
 	case EventRecvPktCheck:
-		// join_wait_recv_pkt_check @0x59f6e0: accepts JOIN(3) and 0
-		if ev.MsgType == 3 || ev.MsgType == 0 {
+		// join_wait_recv_pkt_check @0x59f6e0: accepts only JOIN(3)
+		if ev.MsgType == 3 {
 			return nil
 		}
 		return fmt.Errorf("JOIN_WAIT: check rejects msg %d", ev.MsgType)
@@ -367,13 +370,33 @@ func (s *Session) fsmImageData(ev *Event) error {
 }
 
 // fsmReset mirrors cw_fsm_ac_reset @0x5a014c.
+// fsmReset follows 59fc30/59fe24/59ff30/5a003c: only Reset Response is
+// admitted, and either that response or retransmit exhaustion deletes it.
 func (s *Session) fsmReset(ev *Event) error {
 	switch ev.ID {
-	case EventRecvPktCheck, EventCheckFailed, EventCheckPassed:
+	case EventRecvPktCheck:
+		if ev.MsgType == 18 {
+			return nil
+		}
+	case EventSendPktCheck:
+		if ev.MsgType == 17 {
+			return nil
+		}
+	case EventSendPkt:
 		return nil
-	default:
-		return fmt.Errorf("RESET: invalid event %d", ev.ID)
+	case EventCheckFailed, EventCheckPassed:
+		if ev.MsgType == 18 {
+			s.delete()
+			return nil
+		}
+	case EventTimeout:
+		if ev.Timer == TimerRetransmit {
+			s.acData.RetransTimeout.Add(1)
+			s.delete()
+			return nil
+		}
 	}
+	return fmt.Errorf("RESET: invalid event %d msg %d", ev.ID, ev.MsgType)
 }
 
 // fsmDataCheck mirrors cw_fsm_ac_data_check @0x59e094:
@@ -403,7 +426,7 @@ func (s *Session) fsmDataCheck(ev *Event) error {
 		case 9, 13:
 			s.setTimer(TimerEchoInterval)
 			s.setState(StateRun)
-			s.acData.RunCount.Add(1)
+			s.countRun()
 			return s.enterRun()
 		case 11:
 			return nil
@@ -423,6 +446,26 @@ func (s *Session) fsmDataCheck(ev *Event) error {
 //	CHECK_FAILED (event id 2)         → teardown
 func (s *Session) fsmRun(ev *Event) error {
 	switch ev.ID {
+	case EventSendPktCheck:
+		switch ev.MsgType {
+		case 7, 21, 23, 25, capwap.MsgIe1:
+			if !s.imageTransfer {
+				return nil
+			}
+		case 15, 16, 17:
+			return nil
+		}
+		return fmt.Errorf("RUN: send check rejects msg %d during image transfer=%v", ev.MsgType, s.imageTransfer)
+	case EventSendPkt:
+		if ev.MsgType == 15 {
+			s.imageTransfer = true
+		}
+		if ev.MsgType == 17 {
+			s.clearTimers()
+			s.leaveRunCount()
+			return s.enterReset()
+		}
+		return nil
 	case EventRecvPktCheck:
 		switch ev.MsgType {
 		case 0xd, 9, 8, 0x12, 0x18, 0x1a, 0xf, 0x10, 0x33dd02, 0xb:

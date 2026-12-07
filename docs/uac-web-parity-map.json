@@ -10,6 +10,10 @@
         "apmng_set_status"
       ],
       "go_files": [
+        "uacgo/admin/time_sync.go",
+        "uacgo/capwap/elem_reset.go",
+        "uacgo/capwap/elem_retransmit.go",
+        "uacgo/capwap/elem_timesync.go",
         "uacgo/cweng/command_queue.go",
         "uacgo/cweng/control.go",
         "uacgo/cweng/dtls.go",
@@ -21,9 +25,12 @@
         "uacgo/cweng/registry.go",
         "uacgo/cweng/rpc.go",
         "uacgo/cweng/session.go",
+        "uacgo/cweng/time_sync.go",
+        "uacgo/cweng/v4defaults.go",
         "uacgo/cweng/v6profile.go"
       ],
       "regressions": [
+        "uacgo/admin/time_sync_test.go",
         "uacgo/cweng/apcfg_test.go",
         "uacgo/cweng/apelem_test.go",
         "uacgo/cweng/apstore_test.go",
@@ -33,16 +40,21 @@
         "uacgo/cweng/capabilities_test.go",
         "uacgo/cweng/client_service_test.go",
         "uacgo/cweng/client_snapshot_test.go",
+        "uacgo/cweng/command_lifecycle_test.go",
         "uacgo/cweng/command_queue_test.go",
         "uacgo/cweng/control_test.go",
         "uacgo/cweng/dtls_pion_test.go",
         "uacgo/cweng/dtls_test.go",
+        "uacgo/cweng/dynamic_parity_test.go",
         "uacgo/cweng/engine_test.go",
+        "uacgo/cweng/fsm_original_test.go",
+        "uacgo/cweng/fsm_timer_test.go",
         "uacgo/cweng/led_test.go",
         "uacgo/cweng/manage_test.go",
         "uacgo/cweng/mesh_control_test.go",
         "uacgo/cweng/mesh_report_test.go",
         "uacgo/cweng/mesh_transport_test.go",
+        "uacgo/cweng/multi_link_test.go",
         "uacgo/cweng/observed_test.go",
         "uacgo/cweng/pion_smoke_test.go",
         "uacgo/cweng/ports_test.go",
@@ -55,15 +67,37 @@
         "uacgo/cweng/station_policy_test.go",
         "uacgo/cweng/storecfg_test.go",
         "uacgo/cweng/udp_smoke_test.go",
+        "uacgo/cweng/v4_fixture_test.go",
         "uacgo/cweng/v6profile_test.go",
         "uacgo/cweng/wservice_test.go",
-        "uacgo/cweng/wsta_test.go"
+        "uacgo/cweng/wsta_test.go",
+        "uacgo/cweng/retransmit_expiry_test.go",
+        "uacgo/admin/reconnect_lifecycle_test.go",
+        "uacgo/cweng/teardown_lifecycle_test.go",
+        "uacgo/cweng/four_round_review_test.go",
+        "uacgo/cweng/indirect_timer_review_test.go",
+        "uacgo/cweng/callback_order_review_test.go",
+        "uacgo/admin/send_timing_review_test.go",
+        "uacgo/admin/master_interleave_review_test.go",
+        "uacgo/admin/policy_transition_review_test.go"
       ],
       "basis": "CAPWAP/FSM 与型号能力；FIFO 提交和 ACK 分开，会话 epoch 防止旧事件覆盖。设备固定容量/主机告警不移植。",
       "evidence_contracts": [
         "session-fsm",
         "command-session-isolation",
-        "ap-attach-retry-gates"
+        "ap-attach-retry-gates",
+        "v4-production-attach",
+        "v4-command-lifecycle",
+        "v4-fsm-timer-ownership",
+        "v4-master-time-sync",
+        "v4-master-address-callbacks",
+        "v4-callback-snapshot-order",
+        "v4-teardown-notification-lifetime",
+        "failed-retransmission-lifecycle",
+        "tdcp-signed-sequence-lifetime",
+        "callback-priority-and-initialization-order",
+        "master-send-phase-order",
+        "master-policy-generation-and-wakeup"
       ]
     },
     {
@@ -75,7 +109,11 @@
       ],
       "go_files": [
         "uacgo/admin/ap_export.go",
+        "uacgo/admin/ap_inventory.go",
         "uacgo/admin/ap_lifecycle.go",
+        "uacgo/admin/ap_names.go",
+        "uacgo/admin/ap_registration.go",
+        "uacgo/admin/assets/diagnostics.js",
         "uacgo/admin/assets/management.js",
         "uacgo/admin/group_strategy.go",
         "uacgo/admin/management.go",
@@ -84,20 +122,31 @@
         "uacgo/admin/management_wire.go",
         "uacgo/admin/options_capability.go",
         "uacgo/admin/policy_retarget.go",
+        "uacgo/capwap/elem_multilink.go",
+        "uacgo/capwap/elem_passthrough.go",
+        "uacgo/cweng/multi_link.go",
         "uacgo/cweng/ports.go",
         "uacgo/cweng/radio_modes.go",
-        "uacgo/admin/ap_names.go",
-        "uacgo/admin/assets/diagnostics.js",
-        "uacgo/admin/ap_registration.go"
+        "uacgo/cweng/standby.go"
       ],
       "regressions": [
         "uacgo/admin/ap_export_test.go",
+        "uacgo/admin/ap_inventory_test.go",
+        "uacgo/admin/ap_registration_test.go",
+        "uacgo/admin/dynamic_parity_test.go",
         "uacgo/admin/group_strategy_test.go",
         "uacgo/admin/management_copy_test.go",
         "uacgo/admin/management_test.go",
+        "uacgo/admin/mesh_members_test.go",
         "uacgo/admin/policy_retarget_test.go",
         "uacgo/admin/ports_test.go",
-        "uacgo/admin/ap_registration_test.go"
+        "uacgo/admin/vendor_import_test.go",
+        "uacgo/cweng/apstore_test.go",
+        "uacgo/cweng/mesh_transport_test.go",
+        "uacgo/cweng/model_database_test.go",
+        "uacgo/cweng/multi_link_test.go",
+        "uacgo/cweng/observed_test.go",
+        "uacgo/cweng/standby_test.go"
       ],
       "basis": "5da88c/5da518 Join、5f70f0 分组编辑；有序快照、包含端点、禁用范围仍占用、Mesh 父子分支和升级跳过。calibrate_load 是批量命名，不是 RF 算法。",
       "evidence_contracts": [
@@ -106,7 +155,10 @@
         "copy-replace-retire",
         "ap-name-import",
         "ap-metadata-report-separation",
-        "ap-first-registration"
+        "ap-first-registration",
+        "v4-master-and-checksum",
+        "v4-ap-inventory",
+        "v4-standby-fallback"
       ]
     },
     {
@@ -121,6 +173,7 @@
         "uacgo/admin/operations.go",
         "uacgo/admin/schedule.go",
         "uacgo/admin/upgrade.go",
+        "uacgo/capwap/elem_image_result.go",
         "uacgo/cweng/apupd.go",
         "uacgo/firmware/image.go"
       ],
@@ -133,7 +186,8 @@
       "basis": "设备操作保留；AC 系统重启/系统固件升级排除。升级传输完成与设备重连后的版本确认分开。",
       "evidence_contracts": [
         "ap-operations",
-        "upgrade-image-confirmation"
+        "upgrade-image-confirmation",
+        "v4-upgrade-join-confirmation"
       ]
     },
     {
@@ -151,22 +205,28 @@
         "uacgo/admin/multicast_groups.go",
         "uacgo/admin/service_advanced.go",
         "uacgo/admin/vlan_pool.go",
-        "uacgo/admin/wlan_state.go"
+        "uacgo/admin/wlan_state.go",
+        "uacgo/capwap/elem_config_extension.go"
       ],
       "regressions": [
         "uacgo/admin/assignments_test.go",
         "uacgo/admin/auto_binding_test.go",
         "uacgo/admin/multicast_groups_test.go",
         "uacgo/admin/reconcile_integration_test.go",
+        "uacgo/admin/server_test.go",
         "uacgo/admin/service_wire_test.go",
-        "uacgo/admin/vlan_pool_test.go"
+        "uacgo/admin/vlan_pool_test.go",
+        "uacgo/capwap/elem_priv_test.go",
+        "uacgo/cweng/wservice_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
         "wlan-source-bytes",
         "frequency-binding",
         "vlan-multicast",
-        "durable-wlan-ownership"
+        "durable-wlan-ownership",
+        "v4-wservice-production-status",
+        "v4-multicast-white-list"
       ]
     },
     {
@@ -182,27 +242,38 @@
         "uacgo/admin/radio_advanced.go",
         "uacgo/admin/radio_inheritance.go",
         "uacgo/admin/radio_linkage.go",
+        "uacgo/capwap/elem_role_table.go",
+        "uacgo/cweng/apdb_learning.go",
         "uacgo/cweng/apelem.go",
         "uacgo/cweng/capabilities.go",
+        "uacgo/cweng/model_database.go",
         "uacgo/cweng/radio_linkage.go",
-        "uacgo/cweng/model_database.go"
+        "uacgo/cweng/radio_observation.go"
       ],
       "regressions": [
+        "uacgo/admin/band_navigation_test.go",
         "uacgo/admin/native_radio_test.go",
         "uacgo/admin/radio_advanced_test.go",
         "uacgo/admin/radio_inheritance_test.go",
         "uacgo/admin/radio_linkage_test.go",
+        "uacgo/admin/reconcile_integration_test.go",
         "uacgo/admin/rf_mode_test.go",
+        "uacgo/cweng/apdb_learning_test.go",
         "uacgo/cweng/capabilities_test.go",
+        "uacgo/cweng/model_database_test.go",
         "uacgo/cweng/radio_linkage_test.go",
-        "uacgo/cweng/model_database_test.go"
+        "uacgo/cweng/radio_modes_test.go",
+        "uacgo/cweng/radio_observation_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
         "rrst-and-peer",
         "model-radio-inheritance",
         "ax-defaults-and-model-enums",
-        "complete-model-database-and-negotiation-cache"
+        "complete-model-database-and-negotiation-cache",
+        "v4-apdb-negotiation",
+        "v4-radio-reinitialization",
+        "v4-radio-observation-validation"
       ]
     },
     {
@@ -255,8 +326,10 @@
       ],
       "regressions": [
         "uacgo/admin/band_navigation_test.go",
+        "uacgo/admin/native_radio_test.go",
         "uacgo/admin/navigation_interlock_test.go",
-        "uacgo/admin/roaming_branch_audit_test.go"
+        "uacgo/admin/roaming_branch_audit_test.go",
+        "uacgo/cweng/rpc_test.go"
       ],
       "basis": "633a60 仅能力3+全局配置下发，不加同服务/VLAN/射频开启门禁；0x3a 与射频0x4c分开。实际踢除由 AP 执行。",
       "evidence_contracts": [
@@ -291,15 +364,21 @@
       ],
       "regressions": [
         "uacgo/admin/admission_test.go",
+        "uacgo/admin/bssid_state_test.go",
         "uacgo/admin/client_history_test.go",
         "uacgo/admin/client_service_test.go",
         "uacgo/admin/client_state_test.go",
+        "uacgo/capwap/state_pull_test.go",
         "uacgo/capwap/station_extra_test.go",
         "uacgo/cweng/association_audit_test.go",
         "uacgo/cweng/client_snapshot_test.go",
+        "uacgo/cweng/roaming_branches_test.go",
+        "uacgo/cweng/rpc_test.go",
         "uacgo/cweng/station_policy_test.go",
+        "uacgo/ouidb/registry_test.go",
         "uacgo/terminal/recognition_test.go",
-        "uacgo/ouidb/registry_test.go"
+        "uacgo/cweng/station_lifetime_test.go",
+        "uacgo/admin/pmk_lifetime_test.go"
       ],
       "basis": "74a4b0/744b70/749290/7498c0：原返回码和监听顺序；统计不能创建关联。52/53/54/c6/bd 结构、计量单位、终端识别和 MLO peer/根展示分离。",
       "evidence_contracts": [
@@ -309,7 +388,8 @@
         "terminal-recognition",
         "v6-event-order-and-mlo",
         "typed-statistics-bssid",
-        "ieee-oui-manufacturer"
+        "ieee-oui-manufacturer",
+        "v4-station-lifetime-callbacks"
       ]
     },
     {
@@ -327,10 +407,13 @@
         "uacgo/cweng/client_history.go"
       ],
       "regressions": [
+        "uacgo/admin/ap_export_test.go",
         "uacgo/admin/client_history_test.go",
         "uacgo/admin/client_service_test.go",
         "uacgo/admin/client_state_test.go",
+        "uacgo/admin/config_store_test.go",
         "uacgo/admin/history_test.go",
+        "uacgo/admin/management_test.go",
         "uacgo/cweng/association_audit_test.go"
       ],
       "basis": "保留无线状态，不展示机器 CPU/内存/认证；c6 名称上报持久化，手工名称覆盖；历史基于真实测量时间。",
@@ -354,8 +437,8 @@
       "regressions": [
         "uacgo/admin/admission_test.go",
         "uacgo/admin/mobility_test.go",
-        "uacgo/mobility/balance_test.go",
-        "uacgo/admin/roam_source_audit_test.go"
+        "uacgo/admin/roam_source_audit_test.go",
+        "uacgo/mobility/balance_test.go"
       ],
       "basis": "4f0a04/4f6f54/4f263c：0b发现、10AP、共享失败数、最后拒绝60s、300s扫描900s老化；移除虚构的同SSID/VLAN/规则及第二次RSSI门禁。",
       "evidence_contracts": [
@@ -370,45 +453,56 @@
         "apmng_roam"
       ],
       "go_files": [
+        "uacgo/admin/automatic_mode.go",
+        "uacgo/admin/high_performance.go",
+        "uacgo/admin/high_performance_rrm.go",
         "uacgo/admin/mobility_scan.go",
         "uacgo/admin/mobility_statistics.go",
         "uacgo/admin/pmk.go",
         "uacgo/admin/roam_decision.go",
+        "uacgo/admin/roaming_policy.go",
+        "uacgo/admin/working_channel.go",
+        "uacgo/mobility/automatic.go",
         "uacgo/mobility/balance.go",
+        "uacgo/mobility/high_performance.go",
+        "uacgo/mobility/legacy_select.go",
         "uacgo/mobility/pmk.go",
+        "uacgo/mobility/policy.go",
         "uacgo/mobility/rate.go",
         "uacgo/mobility/select.go",
         "uacgo/mobility/station_db.go",
         "uacgo/mobility/statistics.go",
-        "uacgo/mobility/tables_generated.go",
-        "uacgo/admin/high_performance.go",
-        "uacgo/mobility/high_performance.go",
-        "uacgo/admin/high_performance_rrm.go",
-        "uacgo/admin/automatic_mode.go",
-        "uacgo/mobility/automatic.go",
-        "uacgo/mobility/policy.go",
-        "uacgo/mobility/legacy_select.go",
-        "uacgo/admin/roaming_policy.go"
+        "uacgo/mobility/tables_generated.go"
       ],
       "regressions": [
+        "uacgo/admin/automatic_mode_test.go",
         "uacgo/admin/bssid_state_test.go",
+        "uacgo/admin/high_performance_test.go",
         "uacgo/admin/mobility_mode_test.go",
         "uacgo/admin/mobility_test.go",
+        "uacgo/admin/roam_source_audit_test.go",
+        "uacgo/admin/roaming_branch_audit_test.go",
+        "uacgo/admin/roaming_policy_test.go",
+        "uacgo/admin/vendor_import_test.go",
+        "uacgo/cweng/capabilities_test.go",
+        "uacgo/cweng/high_performance_report_test.go",
+        "uacgo/cweng/roaming_branches_test.go",
+        "uacgo/cweng/station_policy_test.go",
+        "uacgo/mobility/automatic_test.go",
         "uacgo/mobility/balance_test.go",
+        "uacgo/mobility/high_performance_test.go",
         "uacgo/mobility/pmk_test.go",
+        "uacgo/mobility/policy_test.go",
         "uacgo/mobility/rate_test.go",
         "uacgo/mobility/select_test.go",
         "uacgo/mobility/statistics_test.go",
-        "uacgo/admin/roam_source_audit_test.go",
-        "uacgo/admin/roaming_branch_audit_test.go",
-        "uacgo/cweng/roaming_branches_test.go",
-        "uacgo/admin/high_performance_test.go",
-        "uacgo/mobility/high_performance_test.go",
-        "uacgo/cweng/high_performance_report_test.go",
-        "uacgo/admin/automatic_mode_test.go",
-        "uacgo/mobility/automatic_test.go",
-        "uacgo/mobility/policy_test.go",
-        "uacgo/admin/roaming_policy_test.go"
+        "uacgo/admin/pmk_lifetime_test.go",
+        "uacgo/admin/four_round_review_test.go",
+        "uacgo/admin/convergence_review_test.go",
+        "uacgo/mobility/convergence_review_test.go",
+        "uacgo/cweng/convergence_review_test.go",
+        "uacgo/admin/send_timing_review_test.go",
+        "uacgo/admin/policy_transition_review_test.go"
       ],
       "basis": "4e89ac→4e8440→4e6564→4e5638；JAL不是旧_roaming_nbr_select。原整数表/排序/四候选/弱信号回退；不增加ACK冷却。V6默认兼容2。 空邻居跨客户端候选复用属于用户明确要求修复的厂商缺陷，单独列入firmware-bug-fix合同；其余策略继续按原分支。入口清单见roaming-entry-audit.json。 按独立V4 1.4.3证据补入固定高性能1、自动0及共同信道/回退重分配；入口、uClibc和数据指纹见v4-high-performance-evidence.json；V4/V6候选、估速与PMK逐入口对照，来源同时选择模式控制与客户端决策，自动回退不跨版本；V4 balance策略回调和PMK NULL缺陷单列证据。",
       "evidence_contracts": [
@@ -426,7 +520,13 @@
         "v4-acs-empty-opposite-band-output",
         "v4-automatic-mode-entries-and-redistribution",
         "cross-version-station-policy",
-        "v4-pmk-special-association-null-output"
+        "v4-pmk-special-association-null-output",
+        "station-statistics-current-readiness",
+        "periodic-sweep-execution-clock",
+        "station-statistics-sender-slot-gate",
+        "working-channel-current-config-snapshot",
+        "statistics-retained-location-reset",
+        "matching-master-runtime-replay"
       ]
     },
     {
@@ -448,10 +548,12 @@
       ],
       "regressions": [
         "uacgo/admin/config_store_test.go",
+        "uacgo/admin/high_performance_test.go",
         "uacgo/admin/rrm_runtime_test.go",
         "uacgo/admin/rrm_test.go",
-        "uacgo/rrm/firmware_test.go",
         "uacgo/admin/rrm_v4_test.go",
+        "uacgo/cweng/capabilities_test.go",
+        "uacgo/rrm/firmware_test.go",
         "uacgo/rrm/v4_test.go"
       ],
       "basis": "527c70/52763c→librrm_business.so+ab44→5094/677c；原有向图、局部枚举和第三入边功率；90s、低高5G/两轮/冻结集合/基线与平滑图/按顺序提交。 每条规则独立选择strategy_version；V4按4aef30→4b07f8/4b0180与4b1750，分组、收集、失败保留、量化上下界和新一轮邻居单列v4-rrm-evidence.json，不以V6库代替。",
@@ -474,21 +576,37 @@
         "uacgo/admin/assets/mesh.js",
         "uacgo/admin/mesh.go",
         "uacgo/admin/mesh_members.go",
+        "uacgo/admin/mesh_radio.go",
         "uacgo/cweng/mesh_control.go",
+        "uacgo/cweng/mesh_database.go",
+        "uacgo/cweng/mesh_private_join.go",
+        "uacgo/cweng/mesh_reoperation.go",
         "uacgo/cweng/mesh_report.go",
         "uacgo/cweng/mesh_transport.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
+        "uacgo/admin/mesh_radio_test.go",
         "uacgo/admin/mesh_test.go",
+        "uacgo/admin/vendor_import_test.go",
         "uacgo/cweng/mesh_control_test.go",
+        "uacgo/cweng/mesh_database_test.go",
+        "uacgo/cweng/mesh_multilink_test.go",
+        "uacgo/cweng/mesh_private_join_test.go",
+        "uacgo/cweng/mesh_reoperation_test.go",
         "uacgo/cweng/mesh_report_test.go",
-        "uacgo/cweng/mesh_transport_test.go"
+        "uacgo/cweng/mesh_transport_test.go",
+        "uacgo/cweng/mesh_timer_order_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
         "mesh-config-authorization",
-        "mesh-child-transport"
+        "mesh-child-transport",
+        "v4-mesh-callbacks",
+        "v4-mesh-radio-callbacks",
+        "v4-mesh-transport-and-master",
+        "v4-mesh-private-join-lifecycle",
+        "v4-mesh-temporary-roaming-callback-order"
       ]
     },
     {
@@ -534,11 +652,11 @@
         "uacgo/dhcpserver/packets.go"
       ],
       "regressions": [
+        "uacgo/admin/ap_dhcp_test.go",
         "uacgo/admin/server_test.go",
         "uacgo/dhcpserver/network_test.go",
-        "uacgo/dhcpserver/server_test.go",
-        "uacgo/admin/ap_dhcp_test.go",
-        "uacgo/dhcpserver/runtime_test.go"
+        "uacgo/dhcpserver/runtime_test.go",
+        "uacgo/dhcpserver/server_test.go"
       ],
       "basis": "请求精确Option60、应答厂商优选标识及Option138、Mesh Discover特例；AP DHCP独立网页管理和运行时；普通客户端DHCP/DNS/NAT不进入此服务。",
       "evidence_contracts": [
@@ -575,14 +693,15 @@
       ],
       "regressions": [
         "tools/check_admin_ui.py",
-        "uacgo/admin/config_store_test.go",
-        "uacgo/admin/server_test.go",
-        "uacgo/cmd/acd/main_test.go",
         "tools/check_docker.py",
-        "uacgo/admin/resource_copy_test.go",
+        "uacgo/admin/config_store_test.go",
         "uacgo/admin/history_resource_test.go",
-        "uacgo/cweng/status_copy_test.go",
+        "uacgo/admin/resource_copy_test.go",
+        "uacgo/admin/resources_test.go",
+        "uacgo/admin/server_test.go",
         "uacgo/admin/vendor_import_test.go",
+        "uacgo/cmd/acd/main_test.go",
+        "uacgo/cweng/status_copy_test.go",
         "uacgo/vendorbackup/archive_test.go"
       ],
       "basis": "Go 程序架构对应；持久化、脱敏、导入校验和原Web RRM修改门禁。HTTP/JSON外观重新设计，不声称和原UI像素/API路径一致。 正式启动不再注册旧 SQLite WLAN/RF 或 JCS；AP 身份编号单独持久化。",
@@ -604,11 +723,12 @@
         "uacgo/admin/assets/resources.js"
       ],
       "regressions": [
-        "uacgo/controllercfg/resources_test.go",
+        "tools/check_admin_ui.py",
         "uacgo/admin/resources_test.go",
-        "uacgo/cweng/command_queue_test.go",
         "uacgo/cmd/acd/main_test.go",
-        "tools/check_admin_ui.py"
+        "uacgo/controllercfg/resources_test.go",
+        "uacgo/cweng/command_queue_test.go",
+        "uacgo/cweng/mesh_transport_test.go"
       ],
       "basis": "用户2026-11-27明确要求按独立Go程序设置默认值/容量并允许Web编辑；这些程序预算无须复刻原AC硬件profile。AP能力、单AP限制、协议结构和漫游/RRM算法常量仍沿固件依据。资源编辑实时生效且不改变AP配置身份；缺省AP心跳/保活/空闲/离线管理为可编辑Go初值。",
       "evidence_contracts": [
@@ -831,7 +951,7 @@
     "uacgo/cweng/number_list.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
     "uacgo/cweng/privctrl.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
     "uacgo/cweng/store.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
-    "uacgo/cweng/storecfg.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
+    "uacgo/cweng/storecfg.go": "Legacy encoding/API compatibility projection only; production Join/Config handlers do not query desired RF/WLAN configuration.",
     "uacgo/cweng/wservice.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
     "uacgo/internal/legacydtls/server.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
     "uacgo/internal/testroot/testroot.go": "Transport/model/database infrastructure or retained research listener; not an extra product setting",
@@ -858,12 +978,20 @@
     "uacgo/admin/events.go": "Controller observation of actual state transitions and management writes; no new firmware policy",
     "uacgo/cweng/events.go": "Secret-free transport element metadata; observation only",
     "uacgo/mobility/diagnostics.go": "Optional observers of existing selector and balance traversal; no independent selection policy",
-    "uacgo/internal/eventlog/log.go": "Bounded asynchronous standalone diagnostic output and trace rotation"
+    "uacgo/internal/eventlog/log.go": "Bounded asynchronous standalone diagnostic output and trace rotation",
+    "uacgo/capwap/elem_frame_stat.go": "V4 codec only: no reachable production listener consumes frame-stat0e.",
+    "uacgo/capwap/elem_sniff.go": "Excluded remote audit/sniff codec; read-only observer remains available.",
+    "uacgo/admin/v4_wlan.go": "Legacy encoding/API compatibility projection only; production Join/Config handlers do not query desired RF/WLAN configuration.",
+    "uacgo/admin/wservice_adapter.go": "Legacy encoding/API compatibility projection only; production Join/Config handlers do not query desired RF/WLAN configuration."
   },
   "limits": [
     "原硬件Flash容量/profile无需逐值复刻；用户已明确采用可编辑的Go程序资源预算。固件中已确认的AP约束、算法常量和时序继续保留。",
-    "V4 device behavior is not established by this V6 firmware review.",
-    "No hardware or original-UAC oracle executions used to infer/prove algorithms. Fake AP tests validate Go transport/state and source-derived vectors.",
-    "Current source changes have not been deployed to the lab daemon."
-  ]
+    "Current source changes have not been deployed to the lab daemon.",
+    "Pinned original MIPS leaves/FSM gates, PMK association callbacks, RSSI validation and station idle callback are executed in isolation with synthetic memory/callee stubs. Hardware runtime equivalence and long-duration AP roaming remain untested."
+  ],
+  "active_behavior_reference": {
+    "version": "TL-AC100 V4 1.4.3 Build240715 Rel.80898n",
+    "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+    "report": "ac-entry-callback-reaudit-20261207.md"
+  }
 }

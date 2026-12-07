@@ -3,10 +3,8 @@ package admin
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
@@ -65,6 +63,10 @@ func (m *Manager) applyBandNavigation(ctx context.Context, ap cweng.APStatus, b 
 	if b == nil || !ap.HasCapability(3) {
 		return
 	}
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	key := ap.ID + "/band-navigation"
 	version := configurationKey(b, ap.ConnectedAt)
 	m.mu.Lock()
@@ -77,68 +79,19 @@ func (m *Manager) applyBandNavigation(ctx context.Context, ap cweng.APStatus, b 
 	defer cancel()
 	enabled := b.Enabled
 	state := ApplyStatus{AP: ap.ID, Service: "band-navigation", State: "acknowledged", At: time.Now(), EffectiveEnabled: &enabled}
-	var raw json.RawMessage
-	var probeErr error
-	var modelErr error
-	if ap.SupportsTDCP() {
-		raw, probeErr = m.readBandNavigation(c, ap.ID)
-		if probeErr == nil {
-			_, modelErr = bandModel(raw)
-		}
-	}
-	var err error
-	verified := false
-	if ap.SupportsTDCP() && probeErr == nil && modelErr == nil {
-		enabled := "off"
-		if b.Enabled {
-			enabled = "on"
-		}
-		para := map[string]string{"enable": enabled, "5g_threshold": strconv.Itoa(b.Threshold5G), "dif_threshold": strconv.Itoa(b.Difference), "max_fail_num": strconv.Itoa(b.MaxFailures)}
-		body, _ := json.Marshal(map[string]any{"method": "set", "apmng_band_navigation": map[string]any{"settings": para}})
-		var reply json.RawMessage
-		reply, err = m.engine.RequestJSON(c, ap.ID, body)
-		if err == nil {
-			err = modelResult(reply)
-		}
-		if err == nil {
-			raw, err = m.readBandNavigation(c, ap.ID)
-			if err == nil {
-				var actual map[string]string
-				actual, err = bandModel(raw)
-				if err == nil {
-					var missing []string
-					missing, err = compareNativeParameters(para, actual)
-					verified = err == nil && len(missing) == 0
-					state.Reason = nativeReadbackReason(missing)
-				} else if errors.Is(err, errNativeModelUnavailable) {
-					err = nil
-					state.Reason = "配置已下发，AP 未提供频段引导回读，尚未验证"
-				}
-			}
-		}
-		if err == nil && verified {
-			state.State = "verified"
-		}
-	} else if probeErr != nil {
-		err = probeErr
-	} else {
-		// Explicit unsupported or successful-but-unavailable readback uses the
-		// independent CAPWAP command. Malformed/denied/transport failures don't.
-		if ap.SupportsTDCP() && !unsupportedModel(modelErr) && !errors.Is(modelErr, errNativeModelUnavailable) {
-			err = modelErr
-		} else {
-			_, err = m.engine.Request(c, ap.ID, 7, []capwap.Element{b.element()})
-			if ap.SupportsTDCP() {
-				state.Reason = "AP 未提供可用的原生频段引导回读；使用 CAPWAP 下发，尚未验证"
-			}
-		}
-	}
+	// band_navigation_wtp_packt_send: capability3 selects private3a.
+	// A TDCP model probe/write is not part of this production path.
+	_, err := m.requestMasterPolicy(c, ap, []capwap.Element{b.element()})
 	if err != nil {
 		state.State = "failed"
 		state.Error = err.Error()
 	}
 	state.At = time.Now()
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
 	m.status[key] = state
 	m.applied[key] = version
 	m.mu.Unlock()

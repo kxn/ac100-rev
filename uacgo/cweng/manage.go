@@ -13,6 +13,7 @@ import (
 )
 
 type APStatus struct {
+	enteringRun         bool   // explicit ent1 publication, including DATA_CHECK recovery
 	ModelID             uint32 `json:"model_id"`
 	ProductType         uint8  `json:"product_type"`
 	MeshDevice          bool   `json:"mesh_device"`
@@ -154,6 +155,7 @@ type CommandResult struct {
 }
 type pendingCommand struct {
 	expected uint32
+	received bool
 	done     chan CommandResult
 }
 
@@ -196,7 +198,8 @@ func (e *Engine) Request(ctx context.Context, id string, kind uint32, elements [
 // Send transmits one AC message without a response or a pending-command
 // slot. Vendor _uac_wsta_implicit_del_cb sends 0x5a with serv_packet_send's
 // no-response mode (serv_packet_send(..., 0)); routing it through Request
-// would hold s.pending for the full ACK timeout and reject concurrent commands.
+// would hold the AP queue for the full ACK timeout. Send waits for delivery;
+// callbacks holding the session lock must use QueueSendAP instead.
 func (e *Engine) Send(ctx context.Context, id string, kind uint32, elements []capwap.Element) error {
 	if kind%2 == 0 || !(kind == 7 || kind == 15 || kind == 17 || kind == 21 || kind == 23 || kind == 25 || kind == capwap.MsgIe1) {
 		return fmt.Errorf("unsupported AC request type %d", kind)
@@ -209,7 +212,12 @@ func (e *Engine) Send(ctx context.Context, id string, kind uint32, elements []ca
 	if err != nil {
 		return err
 	}
-	return e.sendOnSession(eventlog.With(ctx, "send_ap", id), s, p, elements)
+	ticket, err := e.queuePacket(eventlog.With(ctx, "send_ap", id), s, p, elements, false)
+	if err != nil {
+		return err
+	}
+	_, err = ticket.Wait(ctx)
+	return err
 }
 
 func (e *Engine) sendOnSession(ctx context.Context, s *Session, p *capwap.ParsedPacket, elements []capwap.Element) error {
@@ -234,16 +242,29 @@ func (e *Engine) sendOnSession(ctx context.Context, s *Session, p *capwap.Parsed
 		return errors.New("AP transport closed")
 	}
 	s.mu.Lock()
-	if s.State != StateRun || s.dead {
+	if s.dead {
 		s.mu.Unlock()
-		return errors.New("AP is not in RUN state")
+		return errors.New("AP session closed")
+	}
+	if err := s.processEvent(&Event{ID: EventSendPktCheck, MsgType: p.Control.MsgType}); err != nil {
+		s.mu.Unlock()
+		return err
 	}
 	if ref, ok := ctx.Value(sessionContextKey{}).(sessionReference); ok && ref.id != sessionID(s) {
 		s.mu.Unlock()
 		return errors.New("AP identity changed")
 	}
+	if ref, ok := ctx.Value(sessionContextKey{}).(sessionReference); ok && !ref.connected.Equal(s.Created) {
+		s.mu.Unlock()
+		return errors.New("AP session changed")
+	}
 	if root != s {
 		root.mu.Lock()
+		if err := root.processEvent(&Event{ID: EventSendPktCheck, MsgType: meshTransportMessageType(p.Control.MsgType)}); err != nil {
+			root.mu.Unlock()
+			s.mu.Unlock()
+			return err
+		}
 	}
 	seq := root.OutSeq + 1
 	if seq == 0 {
@@ -259,6 +280,13 @@ func (e *Engine) sendOnSession(ctx context.Context, s *Session, p *capwap.Parsed
 	packet := p.Assemble()
 	e.Events.Context(ctx, "command.transmit", "sequence", seq, "attempt", 1, "bytes", len(packet), "acknowledged", false)
 	err := e.sendSession(s, packet)
+	if err == nil {
+		if p.Control.MsgType == 17 {
+			s.teardown()
+		} else {
+			err = s.processEvent(&Event{ID: EventSendPkt, MsgType: p.Control.MsgType})
+		}
+	}
 	s.mu.Unlock()
 	return err
 }
@@ -292,13 +320,21 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 		return CommandResult{}, errors.New("AP transport closed")
 	}
 	s.mu.Lock()
-	if s.State != StateRun || s.dead {
+	if s.dead {
 		s.mu.Unlock()
-		return CommandResult{}, errors.New("AP is not in RUN state")
+		return CommandResult{}, errors.New("AP session closed")
+	}
+	if err := s.processEvent(&Event{ID: EventSendPktCheck, MsgType: p.Control.MsgType}); err != nil {
+		s.mu.Unlock()
+		return CommandResult{}, err
 	}
 	if ref, ok := ctx.Value(sessionContextKey{}).(sessionReference); ok && ref.id != sessionID(s) {
 		s.mu.Unlock()
 		return CommandResult{}, errors.New("AP identity changed")
+	}
+	if ref, ok := ctx.Value(sessionContextKey{}).(sessionReference); ok && !ref.connected.Equal(s.Created) {
+		s.mu.Unlock()
+		return CommandResult{}, errors.New("AP session changed")
 	}
 	if s.pending == nil {
 		s.pending = map[uint8]*pendingCommand{}
@@ -309,6 +345,11 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 	}
 	if root != s {
 		root.mu.Lock()
+		if err := root.processEvent(&Event{ID: EventSendPktCheck, MsgType: meshTransportMessageType(p.Control.MsgType)}); err != nil {
+			root.mu.Unlock()
+			s.mu.Unlock()
+			return CommandResult{}, err
+		}
 	}
 	seq := root.OutSeq + 1
 	if seq == 0 {
@@ -319,14 +360,28 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 		root.mu.Unlock()
 	}
 	s.OutSeq = seq
-	maxRetries := s.RetransMax
-	if maxRetries == 0 {
+	// The physical CAP transport owns the retransmission timer, including
+	// requests addressed to a logical Mesh child (590590/5910dc/592480).
+	if root != s {
+		root.mu.Lock()
+	}
+	maxRetries := root.RetransMax
+	if maxRetries == 0 && !root.retransmitReported {
 		maxRetries = 5
 	}
-	interval := time.Duration(s.RetransInterval) * time.Millisecond
-	if interval <= 0 {
+	if root.apEntry == nil || !root.apEntry.HasCapability(11) {
+		maxRetries = 0
+	}
+	interval := time.Duration(root.RetransInterval) * time.Millisecond
+	if interval <= 0 && !root.retransmitReported {
 		interval = 3 * time.Second
 	}
+	constantInterval := root.RetransMode != 0
+	intervalCap := max(60*time.Second, time.Duration(root.EchoInterval)*time.Second)
+	if root != s {
+		root.mu.Unlock()
+	}
+	interval = min(interval, intervalCap)
 	p.Control.SeqNum = seq
 	p.Elements = elements
 	pending := &pendingCommand{expected: p.Control.MsgType + 1, done: make(chan CommandResult, 1)}
@@ -334,80 +389,152 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 	s.mu.Unlock()
 	defer func() { s.mu.Lock(); delete(s.pending, seq); s.mu.Unlock() }()
 	packet := p.Assemble()
-	for i := 0; i <= maxRetries; i++ {
-		e.Events.Context(ctx, "command.transmit", "sequence", seq, "attempt", i+1, "bytes", len(packet))
+	complete := func(result CommandResult) (CommandResult, error) {
+		e.Events.Context(ctx, "command.response", "sequence", seq, "response_type", result.Type, "result_code", result.Result)
 		s.mu.Lock()
-		err := e.sendSession(s, packet)
+		dead := s.dead
+		s.mu.Unlock()
+		if dead && p.Control.MsgType != 17 {
+			return CommandResult{}, errors.New("AP session closed")
+		}
+		if result.Result != nil && *result.Result != 0 {
+			return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
+		}
+		return result, nil
+	}
+	for i := 0; i <= maxRetries; i++ {
+		s.mu.Lock()
+		// The timer and response channels can both be ready. Once the ACK
+		// handler has stopped this transaction, no retry may be sent even
+		// if select happened to choose the timer arm first.
+		if pending.received {
+			s.mu.Unlock()
+			return complete(<-pending.done)
+		}
+		e.Events.Context(ctx, "command.transmit", "sequence", seq, "attempt", i+1, "bytes", len(packet))
+		var err error
+		if i > 0 {
+			// ac_retransmit_packet_send rechecks the current FSM on every
+			// retry, then emits SEND_PKT again after a successful write.
+			err = s.processEvent(&Event{ID: EventSendPktCheck, MsgType: p.Control.MsgType})
+		}
+		if err == nil {
+			err = e.sendSession(s, packet)
+		}
+		if err == nil {
+			err = s.processEvent(&Event{ID: EventSendPkt, MsgType: p.Control.MsgType})
+		}
 		s.mu.Unlock()
 		if err != nil {
-			return CommandResult{}, err
+			if i == 0 {
+				return CommandResult{}, err
+			}
+			// cw_ac_retransmit_timeout_handler@591828 rearms even when
+			// the retransmission fails. Keep the transaction/FIFO owner
+			// until ACK or exhaustion rather than silently abandoning it.
+			e.Events.Context(ctx, "command.retry_failed", "sequence", seq, "attempt", i+1, "error", err.Error())
 		}
 		timer := time.NewTimer(interval)
 		select {
 		case result := <-pending.done:
 			timer.Stop()
-			e.Events.Context(ctx, "command.response", "sequence", seq, "response_type", result.Type, "result_code", result.Result)
-			s.mu.Lock()
-			dead := s.dead
-			s.mu.Unlock()
-			if dead {
-				return CommandResult{}, errors.New("AP session closed")
-			}
-			if result.Result != nil && *result.Result != 0 {
-				return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
-			}
-			return result, nil
+			return complete(result)
 		case <-ctx.Done():
 			timer.Stop()
 			return CommandResult{}, ctx.Err()
 		case <-s.closed:
 			timer.Stop()
+			if p.Control.MsgType == 17 {
+				select {
+				case result := <-pending.done:
+					if result.Result != nil && *result.Result != 0 {
+						return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
+					}
+					return result, nil
+				default:
+				}
+			}
 			return CommandResult{}, errors.New("AP session closed")
 		case <-root.closed:
 			timer.Stop()
+			// On a physical CAP, Reset ACK closes both s and root before
+			// this goroutine resumes. Either select arm must consume it.
+			if p.Control.MsgType == 17 {
+				select {
+				case result := <-pending.done:
+					if result.Result != nil && *result.Result != 0 {
+						return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
+					}
+					return result, nil
+				default:
+				}
+			}
 			return CommandResult{}, errors.New("AP transport closed")
 		case <-timer.C:
 			e.Events.Context(ctx, "command.retry_timeout", "sequence", seq, "attempt", i+1)
-			if interval < 60*time.Second {
-				interval *= 2
-				if interval > 60*time.Second {
-					interval = 60 * time.Second
-				}
+			if !constantInterval {
+				interval = min(interval*2, intervalCap)
 			}
 		}
 	}
-	s.mu.Lock()
-	s.clearReqRetransmitLocked()
-	_ = s.processEvent(&Event{ID: EventTimeout, Timer: TimerRetransmit})
-	s.mu.Unlock()
+	if !e.expirePendingCommand(s, pending) {
+		return complete(<-pending.done)
+	}
 	return CommandResult{}, errors.New("AP acknowledgement timeout")
 }
-func (s *Session) acknowledge(req *capwap.ParsedPacket) (bool, string) {
+
+// ac_msg_handle@59270c stops the retransmit timer via 592648 before the
+// next transaction. A Go timer already delivered to its channel cannot be
+// withdrawn by Stop, so arbitrate expiry and accepted responses under the
+// same logical session mutex. Child -> CAP lock order matches the sender.
+func (e *Engine) expirePendingCommand(s *Session, pending *pendingCommand) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if pending.received {
+		return false
+	}
+	root := s.transportRoot()
+	if root != s {
+		root.mu.Lock()
+		defer root.mu.Unlock()
+	}
+	if !s.dead && !root.dead {
+		_ = root.processEvent(&Event{ID: EventTimeout, Timer: TimerRetransmit})
+	}
+	return true
+}
+func (s *Session) responseResult(req *capwap.ParsedPacket) (*pendingCommand, CommandResult, string) {
 	p := s.pending[req.Control.SeqNum]
 	if p == nil || p.expected != req.Control.MsgType {
-		return false, "no_pending_or_wrong_type"
+		return nil, CommandResult{}, "no_pending_or_wrong_type"
+	}
+	if p.received {
+		return nil, CommandResult{}, "duplicate_response"
 	}
 	result := CommandResult{Status: "acknowledged", Type: req.Control.MsgType, Sequence: req.Control.SeqNum}
 	for _, el := range req.Elements {
 		if el.Type == 0x21 {
 			if len(el.Value) != 4 || result.Result != nil {
-				return false, "malformed_result_code"
+				return nil, result, "malformed_result_code"
 			}
 			v := binary.BigEndian.Uint32(el.Value)
 			result.Result = &v
 		}
 	}
-	// Both configuration response families used by the AC require exactly one
-	// Result Code. Empty/malformed replies must never turn a write into success.
 	if (req.Control.MsgType == 8 || req.Control.MsgType == capwap.MsgIe2) && result.Result == nil {
-		return false, "missing_result_code"
+		return nil, result, "missing_result_code"
 	}
-	select {
-	case p.done <- result:
-		return true, "matched"
-	default:
-		return false, "duplicate_response"
+	return p, result, "matched"
+}
+
+func (s *Session) acknowledge(req *capwap.ParsedPacket) (bool, string) {
+	p, result, reason := s.responseResult(req)
+	if p == nil {
+		return false, reason
 	}
+	p.received = true
+	p.done <- result
+	return true, reason
 }
 
 // Session mutex held. Lifecycle and inventory consume the same typed facts.

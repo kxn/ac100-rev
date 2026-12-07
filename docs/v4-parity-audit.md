@@ -38,9 +38,12 @@ Response headers are `Rid=0, Wbid=1, T=1`; the request Rid must not be copied.
   old AP: `radio | 6 | MAC`, matching `_uac_wsta_implicit_del_cb@0x631d68`.
   The vendor callback uses `serv_packet_send(..., 0)`, so `Engine.Send` sends
   it once with no pending-command slot and no ACK wait.
-- PMK entries expire 60 s after association on a different AP, matching
-  `wsta_roam_db_pmk_start_del_timer@0x4821f4`; same-AP association clears the
-  expiry.
+- PMK deletion is armed by disassociation for 60 s and removed by the
+  minute sweeper. `wsta_roam_sta_assoc_callback@0x47f130` compares the new
+  slot's service ID with the cached service, regardless of AP. Same-service
+  roaming cancels deletion; switching services keeps the old key scheduled
+  for removal. The earlier AP-based description was incorrect; see the
+  [callback and lifetime re-audit](ac-entry-callback-reaudit-20261207.md).
 - Empty runtime config is filled with V4 mobility defaults (`ModeSource=v4`,
   `NetworkMode=1`); new RRM rules default to V4 with at most four channels
   per band.

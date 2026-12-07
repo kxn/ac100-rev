@@ -233,6 +233,10 @@ func roamingFor(p *MobilityConfig, ap string, cfg Config) RoamSettings {
 	return p.Default
 }
 func (m *Manager) applyPolicy(ctx context.Context, ap cweng.APStatus, kind string, value any, elements []capwap.Element) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	ctx = m.itemContext(ctx, kind)
 	key := ap.ID + "/" + kind
 	version := configurationKey(value, ap.ConnectedAt)
@@ -245,9 +249,11 @@ func (m *Manager) applyPolicy(ctx context.Context, ap cweng.APStatus, kind strin
 	}
 	err := m.touchPolicy(ap.ID, kind)
 	if err == nil {
-		m.dirtyAP(ap.ID)
+		if !m.dirtyMasterPolicy(ap, generation, kind, version) {
+			return
+		}
 		for _, el := range elements {
-			if _, err = m.engine.Request(ctx, ap.ID, 7, []capwap.Element{el}); err != nil {
+			if _, err = m.requestMasterPolicy(ctx, ap, []capwap.Element{el}); err != nil {
 				break
 			}
 		}
@@ -258,11 +264,14 @@ func (m *Manager) applyPolicy(ctx context.Context, ap cweng.APStatus, kind strin
 		st.Error = err.Error()
 	}
 	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		return
+	}
 	m.applied[key] = version
 	m.status[key] = st
-	m.mu.Unlock()
 }
-func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Config) bool {
+func (m *Manager) applyBalance(ctx context.Context, ap cweng.APStatus, cfg Config) {
 	r := balanceFor(cfg.Mobility, ap.ID, cfg)
 	enabled := r != nil && r.Enabled
 	mask := binary.BigEndian.AppendUint32(nil, 1)
@@ -272,6 +281,13 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 		els = append(els, privateSetting(0x3e, binary.BigEndian.AppendUint32(nil, uint32(int32(r.RSSI)))))
 	}
 	m.applyPolicy(ctx, ap, "balance", r, els)
+}
+func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Config) bool {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return false
+	}
+	m.applyBalance(ctx, ap, cfg)
 	mode := m.effectiveMobilityMode(cfg)
 	applyMode := func() bool {
 		if !ap.HasCapability(72) {
@@ -299,24 +315,7 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	// _wstat_roam_update_wireless_network_mode_to_ap and
 	// _wsta_intelligent_roam_set_wireless_network_mode_send build the
 	// 0x9d element; both V4 and V6 go through this order.
-	m.mu.Lock()
-	aps := make([]cweng.APStatus, 0, len(m.known))
-	for _, known := range m.known {
-		aps = append(aps, known)
-	}
-	m.mu.Unlock()
-	sendWorkingChannels := func() {
-		if !ap.HasCapability(25) {
-			return
-		}
-		channels := workingChannelValue(aps, cfg)
-		item, els := workingChannelElements(ap, cfg, channels)
-		if item == "" || len(els) == 0 {
-			return
-		}
-		m.applyPolicy(ctx, ap, item, channels, els)
-	}
-	sendWorkingChannels()
+	m.queueRoamingWorkingChannels(ctx, ap)
 	if !applyMode() {
 		return false
 	}
@@ -329,6 +328,17 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 		if failed {
 			return false
 		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		return false
+	}
+	// ModeTargets is the one-shot global mode-change producer, not a
+	// permanent change to this AP's later master callback priority. Once
+	//9d/57 succeed, ordinary masters return to WLAN ->55 ->66/[9d]/57.
+	if epoch, ok := m.highPerformance.ModeTargets[ap.ID]; ok && epoch.Equal(ap.ConnectedAt) {
+		delete(m.highPerformance.ModeTargets, ap.ID)
 	}
 	return true
 }

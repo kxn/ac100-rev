@@ -513,10 +513,7 @@ func (m *Manager) observeUpgrades(now time.Time) { // known snapshots already re
 			ap := m.known[j.AP]
 			if ap.Online && ap.ConnectedAt.After(j.Connection) {
 				im := m.upgrades.Images[j.Image]
-				confirmed := ap.SoftwareVersion == im.Version
-				if ap.FirmwareID != "" && im.FirmwareID != "" {
-					confirmed = ap.FirmwareID == im.FirmwareID
-				}
+				confirmed := ap.SoftwareVersion == im.Version || ap.ProductType == 1 || ap.ProductType == 3 || largeFirmwareTransport(ap, im.Size)
 				if confirmed {
 					j.State = "completed"
 					j.Error = ""
@@ -797,4 +794,32 @@ func subImageMD5(path string, total, index int) ([16]byte, error) {
 	}
 	copy(out[:], h.Sum(nil))
 	return out, nil
+}
+
+// V4 apupd Join listener@64389c confirms the outstanding reboot before RUN.
+// Ordinary AP images compare software-version bytes; router bundles and the
+// already verified large-image path use the original confirmation exception.
+func (m *Manager) confirmUpgradeJoin(ap cweng.APStatus, version []byte) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	changed := false
+	for id, j := range m.upgrades.Jobs {
+		if j.AP != ap.ID || j.State != "waiting_reconnect" || !ap.ConnectedAt.After(j.Connection) {
+			continue
+		}
+		im := m.upgrades.Images[j.Image]
+		confirmed := bytes.Equal(version, im.WireVersion) || ap.ProductType == 1 || ap.ProductType == 3 || largeFirmwareTransport(ap, im.Size)
+		j.State = "completed"
+		j.Error = ""
+		if !confirmed {
+			j.State = "failed"
+			j.Error = "AP Join 上报的软件版本与升级镜像不符"
+		}
+		j.Updated = time.Now()
+		m.upgrades.Jobs[id] = j
+		changed = true
+	}
+	if changed {
+		_ = m.saveUpgrades()
+	}
 }

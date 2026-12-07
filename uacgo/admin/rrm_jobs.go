@@ -125,7 +125,7 @@ func (m *Manager) startRRMMeasurementLocked(j RRMJob, afterCommonChannel bool) (
 	j.BaseVersion, j.BaseSignature = m.config.Version, wirelessConfigKey(m.config)
 	j.Targets = map[string]time.Time{}
 	for _, ap := range m.known {
-		if !ap.Online || !rule.matches(ap.ID, m.config) {
+		if !ap.ConfigurationActive() || !rule.matches(ap.ID, m.config) {
 			continue
 		}
 		if m.upgradeBusyLocked(ap.ID) {
@@ -317,12 +317,18 @@ func (m *Manager) failRRM(id, reason string) {
 	}
 }
 func (m *Manager) invalidateRadioSettingsLocked(ap string) {
+	// A measurement timeout/completion can interrupt an ACK waiter just as
+	// a master switch does. Its restoration must not be consumed by that
+	// older batch, nor settle a commit made before the restoration.
+	m.invalidateMasterPolicyLocked(ap)
 	for k := range m.applied {
 		if len(k) > len(ap) && k[:len(ap)+1] == ap+"/" {
 			delete(m.applied, k)
 		}
 	}
 	delete(m.settled, ap)
+	delete(m.settling, ap)
+	m.wakeConfiguration()
 }
 func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 	m.mu.Lock()
@@ -406,7 +412,7 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 			}
 			for ap, connection := range j.Targets {
 				a := m.known[ap]
-				if !a.Online || !a.ConnectedAt.Equal(connection) {
+				if !a.ConfigurationActive() || !a.ConnectedAt.Equal(connection) {
 					fail("目标 AP 离线或连接已更换")
 					break
 				}
@@ -488,7 +494,7 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 			done := true
 			for ap, connection := range j.Targets {
 				a := m.known[ap]
-				if !a.Online || !a.ConnectedAt.Equal(connection) {
+				if !a.ConfigurationActive() || !a.ConnectedAt.Equal(connection) {
 					fail("优化下发期间 AP 连接更换；已保存配置会在重连后继续同步")
 					done = false
 					break

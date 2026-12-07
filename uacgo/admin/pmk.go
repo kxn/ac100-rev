@@ -23,9 +23,25 @@ func (m *Manager) observePMKTransition(ev cweng.ClientTransition) {
 		m.pmks.Disconnect(mobility.MAC(ev.MAC), ev.At)
 		m.stationStatistics.Disconnect(mobility.MAC(ev.MAC), ev.At)
 	} else {
-		m.pmks.Associate(mobility.MAC(ev.MAC), ev.ServiceID, ev.AP, ev.At)
+		// wsta_db_sta_assoc@63c5e0 emits old-location event1 before new
+		// event0. Same-service association cancels its expiry; moving to a
+		// different service must leave the old PMK scheduled for deletion.
+		if ev.Kind == "roamed" || ev.Kind == "service_changed" {
+			m.pmks.Disconnect(mobility.MAC(ev.MAC), ev.At)
+			m.stationStatistics.Disconnect(mobility.MAC(ev.MAC), ev.At)
+		}
+		// The firmware resolves uac_wservice_get_wserv_id at the callback.
+		// UI ServiceID may be blank while a commit is settling or after an
+		// unrelated config revision; neither means this slot changed service.
+		service := ""
+		if ev.WLAN > 0 && ev.WLAN <= 255 {
+			if s := m.serviceForSlotLocked(ev.AP, ev.Radio, uint8(ev.WLAN)); s != nil {
+				service = s.ID
+			}
+		}
+		m.pmks.Associate(mobility.MAC(ev.MAC), service, ev.AP, ev.At)
 		m.automaticStationAssociatedLocked(ev.AP, ev.At)
-		m.stationStatistics.AssociateAt(mobility.MAC(ev.MAC), ev.AP, ev.At)
+		m.stationStatistics.AssociateLocation(mobility.MAC(ev.MAC), ev.AP, m.known[ev.AP].ConnectedAt, ev.Radio, uint8(ev.WLAN), ev.At)
 	}
 }
 

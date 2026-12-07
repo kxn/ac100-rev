@@ -12,6 +12,10 @@ import (
 )
 
 func (m *Manager) applyTelemetry(ctx context.Context, ap cweng.APStatus) {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
 	if !ap.SupportsTDCP() {
 		return
 	}
@@ -32,6 +36,10 @@ func (m *Manager) applyTelemetry(ctx context.Context, ap cweng.APStatus) {
 		state.Error = err.Error()
 	}
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
 	m.status[key] = state
 	m.applied[key] = version
 	m.mu.Unlock()
@@ -64,7 +72,7 @@ func (m *Manager) refreshAPHTTP(w http.ResponseWriter, r *http.Request) {
 
 // The V6 AC ends configuration synchronization with a 16-byte opaque checksum.
 // MD5 here is the vendor's configuration marker, not a security primitive.
-func (m *Manager) checkpoint(ctx context.Context, id string, v any) error {
+func (m *Manager) checkpoint(ctx context.Context, id string, v any, ap ...cweng.APStatus) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -72,6 +80,11 @@ func (m *Manager) checkpoint(ctx context.Context, id string, v any) error {
 	sum := md5.Sum(b)
 	c, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
-	_, err = m.engine.Request(c, id, 7, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41, []capwap.PrivElementValue{{Type: 0x41, Value: sum[:]}})}})
+	elements := []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41, []capwap.PrivElementValue{{Type: 0x41, Value: sum[:]}})}}
+	if len(ap) > 0 {
+		_, err = m.requestMasterPolicy(c, ap[0], elements)
+	} else {
+		_, err = m.engine.Request(c, id, 7, elements)
+	}
 	return err
 }

@@ -3,19 +3,16 @@ package admin
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"math"
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 	"uacgo/cweng"
 )
 
-// Modern DMS APs expose their radio model over the same authenticated TDCP
-// channel used by the original AC for NMS. Probe the model before using it;
-// older APs continue to receive the independent CAPWAP radio codecs.
+// DMS radio-model decoding is for read-only diagnostics. Runtime radio
+// configuration follows the original CAPWAP path, independently of TDCP.
 func radioModel(b json.RawMessage, radio uint8) (map[string]string, error) {
 	var v struct {
 		Error    *int `json:"error_code"`
@@ -133,55 +130,4 @@ func nativeParameters(r RadioSetting, c cweng.RadioCapability, current map[strin
 		return nil, fmt.Errorf("AP radio model lacks %s", strings.Join(missing, ", "))
 	}
 	return p, nil
-}
-
-// Delivery and readback coverage are separate: a successful write must not
-// become a failure (or a verified configuration) merely because a model omits
-// a field on readback. Missing fields never imply a false/off value.
-type nativeRadioResult struct {
-	used     bool
-	verified bool
-	reason   string
-}
-
-func (m *Manager) tryNativeRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, c cweng.RadioCapability) (nativeRadioResult, error) {
-	// The DMS model is selected by TDCP capability and the fields it actually
-	// exposes, never by which model/hardware happened to be tested in the lab.
-	// Legacy devices retain the independent CAPWAP radio codecs.
-	if !ap.SupportsTDCP() {
-		return nativeRadioResult{}, nil
-	}
-	probe, cancel := context.WithTimeout(ctx, 3*time.Second)
-	current, err := m.readRadio(probe, ap.ID, r.Radio)
-	cancel()
-	if err != nil {
-		if errors.Is(err, errNativeModelUnavailable) {
-			return nativeRadioResult{reason: "AP 未提供原生射频回读；使用 CAPWAP 下发，尚未验证"}, nil
-		}
-		if unsupportedModel(err) {
-			return nativeRadioResult{reason: "AP 不支持原生射频模型；使用 CAPWAP 下发，尚未回读验证"}, nil
-		}
-		return nativeRadioResult{used: true}, err
-	}
-	p, err := nativeParameters(r, c, current, ap)
-	if err != nil {
-		return nativeRadioResult{reason: "使用完整 CAPWAP 射频配置下发，尚未回读验证：" + err.Error()}, nil
-	}
-	body, _ := json.Marshal(map[string]any{"method": "set", "wireless": map[string]any{"table": "radio_entry", "filter": []map[string]string{{"radio_id": strconv.Itoa(int(r.Radio))}}, "para": p}})
-	b, err := m.engine.RequestJSON(ctx, ap.ID, body)
-	if err != nil {
-		return nativeRadioResult{used: true}, err
-	}
-	if err = modelResult(b); err != nil {
-		return nativeRadioResult{used: true}, err
-	}
-	actual, err := m.readRadio(ctx, ap.ID, r.Radio)
-	if err != nil {
-		if errors.Is(err, errNativeModelUnavailable) {
-			return nativeRadioResult{used: true, reason: "配置已下发，AP 尚未提供射频回读，尚未验证"}, nil
-		}
-		return nativeRadioResult{used: true}, err
-	}
-	missing, err := compareNativeParameters(p, actual)
-	return nativeRadioResult{used: true, verified: err == nil && len(missing) == 0, reason: nativeReadbackReason(missing)}, err
 }

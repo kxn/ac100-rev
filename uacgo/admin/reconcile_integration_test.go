@@ -61,6 +61,20 @@ func newDeferredAP(t *testing.T, e *cweng.Engine, joinOptions ...func(*capwap.Pa
 			for _, option := range joinOptions {
 				option(p)
 			}
+			// This fake implements request retransmission/deduplication.
+			// Advertise the capability required by the vendor retry path.
+			hasCaps := false
+			for i := range p.Elements {
+				if p.Elements[i].Type == 0x32 && len(p.Elements[i].Value) >= 4 {
+					v := p.Elements[i].Value
+					binary.BigEndian.PutUint32(v, binary.BigEndian.Uint32(v)|1<<11)
+					hasCaps = true
+					break
+				}
+			}
+			if !hasCaps {
+				p.Elements = append(p.Elements, capwap.Element{Type: 0x32, Value: []byte{0, 0, 8, 0}})
+			}
 			b = p.Assemble()
 		}
 		if _, err = c.Write(b); err != nil {
@@ -309,7 +323,7 @@ func TestUnresponsiveAPDoesNotBlockAnotherAP(t *testing.T) {
 	t.Fatal("unresponsive AP blocked configuration of another AP")
 }
 
-func TestLegacyAdvancedFailureRecoversRadioAndRebuildsWLAN(t *testing.T) {
+func TestAdvancedReinitDoesNotCommitTransientDisableOnFailure(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
 	ap.Capabilities[0] = cweng.RadioCapability{RadioID: 1, MaxSSID: 1, MaxClients: 64, Modes: []int{6}, Bandwidths: []int{0}}
@@ -329,23 +343,49 @@ func TestLegacyAdvancedFailureRecoversRadioAndRebuildsWLAN(t *testing.T) {
 	f.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
 	if st := m.status[ap.ID+"/radio:1"]; st.State != "failed_recovered" {
-		t.Fatal("radio failure/recovery not recorded", st)
+		t.Fatal("radio negative ACK not recorded", st)
 	}
 	f.mu.Lock()
 	ssid := f.active[[2]byte{1, 1}]
+	offSeen, onSeen := false, false
+	for _, packet := range f.packets {
+		if !offSeen {
+			for _, el := range packet.Elements {
+				if el.Type == 0x1f && el.Value[1] == 2 {
+					offSeen = true
+				}
+			}
+			continue
+		}
+		for _, el := range packet.Elements {
+			if el.Type == 0x25 && len(el.Value) > 10 && binary.BigEndian.Uint16(el.Value[6:]) == 0x41 && !onSeen {
+				t.Fatal("transient OFF was committed")
+			}
+			if el.Type == 0x1f && el.Value[1] == 1 {
+				onSeen = true
+			}
+		}
+	}
 	f.mu.Unlock()
+	if !offSeen || !onSeen {
+		t.Fatal("missing original close/open reinitialization")
+	}
+
 	if ssid != "Office" {
 		t.Fatal("radio recovery left WLAN absent")
 	}
 }
 
-func testController(t *testing.T) (*Manager, *cweng.Engine) {
+func testController(t *testing.T, configure ...func(*cweng.Engine)) (*Manager, *cweng.Engine) {
 	t.Helper()
 	e, err := cweng.NewEngine(0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { e.Close() })
+	for _, f := range configure {
+		f(e)
+	}
 	e.Register(3, 1, "test-join", func(_ *cweng.Ctx, _, rsp *capwap.ParsedPacket) bool {
 		rsp.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 0}}}
 		return true
@@ -359,9 +399,11 @@ func testController(t *testing.T) (*Manager, *cweng.Engine) {
 }
 
 func TestDeferredDeleteHoldsSlotThroughFailedCommitAndRestart(t *testing.T) {
-	m, e := testController(t)
+	// Keep the outstanding commit alive past the 4s caller deadline;
+	// the next transport retry at 7s fits inside this test's wait budget.
+	m, e := testController(t, func(e *cweng.Engine) { e.RetransIntervalMs = 1000 })
 	f, ap := newDeferredAP(t, e)
-	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 8*time.Second)
+	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 12*time.Second)
 	defer cancel()
 	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1}}
 	cfg := Config{Services: []Service{s}}

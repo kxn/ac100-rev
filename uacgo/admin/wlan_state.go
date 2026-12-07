@@ -1,11 +1,13 @@
 package admin
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"time"
+	"uacgo/cweng"
 )
 
 // Reservations and ownership are one durable record. A crash after a DELETE
@@ -24,6 +26,10 @@ type commitSettlement struct {
 func (m *Manager) dirtyAP(ap string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.dirtyAPLocked(ap)
+}
+
+func (m *Manager) dirtyAPLocked(ap string) {
 	m.batchRevision[ap]++
 	delete(m.applied, ap+"/configuration-commit")
 	delete(m.settling, ap)
@@ -105,6 +111,20 @@ func (m *Manager) validateWLANState() error {
 func (m *Manager) stageWLAN(ap, sid string, radio, slot uint8, enabled bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.stageWLANLocked(ap, sid, radio, slot, enabled)
+}
+
+func (m *Manager) stageCurrentWLAN(ctx context.Context, ap cweng.APStatus, sid string, radio, slot uint8, enabled bool) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	generation, ok := ctx.Value(masterPolicyGenerationKey{}).(uint64)
+	if !ok || !m.masterPolicyCurrentLocked(ap, generation) {
+		return fmt.Errorf("AP master callback superseded")
+	}
+	return m.stageWLANLocked(ap.ID, sid, radio, slot, enabled)
+}
+
+func (m *Manager) stageWLANLocked(ap, sid string, radio, slot uint8, enabled bool) error {
 	if enabled {
 		if m.owned[ap] == nil {
 			m.owned[ap] = map[uint8]map[uint8]bool{}
@@ -132,6 +152,10 @@ func (m *Manager) stageWLAN(ap, sid string, radio, slot uint8, enabled bool) err
 func (m *Manager) settleWLANs(ap, version string, connection time.Time, now time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.settleWLANsLocked(ap, version, connection, now)
+}
+
+func (m *Manager) settleWLANsLocked(ap, version string, connection time.Time, now time.Time) error {
 	st, ok := m.settling[ap]
 	if !ok || st.Version != version || !st.Connection.Equal(connection) || now.Before(st.Ready) {
 		return nil

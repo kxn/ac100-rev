@@ -1,0 +1,195 @@
+{
+  "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51",
+  "cases": [
+    {
+      "count": 0,
+      "phase": 7,
+      "ioctls": 0
+    },
+    {
+      "count": 0,
+      "phase": 8,
+      "ioctls": 0
+    },
+    {
+      "count": 1,
+      "phase": 7,
+      "ioctls": 0
+    },
+    {
+      "count": 1,
+      "phase": 8,
+      "ioctls": 3
+    },
+    {
+      "count": 3,
+      "phase": 7,
+      "ioctls": 0
+    },
+    {
+      "count": 3,
+      "phase": 8,
+      "ioctls": 3
+    },
+    {
+      "count": 6,
+      "phase": 7,
+      "ioctls": 0
+    },
+    {
+      "count": 6,
+      "phase": 8,
+      "ioctls": 3
+    },
+    {
+      "enabled": false,
+      "capable": true,
+      "rssi": -75,
+      "forced": false
+    },
+    {
+      "enabled": false,
+      "capable": true,
+      "rssi": -86,
+      "forced": true
+    },
+    {
+      "enabled": true,
+      "capable": false,
+      "rssi": -75,
+      "forced": false
+    },
+    {
+      "enabled": true,
+      "capable": false,
+      "rssi": -86,
+      "forced": true
+    },
+    {
+      "rssi": -84,
+      "forced": false
+    },
+    {
+      "rssi": -85,
+      "forced": false
+    },
+    {
+      "rssi": -86,
+      "forced": true
+    },
+    {
+      "rssi": -86,
+      "kick_enabled": false,
+      "forced": false
+    },
+    {
+      "btm_response": 0,
+      "context_result": 1
+    },
+    {
+      "btm_response": 1,
+      "context_result": 2
+    },
+    {
+      "btm_response": 7,
+      "context_result": 2
+    }
+  ],
+  "native_ranges": [
+    {
+      "address": "0x19a510",
+      "size": 800,
+      "sha256": "e9ee8bf3d55eb0f54ab58b153b667c0d763ab8664faa770a8257734a77370b18"
+    },
+    {
+      "address": "0x19417c",
+      "size": 304,
+      "sha256": "f8fc17ac2fdbe414607f7355987d774c632307c8efeb57f03d989192a63dc269"
+    },
+    {
+      "address": "0x193520",
+      "size": 920,
+      "sha256": "ce30270d916f36197e986c6d80d3969065bae2db7cd8f00aab8b750cc38ef579"
+    },
+    {
+      "address": "0x307d9c",
+      "size": 260,
+      "sha256": "021b0bc179c493b3f1805e32be337c8b4ca7d7d3618c65dd8ea7c058efe29afe"
+    },
+    {
+      "address": "0x307908",
+      "size": 188,
+      "sha256": "f53f7ea3ff9e8532619764c15b2990ea5ff6c0015aac163bc1cde60cba7c2d96"
+    },
+    {
+      "address": "0x19bf18",
+      "size": 3624,
+      "sha256": "d3f7986bc7e934dec251965c586b81c24cb7ee75957da0bc36880e9a514e49b4"
+    },
+    {
+      "address": "0x19ebf8",
+      "size": 320,
+      "sha256": "77d985e23566d5933b79f23f8f9f054493f9b435696123d0aabec26789c99cc5"
+    },
+    {
+      "address": "0x19a19c",
+      "size": 840,
+      "sha256": "f7719ca717a177d3a650a164e698de77de4160a524ce8eebebece9dea1d758c0"
+    }
+  ],
+  "driver_static_review": {
+    "sha256": "48fc8df4621a0b234cdbff85cea49f01c7672c488869b02ea69ed7c09cc71ce9",
+    "executed": false,
+    "functions": [
+      {
+        "name": "SteerImple_IoctlSetHandle",
+        "section": ".text",
+        "offset": "0x1d8968",
+        "size": 888,
+        "ghidra_address": "0x1e8970",
+        "sha256": "eb3d8b1d34c97341b64c6f00cd4a80120c2c2cce6bd8a0fe69ee01f2481fe80c"
+      },
+      {
+        "name": "SteerSend11vBtmRequest",
+        "section": ".text",
+        "offset": "0x1d5c1c",
+        "size": 380,
+        "ghidra_address": "0x1e5c24",
+        "sha256": "70e1dee3d1e0394540f78f1d97244f1784b13b2daf7f3bfa547465cb54b52243"
+      },
+      {
+        "name": "SteerImple_11vBTMRequestSend",
+        "section": ".text",
+        "offset": "0x1d7704",
+        "size": 472,
+        "ghidra_address": "0x1e770c",
+        "sha256": "c79d50c7da77ce2c777b2311c369fb540321ed794781fd01299b320d65deb07b"
+      },
+      {
+        "name": "Steer11vBtmResponseHandle",
+        "section": ".text",
+        "offset": "0x1d3094",
+        "size": 232,
+        "ghidra_address": "0x1e309c",
+        "sha256": "adade5ca16a2cd7165e51f2b88266d834ee3be9c2f3557a1c667d250a15b0a25"
+      },
+      {
+        "name": "SteerImple_BtmResponseParse",
+        "section": ".text",
+        "offset": "0x1d78dc",
+        "size": 132,
+        "ghidra_address": "0x1e78e4",
+        "sha256": "b5e59d795470973bc0b25735d3e890c9dc697e550e4a5be1a45561890decdd28"
+      },
+      {
+        "name": "nmsv2_station_roam_guide",
+        "section": ".text",
+        "offset": "0x1e59f8",
+        "size": 372,
+        "ghidra_address": "0x1f5a00",
+        "sha256": "d907364eae0fd387e40472b75fc69c59a1d70b659b492e6c149a5c68c245c4aa"
+      }
+    ]
+  },
+  "scope": "Execute bounded XAP3007 roaming callbacks in synthetic ARM memory.\n\nThe original DMS candidate listener, BTM builder, ioctl packing, retry timeout\nand response listener run in Unicorn. Topology, BSS metadata, allocation,\ntimer registration and the terminal ioctl are explicit substitutes. This is\nnot an AP/driver runtime or proof that a handset received an action frame.\nNo device, socket or production service is started or changed.\n"
+}

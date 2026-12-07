@@ -28,13 +28,12 @@ func (c *PMKCache) Tick(now time.Time) {
 	if now.Before(c.nextSweep) {
 		return
 	}
-	last := c.nextSweep.Add((now.Sub(c.nextSweep) / time.Minute) * time.Minute)
 	for mac, e := range c.entries {
-		if !e.expires.IsZero() && !e.expires.After(last) {
+		if !e.expires.IsZero() && !e.expires.After(now) {
 			delete(c.entries, mac)
 		}
 	}
-	c.nextSweep = last.Add(time.Minute)
+	c.nextSweep = now.Add(time.Minute)
 }
 func (c *PMKCache) Inform(mac MAC, p PMK, now time.Time) {
 	c.Tick(now)
@@ -53,19 +52,15 @@ func (c *PMKCache) Disconnect(mac MAC, now time.Time) {
 	}
 }
 
-// Associate mirrors wsta_roam_sta_assoc_callback @0x47f130: when the
-// station remains on the PMK's AP, expiretime is cleared; when it moves to
-// another AP, wsta_roam_db_pmk_start_del_timer @0x4821f4 arms +60s.
-func (c *PMKCache) Associate(mac MAC, service, ap string, now time.Time) {
+// wsta_roam_sta_assoc_callback@47f130 compares the cached wireless service
+// ID with the new slot's service ID, regardless of the AP. Event1 arms
+// deletion before event0; same-service association cancels that deletion.
+func (c *PMKCache) Associate(mac MAC, service, _ string, _ time.Time) {
 	e, ok := c.entries[mac]
 	if !ok || e.Service != service {
 		return
 	}
-	if ap != "" && e.AP != "" && e.AP != ap {
-		e.expires = now.Add(time.Minute)
-	} else {
-		e.expires = time.Time{}
-	}
+	e.expires = time.Time{}
 	c.entries[mac] = e
 }
 

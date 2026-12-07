@@ -41,7 +41,7 @@ func TestPrivCtrl(t *testing.T) {
 	p, _ := capwap.NewParsedPacket(capwap.MsgDiscoveryRequest)
 	p.Control.SeqNum = 1
 	env := capwap.VendorEnvelopeValue(0x12345678, 0,
-		[]capwap.PrivElementValue{{Type: 0x51, Value: []byte{0xde, 0xad, 0xbe, 0xef}}})
+		[]capwap.PrivElementValue{{Type: 0x51, Value: []byte{0xde, 0xad, 0xbe, 0xef, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}})
 	p.Elements = append(p.Elements, capwap.Element{Type: 0x0025, Value: env})
 	c.Write(p.Assemble())
 	buf := make([]byte, capwap.MaxUdpPayload)
@@ -53,19 +53,17 @@ func TestPrivCtrl(t *testing.T) {
 	<-stopped
 	sink.mu.Lock()
 	defer sink.mu.Unlock()
-	if len(sink.got) != 1 || !bytesEq(sink.got[0], []byte{0xde, 0xad, 0xbe, 0xef}) {
+	if len(sink.got) != 1 || !bytesEq(sink.got[0], []byte{0xde, 0xad, 0xbe, 0xef, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}) {
 		t.Fatalf("apdb sink = %x", sink.got)
 	}
 
 	// --- senders' framing ---
-	s := newSession(&net.UDPAddr{}, &AcDataCounters{})
-	var sent [][]byte
-	e.sendToForTest = func(_ *net.UDPAddr, b []byte) error { sent = append(sent, b); return nil }
+	control, s, read := queuedControlTestSession(t)
 
-	if err := e.SendStatsControl(s, capwap.PrivStatisticsControl{A: 1, B: 2, C: 3, D: 300, E: 4, F: 5}); err != nil {
+	if err := control.SendStatsControl(s, capwap.PrivStatisticsControl{A: 1, B: 2, C: 3, D: 300, E: 4, F: 5}); err != nil {
 		t.Fatal(err)
 	}
-	pkt, _ := capwap.ParsePacket(sent[0])
+	pkt, _ := capwap.ParsePacket(read().Assemble())
 	el := pkt.Elements[0]
 	if el.Value[6] != 0 || el.Value[7] != 0x55 || len(el.Value) != 6+4+9 {
 		t.Fatalf("stats envelope = %x", el.Value)
@@ -73,19 +71,19 @@ func TestPrivCtrl(t *testing.T) {
 
 	var rc capwap.PrivRoamingControl
 	rc[35] = 9
-	if err := e.SendRoamingControl(s, rc); err != nil {
+	if err := control.SendRoamingControl(s, rc); err != nil {
 		t.Fatal(err)
 	}
-	pkt2, _ := capwap.ParsePacket(sent[1])
+	pkt2, _ := capwap.ParsePacket(read().Assemble())
 	el2 := pkt2.Elements[0]
 	if el2.Value[7] != 0x57 || len(el2.Value) != 6+4+36 {
 		t.Fatalf("roaming envelope = %x", el2.Value)
 	}
 
-	if err := e.SendStateReportPeriod(s, capwap.PrivStatPrd{A: 60, B: 300}); err != nil {
+	if err := control.SendStateReportPeriod(s, capwap.PrivStatPrd{A: 60, B: 300}); err != nil {
 		t.Fatal(err)
 	}
-	pkt3, _ := capwap.ParsePacket(sent[2])
+	pkt3, _ := capwap.ParsePacket(read().Assemble())
 	if pkt3.Elements[0].Value[7] != 0x0c {
 		t.Fatalf("stat prd envelope = %x", pkt3.Elements[0].Value)
 	}

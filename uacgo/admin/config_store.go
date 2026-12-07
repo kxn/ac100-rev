@@ -2,6 +2,7 @@ package admin
 
 import (
 	"fmt"
+	"reflect"
 	"time"
 	"uacgo/controllercfg"
 )
@@ -33,6 +34,7 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 	if err := m.validateResourceUsage(next); err != nil {
 		return err
 	}
+	dispatchChanged := configurationDispatchKey(next) != configurationDispatchKey(m.config)
 	if source != managementRRM && source != managementAPEvent && wirelessChanged {
 		for _, job := range m.rrmJobs {
 			switch job.State {
@@ -50,6 +52,7 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 	}
 	previousMode := actualMobilityMode(m.config)
 	v4Transition := usesV4Modes(m.config) || usesV4Modes(next)
+	next.meshInventory = m.known
 	m.config = next
 	m.highPerformance.Channels = channels
 	if previousMode != actualMobilityMode(next) || source == managementRestore {
@@ -57,7 +60,10 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 		if previousMode != actualMobilityMode(next) && v4Transition {
 			m.highPerformance.ModeTargets = map[string]time.Time{}
 			for id, ap := range m.known {
-				if ap.Online {
+				// The global mode producer uses master-only addresses and
+				// role mask0x15f0000 (0..4,6,8), not all RUN transports.
+				role := roamingRole(ap)
+				if ap.ConfigurationActive() && (role <= 4 || role == 6 || role == 8) {
 					m.highPerformance.ModeTargets[id] = ap.ConnectedAt
 				}
 			}
@@ -66,10 +72,54 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 		m.highPerformance.State = ""
 		m.highPerformance.PendingScan = actualMobilityMode(next) == 1 && source != managementRestore
 	}
+	if wirelessChanged {
+		m.wakeWorkingChannels()
+	}
+	if dispatchChanged {
+		m.configurationGeneration++
+		for id := range m.known {
+			m.invalidateMasterPolicyLocked(id)
+			delete(m.settling, id)
+			delete(m.settled, id)
+		}
+		m.wakeConfiguration()
+	}
 	if resourcesChanged {
 		m.applyControllerResources()
 	}
 	return nil
+}
+
+// This identity covers AP control inputs, including roaming/reporting options
+// omitted from wirelessConfigKey's RRM guard. Controller-only labels, budgets,
+// and future RRM schedules must not interrupt an in-flight RF operation.
+func configurationDispatchKey(cfg Config) string {
+	cfg.Version, cfg.Resources, cfg.RRM = 0, nil, nil
+	cfg.ClientLabels, cfg.ReportedClientNames, cfg.Labels = nil, nil, nil
+	if cfg.Mobility != nil {
+		p := *cfg.Mobility
+		// Explicit modes ignore the stored automatic-state byte; writers
+		// normalize it even on label edits without changing AP behavior.
+		p.CurrentMode = actualMobilityMode(cfg)
+		cfg.Mobility = &p
+	}
+	profiles := cfg.APProfiles
+	cfg.APProfiles = nil
+	for _, p := range profiles {
+		p.Name, p.Location, p.InitialTemplate = "", "", ""
+		if p.Group != "" || p.Template != "" || !reflect.DeepEqual(p.Options, APOptions{}) {
+			cfg.APProfiles = append(cfg.APProfiles, p)
+		}
+	}
+	cfg.Groups = append([]APGroup(nil), cfg.Groups...)
+	for i := range cfg.Groups {
+		cfg.Groups[i].Name = ""
+	}
+	cfg.Templates = append([]APTemplate(nil), cfg.Templates...)
+	for i := range cfg.Templates {
+		cfg.Templates[i].Name = ""
+	}
+	return configurationKey(cfg, time.Time{})
 }
 
 // Configuration revision also changes for labels and unrelated AP settings.

@@ -38,6 +38,7 @@ func (t *ClientTable) WirelessSnapshot(ap string, connection, started time.Time,
 			// cannot replace typed CAPWAP negotiation, traffic or bandwidth.
 			if old.State == "connected" && old.Connection.Equal(ev.Connection) {
 				ev.Statistics = old.Statistics
+				ev.idleReporting, ev.idleAt = old.idleReporting, old.idleAt
 			}
 			// This native table has no MLO grouping/device fields. Absence of
 			// such fields cannot erase the richer typed CAPWAP facts.
@@ -55,6 +56,9 @@ func (t *ClientTable) WirelessSnapshot(ap string, connection, started time.Time,
 			if ev.ConnectedAt.IsZero() {
 				ev.ConnectedAt = old.ConnectedAt
 			}
+		}
+		if ev.idleAt.IsZero() {
+			ev.idleAt, ev.idleReporting = started, t.epochs[ap].RSSIReporting
 		}
 		ev.State = "connected"
 		ev.Kind = "wireless_snapshot"

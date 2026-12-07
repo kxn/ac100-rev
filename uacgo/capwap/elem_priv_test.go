@@ -94,3 +94,20 @@ func TestPrivElementRoundtrips(t *testing.T) {
 		t.Fatal("no 0x0a in cfg update req")
 	}
 }
+
+func TestWLANInventoryCountMatchesWireRows(t *testing.T) {
+	wire := (&PrivWlanList{A: 1, B: 1, Entries: []PrivWlanEntry{{RadioID: 1, SSID: make([]byte, 32)}}}).AssembleValue()
+	if _, err := ParsePrivWlanList(wire); err != nil {
+		t.Fatal(err)
+	}
+	for _, count := range []byte{0, 2, 255} {
+		bad := append([]byte(nil), wire...)
+		bad[7] = count
+		if _, err := ParsePrivWlanList(bad); err == nil {
+			t.Fatal("WLAN inventory count ignored", count)
+		}
+	}
+	if _, err := ParsePrivWlanList(append(wire, 0)); err == nil {
+		t.Fatal("partial trailing inventory row accepted")
+	}
+}

@@ -3,6 +3,8 @@ package admin
 import (
 	"context"
 	"encoding/binary"
+	"sort"
+	"time"
 
 	"uacgo/capwap"
 	"uacgo/cweng"
@@ -23,45 +25,82 @@ import (
 // or its WTP leaves (rdmngr_db_rd_entry_disable /
 // _wsta_intelligent_roam_callback_wtp_leave both call
 // rdmngr_working_channel_set_update). Therefore use the configured,
-// enabled radios of online APs, and fall back to the reported channel for
-// auto/ACS radios that have no explicit channel yet. An offline AP must
+// enabled radios of online APs. A live channel report takes precedence over
+// requested configuration; before the first report the configured channel
+// seeds discovery. An offline AP must
 // not keep its channel in the bitmap unless another online AP uses it.
+func workingRadioChannels(ap cweng.APStatus, cfg Config) map[uint8]int {
+	channels := map[uint8]int{}
+	disabled := map[uint8]bool{}
+	for _, r := range effectiveRadioConfig(cfg, ap).Radios {
+		if r.AP != ap.ID {
+			continue
+		}
+		if r.Enabled != nil && !*r.Enabled {
+			disabled[r.Radio] = true
+			continue
+		}
+		if r.Channel == nil || *r.Channel <= 0 {
+			continue
+		}
+		if ch := *r.Channel; ch < 192 {
+			channels[r.Radio] = ch
+		}
+	}
+	for _, r := range ap.RadioStatus {
+		if disabled[r.Radio] {
+			continue
+		}
+		// V4 callback 485e48 updates the set from realChnl before
+		// checking configured-vs-reported channel for common-channel
+		// coordination. A driver move must replace the requested channel.
+		delete(channels, r.Radio)
+		if r.Channel > 0 && r.Channel < 192 {
+			channels[r.Radio] = int(r.Channel)
+		}
+	}
+	return channels
+}
+
 func workingChannelValue(aps []cweng.APStatus, cfg Config) capwap.PrivApWorkingChannelList {
 	var v capwap.PrivApWorkingChannelList
 	for _, ap := range aps {
-		if !ap.Online {
+		if !ap.ConfigurationActive() {
 			continue
 		}
-		handled := map[uint8]bool{}
-		for _, r := range effectiveRadioConfig(cfg, ap).Radios {
-			if r.AP != ap.ID {
-				continue
-			}
-			if r.Enabled != nil && !*r.Enabled {
-				handled[r.Radio] = true
-				continue
-			}
-			// Channel 0 (and nil) means auto/ACS; use the reported
-			// channel below instead of suppressing the fallback.
-			if r.Channel == nil || *r.Channel <= 0 {
-				continue
-			}
-			handled[r.Radio] = true
-			if ch := *r.Channel; ch < 192 {
-				v[ch>>5] |= 1 << uint(ch&31)
-			}
-		}
-		for _, r := range ap.RadioStatus {
-			if handled[r.Radio] {
-				continue
-			}
-			ch := int(r.Channel)
-			if ch > 0 && ch < 192 {
-				v[ch>>5] |= 1 << uint(ch&31)
-			}
+		for _, ch := range workingRadioChannels(ap, cfg) {
+			v[ch>>5] |= 1 << uint(ch&31)
 		}
 	}
 	return v
+}
+
+// V6 wserv_db_working_channel_set_update@6d0080 counts channels per logical
+// service. An AP's local WLAN slot identifies which service receives the set.
+func serviceWorkingChannels(aps []cweng.APStatus, cfg Config, assignments WLANAssignments) map[string]capwap.PrivApWorkingChannelList {
+	out := map[string]capwap.PrivApWorkingChannelList{}
+	for _, ap := range aps {
+		if !ap.ConfigurationActive() {
+			continue
+		}
+		for radio, ch := range workingRadioChannels(ap, cfg) {
+			for _, s := range cfg.Services {
+				if !s.Enabled || s.Deleting || !serviceTargets(s, ap.ID, cfg) || assignments[ap.ID][s.ID][radio] == 0 {
+					continue
+				}
+				if len(s.Radios) > 0 && !containsRadio(s.Radios, radio) {
+					continue
+				}
+				if ok, _ := binding(s, ap.ID, radio); !ok {
+					continue
+				}
+				v := out[s.ID]
+				v[ch>>5] |= 1 << uint(ch&31)
+				out[s.ID] = v
+			}
+		}
+	}
+	return out
 }
 
 // supportsChannelBySSID is the capability25 sub-capability bit consumed by
@@ -71,13 +110,9 @@ func supportsChannelBySSID(ap cweng.APStatus) bool {
 	return ap.HasCapability(25) && ap.SubCapabilities[25]&1 != 0
 }
 
-// perSSIDWorkingChannelElements builds the 0xc0 elements for one AP. The
-// original stores a separate 24-byte working-channel set per WLAN
-// (wserv_db_get_working_channel_set @0x6d03c0 reads wserv_id*0x730+0x400),
-// but this controller has no per-WLAN channel plan: all services share the
-// radio working set. Use the same bitmap for every WLAN record, which is
-// exactly the data available here, and keep the element layout identical.
-func perSSIDWorkingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.PrivApWorkingChannelList) []capwap.Element {
+// perSSIDWorkingChannelElements uses AP-local WLAN assignments and each
+// service's own channel set, preserving _uac_wserv_set_channel_by_ssid_pkt_create.
+func perSSIDWorkingChannelElements(ap cweng.APStatus, cfg Config, assignments WLANAssignments, sets map[string]capwap.PrivApWorkingChannelList) []capwap.Element {
 	radios := effectiveRadioConfig(cfg, ap).Radios
 	els := []capwap.Element{}
 	seenRadio := map[uint8]bool{}
@@ -91,7 +126,8 @@ func perSSIDWorkingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.
 		seenRadio[r.Radio] = true
 		records := [][]byte{}
 		for _, s := range cfg.Services {
-			if !s.Enabled || s.Deleting || s.WLAN == 0 {
+			slot := assignments[ap.ID][s.ID][r.Radio]
+			if !s.Enabled || s.Deleting || slot == 0 || !serviceTargets(s, ap.ID, cfg) {
 				continue
 			}
 			if len(s.Radios) > 0 && !containsRadio(s.Radios, r.Radio) {
@@ -101,16 +137,18 @@ func perSSIDWorkingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.
 				continue
 			}
 			rec := make([]byte, 31)
-			rec[0] = s.WLAN
+			rec[0] = slot
 			binary.BigEndian.PutUint32(rec[1:5], 0x1a)
 			rec[5] = 9
 			rec[6] = 0x18
-			copy(rec[7:], bitmap.AssembleValue())
+			channels := sets[s.ID]
+			copy(rec[7:], channels.AssembleValue())
 			records = append(records, rec)
 		}
 		if len(records) == 0 {
 			continue
 		}
+		sort.Slice(records, func(i, j int) bool { return records[i][0] < records[j][0] })
 		payload := make([]byte, 5, 5+31*len(records))
 		payload[0] = r.Radio
 		binary.BigEndian.PutUint32(payload[1:5], uint32(31*len(records)))
@@ -132,9 +170,9 @@ func containsRadio(list []uint8, radio uint8) bool {
 }
 
 // workingChannelElements selects the original element for this AP.
-func workingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.PrivApWorkingChannelList) (string, []capwap.Element) {
+func workingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.PrivApWorkingChannelList, assignments WLANAssignments, sets map[string]capwap.PrivApWorkingChannelList) (string, []capwap.Element) {
 	if supportsChannelBySSID(ap) {
-		if els := perSSIDWorkingChannelElements(ap, cfg, bitmap); len(els) > 0 {
+		if els := perSSIDWorkingChannelElements(ap, cfg, assignments, sets); len(els) > 0 {
 			return "working-channels-by-ssid", els
 		}
 		return "", nil
@@ -142,33 +180,133 @@ func workingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.PrivApW
 	return "working-channels", []capwap.Element{privateSetting(0x66, bitmap.AssembleValue())}
 }
 
-// syncWorkingChannels mirrors rdmngr_working_channel_set_collect
-// (@0x73ddf4): when the set of working channels changes, push the new
-// bitmap to every capable AP, not just the AP whose radio changed.
-func (m *Manager) syncWorkingChannels(ctx context.Context, cfg Config) {
+// queueWorkingChannels snapshots the complete payload under the manager
+// lock. Its cache includes local slots/service sets, not just the global bitmap.
+func (m *Manager) queueWorkingChannels(ctx context.Context, ap cweng.APStatus) {
+	m.queueWorkingChannelsFor(ctx, ap, false)
+}
+
+func (m *Manager) queueRoamingWorkingChannels(ctx context.Context, ap cweng.APStatus) {
+	m.queueWorkingChannelsFor(ctx, ap, true)
+}
+
+func (m *Manager) queueWorkingChannelsFor(ctx context.Context, ap cweng.APStatus, roamingCallback bool) {
+	if !ap.ConfigurationActive() || !ap.HasCapability(25) {
+		return
+	}
 	m.mu.Lock()
+	defer m.mu.Unlock()
+	// The firmware copies the current working set under its DB mutex.
+	// A reconciliation worker can resume with an old configuration after
+	// a newer RD/WLAN callback has already submitted a bitmap. Read the
+	// current configuration together with the live APs and assignments.
+	cfg := m.config
+	cfg.meshInventory = m.known
+	cfg.Services = append([]Service(nil), cfg.Services...)
+	now := time.Now()
+	for i := range cfg.Services {
+		cfg.Services[i].Enabled = cfg.Services[i].Enabled && serviceOptions(cfg.Services[i]).Schedule.active(now)
+	}
 	aps := make([]cweng.APStatus, 0, len(m.known))
 	for _, known := range m.known {
 		aps = append(aps, known)
 	}
 	channels := workingChannelValue(aps, cfg)
-	if channels == m.lastWorkingChannels {
-		m.mu.Unlock()
-		return
+	sets := serviceWorkingChannels(aps, cfg, m.assignments)
+	item, els := workingChannelElements(ap, cfg, channels, m.assignments, sets)
+	if item != "" && len(els) > 0 {
+		marker := ap.ID + "/master-working-channels"
+		generation := m.masterPolicyGenerations[ap.ID]
+		version := configurationKey(generation, ap.ConnectedAt)
+		if roamingCallback {
+			if pinned, ok := ctx.Value(masterPolicyGenerationKey{}).(uint64); ok && pinned != generation {
+				return
+			}
+			if !m.masterPolicyCurrentLocked(ap, generation) {
+				return
+			}
+			if m.applied[marker] != version {
+				// The original roam master callback sends66/c0 again after55,
+				// independently of earlier RD/background notifications.
+				delete(m.applied, ap.ID+"/"+item)
+			}
+		}
+		if m.queueWorkingChannelPolicyLocked(ctx, ap, item, els) && roamingCallback {
+			m.applied[marker] = version
+		}
 	}
-	m.lastWorkingChannels = channels
-	targets := make([]cweng.APStatus, 0, len(aps))
-	for _, ap := range aps {
-		if ap.Online && ap.HasCapability(25) {
+}
+
+// The original uses serv_packet_send(...,0) for 66 and c0. These are
+// immediate notifications, not deferred AP configuration or ACK barriers.
+// The snapshot, signature reservation and FIFO submission share Manager.mu.
+// Otherwise an older RD snapshot can enqueue after a newer channel callback,
+// restoring a stale channel set until the next reconciliation tick.
+func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.APStatus, item string, els []capwap.Element) bool {
+	ctx = m.itemContext(ctx, item)
+	key := ap.ID + "/" + item
+	version := configurationKey(els, ap.ConnectedAt)
+	st := m.status[key]
+	current, exists := m.known[ap.ID]
+	if !exists || !current.ConfigurationActive() || !current.ConnectedAt.Equal(ap.ConnectedAt) || m.applied[key] == version && (st.State != "failed" || time.Since(st.At) < 30*time.Second) {
+		return false
+	}
+	// Reserve the signature before queuing: concurrent lifecycle/reconcile
+	// callbacks must not enqueue the same notification repeatedly.
+	m.applied[key] = version
+	m.status[key] = ApplyStatus{AP: ap.ID, Service: item, State: "queued", At: time.Now()}
+	var tickets []*cweng.CommandTicket
+	var submitErr error
+	for _, el := range els {
+		ticket, err := m.engine.QueueSendAP(ctx, ap, 7, []capwap.Element{el})
+		if err != nil {
+			submitErr = err
+			break
+		}
+		tickets = append(tickets, ticket)
+	}
+	go func() {
+		err := submitErr
+		for _, ticket := range tickets {
+			if _, e := ticket.Wait(context.Background()); e != nil && err == nil {
+				err = e
+			}
+		}
+		st := ApplyStatus{AP: ap.ID, Service: item, State: "sent", At: time.Now()}
+		if err != nil {
+			st.State = "failed"
+			st.Error = err.Error()
+		}
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if current, ok := m.known[ap.ID]; ok && current.ConfigurationActive() && current.ConnectedAt.Equal(ap.ConnectedAt) && m.applied[key] == version {
+			m.status[key] = st
+		}
+	}()
+	return submitErr == nil
+}
+
+// Recompute on channel, WTP, service-binding and local-slot changes. Per-AP
+// payload signatures suppress unchanged sends and preserve retry on failure.
+func (m *Manager) syncWorkingChannels(ctx context.Context) {
+	m.mu.Lock()
+	targets := make([]cweng.APStatus, 0, len(m.known))
+	for _, ap := range m.known {
+		if ap.ConfigurationActive() && ap.HasCapability(25) {
 			targets = append(targets, ap)
 		}
 	}
 	m.mu.Unlock()
 	for _, ap := range targets {
-		item, els := workingChannelElements(ap, cfg, channels)
-		if item == "" || len(els) == 0 {
-			continue
-		}
-		m.applyPolicy(ctx, ap, item, channels, els)
+		m.queueWorkingChannels(ctx, ap)
+	}
+}
+
+// Wake the management loop without taking a session lock or waiting for a
+// socket write. RD/WTP callbacks can run while the Engine owns that AP lock.
+func (m *Manager) wakeWorkingChannels() {
+	select {
+	case m.workingChannelWake <- struct{}{}:
+	default:
 	}
 }

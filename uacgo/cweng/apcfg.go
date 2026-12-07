@@ -23,20 +23,11 @@ type APConfig struct {
 
 // SendAPConfigBundle builds and sends the bundle as one msg 7.
 func (e *Engine) SendAPConfigBundle(s *Session, cfg APConfig) error {
-	s.mu.Lock()
-	next := s.OutSeq + 1
-	if s.OutSeq == 0xff {
-		next = 1
-	}
-	s.OutSeq = next
-	s.mu.Unlock()
-
 	pkt, err := capwap.NewParsedPacket(capwap.MsgConfigurationUpdateRequest)
 	if err != nil {
 		return err
 	}
 	pkt.Header.Rid = 1
-	pkt.Control.SeqNum = next
 	add := func(privType uint16, val []byte) {
 		pkt.Elements = append(pkt.Elements, capwap.Element{
 			Type: 0x0025, Value: capwap.VendorEnvelopeValue(0x12345678, privType,
@@ -51,5 +42,5 @@ func (e *Engine) SendAPConfigBundle(s *Session, cfg APConfig) error {
 			byte(cfg.IdleTimeout >> 24), byte(cfg.IdleTimeout >> 16),
 			byte(cfg.IdleTimeout >> 8), byte(cfg.IdleTimeout)}})
 	add(0x3d, cfg.User.AssembleValue())
-	return e.sendTo(s.Addr, pkt.Assemble())
+	return e.queueSessionRequest(s, pkt.Control.MsgType, pkt.Elements)
 }

@@ -223,6 +223,7 @@ function statePill(state) {
     cancelled: ["offline", "已取消"],
     verified: ["online", "已校验"],
     acknowledged: ["online", "已下发"],
+    sent: ["online", "已发送"],
     applying: ["pending", "下发中"],
     failed: ["failed", "失败"],
     blocked: ["failed", "受阻"],

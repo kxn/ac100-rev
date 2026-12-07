@@ -350,6 +350,9 @@ func (t *ClientTable) MLOStatisticsMissing(ap string, connection time.Time, rows
 		if ev, ok := t.m[mac]; ok && ev.APID == ap && ev.State == "connected" {
 			missing := int8(-95)
 			ev.DisplayRSSI = &missing
+			// The original passes -95 through wsta_db_sta_update_rssi:
+			// it refreshes liveness, while remaining a missing measurement.
+			ev.idleAt = time.Now()
 			t.m[mac] = ev
 		}
 	}

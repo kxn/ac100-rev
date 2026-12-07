@@ -110,7 +110,10 @@ func (m *Manager) observeStationStatistics(ap string, connection time.Time, r ca
 	}
 	knownStation := false
 	for _, c := range m.clients.All() {
-		if c.MAC == r.MAC && c.APID == ap && c.RadioID == r.Radio && c.WLANID == uint32(r.WLAN) && c.State != "disconnected" {
+		// V4/V6 _stats_pkt_sta_request gates by MAC and radio/WLAN.
+		// The sender's session is validated above, but its AP id need not
+		// equal the station's current AP. This does not move the station.
+		if c.MAC == r.MAC && c.RadioID == r.Radio && c.WLANID == uint32(r.WLAN) && c.State != "disconnected" {
 			knownStation = true
 			break
 		}
@@ -131,6 +134,7 @@ func (m *Manager) observeAPStatistics(ap string, connection time.Time, stats cap
 		return
 	}
 	m.event("ap.radio_statistics", "ap_id", ap, "session", connection, "radios", stats.Radios, "vaps", stats.VAPs)
+	known.RadioStatistics = append([]cweng.RadioStatistics(nil), known.RadioStatistics...)
 	known.VAPStatistics = cweng.MergeVAPStatistics(known.VAPStatistics, stats.VAPs, known.Radios)
 	locations := []capwap.BSSIDLocation{}
 	validVAPs := []capwap.APVAPStatistics{}
@@ -168,6 +172,7 @@ func (m *Manager) observeAPStatistics(ap string, connection time.Time, stats cap
 			known.RadioStatistics = append(known.RadioStatistics, row)
 		}
 	}
+	m.nextAPStateRevisionLocked(ap)
 	m.known[ap] = known
 }
 func (m *Manager) observeRSSIStatistics(ap string, connection time.Time, stats capwap.PrivRssiStatistics) {
@@ -178,12 +183,14 @@ func (m *Manager) observeRSSIStatistics(ap string, connection time.Time, stats c
 		return
 	}
 	m.event("client.rssi_statistics", "ap_id", ap, "session", connection, "statistics", stats)
+	known.RadioStatistics = append([]cweng.RadioStatistics(nil), known.RadioStatistics...)
 	for i, r := range known.RadioStatistics {
 		if r.Radio > 0 && r.Radio <= 8 {
 			known.RadioStatistics[i].ChannelLoad = stats.ChannelLoad[r.Radio-1]
 			known.RadioStatistics[i].NoiseFloor = stats.NoiseFloor[r.Radio-1]
 		}
 	}
+	m.nextAPStateRevisionLocked(ap)
 	m.known[ap] = known
 	if m.clients == nil {
 		return
@@ -224,4 +231,33 @@ func (m *Manager) serviceForSlotLocked(ap string, radio, wlan uint8) *Service {
 		}
 	}
 	return nil
+}
+
+// RD disable clears statistics before wstation's later-priority callback.
+// A transient close/open reinitialization runs these callbacks too. Cached
+// BSSID/radio readiness must wait for a fresh private54 after reopening.
+func (m *Manager) observeLocationDisabled(ap cweng.APStatus, radio, wlan uint8, at time.Time) {
+	m.mu.Lock()
+	if current, ok := m.known[ap.ID]; ok && !current.ConnectedAt.Equal(ap.ConnectedAt) {
+		m.mu.Unlock()
+		return
+	}
+	m.stationStatistics.DisconnectLocation(ap.ID, ap.ConnectedAt, radio, wlan, at)
+	if wlan == 0 {
+		if m.roamingRadioReset == nil {
+			m.roamingRadioReset = map[radioSlot]bool{}
+		}
+		m.roamingRadioReset[radioSlot{ap.ID, radio}] = true
+		for key := range m.vapFacts {
+			if key.AP == ap.ID && key.Radio == radio {
+				m.resetVAPFactsLocked(ap.ID, radio, key.WLAN)
+			}
+		}
+	} else {
+		m.resetVAPFactsLocked(ap.ID, radio, wlan)
+	}
+	m.mu.Unlock()
+	if m.clients != nil {
+		m.clients.DisableLocation(ap.ID, ap.ConnectedAt, radio, wlan, at)
+	}
 }

@@ -2,11 +2,10 @@ package admin
 
 import "uacgo/capwap"
 
-// V4WLANEntries supplies the live WLAN list carried by Config Status
-// (private 0x1e). The vendor builds this from the wserv table; the Go
-// controller previously emitted the fixture's SSID list, which put a
-// phantom SSID on every AP. Each enabled service contributes one entry per
-// selected radio, with the 32-byte fixed-width SSID field.
+// V4WLANEntries is a legacy inventory projection kept for callers/tests.
+// It is not used in Config Status replies: private1e is the AP's reported
+// inventory and operation2 deletes reported legacy WLANs. Desired services
+// are configured by the RUN producer with their real per-AP WLAN slots.
 func (m *Manager) V4WLANEntries() []capwap.PrivWlanEntry {
 	m.mu.Lock()
 	cfg := m.config

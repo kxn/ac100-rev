@@ -1,7 +1,6 @@
 package cweng
 
 import (
-	"net"
 	"testing"
 
 	"uacgo/capwap"
@@ -15,15 +14,12 @@ import (
 //	        (apmngr_pkt_reset_pkt_send @0x55ad74)
 //	out-seq wraps 0xff → 1 (session+0xa4 semantics)
 func TestControlFlows(t *testing.T) {
-	e, _ := NewEngine(0)
-	s := newSession(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 1}, &AcDataCounters{})
-	var sent [][]byte
-	e.sendToForTest = func(_ *net.UDPAddr, b []byte) error { sent = append(sent, b); return nil }
+	e, s, read := queuedControlTestSession(t)
 
 	if err := e.SendLED(s, true); err != nil {
 		t.Fatal(err)
 	}
-	pkt, err := capwap.ParsePacket(sent[0])
+	pkt, err := capwap.ParsePacket(read().Assemble())
 	if err != nil || pkt.Control.MsgType != capwap.MsgConfigurationUpdateRequest {
 		t.Fatalf("LED packet bad: %v", err)
 	}
@@ -44,11 +40,11 @@ func TestControlFlows(t *testing.T) {
 	}{
 		{1, false, 0}, {2, true, 1}, {3, true, 3},
 	} {
-		sent = nil
+		e, s, read := queuedControlTestSession(t)
 		if err := e.SendReset(s, tc.mode); err != nil {
 			t.Fatal(err)
 		}
-		pkt, err := capwap.ParsePacket(sent[0])
+		pkt, err := capwap.ParsePacket(read().Assemble())
 		if err != nil || pkt.Control.MsgType != capwap.MsgResetRequest {
 			t.Fatalf("reset mode %d bad: %v", tc.mode, err)
 		}
@@ -70,11 +66,13 @@ func TestControlFlows(t *testing.T) {
 	}
 
 	// out-seq wrap: 0xff → next is 1
+	s.mu.Lock()
 	s.OutSeq = 0xff
+	s.mu.Unlock()
 	if err := e.SendLED(s, false); err != nil {
 		t.Fatal(err)
 	}
-	if s.OutSeq != 1 {
-		t.Fatalf("out seq after wrap = %d (want 1)", s.OutSeq)
+	if p := read(); p.Control.SeqNum != 1 {
+		t.Fatalf("out seq after wrap = %d (want 1)", p.Control.SeqNum)
 	}
 }

@@ -147,7 +147,7 @@ type rrmNode struct {
 func rrmNodes(rule RRMRule, aps []cweng.APStatus, cfg Config, since time.Time) ([]rrmNode, error) {
 	var nodes []rrmNode
 	for _, ap := range aps {
-		if !ap.Online || !rule.matches(ap.ID, cfg) {
+		if !ap.ConfigurationActive() || !rule.matches(ap.ID, cfg) {
 			continue
 		}
 		if rule.usesV4() && roamingRole(ap) > 3 {

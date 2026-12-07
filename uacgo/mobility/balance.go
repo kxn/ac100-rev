@@ -25,9 +25,8 @@ func (b *Balance) Tick(now time.Time) {
 	if now.Before(b.nextSweep) {
 		return
 	}
-	last := b.nextSweep.Add((now.Sub(b.nextSweep) / (300 * time.Second)) * 300 * time.Second)
-	b.Expire(last)
-	b.nextSweep = last.Add(300 * time.Second)
+	b.Expire(now)
+	b.nextSweep = now.Add(300 * time.Second)
 }
 
 type discovery struct {

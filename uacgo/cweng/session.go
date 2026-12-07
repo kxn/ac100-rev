@@ -52,26 +52,27 @@ type AcDataCounters struct {
 //	addr / acData / State(+0xb4) / EchoInterval(+0xd0) /
 //	LastReqSeq(+0xa6) / LastRspBuf(+0xd4) / EchoWatchdog(+0xc8)
 type Session struct {
-	meshParent     *Session
-	meshReport     *MeshReport
-	meshPolicyMask uint32
-	meshPolicy     uint32
-	meshChildren   map[string]struct{}
-	meshEnabled    bool
-	meshEnabledSet bool
-	apdbInfo       []byte
-	multiLink      uint32
-	multiLinkSet   bool
-	multiChecksum  [16]byte
-	multiChanged   bool
-	multiSumSet    bool
-	fragmentID     uint16
-	channelScan    *ChannelScanReport
-	arpScan        *ARPScanReport
-	rrmReports     map[uint8]RRMReport
-	rpc            map[uint32]chan []byte
-	rpcSeq         uint32
-	mu             sync.Mutex
+	meshParent       *Session
+	meshReport       *MeshReport
+	meshPolicyMask   uint32
+	meshPolicy       uint32
+	meshChildren     map[string]struct{}
+	meshEnabled      bool
+	meshEnabledSet   bool
+	apdbInfo         []byte
+	multiLink        uint32
+	multiLinkSet     bool
+	multiChecksum    [16]byte
+	expectedChecksum [16]byte
+	multiChanged     bool
+	multiSumSet      bool
+	fragmentID       uint16
+	channelScan      *ChannelScanReport
+	arpScan          *ARPScanReport
+	rrmReports       map[uint8]RRMReport
+	rpc              map[uint32]chan []byte
+	mu               sync.Mutex
+	incomingMu       sync.Mutex // serializes preparation and dispatch without nesting CAP/child locks
 
 	acData *AcDataCounters
 
@@ -79,21 +80,14 @@ type Session struct {
 	State        uint32
 	EchoInterval int // seconds; default 30 (l_timeouts[9] @0x74cfac)
 
+	imageTransfer bool  // V4 session+0xb8 == 2 after first Image Data request
 	OutSeq        uint8 // session+0xa4, AC-initiated request seq counter
 	EchoMaxMisses int   // session+0xcc, default 5 (cw_fsm_ac_setup @0x59ce08)
 
-	RetransInterval int   // profile default_retransmit_time (session create)
-	RetransMax      int   // profile retransmit_max_retries
-	RetransMode     uint8 // V4 0x86 byte 4 (AP retransmit mode)
-	reqTimer        *time.Timer
-	reqPacket       []byte
-	reqSeq          uint8
-	reqRetries      int
-	reqMax          int
-	reqInterval     time.Duration
-
-	rspRetries int
-	rspTimer   *time.Timer
+	RetransInterval    int   // profile default_retransmit_time (session create)
+	RetransMax         int   // profile retransmit_max_retries
+	RetransMode        uint8 // V4 0x86 byte 4 (AP retransmit mode)
+	retransmitReported bool
 
 	LastReqSeq          int    // session+0xa6, -1 = none
 	LastRspBuf          []byte // session+0xd4, resend on duplicate request
@@ -112,18 +106,22 @@ type Session struct {
 	commandGate chan struct{}
 	apEntry     *APEntry // parsed join identity (for the apmngr store)
 
-	// timers: id → deadline
-	timers map[uint]*time.Timer
-	dead   bool
-	closed chan struct{}
+	// One FSM timer per session (V4 +0xbc), separate from request retries.
+	timers          map[uint]*time.Timer
+	timerGeneration uint64
+	dead            bool
+	countedJoin     bool
+	countedRun      bool
+	closed          chan struct{}
 
 	// hooks (set by engine)
-	onAPState    func(APStatus)
-	onTeardown   func(*Session)
-	onEnterRun   func(*Session) error
-	onEnterReset func(*Session) error
-	onDelete     func(*Session)
-	send         func(*Session, []byte) error
+	onAPState     func(APStatus)
+	onTeardown    func(*Session)
+	onEntTeardown func(*Session)
+	onEnterRun    func(*Session) error
+	onEnterReset  func(*Session) error
+	onDelete      func(*Session)
+	send          func(*Session, []byte) error
 }
 
 func newSession(addr *net.UDPAddr, acData *AcDataCounters) *Session {
@@ -145,61 +143,73 @@ func (s *Session) setState(st uint32) { s.State = st }
 // setTimer mirrors cw_fsm_ac_timer_set @0x59cb34: restart the given FSM timer
 // with its default timeout (session-sourced for ECHO_INTERVAL).
 func (s *Session) setTimer(timer uint) {
-	s.clearTimer(timer)
+	// V4 ignores retransmit here; that timer belongs to the send queue.
+	if timer == 0 || timer > TimerRetransmit || timer == TimerRetransmit {
+		return
+	}
+	s.clearTimers()
 	d, ok := s.Timeout(timer)
 	if !ok || d <= 0 {
 		return
 	}
-	id := timer
-	s.timers[timer] = time.AfterFunc(time.Duration(d)*time.Second, func() {
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if s.dead {
-			return
-		}
-		delete(s.timers, id)
-		_ = s.processEvent(&Event{ID: EventTimeout, Timer: uint32(id)})
-	})
+	generation := s.timerGeneration
+	s.timers[timer] = time.AfterFunc(time.Duration(d)*time.Second, func() { s.expireFSMTimer(timer, generation) })
 }
 
-func (s *Session) clearTimer(timer uint) {
-	if t, ok := s.timers[timer]; ok {
-		t.Stop()
-		delete(s.timers, timer)
+func (s *Session) expireFSMTimer(timer uint, generation uint64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.dead || generation != s.timerGeneration || s.timers[timer] == nil {
+		return
 	}
+	delete(s.timers, timer)
+	_ = s.processEvent(&Event{ID: EventTimeout, Timer: uint32(timer)})
 }
 
 // clearTimers mirrors cw_fsm_ac_timer_clear @0x59ca38.
 func (s *Session) clearTimers() {
-	for id := range s.timers {
-		s.clearTimer(id)
+	s.timerGeneration++
+	for id, t := range s.timers {
+		t.Stop()
+		delete(s.timers, id)
 	}
 }
 
-// teardown mirrors cw_fsm_ac_teardown: DTLS teardown notification + state →
-// DTLS_TEARDOWN (id 5); with DTLS disabled the session is simply torn down.
-func (s *Session) teardown() {
+// teardown mirrors cw_fsm_ac_teardown@59d0b0: remove the session, emit
+// ent0 and release its FSM occupancy. Reset deletion is a separate path.
+func (s *Session) teardown() { s.closeSession(true) }
+
+func (s *Session) closeSession(notifyTeardown bool) {
 	if s.dead {
 		return
 	}
 	s.clearTimers()
-	s.clearReqRetransmitLocked()
 	s.dead = true
 	close(s.closed)
-	s.cancelRspRetransmit()
-	if s.onAPState != nil {
-		s.onAPState(s.statusLocked())
-	}
 	if s.onTeardown != nil {
 		s.onTeardown(s)
 	}
+	if s.onAPState != nil {
+		s.onAPState(s.statusLocked())
+	}
+	// 59d0b0 emits ent0 after session-table removal. In contrast,
+	// 59d250 only deletes: Reset's ent2 already notified its listeners.
+	if notifyTeardown && s.onEntTeardown != nil {
+		s.onEntTeardown(s)
+	}
+	s.releaseFSMCounts()
 }
 
 // enterRun fires ent event 1 (session entered RUN) to the registered
 // listeners (multi_link / apmngr / uac_nms_report registered ent 1 handlers).
 func (s *Session) enterRun() error {
+	// 663cf0: APs without either dual-link capability are forced master.
+	if s.apEntry != nil && !s.apEntry.HasCapability(4) && !s.apEntry.HasCapability(51) {
+		s.multiLink, s.multiLinkSet = 1, true
+	}
 	if s.onAPState != nil {
 		v := s.statusLocked()
+		v.enteringRun = true
 		v.Online = true
 		v.State = StateNames[StateRun]
 		s.onAPState(v)
@@ -212,6 +222,10 @@ func (s *Session) enterRun() error {
 
 // enterReset fires ent events 0/2 (reset) listeners (apmngr enter_reset cb).
 func (s *Session) enterReset() error {
+	s.setState(StateReset)
+	if s.onAPState != nil {
+		s.onAPState(s.statusLocked())
+	}
 	if s.onEnterReset != nil {
 		return s.onEnterReset(s)
 	}
@@ -220,8 +234,11 @@ func (s *Session) enterReset() error {
 
 // delete removes the session from the engine's session table.
 func (s *Session) delete() {
-	// Deletion must close the session epoch as well as remove its lookup row.
-	s.teardown()
+	if s.dead {
+		return
+	}
+	// Deletion closes the epoch without adding a second ent0 after ent2.
+	s.closeSession(false)
 	if s.onDelete != nil {
 		s.onDelete(s)
 	}
@@ -244,85 +261,11 @@ func (s *Session) recvResult(msgType uint32, ok bool) error {
 }
 
 // NoteSeq mirrors ac_msg_handle bookkeeping: remember the request seq and the
-// assembled response, then arm response retransmission
-// (cw_ac_retransmit_timer_start after the response send).
+// assembled response. Original ac_msg_handle@59270c resends it only on a
+// duplicate request; its outbound request timer does not retry responses.
 func (s *Session) NoteSeq(reqSeq uint8, rsp []byte) {
 	s.LastReqSeq = int(reqSeq)
 	s.LastRspBuf = rsp
-	s.armRspRetransmit(rsp)
-}
-
-// armRspRetransmit re-sends the stored response until the AP's next request
-// arrives (a new outgoing response cancels the pending one — the retransmit
-// queue flush in ac_packet_buf_send @0x590ed4) or retries are exhausted.
-// Backoff doubles each fire, capped at 60 s (cw_ac_retransmit_timeout_handler
-// @0x591828; exact cap formula to re-check there when tuning).
-func (s *Session) armRspRetransmit(rsp []byte) {
-	s.cancelRspRetransmit()
-	if s.RetransInterval <= 0 || s.RetransMax <= 0 {
-		return
-	}
-	s.rspRetries = 0
-	buf := append([]byte(nil), rsp...)
-	interval := s.RetransInterval
-	s.rspTimer = time.AfterFunc(time.Duration(interval)*time.Millisecond, func() {
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if s.dead {
-			return
-		}
-		if s.rspRetries >= s.RetransMax {
-			s.acData.RetransTimeout.Add(1)
-			s.rspTimer = nil
-			return
-		}
-		s.rspRetries++
-		if s.send != nil {
-			_ = s.send(s, buf)
-		}
-		next := interval * 2
-		if next > 60000 {
-			next = 60000
-		}
-		interval = next
-		s.rspTimer = time.AfterFunc(time.Duration(interval)*time.Millisecond, func() {
-			// re-fire through the same closure body
-			fireRspRetransmit(s, buf, &interval)
-		})
-	})
-}
-
-func fireRspRetransmit(s *Session, buf []byte, interval *int) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.dead {
-		return
-	}
-	if s.rspRetries >= s.RetransMax {
-		s.acData.RetransTimeout.Add(1)
-		s.rspTimer = nil
-		return
-	}
-	s.rspRetries++
-	if s.send != nil {
-		_ = s.send(s, buf)
-	}
-	next := *interval * 2
-	if next > 60000 {
-		next = 60000
-	}
-	*interval = next
-	s.rspTimer = time.AfterFunc(time.Duration(*interval)*time.Millisecond, func() {
-		fireRspRetransmit(s, buf, interval)
-	})
-}
-
-// cancelRspRetransmit stops any pending response retransmission.
-func (s *Session) cancelRspRetransmit() {
-	if s.rspTimer != nil {
-		s.rspTimer.Stop()
-		s.rspTimer = nil
-	}
 }
 
 // String for logs.
@@ -357,4 +300,33 @@ func (s *Session) DuplicateReq(seq uint8) bool {
 // ParseRequest is a small helper the engine uses on raw datagrams.
 func ParseRequest(b []byte) (*capwap.ParsedPacket, error) {
 	return capwap.ParsePacket(b)
+}
+
+// cw_fsm_stat_dec@59cd98 returns joined/RUN occupancy on destruction.
+// Track this session's increments rather than subtracting another AP's count
+// when a logical child or a pre-Join failure did not acquire that occupancy.
+func (s *Session) countJoin() {
+	if !s.countedJoin {
+		s.countedJoin = true
+		s.acData.JoinCount.Add(1)
+	}
+}
+func (s *Session) countRun() {
+	if !s.countedRun {
+		s.countedRun = true
+		s.acData.RunCount.Add(1)
+	}
+}
+func (s *Session) leaveRunCount() {
+	if s.countedRun {
+		s.countedRun = false
+		s.acData.RunCount.Add(^uint32(0))
+	}
+}
+func (s *Session) releaseFSMCounts() {
+	if s.countedJoin {
+		s.countedJoin = false
+		s.acData.JoinCount.Add(^uint32(0))
+	}
+	s.leaveRunCount()
 }

@@ -2,6 +2,7 @@ package cweng
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"net"
 	"testing"
@@ -18,61 +19,57 @@ func TestMeshPairTemporaryAdmissionPrecedesPermission(t *testing.T) {
 	})
 	req, _ := capwap.NewParsedPacket(9)
 	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 12, Value: []byte{2, 0, 0, 0, 0, 2, 1}}})}
+	// An already active request delays the temporary admission, not permission.
+	first, err := e.QueueAP(context.Background(), s.statusLocked(), 7, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := <-sent
 	for _, allow := range []bool{true, false} {
 		permit = allow
 		rsp, _ := capwap.NewParsedPacket(10)
+		s.mu.Lock()
 		e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
-		if allow {
-			p := <-sent
-			if p.Control.MsgType != 7 {
-				t.Fatal(p)
-			}
-			rows, err := capwap.ParseVendorList(p.Elements[0].Value[10:])
-			if err != nil || len(rows) != 1 || rows[0].Type != 20 || len(rows[0].Value) != 12 || binary.BigEndian.Uint16(rows[0].Value) != 1 || binary.BigEndian.Uint32(rows[0].Value[8:]) != 60 {
-				t.Fatal(rows, err)
-			}
-		} else {
-			select {
-			case <-sent:
-				t.Fatal("denied candidate received temporary grant")
-			default:
-			}
-		}
+		s.mu.Unlock()
 		rows, err := capwap.ParseVendorList(rsp.Elements[0].Value[10:])
-		if err != nil || len(rows) != 1 || rows[0].Type != 13 || len(rows[0].Value) != 10 || (binary.BigEndian.Uint32(rows[0].Value[6:]) == 0) != allow {
+		if err != nil || len(rows) != 1 || rows[0].Type != 13 || (binary.BigEndian.Uint32(rows[0].Value[6:]) == 0) != allow {
 			t.Fatal(rows, err)
 		}
 	}
-	// A concurrent tracked request cannot be displaced by unsolicited admission.
-	permit = true
-	s.pending = map[uint8]*pendingCommand{1: {}}
-	rsp, _ := capwap.NewParsedPacket(10)
-	e.reg.handleMsg(&Ctx{Session: s}, 9, req, rsp)
-	rows, _ := capwap.ParseVendorList(rsp.Elements[0].Value[10:])
-	if binary.BigEndian.Uint32(rows[0].Value[6:]) != 1 {
-		t.Fatal("pending configuration displaced")
+	select {
+	case <-sent:
+		t.Fatal("temporary admission bypassed active command")
+	default:
 	}
-	delete(s.pending, 1)
+	ackQueued(t, e, s, p)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if _, err = first.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case p = <-sent:
+	case <-ctx.Done():
+		t.Fatal("temporary admission was not queued")
+	}
+	rows, err := capwap.ParseVendorList(p.Elements[0].Value[10:])
+	if err != nil || len(rows) != 1 || rows[0].Type != 20 || len(rows[0].Value) != 12 || binary.BigEndian.Uint16(rows[0].Value) != 1 || binary.BigEndian.Uint32(rows[0].Value[8:]) != 60 {
+		t.Fatal(rows, err)
+	}
+	ackQueued(t, e, s, p)
 }
 
-func TestMeshConfigStatusAddsWTPName(t *testing.T) {
+func TestMeshConfigStatusDoesNotUseDiscoveryOnlyWTPName(t *testing.T) {
 	e, s, _ := requestTestSession(t)
-	e.ACName = "TL-AC100"
 	e.RegisterMeshControl(nil, nil)
 	req, _ := capwap.NewParsedPacket(5)
 	rsp, _ := capwap.NewParsedPacket(6)
 	e.reg.handleMsg(&Ctx{Session: s}, 5, req, rsp)
 	for _, el := range rsp.Elements {
-		if el.Type != 0x0005 {
-			continue
+		if el.Type == 5 {
+			t.Fatal("discovery/Join-only WTP Name inserted into Config Status")
 		}
-		want := []byte{0, 'T', 'L', '-', 'A', 'C', '1', '0', '0', 0}
-		if string(el.Value) != string(want) {
-			t.Fatalf("WTP name = %x, want %x", el.Value, want)
-		}
-		return
 	}
-	t.Fatal("Config Status missing public WTP Name 0x05")
 }
 
 func TestMeshJoinAddsWTPName(t *testing.T) {
@@ -113,6 +110,9 @@ func TestMeshDiscoveryAcknowledgesSubtype11(t *testing.T) {
 
 func TestMeshChildJoinRefusedGetsResultCodeOne(t *testing.T) {
 	e, s, _ := requestTestSession(t)
+	s.apEntry.MAC = "02:00:00:00:00:09"
+	// Real Join parses subtype0x10 into APEntry before listener dispatch.
+	s.apEntry.MeshParent = "02:01:02:03:04:05"
 	e.RegisterMeshControl(nil, nil)
 	e.MeshChildJoin = func(parent, child [6]byte) bool { return false }
 	child := [6]byte{0x02, 1, 2, 3, 4, 5}
@@ -137,8 +137,8 @@ func TestMeshChildJoinRefusedGetsResultCodeOne(t *testing.T) {
 			t.Fatalf("permitted child join got refusal: %+v", rsp2.Elements)
 		}
 	}
-	if _, ok := s.meshChildren["02:01:02:03:04:05"]; !ok {
-		t.Fatalf("permitted child not recorded: %+v", s.meshChildren)
+	if children := e.meshChildrenFor("02:01:02:03:04:05"); len(children) != 1 || children[0] != s.apEntry.MAC {
+		t.Fatalf("Join parent MAC was interpreted as a child: %+v", children)
 	}
 }
 
@@ -178,6 +178,7 @@ func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
 	e, s, sent := requestTestSession(t)
 	s.apEntry = &APEntry{GeneralCapabilities: []uint32{0, 1 << 12}}
 	e.RegisterMeshControl(nil, nil)
+	e.MeshSettings = func(APStatus) (bool, bool) { return true, false }
 	var got bool
 	e.OnMeshEnable = func(ap string, enabled bool) { got = enabled }
 	req, _ := capwap.NewParsedPacket(9)
@@ -187,7 +188,7 @@ func TestMeshEnableSubtype15UpdatesState(t *testing.T) {
 	if !got || !s.meshEnabledSet || !s.meshEnabled {
 		t.Fatalf("mesh enable not dispatched: got=%v set=%v enabled=%v", got, s.meshEnabledSet, s.meshEnabled)
 	}
-	want := capwap.VendorEnvelopeValue(0x12345678, 0x76, []capwap.PrivElementValue{{Type: 0x15, Value: []byte{0, 1}}})
+	want := meshControlElement([]capwap.VendorRecord{{Type: 0x15, Value: []byte{0, 1}}}).Value
 	select {
 	case p := <-sent:
 		if p.Control.MsgType != 7 {
@@ -279,5 +280,61 @@ func TestMeshEnableRejectsWrongWidthAndZero(t *testing.T) {
 		if s.meshEnabledSet {
 			t.Fatalf("accepted invalid mesh enable %x", val)
 		}
+	}
+}
+
+func TestMeshEnableRequiresGlobalMatchAndRequestsACK(t *testing.T) {
+	e, s, sent := requestTestSession(t)
+	s.apEntry.GeneralCapabilities = []uint32{1 << 11, 1 << 12}
+	s.RetransInterval = 15
+	s.RetransMax = 1
+	e.RegisterMeshControl(nil, nil)
+	global, enabled := false, false
+	e.MeshSettings = func(APStatus) (bool, bool) { return global, enabled }
+	notify := func(v byte) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		req, _ := capwap.NewParsedPacket(9)
+		req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x15, Value: []byte{0, v}}})}
+		e.reg.handleMsg(&Ctx{Session: s}, 9, req, nil)
+	}
+	notify(1)
+	global = true
+	notify(2)
+	enabled = true
+	notify(1)
+	if len(sent) != 0 || s.meshEnabledSet {
+		t.Fatal("global mismatch or already-enabled AP accepted")
+	}
+	enabled = false
+	notify(1)
+	p := <-sent
+	select {
+	case retry := <-sent:
+		if retry.Control.SeqNum != p.Control.SeqNum {
+			t.Fatal("Mesh enable retransmit lost sequence")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Mesh enable used one-way delivery instead of request")
+	}
+	s.mu.Lock()
+	ack, _ := capwap.NewParsedPacket(8)
+	ack.Control.SeqNum = p.Control.SeqNum
+	ack.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 0}}}
+	s.acknowledge(ack)
+	s.mu.Unlock()
+}
+
+func TestFailedJoinDoesNotChangeMeshPolicyOrChildren(t *testing.T) {
+	e, s, _ := requestTestSession(t)
+	e.MeshChildJoin = func([6]byte, [6]byte) bool { t.Fatal("failed Join reached child mutation"); return true }
+	e.RegisterMeshControl(nil, nil)
+	req, _ := capwap.NewParsedPacket(3)
+	req.Elements = []capwap.Element{meshControlElement([]capwap.VendorRecord{{Type: 0x1b, Value: []byte{0, 0, 0, 1, 0, 0, 0, 2}}, {Type: 0x10, Value: []byte{1, 2, 0, 0, 0, 0, 2}}})}
+	rsp, _ := capwap.NewParsedPacket(4)
+	rsp.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, 1}}}
+	e.reg.handleMsg(&Ctx{Session: s}, 3, req, rsp)
+	if s.meshPolicyMask != 0 || len(s.meshChildren) != 0 {
+		t.Fatal("failed Join changed Mesh DB")
 	}
 }

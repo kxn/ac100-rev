@@ -29,8 +29,8 @@ func TestV6LifecycleElementPrecedenceAndBalancePriority(t *testing.T) {
 	calls := 0
 	e.OnStationDiscovery = func(string, time.Time, [6]byte) { calls++ }
 	e.CheckAssociation = func(string, uint8, uint8, [6]byte, *int8, *capwap.AssociationMLO) uint32 {
-		if calls != 1 {
-			t.Error("balance discovery did not run before admission")
+		if calls != 0 {
+			t.Error("same-packet balance discovery must follow priority100 admission")
 		}
 		return 0
 	}

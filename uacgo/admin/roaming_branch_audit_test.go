@@ -346,7 +346,7 @@ func TestRoamingCapability25FiltersRecipientsNotCandidateRanking(t *testing.T) {
 	}
 }
 
-func TestBandNavigationModelFailuresCannotMasqueradeAsLegacySuccess(t *testing.T) {
+func TestBandNavigationConfigurationDoesNotDependOnModelQueries(t *testing.T) {
 	for _, tc := range []struct {
 		name, reply    string
 		legacy, failed bool
@@ -393,7 +393,7 @@ func TestBandNavigationModelFailuresCannotMasqueradeAsLegacySuccess(t *testing.T
 			defer cancel()
 			m.applyBandNavigation(ctx, ap, &BandNavigation{Enabled: true, Threshold5G: 20, Difference: 4, MaxFailures: 10})
 			state := m.status[ap.ID+"/band-navigation"]
-			if (state.State == "failed") != tc.failed {
+			if state.State != "acknowledged" {
 				t.Fatal("model error became successful configuration", state)
 			}
 			fake.mu.Lock()
@@ -406,7 +406,7 @@ func TestBandNavigationModelFailuresCannotMasqueradeAsLegacySuccess(t *testing.T
 				}
 			}
 			fake.mu.Unlock()
-			if legacy != tc.legacy {
+			if !legacy {
 				t.Fatal("fallback hid a model failure", state, legacy)
 			}
 		})

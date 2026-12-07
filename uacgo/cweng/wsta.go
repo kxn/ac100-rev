@@ -52,6 +52,9 @@ func stationStatistics(a capwap.StaStatisticsRecord) *ClientStatistics {
 }
 
 type ClientEvent struct {
+	idleReporting bool
+	idleAt        time.Time
+
 	DisplayRSSI  *int8               `json:"-"` // firmware MLO missing-report sentinel; not a measured sample
 	NativeSignal *ClientNativeSignal `json:"native_signal,omitempty"`
 	NativeRates  *ClientNativeRates  `json:"native_rates,omitempty"`
@@ -369,6 +372,7 @@ type ClientTable struct {
 	OnDeviceName    func(ClientEvent)
 	transitions     []ClientTransition
 	transitionSeq   uint64
+	nextIdleSweep   time.Time
 	mu              sync.Mutex
 	m               map[[6]byte]ClientEvent
 	observations    map[[6]byte]map[clientLocation]ClientEvent
@@ -385,7 +389,7 @@ func clientPosition(e ClientEvent) clientLocation { return clientLocation{e.APID
 
 // NewClientTable creates the table.
 func NewClientTable() *ClientTable {
-	return &ClientTable{m: make(map[[6]byte]ClientEvent)}
+	return &ClientTable{m: make(map[[6]byte]ClientEvent), nextIdleSweep: time.Now().Add(300 * time.Second)}
 }
 
 // StationEvent records the latest event per MAC.
@@ -435,6 +439,16 @@ func (t *ClientTable) StationEvent(ev ClientEvent) {
 			t.retireMLOLocked(old, ev)
 		}
 		ev.State = "connected"
+		ev.idleAt = ev.Seen
+		ev.idleReporting = t.epochs[ev.APID].RSSIReporting
+		if known && old.State == "connected" {
+			// The existing wsta DB row keeps +0x38 on association; only
+			// wsta_db_sta_update_rssi refreshes that idle timestamp.
+			ev.idleAt = old.idleAt
+			if old.APID == ev.APID {
+				ev.idleReporting = old.idleReporting
+			}
+		}
 		if known && old.State == "connected" && clientPosition(old) == clientPosition(ev) && sameClientService(old, ev) {
 			ev.IP = old.IP
 			ev.IPv6 = append([]string{}, old.IPv6...)
@@ -463,7 +477,11 @@ func (t *ClientTable) StationEvent(ev ClientEvent) {
 		t.recordTransition(old, known, ev)
 		return
 	}
-	if !known || old.State != "connected" || old.APID != ev.APID {
+	// _stats_pkt_sta_request@6736f0 matches MAC and radio/WLAN, not the
+	// reporting AP id. Delayed52 from another live AP updates the existing
+	// row without moving its association. The reporter epoch was checked
+	// above; all other event kinds still require the current AP.
+	if !known || old.State != "connected" || old.APID != ev.APID && ev.Kind != "statistics" {
 		return
 	}
 	next := old
@@ -498,13 +516,17 @@ func (t *ClientTable) StationEvent(ev ClientEvent) {
 			next.IP = ev.IP
 		}
 	case "rssi", "statistics", "disassociate":
+		if ev.Kind == "rssi" && (ev.RSSI == nil || *ev.RSSI < -95 || *ev.RSSI >= 0) {
+			return
+		}
 		if old.RadioID != ev.RadioID || (ev.Kind != "rssi" && old.WLANID != ev.WLANID) {
 			return
 		}
 		if ev.Kind == "disassociate" {
 			next.State = "disconnected"
 		} else {
-			if ev.RSSI != nil {
+			if ev.RSSI != nil && *ev.RSSI >= -95 && *ev.RSSI < 0 {
+				next.idleAt = ev.Seen
 				next.RSSI = ev.RSSI
 				next.RSSIAt = ev.RSSIAt
 				next.DisplayRSSI = nil

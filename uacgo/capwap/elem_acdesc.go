@@ -55,10 +55,10 @@ func PaddedString(s string, n int) []byte {
 	return b
 }
 
-// ControlIPv4Address is element 0x000a: BE32 ip + BE16 port
+// ControlIPv4Address is element 0x000a: BE32 ip + BE16 active WTP count
 // (cw_capwap_control_ipv4_address_assemble; fixture c0a801fd 0000).
-func AppendControlIPv4Address(dst []byte, ip [4]byte, port uint16) []byte {
-	v := append([]byte{ip[0], ip[1], ip[2], ip[3]}, byte(port>>8), byte(port))
+func AppendControlIPv4Address(dst []byte, ip [4]byte, count uint16) []byte {
+	v := append([]byte{ip[0], ip[1], ip[2], ip[3]}, byte(count>>8), byte(count))
 	return AppendElement(dst, 0x000a, v)
 }
 

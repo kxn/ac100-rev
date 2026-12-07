@@ -16,10 +16,10 @@ import (
 	"uacgo/store"
 )
 
-func TestIdentityAdvertisesSelectedControlPort(t *testing.T) {
+func TestIdentityControlAddressDoesNotEncodeUDPPort(t *testing.T) {
 	f := fileIdentity{id: &cweng.Identity{ControlIP: "127.0.0.1", ControlPort: 5246}, port: 5247}
-	if _, port := f.ControlAddress(); port != 5247 {
-		t.Fatal("advertised stale identity.json control port", port)
+	if _, count := f.ControlAddress(); count != 0 {
+		t.Fatal("UDP port leaked into active WTP count", count)
 	}
 }
 

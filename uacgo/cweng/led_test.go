@@ -1,7 +1,6 @@
 package cweng
 
 import (
-	"net"
 	"testing"
 	"time"
 
@@ -14,15 +13,12 @@ func capwapMsg7() uint32                                 { return capwap.MsgConf
 // 0x6f value mapping: mode 0 → 1, else 3 (apmngr entry+0x130 semantics,
 // apmngr_pkt_config_update_request_pkt_send @0x5590c0).
 func TestLEDModeFraming(t *testing.T) {
-	e, _ := NewEngine(0)
-	s := newSession(&net.UDPAddr{}, &AcDataCounters{})
-	var sent [][]byte
-	e.sendToForTest = func(_ *net.UDPAddr, b []byte) error { sent = append(sent, b); return nil }
+	e, s, read := queuedControlTestSession(t)
 
 	if err := e.SendLEDMode(s, 0); err != nil {
 		t.Fatal(err)
 	}
-	pkt, err := capwap.ParsePacket(sent[0])
+	pkt, err := capwap.ParsePacket(read().Assemble())
 	if err != nil || pkt.Control.MsgType != capwap.MsgConfigurationUpdateRequest {
 		t.Fatalf("LED mode packet: %v", err)
 	}
@@ -35,7 +31,7 @@ func TestLEDModeFraming(t *testing.T) {
 	if err := e.SendLEDMode(s, 2); err != nil {
 		t.Fatal(err)
 	}
-	pkt2, _ := capwap.ParsePacket(sent[1])
+	pkt2, _ := capwap.ParsePacket(read().Assemble())
 	env2 := pkt2.Elements[0].Value
 	if string(env2[len(env2)-4:]) != string([]byte{0, 0, 0, 3}) {
 		t.Fatalf("mode-2 value = %x", env2[len(env2)-4:])
@@ -64,14 +60,11 @@ func TestNextLEDTrigger(t *testing.T) {
 
 // Bluetooth config envelope: priv 0xa7, value word = byte << 24.
 func TestBluetoothConfigFraming(t *testing.T) {
-	e, _ := NewEngine(0)
-	s := newSession(&net.UDPAddr{}, &AcDataCounters{})
-	var sent [][]byte
-	e.sendToForTest = func(_ *net.UDPAddr, b []byte) error { sent = append(sent, b); return nil }
+	e, s, read := queuedControlTestSession(t)
 	if err := e.SendBluetoothConfig(s, 1); err != nil {
 		t.Fatal(err)
 	}
-	pkt, err := capwap.ParsePacket(sent[0])
+	pkt, err := capwap.ParsePacket(read().Assemble())
 	if err != nil || pkt.Control.MsgType != capwap.MsgConfigurationUpdateRequest {
 		t.Fatalf("bluetooth packet: %v", err)
 	}

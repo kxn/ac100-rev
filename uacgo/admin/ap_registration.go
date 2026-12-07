@@ -13,6 +13,9 @@ import (
 func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if _, known := m.known[ap.ID]; known {
+		first = false
+	}
 	next := m.config
 	next.APProfiles = append([]APProfile{}, next.APProfiles...)
 	exists := false

@@ -7,7 +7,7 @@ function renderMulticastGroups() {
     .map(
       (r, idx) => `<tr>
         <td class="mono">${esc(r.ip)}</td>
-        <td>${r.relay ? "允许转发" : "阻止转发"}</td>
+        <td>${r.relay ? "单播转发" : "组播转发"}</td>
         <td><span class="pill ${r.enabled ? "online" : ""}">${r.enabled ? "启用" : "停用"}</span></td>
         <td>
           <div class="actions">
@@ -20,7 +20,9 @@ function renderMulticastGroups() {
     .join("");
   return panel(
     "组播地址列表",
-    table(["组播 IP", "策略", "状态", "操作"], rows),
+    `<p class="help">每个组播 IP 占一条，最多 32 条；不支持网段。转发类型选择“单播转发”或“组播转发”，停用规则表示不下发该条目。</p>
+    ${data.aps.length && !data.aps.some((a) => a.features?.multicast) ? '<p class="help">当前 AP 均未声明组播白名单配置能力，保存的规则不会下发到这些 AP。</p>' : ""}
+    ${table(["组播 IP", "转发类型", "状态", "操作"], rows)}`,
   );
 }
 
@@ -36,7 +38,7 @@ function openMulticastItemModal(idx) {
     `<form id="multicast-item-form" novalidate>
       <div class="form-grid">
         ${field("ip", "组播 IP 地址", item.ip, "text", 'required placeholder="239.1.2.3"')}
-        ${select("relay", "转发策略", { 1: "允许转发", 0: "阻止转发" }, item.relay ? "1" : "0")}
+        ${select("relay", "转发类型", { 1: "单播转发", 0: "组播转发" }, item.relay ? "1" : "0")}
         <div class="full">${toggle("enabled", "启用规则", item.enabled)}</div>
       </div>
       ${formEnd()}
@@ -72,7 +74,7 @@ document.addEventListener("click", async (event) => {
         "批量编辑组播列表",
         "",
         `<form id="multicast-groups-form" novalidate>
-          <p class="help">每行一条：IP,允许转发(1/0),启用(1/0)，最多 32 条。</p>
+          <p class="help">每行一条：单个IP,转发类型(1=单播/0=组播),启用(1/0)，最多 32 条，不支持网段。</p>
           <label><span>组播列表</span><textarea name="entries" rows="12" placeholder="239.1.2.3,1,1">${esc((data.config.multicast_groups || []).map((r) => [r.ip, r.relay ? 1 : 0, r.enabled ? 1 : 0].join(",")).join("\n"))}</textarea></label>
           ${formEnd()}
         </form>`,
@@ -127,7 +129,7 @@ document.addEventListener("submit", async (event) => {
           !["0", "1"].includes(a[1]) ||
           !["0", "1"].includes(a[2])
         )
-          throw Error("格式为 IP,转发(1/0),启用(1/0)");
+          throw Error("格式为 单个IP,转发类型(1=单播/0=组播),启用(1/0)");
         return { ip: a[0], relay: a[1] === "1", enabled: a[2] === "1" };
       });
     await api("multicast-groups", rows);

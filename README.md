@@ -2,6 +2,8 @@
 
 > V6 调度策略按原固件有效入口核查；模拟/单 AP 结果不证明算法等价。最新逐路径说明与本轮发现的偏差见 [客户端漫游复核](docs/client-roaming-paths.md)，部署时点见 [部署记录](docs/go-live-status.md)。
 
+> 2026-12-07再次核验并修正动态发送应答语义、V4候选准备、实际信道回调、AP本地WLAN槽位及校时队列。后续又修正PMK生命周期、重传超时竞态、RSSI老化及RD/WLAN禁用回调，并继续补齐异常重连快照、间接timer顺序、ent0拆除和DATA_CHECK恢复通知。完整证据和验证边界见[动态路径对齐报告](docs/ac-entry-callback-reaudit-20261207.md)；此前与此冲突的顺序/未知率描述以报告为准。12月7日晚已用最新原厂配置启动实例并接入两台AP，部署与现场观察见[部署记录](docs/go-live-status.md)和[AP执行及多客户端核验](docs/ap-roaming-execution-review-20261207.md)。
+
 
 Reverse-engineering workspace for the TP-Link TL-AC100 `uac` binary (CAPWAP
 AC controller, MIPS32 big-endian, dynamically linked against uClibc/GnuTLS)
