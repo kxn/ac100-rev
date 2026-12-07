@@ -43,6 +43,13 @@ const (
 )
 
 func (m *Manager) saveManagementFrom(next Config, source managementWrite) error {
+	return m.saveManagementCommitFrom(next, source, nil)
+}
+
+func (m *Manager) saveManagementCommitFrom(next Config, source managementWrite, commit func(Config) error) error {
+	if err := m.checkConfigurationRestore(); err != nil {
+		return err
+	}
 	migrateAPNames(&next)
 	if source == managementRestore && next.Resources == nil {
 		initial := initialControllerResources(next)
@@ -71,7 +78,7 @@ func (m *Manager) saveManagementFrom(next Config, source managementWrite) error 
 		return err
 	}
 	next.Version = m.config.Version + 1
-	if err := m.persistConfigLocked(next, source); err != nil {
+	if err := m.persistConfigCommitLocked(next, source, commit); err != nil {
 		return err
 	}
 	return nil
@@ -194,10 +201,21 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/templates/{id}", m.templateHTTP)
 	mux.HandleFunc("POST /api/aps/{id}/copy", m.copyAPHTTP)
 	mux.HandleFunc("GET /api/backup", func(w http.ResponseWriter, r *http.Request) {
+		m.inventoryMu.Lock()
+		defer m.inventoryMu.Unlock()
 		m.mu.Lock()
 		defer m.mu.Unlock()
+		if err := m.checkConfigurationRestore(); err != nil {
+			jsonReply(w, 503, map[string]string{"error": err.Error()})
+			return
+		}
+		inventory, err := m.hdapBackupLocked()
+		if err != nil {
+			jsonReply(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
 		w.Header().Set("Content-Disposition", `attachment; filename="go-ac-configuration.json"`)
-		jsonReply(w, 200, map[string]any{"format": "go-ac-configuration", "schema": 1, "config": m.config})
+		jsonReply(w, 200, ConfigurationBackup{Format: "go-ac-configuration", Schema: 1, Config: m.config, HDAPInventory: inventory})
 	})
 	mux.HandleFunc("POST /api/restore", m.restoreHTTP)
 	mux.HandleFunc("POST /api/aps/{id}/replace", m.replaceAPHTTP)
@@ -415,11 +433,7 @@ func (m *Manager) copyAPHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Manager) restoreHTTP(w http.ResponseWriter, r *http.Request) {
-	var backup struct {
-		Format string `json:"format"`
-		Schema int    `json:"schema"`
-		Config Config `json:"config"`
-	}
+	var backup ConfigurationBackup
 	if err := decodeManagement(w, r, &backup); err != nil || backup.Format != "go-ac-configuration" || backup.Schema != 1 {
 		jsonReply(w, 400, map[string]string{"error": "不是支持的 Go AC 配置备份"})
 		return
@@ -431,6 +445,8 @@ func (m *Manager) restoreHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, j := range m.meshJobs {
@@ -456,7 +472,7 @@ func (m *Manager) restoreHTTP(w http.ResponseWriter, r *http.Request) {
 			next.Services = append(next.Services, s)
 		}
 	}
-	if err := m.saveManagementFrom(next, managementRestore); err != nil {
+	if err := m.restoreConfigurationLocked(next, backup.HDAPInventory); err != nil {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}

@@ -604,7 +604,8 @@
         "uacgo/admin/mesh_delete.go",
         "uacgo/cweng/ap_delete.go",
         "uacgo/admin/hdap_inventory.go",
-        "uacgo/admin/hdap_names.go"
+        "uacgo/admin/hdap_names.go",
+        "uacgo/admin/config_backup.go"
       ],
       "regressions": [
         "uacgo/admin/mesh_members_test.go",
@@ -631,7 +632,8 @@
         "uacgo/cweng/ap_delete_test.go",
         "uacgo/admin/hdap_inventory_test.go",
         "uacgo/cweng/hdap_test.go",
-        "uacgo/admin/hdap_names_test.go"
+        "uacgo/admin/hdap_names_test.go",
+        "uacgo/admin/config_backup_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -652,7 +654,8 @@
         "mesh-deletion-durable-epoch-recovery",
         "v4-hdap-paired-registration-and-local-close",
         "hdap-pair-identity-image-recovery",
-        "v4-hdap-name-config-propagation"
+        "v4-hdap-name-config-propagation",
+        "v4-hdap-backup-persistent-association"
       ]
     },
     {
@@ -735,7 +738,8 @@
         "uacgo/admin/vendor_import_policy.go",
         "uacgo/vendorbackup/archive.go",
         "uacgo/vendorbackup/uci.go",
-        "uacgo/cmd/acconvert/main.go"
+        "uacgo/cmd/acconvert/main.go",
+        "uacgo/admin/config_backup.go"
       ],
       "regressions": [
         "tools/check_admin_ui.py",
@@ -748,14 +752,16 @@
         "uacgo/admin/vendor_import_test.go",
         "uacgo/cmd/acd/main_test.go",
         "uacgo/cweng/status_copy_test.go",
-        "uacgo/vendorbackup/archive_test.go"
+        "uacgo/vendorbackup/archive_test.go",
+        "uacgo/admin/config_backup_test.go"
       ],
       "basis": "Go 程序架构对应；持久化、脱敏、导入校验和原Web RRM修改门禁。HTTP/JSON外观重新设计，不声称和原UI像素/API路径一致。 正式启动不再注册旧 SQLite WLAN/RF 或 JCS；AP 身份编号单独持久化。",
       "evidence_contracts": [
         "single-configuration-authority",
         "configuration-lifecycle-validation",
         "container-http-binding",
-        "vendor-backup-offline-migration"
+        "vendor-backup-offline-migration",
+        "hdap-backup-merge-and-recovery-storage"
       ]
     },
     {

@@ -55,7 +55,19 @@ func main() {
 		} `json:"config"`
 	}
 	check(json.Unmarshal(backup.Body.Bytes(), &wire))
-	result := map[string]any{"backup_status": backup.Code, "restore_status": restored.Code, "source_inventory": len(source.APs()), "backup_profiles": len(wire.Config.Profiles), "fresh_restore_inventory": len(target.APs()), "scope": "Offline httptest controllers with unused ephemeral UDP ports; no Run, AP, network traffic or live instance used."}
+	paired := func(m *admin.Manager) bool {
+		aps := m.APs()
+		return len(aps) == 2 && !aps[0].Online && !aps[1].Online && aps[0].HDAPPeerID != nil && aps[1].HDAPPeerID != nil && *aps[0].HDAPPeerID == aps[1].EntryID && *aps[1].HDAPPeerID == aps[0].EntryID
+	}
+	re, err := cweng.NewEngine(0)
+	check(err)
+	defer re.Close()
+	restarted, err := admin.New(re, cweng.NewClientTable(), dirs[len(dirs)-1])
+	check(err)
+	if !paired(target) || !paired(restarted) || len(te.APs()) != 0 || len(re.APs()) != 0 {
+		panic("restore did not preserve two offline paired identities independently of sessions")
+	}
+	result := map[string]any{"backup_status": backup.Code, "restore_status": restored.Code, "source_inventory": len(source.APs()), "backup_profiles": len(wire.Config.Profiles), "fresh_restore_inventory": len(target.APs()), "fresh_restore_pair_links_valid": paired(target), "restart_inventory": len(restarted.APs()), "restart_pair_links_valid": paired(restarted), "restored_sessions": len(te.APs()), "restart_sessions": len(re.APs()), "scope": "Offline httptest controllers with unused ephemeral UDP ports; no Run, AP, network traffic or live instance used."}
 	b, _ := json.Marshal(result)
 	fmt.Println(string(b))
 }

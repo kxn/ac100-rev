@@ -63,6 +63,9 @@ func (m *Manager) persistMeshMasterSwitchLocked(p *meshRuntimePlan) error {
 	if p.cfg.Mesh == nil || !p.cfg.Mesh.Enabled || p.master.Role != 2 && p.master.Role != 3 {
 		return nil
 	}
+	if err := m.checkConfigurationRestore(); err != nil {
+		return err
+	}
 	next := m.config
 	next.APProfiles = append([]APProfile{}, next.APProfiles...)
 	idx := -1

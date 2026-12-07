@@ -13,6 +13,9 @@ import (
 func (m *Manager) UpsertPreparedAP(ap *cweng.APEntry, prepare func() error, initialize func(*cweng.APEntry, bool) error) error {
 	m.inventoryMu.Lock()
 	defer m.inventoryMu.Unlock()
+	if err := m.checkConfigurationRestore(); err != nil {
+		return err
+	}
 	id := ap.MAC
 	if id == "" {
 		id = ap.Serial

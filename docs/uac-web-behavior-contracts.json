@@ -10959,6 +10959,113 @@
           "name": "TestHDAPRenameFinishesDuringHeldACKWithoutInvalidatingSessionWork"
         }
       ]
+    },
+    {
+      "id": "v4-hdap-backup-persistent-association",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "原厂配置表保存HDAP peer ID，启动恢复重新建立关联类型与peer引用。独立Go备份现携带配对身份元数据，在全新数据目录恢复两条离线库存和互引；名称/策略仍以Config为唯一来源，之后真实Join复用身份、不重放创建模板。此项仅覆盖完整配对的正常备份/恢复，原厂恢复函数为静态反查及指纹固定，没有联合运行原厂SQLite恢复链。 两端的上联角色和型号分别保留，不将一端重新入网上联后的记录强制复制给仍离线的对端。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_ap_cfg_insert_sql_gene",
+          "address": "0x546424",
+          "size": 1740,
+          "sha256": "6c76e6e1c02973d86dc2f55b0918371bc3fe278070baff3bf81c5b89096058c7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_sqlite_ap_cfg_restore",
+          "address": "0x534db4",
+          "size": 3076,
+          "sha256": "502c31b5cc8d2753efb2bd4dc1eb8cd00a2fbca887bf31ef039f34a7c7eff588",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "hdapBackupLocked"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "planHDAPRestoreLocked"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "restoreConfigurationLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestHDAPBackupFreshRestorePreservesPairAndSkipsCreationTemplateOnJoin"
+        },
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestHDAPBackupPreservesIndependentRoleMetadataAfterOneHalfReparents"
+        }
+      ]
+    },
+    {
+      "id": "hdap-backup-merge-and-recovery-storage",
+      "feature": "controller-core",
+      "origin": "standalone-go",
+      "behavior": "schema1可选hdap_inventory只保存身份/角色元数据，不导入在线、连接时间、地址或遥测；无此字段的旧备份不清空库存。恢复固定已有MAC的ID/连接代次，只重分配新增身份的冲突ID并重建peer/base引用；完整关系和配置均通过验证后写恢复意图，启动在加载组件前完成全部文件。写入中断时拒绝后续配置/身份写入，包括master回调的本地Mesh开关直写和删除；显式恢复用新库存代次越过旧删除截止。文件事务和冲突处理是独立Go保证，不声明原厂失败行为等价。",
+      "sources": [],
+      "implementation": [
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "validateHDAPInventory"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "planHDAPRestoreLocked"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "recoverConfigurationRestore"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "checkConfigurationRestore"
+        },
+        {
+          "path": "uacgo/admin/config_backup.go",
+          "symbol": "restoreConfigurationLocked"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "saveManagementCommitFrom"
+        },
+        {
+          "path": "uacgo/admin/mesh_local.go",
+          "symbol": "persistMeshMasterSwitchLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestHDAPRestoreRemapsOnlyCollidingIDsAndRetainsExistingLiveSession"
+        },
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestHDAPRestoreRejectsMalformedOrConflictingInventoryBeforeWriting"
+        },
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestHDAPRestoreInterruptedFanoutBlocksMutationsAndRecoversBeforeStartup"
+        },
+        {
+          "path": "uacgo/admin/config_backup_test.go",
+          "name": "TestHDAPRestoreUsesNewInventoryGenerationAndLegacyBackupKeepsPair"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

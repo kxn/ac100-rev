@@ -168,6 +168,9 @@ type Manager struct {
 }
 
 func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Manager, error) {
+	if err := recoverConfigurationRestore(dataDir); err != nil {
+		return nil, err
+	}
 	m := &Manager{engine: engine, clients: clients, path: filepath.Join(dataDir, "controller.json"), known: map[string]cweng.APStatus{}, applied: map[string]string{}, status: map[string]ApplyStatus{}, owned: map[string]map[uint8]map[uint8]bool{}, meshWANStatus: 2}
 	m.assignments = WLANAssignments{}
 	m.pendingDeletes = map[string]map[string]map[uint8]uint8{}

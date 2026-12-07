@@ -140,6 +140,9 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 
 // Both inventoryMu and mu are held, in the same order as UpsertAP.
 func (m *Manager) forgetMeshAPLocked(ap cweng.APStatus) error {
+	if err := m.checkConfigurationRestore(); err != nil {
+		return err
+	}
 	nextRemoval := cloneMap(m.apRemovals)
 	cutoff := ap.ConnectedAt
 	if epoch := m.identities[ap.ID].Connection; epoch.After(cutoff) {

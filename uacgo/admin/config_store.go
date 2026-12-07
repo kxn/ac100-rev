@@ -12,6 +12,16 @@ import (
 // database for the entire business operation. All configuration writers go
 // through this boundary, including imports and inherited group profiles.
 func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err error) {
+	return m.persistConfigCommitLocked(next, source, nil)
+}
+
+// commit runs after all validation and normalization, before publishing the
+// new configuration or waking workers. Restore uses this boundary to commit
+// its inventory and configuration together through a recoverable journal.
+func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite, commit func(Config) error) (err error) {
+	if err := m.checkConfigurationRestore(); err != nil {
+		return err
+	}
 	priorVersion := m.config.Version
 	defer func() {
 		m.event("configuration.persist", "source", source, "previous_version", priorVersion, "requested_version", next.Version, "stored_version", m.config.Version, "interface", next.Interface, "services", len(next.Services), "radios", len(next.Radios), "policy", mobilityPolicyVersion(next), "configured_mode", configuredMobilityMode(next), "actual_mode", actualMobilityMode(next), "error", eventError(err))
@@ -48,7 +58,10 @@ func (m *Manager) persistConfigLocked(next Config, source managementWrite) (err 
 			}
 		}
 	}
-	if err := atomicJSON(m.path, next); err != nil {
+	if commit == nil {
+		commit = func(cfg Config) error { return atomicJSON(m.path, cfg) }
+	}
+	if err := commit(next); err != nil {
 		return err
 	}
 	resourcesChanged := controllercfg.Effective(next.Resources) != controllercfg.Effective(m.config.Resources)

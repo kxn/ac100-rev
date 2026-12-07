@@ -1,3 +1,5 @@
+> 2026-12-08 HDAP备份续查：已补Go备份的完整配对身份元数据、全新恢复、编号冲突重映射、旧备份兼容与中断恢复；首次真实Join复用身份和配置，不重套模板。离线工具验证恢复/重启各两条离线关联、零会话；全量普通/race各1005项通过，源码未部署。原厂备份转换中的peer迁移、单端异常库存及RF/WLAN/完整Leave仍待补，见[复查记录](hdap-lifecycle-review-20261208.md)。
+
 > 2026-12-08 HDAP名称续查：按原厂setter补双端名称传播与不变基础名分支，label/settings只去一次展示后缀；修正空RF列表经HTTP变nil导致RRM/控制签名误判。原始隔离执行308场景，全量普通/race各990项通过，源码未部署。另已离线复现：新目录恢复Config保留两条档案，但丢失HDAP关联库存；备份补齐及RF/WLAN/完整Leave仍在继续，见[复查记录](hdap-lifecycle-review-20261208.md)。
 
 > 2026-12-08 HDAP续查第二批：已补双身份的MAC/ID/名称顺序、模板初值、提交后创建回调、离线peer恢复及本地Mesh关闭关联删除；第二端Join复用身份，私有peer保留CAP和封装角色，Discovery不猜peer。HDAP原始隔离执行增至298场景；全量普通/race各986项通过，源码未部署。关联RF/WLAN、命名修改、完整Leave/迁移仍待核对，见[复查记录](hdap-lifecycle-review-20261208.md)。

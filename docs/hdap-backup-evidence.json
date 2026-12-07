@@ -1,0 +1,1 @@
+{"backup_profiles":2,"backup_status":200,"fresh_restore_inventory":2,"fresh_restore_pair_links_valid":true,"restart_inventory":2,"restart_pair_links_valid":true,"restart_sessions":0,"restore_status":202,"restored_sessions":0,"scope":"Offline httptest controllers with unused ephemeral UDP ports; no Run, AP, network traffic or live instance used.","source_inventory":2}

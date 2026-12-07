@@ -76,6 +76,9 @@ func (m *Manager) UpsertAP(ap *cweng.APEntry, initialize func(bool) error) error
 }
 
 func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error) error {
+	if err := m.checkConfigurationRestore(); err != nil {
+		return err
+	}
 	id := ap.MAC
 	if id == "" {
 		id = ap.Serial
