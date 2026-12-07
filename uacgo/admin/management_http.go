@@ -125,6 +125,7 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 		aps := m.APs()
 		m.mu.Lock()
 		defer m.mu.Unlock()
+		before := m.config
 		next := m.config
 		next.APProfiles = append([]APProfile{}, next.APProfiles...)
 		idx := -1
@@ -168,7 +169,8 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
-		jsonReply(w, 202, map[string]string{"status": "saved"})
+		dispatchErrors := m.dispatchMeshLocalEditLocked(r.Context(), p.AP, before)
+		jsonReply(w, 202, map[string]any{"status": "saved", "dispatch_errors": dispatchErrors})
 	})
 	mux.HandleFunc("POST /api/groups", m.groupHTTP)
 	mux.HandleFunc("DELETE /api/groups/{id}", m.groupHTTP)

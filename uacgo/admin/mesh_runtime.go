@@ -13,6 +13,7 @@ type meshRuntimeControls struct {
 	Automatic bool // global setting, independent of a temporary AP window
 	Mode      uint8
 	Edit      uint64
+	LocalEdit uint64
 }
 
 type meshRuntimePlan struct {
@@ -41,13 +42,13 @@ func meshRuntimeVersion(ap cweng.APStatus, cfg Config, master meshMasterSnapshot
 }
 
 func (m *Manager) beginMeshRuntimeLocked(ctx context.Context, p *meshRuntimePlan) bool {
-	if ctx.Err() != nil || !m.masterPolicyCurrentLocked(p.ap, p.generation) || p.desired.Edit != m.meshEditSequence {
+	if ctx.Err() != nil || !m.masterPolicyCurrentLocked(p.ap, p.generation) || p.desired.Edit != m.meshEditSequence || p.desired.LocalEdit != m.meshLocalEdits[p.ap.ID] || p.cfg.dispatchSnapshot && p.cfg.dispatchGeneration != m.configurationGeneration {
 		return false
 	}
 	key := p.ap.ID + "/mesh-network"
 	current := m.meshMasterSnapshots[p.ap.ID]
 	alreadyApplied := m.applied[key] == p.version
-	if alreadyApplied && current.Controls != nil && current.Controls.Edit == p.desired.Edit {
+	if alreadyApplied && current.Controls != nil && current.Controls.Edit == p.desired.Edit && current.Controls.LocalEdit == p.desired.LocalEdit {
 		return false
 	}
 	if err := m.touchPolicyLocked(p.ap.ID, "mesh-network"); err != nil {
@@ -90,8 +91,8 @@ func (m *Manager) waitMeshRuntime(ctx context.Context, p *meshRuntimePlan) {
 	defer m.mu.Unlock()
 	current := m.meshMasterSnapshots[p.ap.ID]
 	ap, known := m.known[p.ap.ID]
-	if known && (!ap.ConnectedAt.Equal(p.ap.ConnectedAt) || !ap.ConfigurationActive() || roamingRole(ap) != p.master.Role || ap.MeshParent != p.master.Parent) || current.Generation != p.master.Generation || m.applied[p.ap.ID+"/mesh-network"] != p.version || current.Controls == nil || current.Controls.Edit != p.desired.Edit {
-		m.event("mesh.runtime_result_ignored", "ap_id", p.ap.ID, "sequence", p.desired.Edit, "failed", err != nil)
+	if known && (!ap.ConnectedAt.Equal(p.ap.ConnectedAt) || !ap.ConfigurationActive() || roamingRole(ap) != p.master.Role || ap.MeshParent != p.master.Parent) || current.Generation != p.master.Generation || m.applied[p.ap.ID+"/mesh-network"] != p.version || current.Controls == nil || current.Controls.Edit != p.desired.Edit || current.Controls.LocalEdit != p.desired.LocalEdit {
+		m.event("mesh.runtime_result_ignored", "ap_id", p.ap.ID, "sequence", p.desired.Edit, "local_sequence", p.desired.LocalEdit, "failed", err != nil)
 		return
 	}
 	st := ApplyStatus{AP: p.ap.ID, Service: "mesh-network", State: "acknowledged", At: time.Now()}
@@ -99,7 +100,7 @@ func (m *Manager) waitMeshRuntime(ctx context.Context, p *meshRuntimePlan) {
 		st.State, st.Error = "failed", err.Error()
 	}
 	m.status[p.ap.ID+"/mesh-network"] = st
-	m.event("mesh.runtime_result", "ap_id", p.ap.ID, "sequence", p.desired.Edit, "state", st.State)
+	m.event("mesh.runtime_result", "ap_id", p.ap.ID, "sequence", p.desired.Edit, "local_sequence", p.desired.LocalEdit, "state", st.State)
 }
 
 // Each original sender returns after submission, before its ACK. The master
@@ -108,15 +109,23 @@ func (m *Manager) submitMeshRuntimeLocked(ctx context.Context, p *meshRuntimePla
 	if !m.beginMeshRuntimeLocked(ctx, p) {
 		return false
 	}
+	var storageErr error
 	for _, el := range p.elements {
 		m.queueMeshRuntimeElementLocked(ctx, p, el)
 		if p.err != nil && p.master.Controls == nil {
 			break
 		}
+		if p.master.Controls == nil {
+			rows, _ := capwap.ParseVendorList(el.Value[10:])
+			if len(rows) == 1 && rows[0].Type == 11 {
+				storageErr = errors.Join(storageErr, m.persistMeshMasterSwitchLocked(p))
+			}
+		}
 	}
 	if p.master.Controls == nil && p.err == nil {
 		p.err = errors.Join(p.err, m.queueMeshWANLocked(ctx, p.ap, false))
 	}
+	p.err = errors.Join(p.err, storageErr)
 	m.publishMeshRuntimeLocked(p)
 	return true
 }

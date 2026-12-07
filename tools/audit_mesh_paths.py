@@ -3,7 +3,8 @@
 
 Execute AC master ordering, Config role gates, WAN TLV/ACK selection, WAN
 timer registration, pair-query eligibility, discovery/recovery, candidate DB
-updates, global setters and child RF copy flags; execute the AP's wired-uplink
+updates, global/local setters, the local DB byte write, delete coordination
+and child RF copy flags; execute the AP's wired-uplink
 gate in ARM. Other DBs, addresses, allocation/assembly, JSON, timers and sends are
 substituted. No firmware service, kernel driver, device or socket is used.
 """
@@ -56,7 +57,7 @@ def master_vectors(elf, failure=None, enabled=1, temporary=1):
     for role in range(9):
         for recovery in (False, True):
             m = machine(elf, 'mesh_wtp_packet_send')
-            trace, forced_switches = [], []
+            trace, forced_switches, ordered = [], [], []
             def entry():
                 out = m.arg(1)
                 m.word(out + 0x14, role)
@@ -81,11 +82,19 @@ def master_vectors(elf, failure=None, enabled=1, temporary=1):
             install(m, 'mesh_db_mesh_wan_status_get', lambda: (m.u.mem_write(m.arg(0), b'\x02'), m.ret(0)))
             install(m, 'mesh_db_ap_entry_get', lambda: (m.u.mem_write(m.arg(1) + 0x34, bytes([temporary])), m.ret(0)))
             install(m, 'ap_mesh_switch_is_enable', lambda: m.ret(enabled))
-            install(m, 'apmngr_db_ap_mesh_switch_update', lambda: (forced_switches.append([m.arg(0), m.arg(1)]), m.ret(0)))
+            def update():
+                forced_switches.append([m.arg(0), m.arg(1)])
+                ordered.append(['store_local', m.arg(0), m.arg(1)])
+                m.ret(0)
+            install(m, 'apmngr_db_ap_mesh_switch_update', update)
             for name, typ in [('mesh_pkt_re_operation_request_send', 11), ('mesh_pkt_enable_request_send', 21),
                               ('mesh_pkt_auto_switch_request_send', 14), ('mesh_pkt_bh_work_mode_send', 23),
                               ('mesh_pkt_wan_status_request_send', 24)]:
-                install(m, name, lambda typ=typ: (trace.append([typ, m.arg(1)]), m.ret(-1 if failure == typ else 0)))
+                def send(typ=typ):
+                    trace.append([typ, m.arg(1)])
+                    ordered.append(['send', typ, m.arg(1)])
+                    m.ret(-1 if failure == typ else 0)
+                install(m, name, send)
             result = run(m, 'mesh_wtp_packet_send', 1)
             expected = []
             if role in (1, 2, 3):
@@ -101,8 +110,12 @@ def master_vectors(elf, failure=None, enabled=1, temporary=1):
             assert result == (0xffffffff if failed else 0)
             assert trace == expected, (role, trace, expected)
             assert forced_switches == ([[1, 1]] if enabled and role in (2, 3) and failure != 11 else [])
+            expected_order = [['send', *row] for row in expected]
+            if forced_switches:
+                expected_order.insert(1, ['store_local', 1, 1])
+            assert ordered == expected_order, (role, failure, ordered, expected_order)
             vectors.append(dict(role=role, recovery=recovery, sender_calls=trace,
-                                forced_switches=forced_switches))
+                                forced_switches=forced_switches, ordered_calls=ordered))
             if failure is not None:
                 vectors[-1]['submission_failure'] = failure
             if not enabled:
@@ -1020,6 +1033,35 @@ def ap_delete_order(elf):
     return vectors
 
 
+def local_mesh_database_write(elf):
+    vectors = []
+    for used in (0, 1):
+        for desired in (0, 1):
+            for notify_ok in (False, True):
+                m = machine(elf, 'apmngr_db_ap_mesh_switch_update')
+                row = 0x110000 + 17 * 0x2d8
+                m.word(0x7c5870, 64)  # AP count limit
+                m.word(0x7c5880, 16)  # template count limit
+                m.word(0x7c587c, 0x110000)  # real entry-array base pointer
+                m.word(row + 0x1c, used)
+                m.u.mem_write(row + 0x207, b'\x7f')
+                for address in (0x4082d0, 0x407f30):  # DB mutex
+                    m.handlers[address] = lambda: m.ret(0)
+                install(m, 'is_target_debug_ap', lambda: m.ret(0))
+                notifications = []
+                def notify():
+                    notifications.append(dict(kind=m.arg(0), payload=bytes(m.u.mem_read(m.arg(1), m.arg(2))).hex(),
+                                              stored_before_notify=m.u.mem_read(row + 0x207, 1)[0]))
+                    m.ret(0 if notify_ok else -1)
+                install(m, 'apmngr_db_sqlite_notify_msg', notify)
+                result = run(m, 'apmngr_db_ap_mesh_switch_update', 17, desired)
+                assert result == (0 if notify_ok else 0xffffffff)
+                assert notifications == [dict(kind=0x19, payload=(bytes.fromhex('0011') + bytes([desired, 0])).hex(),
+                                               stored_before_notify=desired if used else 0x7f)]
+                vectors.append(dict(used=used, requested=desired, notify_succeeded=notify_ok, notifications=notifications))
+    return vectors
+
+
 def main():
     elf = ELF32BE(ROOT / IMAGES['v4'][0], IMAGES['v4'][1])
     reviewed = ['mesh_wtp_packet_send', 'mesh_wan_status_send_interval',
@@ -1049,6 +1091,7 @@ def main():
                  'local_serv_packet_send_single', 'serv_packet_send']
     reviewed += ['apmngr_ap_edit_mesh_switch', 'apmngr_set_ap_mesh_switch', 'uac_mesh_init']
     reviewed += ['handle_global_mesh_switch', 'mesh_switch_set', 'mesh_switch_send']
+    reviewed += ['apmngr_db_ap_mesh_switch_update']
     anchors = [dict(name=name, address=hex(SYM[name][0]), size=SYM[name][1],
                     sha256=hashlib.sha256(elf.read(*SYM[name])).hexdigest())
                for name in reviewed]
@@ -1078,6 +1121,7 @@ def main():
                 mesh_callback_registration=mesh_callback_registration(elf),
                 global_mesh_switch_database=global_mesh_switch_database(elf),
                 ap_delete_order=ap_delete_order(elf),
+                local_mesh_database_write=local_mesh_database_write(elf),
                 ap_wired=ap_wired_gate())
 
 

@@ -157,6 +157,7 @@ type Manager struct {
 	known                   map[string]cweng.APStatus
 	apStateRevisions        map[string]uint64
 	masterPolicyGenerations map[string]uint64
+	meshLocalEdits          map[string]uint64
 	configurationGeneration uint64
 	masterReplayVersions    map[string]string
 	applied                 map[string]string

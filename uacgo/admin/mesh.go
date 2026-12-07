@@ -428,7 +428,7 @@ func (m *Manager) planMeshRuntimeLocked(ap cweng.APStatus, cfg Config, generatio
 	if full {
 		elements = append(elements, credentials...)
 	}
-	desired := meshRuntimeControls{Enabled: meshPolicyEnabled(cfg.Mesh, ap, cfg), Edit: edit, Mode: meshBackhaulMode(cfg.Mesh)}
+	desired := meshRuntimeControls{Enabled: meshPolicyEnabled(cfg.Mesh, ap, cfg), Edit: edit, LocalEdit: m.meshLocalEdits[ap.ID], Mode: meshBackhaulMode(cfg.Mesh)}
 	if cfg.Mesh != nil {
 		desired.Automatic = cfg.Mesh.AutoAdd
 	}

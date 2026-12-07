@@ -10224,6 +10224,90 @@
           "name": "TestMeshAPSettingsPreserveOmittedLocalSwitchAndForceRouterOn"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-local-setter-and-master-db-order",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "实际master在成员表提交成功后、开关提交前强制role2/3的本地Mesh位为1并持久化；成员表提交失败不改位，开关提交失败保留已改位。该内部DB写不产生额外master事件或配置提交。单AP编辑在HTTP返回前同步提交变化的21，忽略不变字节，不能被前一批ACK或后台worker合并。逐AP本地编辑序号与全局设置序号分开，关/开/关等重复值的旧ACK不能覆盖新状态；后台不重复提交已处理的本地开关。本合同不声称实现关闭时的子节点主动删除。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "mesh_wtp_packet_send",
+          "address": "0x4bcc94",
+          "size": 1280,
+          "sha256": "50cb40619454f4d130bfd11b970328d708cae60601c123820d61cbc34790fab9",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_ap_mesh_switch_update",
+          "address": "0x53cde8",
+          "size": 448,
+          "sha256": "7acc960cd2da551b20ae2021bbf555796cced51542aba9fc067b7eadd05a70d7",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_set_ap_mesh_switch",
+          "address": "0x52d9f0",
+          "size": 612,
+          "sha256": "8af6aa462dc8839f0acf438a23177b7f1351334a6a7ed07075e2cc9d34c996eb",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_edit_mesh_switch",
+          "address": "0x52dc54",
+          "size": 716,
+          "sha256": "bc2027084db3a48ca18b592d5d50de803e5b9742bc974fa705cc1eac8bd26a6f",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/mesh_local.go",
+          "symbol": "persistMeshMasterSwitchLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_local.go",
+          "symbol": "dispatchMeshLocalEditLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "submitMeshRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "beginMeshRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/mesh_runtime.go",
+          "symbol": "waitMeshRuntime"
+        },
+        {
+          "path": "uacgo/admin/management_http.go",
+          "symbol": "managementRoutes"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_local_test.go",
+          "name": "TestMeshMasterStoresForcedLocalBitAtNativeSubmissionBoundary"
+        },
+        {
+          "path": "uacgo/admin/mesh_local_test.go",
+          "name": "TestMeshLocalHTTPSubmitsEveryToggleWithoutWaitingForMasterACK"
+        },
+        {
+          "path": "uacgo/admin/mesh_local_test.go",
+          "name": "TestMeshMasterForcedLocalBitSurvivesRoleChangeWithoutReplay"
+        },
+        {
+          "path": "uacgo/admin/mesh_local_test.go",
+          "name": "TestMeshLocalOldNegativeACKCannotOverwriteRepeatedValue"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

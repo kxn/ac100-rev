@@ -18,7 +18,7 @@ import (
 
 // Role/capabilities come through the real Join decoder so inventory polling
 // cannot overwrite a test-only Manager snapshot with a different live AP.
-func newMeshDeferredAP(t *testing.T, e *cweng.Engine) (*deferredAP, cweng.APStatus) {
+func newMeshDeferredAP(t *testing.T, e *cweng.Engine, product ...uint8) (*deferredAP, cweng.APStatus) {
 	t.Helper()
 	f, ap := newDeferredAP(t, e, func(p *capwap.ParsedPacket) {
 		els := p.Elements[:0]
@@ -34,6 +34,9 @@ func newMeshDeferredAP(t *testing.T, e *cweng.Engine) (*deferredAP, cweng.APStat
 		metadata := make([]byte, 16)
 		metadata[15] = 2
 		metadata = append(metadata, 12, 1, 1, 13, 1, 0)
+		if len(product) != 0 {
+			metadata[len(metadata)-1] = product[0]
+		}
 		p.Elements = append(p.Elements, privateSetting(0x51, metadata), privateSetting(0x8f, []byte{0, 1, 0, 44, 0, 1, 2}))
 	})
 	if !ap.MeshDevice || !ap.HasCapability(44) || !ap.SupportsMeshBackhaulMode() {
