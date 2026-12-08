@@ -1,0 +1,552 @@
+{
+  "scope": "Execute only the original flag1 config-update producers for live AP edits.\n\nReuses the original base/element/password functions and explicit substitutes\ndocumented by audit_management_master.py. Captures element inputs, not AP\nexecution; no network, driver, SQL persistence or whole editor runs here.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "apmngr_pkt_config_update_request_pkt_send",
+      "address": "0x5590c0",
+      "size": 2104,
+      "sha256": "b6bbe4f4c2f5c588adc6184218ff911b4e13c398791a76100b8e2385d0e5051c"
+    },
+    {
+      "name": "_apmngr_pkt_element_encap",
+      "address": "0x555818",
+      "size": 1024,
+      "sha256": "2217476189c96bf9d96145c6b63cb1e8ddf87c42422fa7fab90132ceb715196c"
+    },
+    {
+      "name": "apmngr_db_is_pack_cfg_changed",
+      "address": "0x5414cc",
+      "size": 52,
+      "sha256": "9926b11f285493232fdbf3a8eae1b3ffa6abbb9f3c09537cf7bc6eadd601b68f"
+    }
+  ],
+  "rows": [
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": false,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 0,
+      "fault": "config",
+      "result": 4294967295,
+      "trace": [
+        "config"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": false,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 0,
+      "fault": "echo_interval",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": false,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 169,
+          "value": "00010a0f61756469742d7573657257694d376f585769796432764d674b"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 0,
+      "fault": "config",
+      "result": 4294967295,
+      "trace": [
+        "config"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 169,
+          "value": "00010a0f61756469742d7573657257694d376f585769796432764d674b"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 0,
+      "fault": "echo_interval",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 169,
+          "value": "00010a0f61756469742d7573657257694d376f585769796432764d674b"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 5,
+      "fault": "none",
+      "result": 0,
+      "trace": [],
+      "elements": [],
+      "account_capability": false,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 5,
+      "fault": "config",
+      "result": 0,
+      "trace": [],
+      "elements": [],
+      "account_capability": false,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 5,
+      "fault": "echo_interval",
+      "result": 0,
+      "trace": [],
+      "elements": [],
+      "account_capability": false,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 5,
+      "fault": "none",
+      "result": 0,
+      "trace": [],
+      "elements": [],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 5,
+      "fault": "config",
+      "result": 0,
+      "trace": [],
+      "elements": [],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 5,
+      "fault": "echo_interval",
+      "result": 0,
+      "trace": [],
+      "elements": [],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": "audit-password"
+    },
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 61,
+          "value": "6c65676163792d7573657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006c65676163792d70617373776f726400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 169,
+          "value": "00010a0f61756469742d7573657274795763516268633954656662774b"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": true,
+      "edit_flag": 1,
+      "web_password": ""
+    }
+  ]
+}

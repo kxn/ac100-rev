@@ -188,13 +188,11 @@ func TestSendTimingObsoleteBatchCannotPublishRuntimeOrCommit(t *testing.T) {
 
 func TestSendTimingManagementFailureDoesNotSuppressOtherMasterCallbacks(t *testing.T) {
 	m, _, f, ap, cfg := sendTimingFixture(t)
-	on := true
-	cfg.APDefaults.LED = &on
 	m.mu.Lock()
 	m.config = cfg
 	m.mu.Unlock()
 	f.mu.Lock()
-	f.rejectPrivate, f.rejectCount = 0x39, 1
+	f.rejectPrivate, f.rejectCount = 5, 1 // LED39 belongs to Echo/action, not base.
 	f.mu.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()

@@ -93,6 +93,55 @@ func vendorLEDSchedule(r vendorRow) (*ServiceSchedule, error) {
 	return &ServiceSchedule{Enabled: true, Timezone: "Asia/Shanghai", Action: "off", Windows: []WeeklyWindow{{Days: days, Start: start, End: end}}}, nil
 }
 
+func vendorLEDTimer(r vendorRow) (*APLEDTimer, error) {
+	p := &APLEDTimer{Enabled: r.on("led_timer_enable"), Timezone: "Asia/Shanghai"}
+	endpoint := func(day, clock string) (LEDTimerEndpoint, error) {
+		e := LEDTimerEndpoint{Day: 7}
+		if day == "" && !p.Enabled {
+			day = "eve"
+		}
+		if day != "eve" {
+			found := false
+			for i, name := range []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"} {
+				if name == day {
+					e.Day = uint8(i)
+					found = true
+					break
+				}
+			}
+			if !found {
+				return e, fmt.Errorf("invalid LED timer weekday")
+			}
+		}
+		if clock == "" && !p.Enabled {
+			clock = "00:00:00"
+		}
+		parts := strings.Split(clock, ":")
+		if len(parts) != 2 && len(parts) != 3 {
+			return e, fmt.Errorf("invalid LED timer time")
+		}
+		values := []*uint8{&e.Hour, &e.Minute, &e.Second}
+		for i, s := range parts {
+			n, err := strconv.Atoi(s)
+			if err != nil || n < 0 || n > 255 {
+				return e, fmt.Errorf("invalid LED timer time")
+			}
+			*values[i] = uint8(n)
+		}
+		return e, nil
+	}
+	var err error
+	p.Close, err = endpoint(r.s("led_close_date"), r.s("led_close_time"))
+	if err != nil {
+		return nil, err
+	}
+	p.Open, err = endpoint(r.s("led_open_date"), r.s("led_open_time"))
+	if err != nil {
+		return nil, err
+	}
+	return p, p.validate()
+}
+
 func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorImportReport, targetMode int) error {
 	igmp := vendorSection(a, "apmng_wserv", "igmp_settings")
 	cfg.Multicast = &MulticastOptions{ConfigureGlobal: true,

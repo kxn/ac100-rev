@@ -170,6 +170,8 @@ func (m *Manager) initialAPProfileLocked(next Config, ap cweng.APStatus, first b
 		// apmngr_db_hdap_add sets the upper-MAC record's legacy
 		// ap_trunk (+0x124) and LED (+0x1b8) to the unset sentinel.
 		p.Options.Trunk, p.Options.LED = nil, nil
+		unsetLED := uint32(0xffffffff)
+		p.Options.NativeLEDValue = &unsetLED
 	}
 	// _apmngr_pkt_re_config_follow_cap inherits the parent's region only
 	// when both parent and child advertise that control (capability65).

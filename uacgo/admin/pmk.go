@@ -11,6 +11,10 @@ import (
 func (m *Manager) observePMKTransition(ev cweng.ClientTransition) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.observePMKTransitionLocked(ev)
+}
+
+func (m *Manager) observePMKTransitionLocked(ev cweng.ClientTransition) {
 	if m.pmkTransitions == nil {
 		m.pmkTransitions = map[[6]byte]uint64{}
 	}

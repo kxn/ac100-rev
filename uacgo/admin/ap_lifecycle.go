@@ -37,6 +37,7 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	}
 	revision := m.nextAPStateRevisionLocked(ap.ID)
 	m.noteMeshRFLossLocked(old, ap)
+	m.updateLEDLifecycleLocked(old, ap)
 	m.known[ap.ID] = ap
 	if !exists || old.EntryID != ap.EntryID {
 		m.syncAPTraversalLocked(m.config, false)
@@ -222,6 +223,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 			}
 		}
 		prior, exists := m.known[ap.ID]
+		m.updateLEDLifecycleLocked(prior, ap)
 		revision := m.nextAPStateRevisionLocked(ap.ID)
 		m.noteMeshRFLossLocked(prior, ap)
 		m.known[ap.ID] = ap
@@ -235,6 +237,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 			continue
 		}
 		ap.Online, ap.State = false, "OFFLINE"
+		m.updateLEDLifecycleLocked(m.known[id], ap)
 		m.expireMeshDiscoveryCAPLocked(m.known[id], ap)
 		m.invalidateMasterPolicyLocked(id)
 		m.known[id] = ap

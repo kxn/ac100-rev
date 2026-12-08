@@ -24,6 +24,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		return err
 	}
 	priorVersion := m.config.Version
+	if source != managementRestore {
+		next.APManagementDB = cloneMap(m.config.APManagementDB)
+	}
 	defer func() {
 		m.event("configuration.persist", "source", source, "previous_version", priorVersion, "requested_version", next.Version, "stored_version", m.config.Version, "interface", next.Interface, "services", len(next.Services), "radios", len(next.Radios), "policy", mobilityPolicyVersion(next), "configured_mode", configuredMobilityMode(next), "actual_mode", actualMobilityMode(next), "error", eventError(err))
 	}()
@@ -85,6 +88,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	if commit == nil {
 		commit = func(cfg Config) error { return atomicJSON(m.path, cfg) }
 	}
+	if source != managementRestore && source != managementTelnetAction {
+		m.prepareAPManagementDBLocked(&next)
+	}
 	if err := commit(next); err != nil {
 		return err
 	}
@@ -115,6 +121,8 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	m.config = next
 	if source == managementRestore {
 		m.telnetRuntime = nil
+		m.ledStates = nil
+		m.wakeLEDTimersLocked()
 	}
 	m.syncAPTraversalLocked(next, source == managementRestore)
 	published = true
@@ -143,6 +151,13 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	if source != managementRestore && source != managementTelnetAction {
 		m.submitAPManagementEditsLocked(previousManagement)
+		if !reflect.DeepEqual(previousManagement.APManagementDB, m.config.APManagementDB) {
+			// Native cfg_set commits memory before its asynchronous SQL writer.
+			// A storage failure cannot revoke an accepted packet or DB callback.
+			if err := atomicJSON(m.path, m.config); err != nil {
+				m.event("ap.configuration_db_persist_failed", "error", err.Error())
+			}
+		}
 	}
 	if source != managementRestore && previousMode != actualMobilityMode(next) && v4Transition {
 		m.broadcastModeChangeLocked()
@@ -174,10 +189,14 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 // omitted from wirelessConfigKey's RRM guard. Controller-only labels, budgets,
 // and future RRM schedules must not interrupt an in-flight RF operation.
 func configurationDispatchKey(cfg Config) string {
+	cfg.APManagementDB = nil
 	cfg.APLog, cfg.Telnet, cfg.APProxy = nil, nil, nil
 	cfg.APDefaults = cloneOptions(cfg.APDefaults)
 	cfg.APDefaults.TelnetEnabled = nil
 	cfg.APDefaults.USB = nil
+	cfg.APDefaults.LED, cfg.APDefaults.LEDSchedule, cfg.APDefaults.LEDTimer = nil, nil, nil
+	cfg.APDefaults.NativeLEDValue = nil
+	cfg.APDefaults = clearAPManagementBlock(cfg.APDefaults)
 	cfg.Services = wlanPolicyServices(cfg.Services)
 	cfg.Version, cfg.Resources, cfg.RRM = 0, nil, nil
 	cfg.ClientLabels, cfg.ReportedClientNames, cfg.Labels = nil, nil, nil
@@ -203,6 +222,9 @@ func configurationDispatchKey(cfg Config) string {
 		p.Options = cloneOptions(p.Options)
 		p.Options.TelnetEnabled = nil
 		p.Options.USB = nil
+		p.Options.LED, p.Options.LEDSchedule, p.Options.LEDTimer = nil, nil, nil
+		p.Options.NativeLEDValue = nil
+		p.Options = clearAPManagementBlock(p.Options)
 		if p.Group != "" || p.Template != "" || !reflect.DeepEqual(p.Options, APOptions{}) {
 			cfg.APProfiles = append(cfg.APProfiles, p)
 		}
@@ -213,6 +235,9 @@ func configurationDispatchKey(cfg Config) string {
 		cfg.Groups[i].Options = cloneOptions(cfg.Groups[i].Options)
 		cfg.Groups[i].Options.TelnetEnabled = nil
 		cfg.Groups[i].Options.USB = nil
+		cfg.Groups[i].Options.LED, cfg.Groups[i].Options.LEDSchedule, cfg.Groups[i].Options.LEDTimer = nil, nil, nil
+		cfg.Groups[i].Options.NativeLEDValue = nil
+		cfg.Groups[i].Options = clearAPManagementBlock(cfg.Groups[i].Options)
 	}
 	cfg.Templates = append([]APTemplate(nil), cfg.Templates...)
 	for i := range cfg.Templates {
@@ -220,6 +245,9 @@ func configurationDispatchKey(cfg Config) string {
 		cfg.Templates[i].Options = cloneOptions(cfg.Templates[i].Options)
 		cfg.Templates[i].Options.TelnetEnabled = nil
 		cfg.Templates[i].Options.USB = nil
+		cfg.Templates[i].Options.LED, cfg.Templates[i].Options.LEDSchedule, cfg.Templates[i].Options.LEDTimer = nil, nil, nil
+		cfg.Templates[i].Options.NativeLEDValue = nil
+		cfg.Templates[i].Options = clearAPManagementBlock(cfg.Templates[i].Options)
 		cfg.Templates[i].WLANBindings = nil // Creation-only DB rows do not change existing APs.
 	}
 	return configurationKey(cfg, time.Time{})

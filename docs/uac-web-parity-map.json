@@ -145,7 +145,11 @@
         "uacgo/admin/ap_proxy.go",
         "uacgo/admin/management_region.go",
         "uacgo/admin/management_usb.go",
-        "uacgo/cweng/model_region.go"
+        "uacgo/cweng/model_region.go",
+        "uacgo/admin/led.go",
+        "uacgo/admin/led_schedule.go",
+        "uacgo/admin/led_timer.go",
+        "uacgo/admin/ap_configuration_edit.go"
       ],
       "regressions": [
         "uacgo/admin/ap_export_test.go",
@@ -173,7 +177,11 @@
         "uacgo/capwap/ap_log_wire_test.go",
         "uacgo/admin/management_region_test.go",
         "uacgo/admin/management_optional_test.go",
-        "uacgo/cweng/model_region_test.go"
+        "uacgo/cweng/model_region_test.go",
+        "uacgo/admin/led_test.go",
+        "uacgo/admin/led_lifecycle_test.go",
+        "uacgo/cweng/led_callback_test.go",
+        "uacgo/admin/ap_configuration_edit_test.go"
       ],
       "basis": "5da88c/5da518 Join、5f70f0 分组编辑；有序快照、包含端点、禁用范围仍占用、Mesh 父子分支和升级跳过。calibrate_load 是批量命名，不是 RF 算法。",
       "evidence_contracts": [
@@ -194,7 +202,11 @@
         "proxy-startup-db-and-native-a5-worker",
         "management-region-parent-model-and-source-snapshot",
         "usb-independent-master-123-and-live-submission",
-        "management-base-optional-order-and-bluetooth"
+        "management-base-optional-order-and-bluetooth",
+        "led-first-echo-action-and-independent-db",
+        "led-native-weekly-plan-and-lifecycle",
+        "led-wifi-event6-station-release-and-admission",
+        "ap-live-edit-flag1-fifo-and-retained-db"
       ]
     },
     {

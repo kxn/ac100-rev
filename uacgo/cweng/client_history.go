@@ -19,10 +19,18 @@ type ClientTransition struct {
 }
 
 func (t *ClientTable) unlockAndNotify(after uint64, beforeNotify ...func()) {
+	_, notify := t.unlockAndDeferNotify(after, beforeNotify...)
+	notify()
+}
+
+// A native AP event can mutate the station DB while the caller owns its
+// configuration lock. Return notifications so they run after that lock is
+// released; the DB deletion itself is synchronous.
+func (t *ClientTable) unlockAndDeferNotify(after uint64, beforeNotify ...func()) ([]ClientTransition, func()) {
 	callback := t.OnTransition
 	implicit := t.OnImplicitLeave
 	var pending []ClientTransition
-	if callback != nil || implicit != nil {
+	{
 		for i := len(t.transitions) - 1; i >= 0 && t.transitions[i].Sequence > after; i-- {
 			v := t.transitions[i]
 			if v.VLAN != nil {
@@ -33,17 +41,46 @@ func (t *ClientTable) unlockAndNotify(after uint64, beforeNotify ...func()) {
 		}
 	}
 	t.mu.Unlock()
-	for _, f := range beforeNotify {
-		f()
+	for i, j := 0, len(pending)-1; i < j; i, j = i+1, j-1 {
+		pending[i], pending[j] = pending[j], pending[i]
 	}
-	for i := len(pending) - 1; i >= 0; i-- {
-		if callback != nil {
-			callback(pending[i])
+	return pending, func() {
+		for _, f := range beforeNotify {
+			f()
 		}
-		if implicit != nil && pending[i].Kind == "roamed" && pending[i].FromAP != "" && (pending[i].FromAP != pending[i].AP || pending[i].FromRadio != pending[i].Radio) {
-			implicit(pending[i])
+		for _, event := range pending {
+			if callback != nil {
+				callback(event)
+			}
+			if implicit != nil && event.Kind == "roamed" && event.FromAP != "" && (event.FromAP != event.AP || event.FromRadio != event.Radio) {
+				implicit(event)
+			}
 		}
 	}
+}
+
+// AP manager event6 calls free_all_sta_in_ap with a nil delete callback.
+// Release the DB rows (including MLO peers), without sending Delete Station
+// or changing the AP's online epoch. Caller invokes notify after its locks.
+func (t *ClientTable) DisableAPDeferred(ap string, connection time.Time, at time.Time) ([]ClientTransition, func()) {
+	t.mu.Lock()
+	after := t.transitionSeq
+	if epoch, ok := t.epochs[ap]; !ok || epoch.Connection.Equal(connection) {
+		for _, old := range t.m {
+			if old.State != "connected" || old.APID != ap || !old.Connection.IsZero() && !old.Connection.Equal(connection) {
+				continue
+			}
+			if old.MLD != nil {
+				t.disconnectMLOLocked(old, at, "led_wifi_changed")
+			} else {
+				next := old
+				next.State, next.Kind, next.Seen = "disconnected", "led_wifi_changed", at
+				t.m[old.MAC] = next
+				t.recordTransition(old, true, next)
+			}
+		}
+	}
+	return t.unlockAndDeferNotify(after)
 }
 
 func (t *ClientTable) recordTransition(old ClientEvent, known bool, next ClientEvent) {

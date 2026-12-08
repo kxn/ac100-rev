@@ -600,16 +600,23 @@ func vendorAPOptions(r vendorRow) (APOptions, error) {
 			o.Trunk = &b
 		}
 	}
+	if r.has("led") && (r.s("led") == "-1" || r.s("led") == "255") {
+		value := uint32(r.n("led"))
+		o.NativeLEDValue = &value
+	}
 	if r.has("region_code") && r.n("region_code") >= 0 && r.n("region_code") < 255 {
 		n := uint8(r.n("region_code"))
 		o.RegionCode = &n
 	}
 	user, password := r.s("account_username"), r.s("account_password")
 	legacyUser, legacyPassword := r.s("username"), r.s("password")
-	if password == "" {
+	if legacyUser != "" {
+		o.LegacyAccount = &APAccount{Username: legacyUser, Password: legacyPassword}
+	}
+	if !r.has("account_username") && !r.has("account_password") {
 		user, password = legacyUser, legacyPassword
 	}
-	if user != "" && password != "" {
+	if user != "" {
 		o.Account = &APAccount{Username: user, Password: password}
 	}
 	for i := 1; i <= 4; i++ {
@@ -622,10 +629,15 @@ func vendorAPOptions(r vendorRow) (APOptions, error) {
 			}
 		}
 	}
-	if r.on("led_timer_enable") {
-		o.LEDSchedule, err = vendorLEDSchedule(r)
+	if r.has("led_timer_enable") {
+		o.LEDTimer, err = vendorLEDTimer(r)
 		if err != nil {
 			return APOptions{}, err
+		}
+		if o.LEDTimer.Enabled {
+			// Keep the old editable window where representable, but the
+			// native pair remains authoritative (including seconds).
+			o.LEDSchedule, _ = vendorLEDSchedule(r)
 		}
 	} else {
 		for _, k := range []string{"led_close_date", "led_close_time", "led_open_date", "led_open_time"} {

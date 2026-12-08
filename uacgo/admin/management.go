@@ -20,14 +20,17 @@ type APOptions struct {
 	ClientIdle        *uint32          `json:"client_idle,omitempty"`
 	OfflineSelfManage *bool            `json:"offline_self_manage,omitempty"`
 	LED               *bool            `json:"led,omitempty"`
+	NativeLEDValue    *uint32          `json:"native_led_value,omitempty"`
 	LEDWiFiSync       *bool            `json:"led_wifi_sync,omitempty"`
 	Bluetooth         *bool            `json:"bluetooth,omitempty"`
 	LEDSchedule       *ServiceSchedule `json:"led_schedule,omitempty"`
+	LEDTimer          *APLEDTimer      `json:"led_timer,omitempty"`
 	RebootSchedule    *ServiceSchedule `json:"reboot_schedule,omitempty"`
 	Trunk             *bool            `json:"trunk,omitempty"`
 	FitFatButton      *bool            `json:"fit_fat_button,omitempty"`
 	RegionCode        *uint8           `json:"region_code,omitempty"`
 	Account           *APAccount       `json:"account,omitempty"`
+	LegacyAccount     *APAccount       `json:"legacy_account,omitempty"`
 	Ports             []APPort         `json:"ports,omitempty"`
 	LAG               *APLAG           `json:"lag,omitempty"`
 }
@@ -93,7 +96,8 @@ type TemplateWLANBinding struct {
 // meanings, model constraints and roaming/RRM defaults are firmware-derived.
 func standaloneAPDefaults() APOptions {
 	echo, miss, keep, idle, offline := uint8(20), uint32(5), uint32(30), uint32(3600), true
-	return APOptions{EchoSeconds: &echo, EchoMisses: &miss, ClientKeepAlive: &keep, ClientIdle: &idle, OfflineSelfManage: &offline}
+	led := true // apmngr_db_entry_init@53a310 sets entry+1b8 to one.
+	return APOptions{EchoSeconds: &echo, EchoMisses: &miss, ClientKeepAlive: &keep, ClientIdle: &idle, OfflineSelfManage: &offline, LED: &led}
 }
 
 func mergeOptions(base, override APOptions) APOptions {
@@ -128,6 +132,11 @@ func mergeOptions(base, override APOptions) APOptions {
 	}
 	if override.LED != nil {
 		out.LED = override.LED
+		out.NativeLEDValue = nil
+	}
+	if override.NativeLEDValue != nil {
+		out.NativeLEDValue = override.NativeLEDValue
+		out.LED = nil
 	}
 	if override.LEDWiFiSync != nil {
 		out.LEDWiFiSync = override.LEDWiFiSync
@@ -135,8 +144,9 @@ func mergeOptions(base, override APOptions) APOptions {
 	if override.Bluetooth != nil {
 		out.Bluetooth = override.Bluetooth
 	}
-	if override.LEDSchedule != nil {
+	if override.LEDSchedule != nil || override.LEDTimer != nil {
 		out.LEDSchedule = override.LEDSchedule
+		out.LEDTimer = override.LEDTimer
 	}
 	if override.RebootSchedule != nil {
 		out.RebootSchedule = override.RebootSchedule
@@ -153,6 +163,9 @@ func mergeOptions(base, override APOptions) APOptions {
 	if override.Account != nil {
 		out.Account = override.Account
 	}
+	if override.LegacyAccount != nil {
+		out.LegacyAccount = override.LegacyAccount
+	}
 	if override.LAG != nil {
 		out.LAG = override.LAG
 	}
@@ -165,6 +178,14 @@ func mergeOptions(base, override APOptions) APOptions {
 	return cloneOptions(out)
 }
 func effectiveAPOptions(cfg Config, ap cweng.APStatus) (APOptions, error) {
+	o, err := desiredAPOptions(cfg, ap)
+	if row, ok := cfg.APManagementDB[ap.ID]; ok && row.EntryID == ap.EntryID {
+		o = replaceAPManagementBlock(o, supportedInheritedOptions(row.Options, ap))
+	}
+	return o, err
+}
+
+func desiredAPOptions(cfg Config, ap cweng.APStatus) (APOptions, error) {
 	defaults := mergeOptions(standaloneAPDefaults(), cfg.APDefaults)
 	o := inheritedRadioOptions(supportedInheritedOptions(defaults, ap), ap)
 	for _, p := range cfg.APProfiles {
@@ -248,6 +269,9 @@ func validateAPOptions(o APOptions) error {
 	if err := o.LEDSchedule.validate(); err != nil {
 		return err
 	}
+	if err := o.LEDTimer.validate(); err != nil {
+		return err
+	}
 	if err := o.RebootSchedule.validate(); err != nil {
 		return err
 	}
@@ -256,6 +280,9 @@ func validateAPOptions(o APOptions) error {
 	}
 	if o.Account != nil && (!validLabel(o.Account.Username, 63) || o.Account.Username == "" || !validLabel(o.Account.Password, 63)) {
 		return fmt.Errorf("AP 账号为 1–63 字节，密码最多 63 字节")
+	}
+	if o.LegacyAccount != nil && (!validLabel(o.LegacyAccount.Username, 31) || !validLabel(o.LegacyAccount.Password, 15)) {
+		return fmt.Errorf("AP 旧版账号最多 31 字节，密码最多 15 字节")
 	}
 	seen := map[uint8]bool{}
 	for _, p := range o.Ports {
@@ -345,6 +372,11 @@ func validateManagement(cfg Config) error {
 }
 
 func redactAPOptions(o APOptions) APOptions {
+	if o.LegacyAccount != nil {
+		a := *o.LegacyAccount
+		a.HasPassword, a.Password = a.Password != "", ""
+		o.LegacyAccount = &a
+	}
 	if o.Account != nil {
 		a := *o.Account
 		a.HasPassword = a.Password != ""
@@ -354,6 +386,7 @@ func redactAPOptions(o APOptions) APOptions {
 	return o
 }
 func publicManagement(cfg Config) Config {
+	cfg.APManagementDB = nil // Internal DB snapshots can contain AP credentials.
 	cfg.EDCAState = nil
 	cfg.Mesh = publicMesh(cfg.Mesh)
 	cfg.APDefaults = redactAPOptions(cfg.APDefaults)

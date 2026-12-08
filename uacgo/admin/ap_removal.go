@@ -59,6 +59,10 @@ func (m *Manager) recoverAPRemovals() (map[string]bool, error) {
 }
 
 func pruneRemovedAPConfig(cfg Config, removed map[string]bool) Config {
+	cfg.APManagementDB = cloneMap(cfg.APManagementDB)
+	for id := range removed {
+		delete(cfg.APManagementDB, id)
+	}
 	// Preserve global service/rule definitions, but delete AP-owned rows.
 	// A formerly explicit target set must never become an all-AP wildcard.
 	cfg.APProfiles = slices.DeleteFunc(slices.Clone(cfg.APProfiles), func(p APProfile) bool { return removed[p.AP] })
@@ -113,6 +117,8 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 		}
 		delete(m.assignments, id)
 		delete(m.telnetRuntime, id)
+		delete(m.ledStates, id)
+		m.wakeLEDTimersLocked()
 		delete(m.owned, id)
 		delete(m.pendingDeletes, id)
 		delete(m.wlanDeleteEpochs, id)

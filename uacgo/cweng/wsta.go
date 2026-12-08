@@ -359,7 +359,10 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 type ClientTable struct {
 	// Explicit firmware release callback, separate from AP detach facts.
 	OnRelease func(ClientEvent)
-	epochs    map[string]clientEpoch
+	// Native wsta_db_sta_assoc's LED/Wi-Fi DB gate also applies to PMK
+	// operation3 and inventory producers that bypass admission balancing.
+	AllowAssociation func(ClientEvent) bool
+	epochs           map[string]clientEpoch
 	// Set before events start; resolution occurs outside the table lock.
 	ResolveService func(string, uint8, uint32) (string, string)
 	// ResolveServiceVLAN supplies the MLO result subelement 0 (service VLAN).
@@ -398,6 +401,9 @@ func NewClientTable() *ClientTable {
 func (t *ClientTable) StationEvent(ev ClientEvent) {
 	if ev.Seen.IsZero() {
 		ev.Seen = time.Now()
+	}
+	if ev.Kind == "associate" && t.AllowAssociation != nil && !t.AllowAssociation(ev) {
+		return
 	}
 	t.associateMLOPeers(ev)
 	if t.ResolveService != nil && ev.SSID == "" && ev.Kind == "associate" {

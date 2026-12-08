@@ -11,6 +11,10 @@ func privateSetting(typ uint16, value []byte) capwap.Element {
 	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, typ, []capwap.PrivElementValue{{Type: typ, Value: value}})}
 }
 func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error) {
+	return managementElementsForEdit(o, ap, false)
+}
+
+func managementElementsForEdit(o APOptions, ap cweng.APStatus, edit bool) ([]capwap.Element, error) {
 	if err := validateAPOptions(o); err != nil {
 		return nil, err
 	}
@@ -56,9 +60,6 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 		out = append(out, capwap.Element{Type: 0x17, Value: binary.BigEndian.AppendUint32(nil, *o.ClientIdle)})
 	}
 
-	if o.LED != nil {
-		out = append(out, privateSetting(0x39, binary.BigEndian.AppendUint32(nil, uint32(boolean(*o.LED)))))
-	}
 	if len(o.Ports) > 0 {
 		for _, p := range o.Ports {
 			found := false
@@ -115,6 +116,18 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 			out = append(out, apExtraSetting(16, append([]byte{ne}, enabled...)))
 		}
 	}
+	if edit {
+		// _apmngr_pkt_element_encap(flag=1) always includes the legacy
+		// 64+64 account, independently of optional capability79/a9.
+		var user capwap.PrivApUser
+		legacy := APAccount{Username: "admin", Password: "xxxxxx"}
+		if o.LegacyAccount != nil {
+			legacy = *o.LegacyAccount
+		}
+		copy(user.Username[:63], legacy.Username)
+		copy(user.Password[:63], legacy.Password)
+		out = append(out, privateSetting(0x3d, user.AssembleValue()))
+	}
 	if o.Trunk != nil {
 		if !ap.SupportTrunk {
 			return nil, fmt.Errorf("AP 未声明 Trunk 能力")
@@ -136,9 +149,6 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 		out = append(out, privateSetting(0xa7, []byte{boolean(*o.Bluetooth), 0, 0, 0}))
 	}
 	if o.Account != nil {
-		if o.Account.Password == "" {
-			return nil, fmt.Errorf("AP 账号密码不能为空")
-		}
 		if ap.HasCapability(79) {
 			user := capwap.PrivApWebAccount{Algorithm: 1, Username: []byte(o.Account.Username), Password: capwap.APWebPasswordV2(o.Account.Password)}
 			out = append(out, privateSetting(0xa9, user.AssembleValue()))

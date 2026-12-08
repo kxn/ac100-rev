@@ -23,6 +23,13 @@ func decodeManagement(w http.ResponseWriter, r *http.Request, v any) error {
 	return nil
 }
 func keepAccount(next, old APOptions) APOptions {
+	if next.LegacyAccount == nil {
+		next.LegacyAccount = clonePtr(old.LegacyAccount)
+	} else if next.LegacyAccount.Password == "" && old.LegacyAccount != nil {
+		a := *next.LegacyAccount
+		a.Password = old.LegacyAccount.Password
+		next.LegacyAccount = &a
+	}
 	if next.Account != nil && next.Account.Password == "" && old.Account != nil {
 		a := *next.Account
 		a.Password = old.Account.Password

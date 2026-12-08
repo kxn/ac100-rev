@@ -173,6 +173,11 @@ func (m *Manager) submitAPManagementEditsLocked(previous Config) {
 	}
 	m.syncAPTraversalLocked(cfg, false)
 	var deliveries []*runtimeControlDelivery
+	ledDeliveries, ledNotifications := m.submitLEDConfigurationLocked(previous)
+	deliveries = append(deliveries, ledDeliveries...)
+	baseDeliveries, baseNotifications := m.submitAPConfigurationEditsLocked()
+	deliveries = append(deliveries, baseDeliveries...)
+	ledNotifications = append(ledNotifications, baseNotifications...)
 	submit := func(ap cweng.APStatus, kind string, value any, el capwap.Element) {
 		delivery, _ := m.queueRuntimeControlLocked(context.Background(), ap, kind, value, []capwap.Element{el}, true)
 		if delivery != nil {
@@ -241,11 +246,9 @@ func (m *Manager) submitAPManagementEditsLocked(previous Config) {
 			}{after, newTelnet.Port}, telnetElement(after, newTelnet.Port))
 		}
 	}
-	if len(deliveries) > 0 {
+	if len(deliveries) > 0 || len(ledNotifications) > 0 {
 		go func() {
-			for _, delivery := range deliveries {
-				m.observeRuntimeControl(delivery)
-			}
+			finishLEDNotifications(m, deliveries, ledNotifications)
 		}()
 	}
 }

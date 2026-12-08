@@ -58,6 +58,9 @@ func (m *Manager) checkAssociation(ap string, radio, wlan uint8, mac [6]byte, rs
 	if rejected {
 		return finish(balanceRejected, "balance_rejected")
 	}
+	if m.ledWiFiClosedLocked(m.known[ap]) {
+		return finish(0x25, "led_wifi_closed")
+	}
 	// MLO peer records enforce per-radio capacity. The MLD container is
 	// not an extra radio client (wsta_db_sta_assoc @758cf8, flags1/0).
 	if mlo != nil {
@@ -129,7 +132,7 @@ func (m *Manager) admitStationLocked(ap string, radio, wlan uint8) bool {
 func (m *Manager) observeAssociation(ap string, radio, wlan uint8, mac [6]byte) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	allowed := m.admitStationLocked(ap, radio, wlan) && m.radioCapacityLocked(ap, radio, mac)
+	allowed := !m.ledWiFiClosedLocked(m.known[ap]) && m.admitStationLocked(ap, radio, wlan) && m.radioCapacityLocked(ap, radio, mac)
 	m.event("client.inventory_admission", "ap_id", ap, "client", eventMAC(mac), "radio", radio, "wlan", wlan, "allowed", allowed, "balance_evaluated", false)
 	return allowed
 }

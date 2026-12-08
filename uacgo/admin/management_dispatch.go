@@ -21,10 +21,6 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 	}
 	o, prepareError := effectiveAPOptions(cfg, ap)
 	o.Mesh = nil // Mesh21 has its own role-aware producer.
-	if prepareError == nil && o.LEDSchedule != nil && o.LEDSchedule.Enabled {
-		v := o.LEDSchedule.active(time.Now())
-		o.LED = &v
-	}
 	err := m.applyAPManagementBatch(ctx, ap, o, prepareError, generation)
 	if err != nil {
 		return err
@@ -36,16 +32,25 @@ func (m *Manager) applyAPManagementBatch(ctx context.Context, ap cweng.APStatus,
 	// Region's DB write belongs to its stage, after the preceding senders
 	// have accepted. Keep the same inventory -> manager lock order as Join.
 	m.inventoryMu.Lock()
-	defer m.inventoryMu.Unlock()
-	signature := o
-	signature.TelnetEnabled = nil // Its live editor has an independent producer.
-	signature.USB = nil           // USB123 is an independent master callback.
-	key, version := ap.ID+"/ap-settings", configurationKey(signature, ap.ConnectedAt)
+	inventoryHeld := true
+	defer func() {
+		if inventoryHeld {
+			m.inventoryMu.Unlock()
+		}
+	}()
 	m.mu.Lock()
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		m.mu.Unlock()
 		return nil
 	}
+	// An edit does not revoke unrelated master producers. Resolve the
+	// current AP cfg DB here so an older reconcile snapshot cannot send
+	// its pre-edit base block after the serialized live editor returned.
+	if row, ok := m.config.APManagementDB[ap.ID]; ok && row.EntryID == ap.EntryID {
+		o = replaceAPManagementBlock(o, supportedInheritedOptions(row.Options, ap))
+	}
+	signature := managementOptionsSignature(o)
+	key, version := ap.ID+"/ap-settings", configurationKey(signature, ap.ConnectedAt)
 	if m.applied[key] == version {
 		var err error
 		if prior := m.runtimeControls[key]; prior != nil {
@@ -149,6 +154,8 @@ func (m *Manager) applyAPManagementBatch(ctx context.Context, ap cweng.APStatus,
 	m.status[key] = state
 	err := flight.CallbackError
 	m.mu.Unlock()
+	m.inventoryMu.Unlock()
+	inventoryHeld = false
 	for _, delivery := range deliveries {
 		m.observeRuntimeControl(delivery)
 	}
@@ -156,4 +163,11 @@ func (m *Manager) applyAPManagementBatch(ctx context.Context, ap cweng.APStatus,
 		return err
 	}
 	return nil
+}
+
+func managementOptionsSignature(o APOptions) APOptions {
+	o.Mesh, o.TelnetEnabled, o.USB = nil, nil, nil
+	o.LED, o.LEDSchedule, o.LEDTimer = nil, nil, nil
+	o.NativeLEDValue = nil
+	return o
 }

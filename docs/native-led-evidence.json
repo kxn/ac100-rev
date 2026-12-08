@@ -1,0 +1,1839 @@
+{
+  "scope": "Execute original V4 LED echo/action/timer/lifecycle and event6 paths.\n\nNamed original MIPS routines own configured/status/sent writes, first-echo\nsubmission boundaries, delay calculation, timer operation selection, callback\nrearming, RUN0 cleanup, standby reset and event6's station release visitor.\nAP lookup, decoded element access, master/address selection, clock/localtime,\nlocks, allocation, packet construction/submission, timer service and SQL enqueue\nare substitutes. Callback-list dispatch is replaced by the registered wstation\nevent6 target (captured by executing its original initializer); its native\nfree-AP/radio iteration runs, station-row freeing is a stub. The LED SQL\nconsumer runs separately on captured messages. No sockets, APs, threads or\ndriver callbacks run. This does not establish complete AP config-editor parity.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_apmngr_pkt_echo_req_listen",
+      "address": "0x55afe4",
+      "size": 692,
+      "sha256": "6ecf97d30430cb5de27c4d7cc37e99e002e188f77569f829a3e092f62832a096"
+    },
+    {
+      "name": "apmngr_ap_led_update",
+      "address": "0x52c558",
+      "size": 872,
+      "sha256": "cfe16d3d48689ebbbd09128d121790b9ede1742b377ef3be84aeadcf5c7e96d2"
+    },
+    {
+      "name": "apmngr_led_timer_start",
+      "address": "0x530418",
+      "size": 332,
+      "sha256": "bdafc1c9c40266858d0947c2065a8c5a417a79018ea3f75b5e45a067dd8d6c0e"
+    },
+    {
+      "name": "apmngr_led_timer_handler",
+      "address": "0x52c8c0",
+      "size": 328,
+      "sha256": "00836bc50eb11d3aa0accac11f139430689ed952998bc3e97f28bd7422e84e66"
+    },
+    {
+      "name": "_apmngr_systime_led_timer_callback",
+      "address": "0x530564",
+      "size": 144,
+      "sha256": "ed944cabda627115338ede5a0d7d15d6a31195de80804d327f226e3a2754ff6e"
+    },
+    {
+      "name": "_apmngr_tmo_caculate",
+      "address": "0x52a134",
+      "size": 296,
+      "sha256": "5f626c51c45039ff1f8b47b46b5516834f515300b4b8b74e3b98d1e4e4ea0630"
+    },
+    {
+      "name": "apmngr_db_ap_led_update",
+      "address": "0x53c1f0",
+      "size": 456,
+      "sha256": "8c7b24d4eb01422a4d11458a16924e70b6e1e28fe7e48cf062d533838531300f"
+    },
+    {
+      "name": "apmngr_db_ap_ledsent_set",
+      "address": "0x53cc80",
+      "size": 360,
+      "sha256": "b2a204c31c4a7ced5c08a6e9fcde98ba5211920b8665c47252e2f892284de70b"
+    },
+    {
+      "name": "apmngr_db_entry_led_set",
+      "address": "0x53b014",
+      "size": 388,
+      "sha256": "c8910145ff0a68e146326d5b46c493f5f51986ee7c0f18070aa5720638a0f2cb"
+    },
+    {
+      "name": "apmngr_db_ap_run_state_update",
+      "address": "0x53b9b0",
+      "size": 840,
+      "sha256": "37ded764e84f3432c08ca3485fd56bae274ac4640b1a2e84c54863c5b47622c0"
+    },
+    {
+      "name": "apmngr_db_ap_led_timer_start",
+      "address": "0x53d160",
+      "size": 808,
+      "sha256": "bbaf311e951077e47e4644b8ffd9ab2adfb2bd9d5c1590afda6eef15c1a99a4d"
+    },
+    {
+      "name": "apmngr_db_ap_led_timer_stop",
+      "address": "0x53d488",
+      "size": 488,
+      "sha256": "0eef0fa324339db4685bbe066ca7c5275e238a3567ad051edc440f39493919ee"
+    },
+    {
+      "name": "apmngr_multilink_switch_to_standby",
+      "address": "0x52a3dc",
+      "size": 12,
+      "sha256": "c5d1f3d6120812e3c25ce9b01f81ef6f9ba8a1b6322d8c15b26310752f530a36"
+    },
+    {
+      "name": "apmngr_pkt_led_pkt_send",
+      "address": "0x55aec4",
+      "size": 288,
+      "sha256": "04d0955935107308834f8ae50549c4c7ce4b9c072ef4fa607650660ae38ec0f6"
+    },
+    {
+      "name": "_apmngr_db_sqlite_ap_led_update",
+      "address": "0x544644",
+      "size": 244,
+      "sha256": "abf32153dff69947c2a3e6be91a4599628a0e55cfc4603a7cf03f08c372fc0c0"
+    },
+    {
+      "name": "apmngr_evt_notify",
+      "address": "0x52acdc",
+      "size": 156,
+      "sha256": "5a16d5330af7459a18a7e904a312c3128b84c034f07437bb2b0c84bef7ac055c"
+    },
+    {
+      "name": "uac_wstation_init",
+      "address": "0x633e5c",
+      "size": 836,
+      "sha256": "99930aee57bdec77b60f70b7adef1b8586a637b8b96a9f5df87c15288b186588"
+    },
+    {
+      "name": "_uac_wsta_ap_disconnect",
+      "address": "0x632d78",
+      "size": 264,
+      "sha256": "42fa280807c497f483a83d0997a5ad09d04ab5671cea8aaa49dd5df009f257ef"
+    },
+    {
+      "name": "uac_wstation_free_all_sta_in_ap",
+      "address": "0x632c04",
+      "size": 24,
+      "sha256": "31187c23733cead6ec5e50bba5a3746e70c00174611912caf6c9f132185c7db1"
+    },
+    {
+      "name": "wsta_db_free_ap_sta",
+      "address": "0x63c4fc",
+      "size": 228,
+      "sha256": "602f3d9a3371750172a9dc8b57e7551f0142c5dfed50aebcd7ea16c43159b0cc"
+    },
+    {
+      "name": "apmngr_ap_cfg_edit",
+      "address": "0x53192c",
+      "size": 892,
+      "sha256": "062cfe3f0832b018ec53468a4b808a78e38fccc673457daff515d39a1755bf80"
+    },
+    {
+      "name": "apmngr_db_is_led_timer_cfg_changed",
+      "address": "0x541534",
+      "size": 52,
+      "sha256": "a11b2a81e65a5dbd4381d0a51aa532f98e1452a073985827ad328cb1208fa82e"
+    }
+  ],
+  "event6_registration": {
+    "priority": 110,
+    "event6": "0x632d78"
+  },
+  "rows": [
+    {
+      "kind": "echo",
+      "input": {},
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          1
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "configured": 0
+      },
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "configured": 0,
+        "report": 1,
+        "fail": true
+      },
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            true
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "configured": 4294967295
+      },
+      "output": {
+        "configured": 4294967295,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          4294967295
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            4294967295,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "report": null
+      },
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [],
+        "sql": []
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "sent": 1,
+        "status": 1,
+        "report": 0
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "sent": 1,
+        "status": 2,
+        "report": 1
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "sent": 1,
+        "status": 1,
+        "report": 0,
+        "sync": true
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": true,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "event6",
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "configured": 0,
+        "sync": true
+      },
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 1,
+        "sync": true,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ],
+          [
+            "event6",
+            0
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "sent": 1,
+        "status": 1,
+        "report": 0,
+        "role": 7
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [],
+        "sql": []
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "role": 7
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          1
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "master": false,
+        "sent": 0,
+        "status": 1,
+        "report": 0,
+        "sync": true
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 0,
+        "sync": true,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "event6",
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "scheduled": true
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          1
+        ],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "scheduled": true,
+        "clock": [
+          0,
+          23,
+          0,
+          0
+        ]
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          0
+        ],
+        "timers": [
+          {
+            "seconds": 25200,
+            "operation": 1
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            25200,
+            1
+          ],
+          [
+            "submit",
+            0,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "echo",
+      "input": {
+        "scheduled": true,
+        "close": [
+          7,
+          6,
+          0,
+          0
+        ],
+        "open_": [
+          7,
+          6,
+          0,
+          0
+        ]
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          1
+        ],
+        "timers": [
+          {
+            "seconds": 64800,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            64800,
+            2
+          ],
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {},
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            0,
+            false
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "fail": true
+      },
+      "operation": 2,
+      "result": 4294967295,
+      "output": {
+        "configured": 0,
+        "status": 1,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            true
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 2
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            0,
+            false
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "master": false
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 1,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            0,
+            false
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "state": 0
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 1,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            0,
+            false
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "state": 3,
+        "sync": true
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 0,
+        "sync": true,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ],
+          [
+            "event6",
+            2
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "scheduled": true
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 2,
+        "sync": true
+      },
+      "operation": 1,
+      "result": 0,
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 0,
+        "sync": true,
+        "scheduled": false,
+        "packets": [
+          1
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "sync": true
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 0,
+        "sync": true,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ],
+          [
+            "event6",
+            2
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "role": 7
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "input": {
+        "status": 1,
+        "role": 5
+      },
+      "operation": 2,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 2,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          0
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "submit",
+            0,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "plan",
+      "clock": [
+        0,
+        12,
+        0,
+        0
+      ],
+      "close": [
+        7,
+        23,
+        0,
+        0
+      ],
+      "open": [
+        7,
+        6,
+        0,
+        0
+      ],
+      "current": 1,
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "plan",
+      "clock": [
+        0,
+        6,
+        0,
+        0
+      ],
+      "close": [
+        7,
+        23,
+        0,
+        0
+      ],
+      "open": [
+        7,
+        6,
+        0,
+        0
+      ],
+      "current": 1,
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 61200,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            61200,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "plan",
+      "clock": [
+        0,
+        23,
+        0,
+        0
+      ],
+      "close": [
+        7,
+        23,
+        0,
+        0
+      ],
+      "open": [
+        7,
+        6,
+        0,
+        0
+      ],
+      "current": 0,
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 25200,
+            "operation": 1
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            25200,
+            1
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "plan",
+      "clock": [
+        1,
+        12,
+        34,
+        56
+      ],
+      "close": [
+        2,
+        8,
+        1,
+        2
+      ],
+      "open": [
+        5,
+        17,
+        4,
+        3
+      ],
+      "current": 1,
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 69966,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            69966,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "plan",
+      "clock": [
+        6,
+        23,
+        59,
+        59
+      ],
+      "close": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "open": [
+        4,
+        2,
+        3,
+        4
+      ],
+      "current": 1,
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 2,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            2,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "plan",
+      "clock": [
+        0,
+        6,
+        0,
+        0
+      ],
+      "close": [
+        7,
+        6,
+        0,
+        0
+      ],
+      "open": [
+        7,
+        6,
+        0,
+        0
+      ],
+      "current": 1,
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 86400,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            86400,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "expiry",
+      "input": {
+        "status": 1,
+        "sent": 1
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          0
+        ],
+        "timers": [
+          {
+            "seconds": 25200,
+            "operation": 1
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "submit",
+            0,
+            1,
+            false
+          ],
+          [
+            "cancel",
+            1
+          ],
+          [
+            "timer",
+            2,
+            25200,
+            1
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 2 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "expiry",
+      "input": {
+        "status": 1,
+        "sent": 1,
+        "fail": true
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          0
+        ],
+        "timers": [
+          {
+            "seconds": 25200,
+            "operation": 1
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "submit",
+            0,
+            1,
+            true
+          ],
+          [
+            "cancel",
+            1
+          ],
+          [
+            "timer",
+            2,
+            25200,
+            1
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "expiry",
+      "input": {
+        "status": 1,
+        "sent": 1,
+        "master": false
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 25200,
+            "operation": 1
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "submit",
+            0,
+            0,
+            false
+          ],
+          [
+            "cancel",
+            1
+          ],
+          [
+            "timer",
+            2,
+            25200,
+            1
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "clock_change",
+      "input": {
+        "status": 2,
+        "sent": 1
+      },
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [
+          1
+        ],
+        "timers": [
+          {
+            "seconds": 61200,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "cancel",
+            1
+          ],
+          [
+            "timer",
+            2,
+            61200,
+            2
+          ],
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "clock_change",
+      "input": {
+        "status": 2,
+        "sent": 1,
+        "master": false
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "clock_change",
+      "input": {
+        "status": 2,
+        "sent": 1,
+        "state": 0
+      },
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "standby",
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "offline",
+      "output": {
+        "configured": 1,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "cancel",
+            1
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "edit",
+      "input": {},
+      "changes": {
+        "configured": 0
+      },
+      "base_changed": false,
+      "base_failed": false,
+      "result": 0,
+      "output": {
+        "configured": 0,
+        "status": 0,
+        "sent": 0,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "config_set"
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "edit",
+      "input": {
+        "status": 1,
+        "sent": 1
+      },
+      "changes": {
+        "scheduled": true
+      },
+      "base_changed": false,
+      "base_failed": false,
+      "result": 0,
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": true,
+        "packets": [],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "config_set"
+          ],
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "submit",
+            1,
+            0,
+            false
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "edit",
+      "input": {
+        "status": 2,
+        "sent": 1,
+        "support_sync": true
+      },
+      "changes": {
+        "sync": true
+      },
+      "base_changed": true,
+      "base_failed": false,
+      "result": 0,
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": true,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "base",
+            false
+          ],
+          [
+            "event6",
+            2
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ],
+          [
+            "config_set"
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "edit",
+      "input": {
+        "status": 2,
+        "sent": 1,
+        "support_sync": true
+      },
+      "changes": {
+        "sync": true,
+        "scheduled": true
+      },
+      "base_changed": true,
+      "base_failed": false,
+      "result": 0,
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": true,
+        "scheduled": true,
+        "packets": [
+          1
+        ],
+        "timers": [
+          {
+            "seconds": 39600,
+            "operation": 2
+          }
+        ],
+        "trace": [
+          [
+            "base",
+            false
+          ],
+          [
+            "event6",
+            2
+          ],
+          [
+            "free_radio",
+            1,
+            1
+          ],
+          [
+            "free_radio",
+            1,
+            2
+          ],
+          [
+            "config_set"
+          ],
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    },
+    {
+      "kind": "edit",
+      "input": {
+        "status": 2,
+        "sent": 1,
+        "support_sync": true
+      },
+      "changes": {
+        "sync": true,
+        "scheduled": true
+      },
+      "base_changed": true,
+      "base_failed": true,
+      "result": 4294967295,
+      "output": {
+        "configured": 1,
+        "status": 2,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [],
+        "timers": [],
+        "trace": [
+          [
+            "base",
+            true
+          ]
+        ],
+        "sql": []
+      }
+    },
+    {
+      "kind": "edit",
+      "input": {
+        "status": 2,
+        "sent": 1,
+        "scheduled": true
+      },
+      "changes": {
+        "scheduled": false
+      },
+      "base_changed": false,
+      "base_failed": false,
+      "result": 0,
+      "output": {
+        "configured": 1,
+        "status": 1,
+        "sent": 1,
+        "sync": false,
+        "scheduled": false,
+        "packets": [
+          1
+        ],
+        "timers": [],
+        "trace": [
+          [
+            "timer",
+            1,
+            39600,
+            2
+          ],
+          [
+            "config_set"
+          ],
+          [
+            "cancel",
+            1
+          ],
+          [
+            "submit",
+            1,
+            1,
+            false
+          ]
+        ],
+        "sql": [
+          "UPDATE ApEntryRun_table SET led = 1 WHERE entry_id = 1;"
+        ]
+      }
+    }
+  ]
+}

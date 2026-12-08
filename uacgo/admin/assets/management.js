@@ -117,6 +117,21 @@ function planFields(prefix, label, plan, stateControl = true) {
   </fieldset>`;
 }
 
+function ledPlanFields(o) {
+  const plan = o.led_timer;
+  if (!plan) return planFields("led", "LED 定时", o.led_schedule);
+  const days = { 7: "每天", 1: "星期一", 2: "星期二", 3: "星期三", 4: "星期四", 5: "星期五", 6: "星期六", 0: "星期日" };
+  const clock = (e) => [e?.hour || 0, e?.minute || 0, e?.second || 0].map((n) => String(n).padStart(2, "0")).join(":");
+  return `<fieldset><legend>LED 定时</legend><input type="hidden" name="led_native" value="1"><div class="form-grid">
+    ${select("led_state", "计划状态", { "": "继承 / 保持", on: "启用", off: "停用" }, plan.enabled ? "on" : "off")}
+    ${field("led_timezone", "时区", plan.timezone, "text")}
+    ${select("led_close_day", "关闭日期", days, plan.close.day)}
+    ${field("led_close_time", "关闭时刻", clock(plan.close), "time", 'step="1"')}
+    ${select("led_open_day", "开启日期", days, plan.open.day)}
+    ${field("led_open_time", "开启时刻", clock(plan.open), "time", 'step="1"')}
+  </div></fieldset>`;
+}
+
 function managementOptions(o, ap) {
   const ports = ap
     ? ap.ports?.length
@@ -130,7 +145,7 @@ function managementOptions(o, ap) {
     !ap ||
     !!(ap.general_capabilities?.[Math.floor(bit / 32)] & (2 ** (bit % 32)));
 
-  const basic = `<div class="form-grid">
+  const basic = `<input type="hidden" name="opt_led_native" value="${o.native_led_value ?? ""}"><div class="form-grid">
     ${field("opt_echo_seconds", "AP 心跳间隔", o.echo_seconds ?? "", "number", 'min="5" max="120" placeholder="继承"', "秒")}
     ${field("opt_echo_misses", "心跳超时次数", o.echo_misses ?? "", "number", 'min="1" max="20" placeholder="继承"', "次")}
     ${field("opt_client_keep_alive", "客户端保活", o.client_keep_alive ?? "", "number", 'min="5" max="65535" placeholder="继承"', "秒")}
@@ -206,7 +221,7 @@ function managementOptions(o, ap) {
     advanced,
     radios: table(["射频", "状态", "信道（0 自动）", "功率（dBm）"], radioRows),
     schedules:
-      planFields("led", "LED 定时", o.led_schedule) +
+      ledPlanFields(o) +
       planFields("reboot", "定时重启", o.reboot_schedule),
   };
 }
@@ -376,6 +391,7 @@ function readManagementOptions(f) {
     "usb",
   ])
     if (v("opt_" + k)) o[k] = v("opt_" + k) === "on";
+  if (o.led == null && v("opt_led_native") !== "") o.native_led_value = Number(v("opt_led_native"));
   if (v("opt_account_username"))
     o.account = {
       username: v("opt_account_username"),
@@ -431,7 +447,14 @@ function readManagementOptions(f) {
       mode: Number(v("opt_lag_mode")),
       ports: v("opt_lag_ports").split(",").filter(Boolean).map(Number),
     };
-  const led = readPlan(f, "led");
+  let led;
+  if (v("led_native")) {
+    const endpoint = (prefix) => {
+      const [hour, minute, second] = (v(prefix + "_time") || "00:00:00").split(":").map(Number);
+      return { day: Number(v(prefix + "_day")), hour, minute, second: second || 0 };
+    };
+    if (v("led_state")) o.led_timer = { enabled: v("led_state") === "on", timezone: v("led_timezone"), close: endpoint("led_close"), open: endpoint("led_open") };
+  } else led = readPlan(f, "led");
   const reboot = readPlan(f, "reboot");
   if (led) o.led_schedule = led;
   if (reboot) o.reboot_schedule = reboot;

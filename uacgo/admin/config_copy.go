@@ -46,9 +46,12 @@ func cloneOptions(o APOptions) APOptions {
 	o.ClientKeepAlive, o.ClientIdle = clonePtr(o.ClientKeepAlive), clonePtr(o.ClientIdle)
 	o.OfflineSelfManage, o.LED, o.LEDWiFiSync = clonePtr(o.OfflineSelfManage), clonePtr(o.LED), clonePtr(o.LEDWiFiSync)
 	o.LEDSchedule, o.RebootSchedule = cloneSchedule(o.LEDSchedule), cloneSchedule(o.RebootSchedule)
+	o.LEDTimer = clonePtr(o.LEDTimer)
+	o.NativeLEDValue = clonePtr(o.NativeLEDValue)
 	o.Trunk, o.FitFatButton, o.RegionCode = clonePtr(o.Trunk), clonePtr(o.FitFatButton), clonePtr(o.RegionCode)
 	o.Bluetooth = clonePtr(o.Bluetooth)
 	o.Account, o.LAG = clonePtr(o.Account), clonePtr(o.LAG)
+	o.LegacyAccount = clonePtr(o.LegacyAccount)
 	if o.LAG != nil {
 		o.LAG.Ports = slices.Clone(o.LAG.Ports)
 	}

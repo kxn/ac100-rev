@@ -143,6 +143,9 @@ func validateConfig(cfg Config) error {
 // Runs under Manager.mu. Editors additionally validate the effective settings
 // against each known model. Reconciliation repeats that check for the live AP.
 func (m *Manager) validateConfigForAPs(cfg Config) error {
+	// Validate the requested edit, before a retained native DB block can
+	// mask an unsupported or invalid new wire setting.
+	cfg.APManagementDB = nil
 	for _, profile := range cfg.APProfiles {
 		if ap, ok := m.known[profile.AP]; ok {
 			// An imported identity is not a capability report. Preserve its

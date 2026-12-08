@@ -12,7 +12,7 @@ threads, real queues, sockets, ACKs or firmware main run. Unknown callees trap.
 """
 import hashlib
 import json
-from unicorn.mips_const import UC_MIPS_REG_SP, UC_MIPS_REG_A3
+from unicorn.mips_const import UC_MIPS_REG_SP, UC_MIPS_REG_A1, UC_MIPS_REG_A3
 from audit_four_round_paths import IMAGES, Machine
 from audit_hdap_paths import SYM
 from audit_mobility_firmware import ELF32BE
@@ -31,7 +31,7 @@ def trap_unknown(m):
         m.handlers[at] = trap
 
 
-def master(elf, fault, role, account=False, optional=False):
+def master(elf, fault, role, account=False, optional=False, edit=False, web_password="audit-password"):
     m = Machine(elf, [SYM[n] for n in NAMES]+[SYM['apmngr_encrypt_alg_md5_v2']])
     m.u.mem_write(0x6d0000,elf.read(0x6d0000,0x10000))
     trace, elements = [], []
@@ -43,7 +43,8 @@ def master(elf, fault, role, account=False, optional=False):
         m.word(out+20, role)
         m.u.mem_write(out+0xe8, b'\x13\0\0\x1e') # echo19, keep30
         m.word(out+0xec, 3600); m.word(out+0xf0, 1)
-        m.u.mem_write(out+0x132,b'audit-user\0');m.u.mem_write(out+0x173,b'audit-password\0')
+        m.u.mem_write(out+0x132,b'audit-user\0');m.u.mem_write(out+0x173,web_password.encode()+b'\0')
+        m.u.mem_write(out+0xf4,b'legacy-user\0');m.u.mem_write(out+0x114,b'legacy-password\0')
         if account:m.word(out+0x258,0x8000)
         if optional:
             m.word(out+0x250,0x1000);m.word(out+0x254,0x400)
@@ -62,7 +63,7 @@ def master(elf, fault, role, account=False, optional=False):
             head=bytes(m.u.mem_read(data,4))
             value=head+bytes(m.u.mem_read(m.word(data+4),head[2]))+bytes(m.u.mem_read(m.word(data+8),head[3]))
         else:
-            size = {5:8,0x3c:24,0xc:2,0x17:4,0x30:4,0x44:4,0x6f:4,0xa7:4,0xa4:4}[kind]
+            size = {5:8,0x3c:24,0xc:2,0x17:4,0x30:4,0x3d:128,0x44:4,0x6f:4,0xa7:4,0xa4:4}[kind]
             value=bytes(m.u.mem_read(data,size))
         elements.append(dict(type=typ,kind=kind,value=value.hex()))
         m.ret(0)
@@ -113,6 +114,14 @@ def master(elf, fault, role, account=False, optional=False):
                     ('apmngr_pkt_telnet_config_pkt_send','telnet'),('apmngr_region_code_send','region'),
                     ('remove_standby_ap','remove_standby')]:m.handlers[SYM[n][0]]=stage(label)
     trap_unknown(m)
+    if edit:
+        m.u.reg_write(UC_MIPS_REG_A1,0x140000);entry()
+        result=m.run(SYM['apmngr_pkt_config_update_request_pkt_send'][0],0x140000,1)
+        expected=[] if role==5 else ['config']+([] if fault=='config' else ['echo_interval'])
+        assert trace==expected,(trace,result,elements)
+        assert result==(0xffffffff if fault in ('config','echo_interval') and role!=5 else 0)
+        assert [e['kind'] for e in elements]==([] if role==5 else [5,0x3c,0xc,0x17]+([0x30] if optional else [])+[0x3d]+([0x44,0x6f,0xa7] if optional else [])+([0xa9] if account else [])+([0xa4] if optional else [])),elements
+        return dict(role=role,fault=fault,result=result,trace=trace,elements=elements,account_capability=account,edit_flag=1,web_password=web_password)
     result = m.run(SYM[NAMES[0]][0],1)
     expected = ([] if role==5 else ['config','echo_interval']) + ['log','lag','telnet','region','remove_standby']
     effective_fault = fault if fault in expected else 'none'

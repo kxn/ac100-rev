@@ -66,10 +66,11 @@ func (r RadioList) MarshalJSON() ([]byte, error) {
 }
 
 type Config struct {
-	APLog             *APLogConfig       `json:"ap_log,omitempty"`
-	Telnet            *APTelnetConfig    `json:"ap_telnet,omitempty"`
-	APProxy           *APProxyConfig     `json:"ap_proxy,omitempty"`
-	NativeIPAllocator *NativeIPAllocator `json:"native_ip_allocator,omitempty"`
+	APManagementDB    map[string]APManagementRecord `json:"native_ap_management,omitempty"`
+	APLog             *APLogConfig                  `json:"ap_log,omitempty"`
+	Telnet            *APTelnetConfig               `json:"ap_telnet,omitempty"`
+	APProxy           *APProxyConfig                `json:"ap_proxy,omitempty"`
+	NativeIPAllocator *NativeIPAllocator            `json:"native_ip_allocator,omitempty"`
 
 	dispatchGeneration  uint64
 	multicastOperation  string // native global callback selector, not persisted policy
@@ -155,6 +156,8 @@ type Manager struct {
 	proxyJobs               []proxyNotification
 	proxySending            bool
 	telnetRuntime           map[string]bool // Native DB206 before SQL acceptance (offline/failed actions); not editable config.
+	ledStates               map[string]*apLEDState
+	ledWake                 chan struct{}
 	runtimeMasterResync     map[string]time.Time
 	runtimeMasterSerial     map[string]uint64
 	statisticsDB            *capwap.PrivStatisticsControl
@@ -212,6 +215,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		return nil, err
 	}
 	m := &Manager{engine: engine, clients: clients, path: filepath.Join(dataDir, "controller.json"), known: map[string]cweng.APStatus{}, applied: map[string]string{}, status: map[string]ApplyStatus{}, owned: map[string]map[uint8]map[uint8]bool{}, meshWANStatus: 2}
+	m.ledWake = make(chan struct{}, 1)
 	m.assignments = WLANAssignments{}
 	m.pendingDeletes = map[string]map[uint8]map[uint8]bool{}
 	m.settling = map[string]commitSettlement{}
@@ -346,18 +350,20 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	clients.ResolveService = m.resolveClientService
 	engine.ActiveStationCount = func() int { return len(clients.All()) }
 	engine.OnMeshEnable = m.observeMeshEnabled
+	engine.OnLEDStatus = m.observeLEDEcho
+	clients.AllowAssociation = m.ledAssociationAllowed
 	engine.APAccount = func(id string) *capwap.PrivApUser {
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		ap := m.known[id]
 		ap.ID = id
 		o, err := effectiveAPOptions(m.config, ap)
-		if err != nil || o.Account == nil {
+		if err != nil || o.LegacyAccount == nil {
 			return nil
 		}
 		var account capwap.PrivApUser
-		copy(account.Username[:], o.Account.Username)
-		copy(account.Password[:], o.Account.Password)
+		copy(account.Username[:], o.LegacyAccount.Username)
+		copy(account.Password[:], o.LegacyAccount.Password)
 		return &account
 	}
 	engine.APConfigTimers = func(ap cweng.APStatus) (uint8, uint32) {
@@ -570,6 +576,9 @@ func (m *Manager) snapshot() Config {
 }
 
 func (m *Manager) Run(ctx context.Context) {
+	ledDone := make(chan struct{})
+	go func() { defer close(ledDone); m.runLEDTimers(ctx) }()
+	defer func() { <-ledDone }()
 	checksumDone := make(chan struct{})
 	go func() { defer close(checksumDone); m.runChecksumTimers(ctx) }()
 	defer func() { <-checksumDone }()
@@ -1227,27 +1236,7 @@ func (m *Manager) HandlerWithOptions(options HTTPOptions) http.Handler {
 	mux.HandleFunc("DELETE /api/vlan-pools/{id}", m.poolHTTP)
 	mux.HandleFunc("GET /api/radios/defaults", m.radioDefaultsHTTP)
 	mux.HandleFunc("DELETE /api/services/{id}", m.deleteServiceHTTP)
-	mux.HandleFunc("POST /api/aps/{id}/led", func(w http.ResponseWriter, r *http.Request) {
-		var v struct {
-			On bool `json:"on"`
-		}
-		r.Body = http.MaxBytesReader(w, r.Body, 1024)
-		if err := json.NewDecoder(r.Body).Decode(&v); err != nil {
-			jsonReply(w, 400, map[string]string{"error": "请求格式无效"})
-			return
-		}
-		value := []byte{0, 0, 0, 0}
-		if v.On {
-			value[3] = 1
-		}
-		elements := []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x39, []capwap.PrivElementValue{{Type: 0x39, Value: value}})}}
-		result, err := m.engine.Request(r.Context(), r.PathValue("id"), 7, elements)
-		if err != nil {
-			jsonReply(w, 502, map[string]string{"error": err.Error()})
-			return
-		}
-		jsonReply(w, 200, result)
-	})
+	mux.HandleFunc("POST /api/aps/{id}/led", m.ledActionHTTP)
 	mux.HandleFunc("POST /api/aps/{id}/label", func(w http.ResponseWriter, r *http.Request) {
 		var v struct {
 			Name string `json:"name"`
