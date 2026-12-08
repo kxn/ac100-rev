@@ -81,6 +81,7 @@ type Config struct {
 	Protection          *ProtectionConfig           `json:"protection,omitempty"`
 	RRM                 []RRMRule                   `json:"rrm"`
 	MulticastGroups     []MulticastGroup            `json:"multicast_groups"`
+	Multicast           *MulticastOptions           `json:"multicast,omitempty"` // native apmng_wserv.igmp_settings
 	Mobility            *MobilityConfig             `json:"mobility,omitempty"`
 	Rates               *RatePolicy                 `json:"rates,omitempty"`
 	RetiredAPs          []string                    `json:"retired_aps"`
@@ -157,6 +158,7 @@ type Manager struct {
 	clientRefresh           map[string]time.Time
 	policyOwners            map[string]map[string]bool
 	multicastChanges        map[string]multicastChange
+	multicastParamChanges   map[string]multicastChange
 	operations              map[string]APOperation
 	pendingDeletes          map[string]map[uint8]map[uint8]bool
 	wlanDeleteEpochs        map[string]wlanDeleteEpoch
@@ -682,6 +684,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	if m.upgradeStep(ctx, ap, cfg) {
 		return
 	}
+	m.applyPendingMulticastParameters(ctx, ap)
 	if m.rrmStep(ctx, ap) {
 		// A live IGMP-list change is an independent native foreach producer,
 		// not an item in RRM's paused ordinary configuration batch.
@@ -1024,6 +1027,7 @@ func (m *Manager) saveService(s Service) (Service, error) {
 	} else {
 		next.Services[idx] = s
 	}
+	promoteServiceMulticastGlobal(&next, previous, s)
 	m.refreshServiceWLANsLocked(&next, previous, s.ID)
 	if err := m.persistConfigLocked(next, managementUser); err != nil {
 		return s, err
@@ -1348,6 +1352,9 @@ func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
 	}
 	if change, ok := m.multicastChanges[ap]; ok && change.Connection.Equal(connection) {
 		delete(m.multicastChanges, ap)
+	}
+	if change, ok := m.multicastParamChanges[ap]; ok && change.Connection.Equal(connection) {
+		delete(m.multicastParamChanges, ap)
 	}
 	if epoch, ok := m.highPerformance.ModeTargets[ap]; ok && epoch == connection {
 		delete(m.highPerformance.ModeTargets, ap)

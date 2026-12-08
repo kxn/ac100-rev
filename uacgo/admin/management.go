@@ -365,6 +365,7 @@ func publicManagement(cfg Config) Config {
 }
 
 func serviceVersion(s Service, ap cweng.APStatus, cfg Config) string {
+	s = wlanPacketPolicyService(s)
 	s.BindingRefreshPending = nil
 	s.NativeWLAN = nil
 	return configurationKey(struct {

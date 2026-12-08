@@ -117,8 +117,8 @@ func validateServiceCapability(s Service, ap cweng.APStatus, radio uint8) error 
 	}
 	// IGMP is an independent firmware callback, gated by capability43 at
 	// recipient selection (6dba0c/6dbbe8/6d9ef8). Unsupported IGMP must not
-	// veto the ordinary WLAN creation. wirelessExtraElements gates its own
-	// multicast elements and capability99 subfeatures independently.
+	// veto ordinary WLAN creation. The independent multicast producer gates
+	// capability99 subfeatures separately.
 
 	if o.MLO && s.Security == "open" {
 		return fmt.Errorf("MLO 无线服务需要加密安全方式")
@@ -284,45 +284,7 @@ func wirelessExtraElements(s Service, radio uint8, ap cweng.APStatus) []capwap.E
 		v = binary.BigEndian.AppendUint32(v, uint32(len(payload)))
 		add(0xc0, append(v, payload...))
 	}
-	if x := o.Multicast; x != nil {
-		// Global multicast processing/rates, plus per-radio/WLAN snooping/query switches.
-		rate, rateType := x.Rate2G, x.RateType2G
-		for _, c := range ap.Capabilities {
-			if c.RadioID == radio && c.Band == "5 GHz" {
-				rate, rateType = x.Rate5G, x.RateType5G
-			}
-		}
-		if x.ConfigureGlobal && ap.HasCapability(43) {
-			legacy := []byte{boolean(x.GlobalSnooping), boolean(x.DropUnknown), 0}
-			if rateType == 0 {
-				legacy[2] = 1
-				legacy = append(legacy, radio, byte(rate>>8), byte(rate))
-			}
-			add(0x70, legacy)
 
-			add(0x72, []byte{byte(x.QueryInterval >> 8), byte(x.QueryInterval), byte(x.MaxResponse)})
-
-			// V6 _uac_wserv_pkt_igmp_snooping_config_send@6ecd34:
-			// c9 count16 then type8/length8/value; type0 is to-unicast,
-			// type1 is count8 then radio8/MCS8. These subfeatures are independent.
-			extension := []byte{0, 0}
-			if ap.HasCapability(99) && ap.SubCapabilities[99]&1 != 0 {
-				extension[1]++
-				extension = append(extension, 0, 1, boolean(x.ToUnicast))
-			}
-			if rateType == 1 && ap.SupportsMulticastMCS() {
-				extension[1]++
-				extension = append(extension, 1, 3, 1, radio, byte(rate))
-			}
-			if extension[1] != 0 {
-				add(0xc9, extension)
-			}
-		}
-		if ap.HasCapability(43) {
-			add(0x71, []byte{0, 0, 0, 1, radio, s.WLAN, boolean(x.Snooping)})
-			add(0x73, []byte{0, 0, 0, 1, radio, s.WLAN, boolean(x.Query)})
-		}
-	}
 	return out
 }
 func redactService(s Service) Service {

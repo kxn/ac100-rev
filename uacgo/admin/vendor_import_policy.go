@@ -94,6 +94,14 @@ func vendorLEDSchedule(r vendorRow) (*ServiceSchedule, error) {
 }
 
 func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorImportReport, targetMode int) error {
+	igmp := vendorSection(a, "apmng_wserv", "igmp_settings")
+	cfg.Multicast = &MulticastOptions{ConfigureGlobal: true,
+		GlobalSnooping: uciOn(igmp, "igmp_snooping_enable", true),
+		DropUnknown:    uciOn(igmp, "igmp_drop_unknown", false),
+		Rate2G:         uciInt(igmp, "igmp_2g_rate", 1), Rate5G: uciInt(igmp, "igmp_5g_rate", 6),
+		QueryInterval: uciInt(igmp, "igmp_query_interval", 60), MaxResponse: uciInt(igmp, "igmp_max_resp_time", 10),
+		ToUnicast:  uciOn(igmp, "igmp_multi_to_unicast", false),
+		RateType2G: uciInt(igmp, "igmp_2g_rate_type", 0), RateType5G: uciInt(igmp, "igmp_5g_rate_type", 0)}
 	p := defaultMobility()
 	s := vendorSection(a, "apmng_roam", "roam")
 	r := &p.Default

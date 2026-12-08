@@ -18,10 +18,11 @@ func (m *Manager) masterTimeSyncNeeded(ap cweng.APStatus) {
 			m.masterReplayVersions = map[string]string{}
 		}
 		m.invalidateMasterPolicyLocked(ap.ID)
+		m.wlanPacketStateLocked(ap).MulticastMaster = true
 		delete(m.meshMasterSnapshots, ap.ID)
 		// These original master callbacks ignore the checksum-changed argument.
 		// RF/rates/WLAN signatures remain intact on a matching-checksum entry.
-		for _, kind := range []string{"master-time-sync", "ap-settings", "band-navigation", "storm", "protection", "protection-arp", "protection-dhcp", "balance", "mesh-network", "multicast-groups", "reporting", "roaming-mode", "roaming", "master-working-channels"} {
+		for _, kind := range []string{"master-time-sync", "ap-settings", "band-navigation", "storm", "protection", "protection-arp", "protection-dhcp", "balance", "mesh-network", "multicast-groups", "multicast-parameters:112", "multicast-parameters:114", "multicast-parameters:201", "reporting", "roaming-mode", "roaming", "master-working-channels"} {
 			key := ap.ID + "/" + kind
 			if version := m.applied[key]; version != "" {
 				m.masterReplayVersions[key] = version

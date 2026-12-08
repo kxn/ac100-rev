@@ -56,6 +56,8 @@ func (m *Manager) prepareWLANBatch(ctx context.Context, ap cweng.APStatus, cfg C
 		commands, err := m.prepareWLANCommands(ctx, ap, service, cfg)
 		plans[service.ID] = wlanServicePlan{Commands: commands, Error: err}
 	}
+	var deliveries []*checksumDelivery
+	m.inventoryMu.Lock()
 	m.mu.Lock()
 	if _, _, current := m.masterPolicyContextLocked(ctx, ap); current {
 		for _, service := range cfg.Services {
@@ -78,8 +80,17 @@ func (m *Manager) prepareWLANBatch(ctx context.Context, ap cweng.APStatus, cfg C
 				m.queueWLANCommandLocked(ap, command.Command, command.Radio, command.Slot, command.Version, command.Operation)
 			}
 		}
+		// A matching-checksum master has no WLAN packet to enqueue. The
+		// other branch submits these helpers just after accepting its worker.
+		if state := m.wlanPacketStateLocked(ap); !state.Waiting && state.Stream == nil {
+			deliveries = m.queueWLANMasterMulticastLocked(ctx, ap)
+		}
 	}
 	m.mu.Unlock()
+	m.inventoryMu.Unlock()
+	for _, delivery := range deliveries {
+		m.observeChecksumDelivery(delivery)
+	}
 	return context.WithValue(ctx, wlanBatchPlansKey{}, plans)
 }
 
@@ -88,18 +99,28 @@ func (m *Manager) applyWLANPlan(ctx context.Context, ap cweng.APStatus, plan wla
 	if !current {
 		return fmt.Errorf("AP master callback superseded")
 	}
+	m.inventoryMu.Lock()
 	m.mu.Lock()
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		m.mu.Unlock()
+		m.inventoryMu.Unlock()
 		return fmt.Errorf("AP master callback superseded")
 	}
 	for _, command := range plan.Commands {
 		m.queueWLANCommandLocked(ap, command.Command, command.Radio, command.Slot, command.Version, command.Operation)
 	}
 	flight, ticket, err := m.startWLANStreamLocked(ctx, ap)
+	var deliveries []*checksumDelivery
+	if err == nil {
+		deliveries = m.queueWLANMasterMulticastLocked(ctx, ap)
+	}
 	m.mu.Unlock()
+	m.inventoryMu.Unlock()
 	if ticket != nil {
 		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, flight, err) })
+	}
+	for _, delivery := range deliveries {
+		m.observeChecksumDelivery(delivery)
 	}
 	if err == nil {
 		wait, cancel := context.WithTimeout(ctx, 4*time.Second)

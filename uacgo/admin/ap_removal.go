@@ -116,6 +116,7 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 		delete(m.pendingDeletes, id)
 		delete(m.wlanDeleteEpochs, id)
 		delete(m.wlanPackets, id)
+		delete(m.multicastParamChanges, id)
 		delete(m.checksumTimers, id)
 		delete(m.checksumRequests, id)
 		delete(m.checksumDirect, id)

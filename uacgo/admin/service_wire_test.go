@@ -63,9 +63,9 @@ func TestMulticastMCSAndUnicastUseIndependentSubCapabilities(t *testing.T) {
 	}{
 		{0, ""}, {1, "0001000101"}, {2, "00010103010207"}, {3, "00020001010103010207"},
 	} {
-		ap := cweng.APStatus{GeneralCapabilities: []uint32{0, 1 << 11, 0, 1 << 3}, SubCapabilities: map[uint16]uint32{99: tc.sub}, Capabilities: []cweng.RadioCapability{{RadioID: 2, Band: "5 GHz"}}}
+		ap := cweng.APStatus{Radios: 2, GeneralCapabilities: []uint32{0, 1 << 11, 0, 1 << 3}, SubCapabilities: map[uint16]uint32{99: tc.sub}, Capabilities: []cweng.RadioCapability{{RadioID: 2, Band: "5 GHz"}}}
 		var extension, base []byte
-		for _, e := range wirelessExtraElements(s, 2, ap) {
+		for _, e := range multicastParameterElements(*o.Multicast, ap) {
 			switch binary.BigEndian.Uint16(e.Value[6:]) {
 			case 0xc9:
 				extension = e.Value[10:]
@@ -74,7 +74,7 @@ func TestMulticastMCSAndUnicastUseIndependentSubCapabilities(t *testing.T) {
 			}
 		}
 		want, _ := hex.DecodeString(tc.want)
-		if !bytes.Equal(extension, want) || !bytes.Equal(base, []byte{1, 0, 0}) {
+		if !bytes.Equal(extension, want) || !bytes.Equal(base, []byte{1, 0, 1, 1, 0, 1}) {
 			t.Fatal("MCS was sent as Mbps or gated by to-unicast", tc.sub, extension, base)
 		}
 	}

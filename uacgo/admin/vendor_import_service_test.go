@@ -112,7 +112,7 @@ INSERT INTO wserv_tbl VALUES(0,1,2,2,86400,'Restore',1,'synthetic-key','on',1,'t
 		s := v.Config.Services[0]
 		ap := cweng.APStatus{GeneralCapabilities: []uint32{0, 1 << (43 - 32)}}
 		found := false
-		for _, el := range wirelessExtraElements(s, 1, ap) {
+		for _, el := range multicastParameterElements(*s.Options.Multicast, ap) {
 			if p, ok := privateEnvelopeValue(el.Value, 0x72); ok {
 				found = bytes.Equal(p, []byte{0, 1, 1})
 			}
@@ -123,7 +123,7 @@ INSERT INTO wserv_tbl VALUES(0,1,2,2,86400,'Restore',1,'synthetic-key','on',1,'t
 		// Restore's byte mask must not leak into a later live ushort edit.
 		s.Options.Multicast.QueryInterval = 257
 		found = false
-		for _, el := range wirelessExtraElements(s, 1, ap) {
+		for _, el := range multicastParameterElements(*s.Options.Multicast, ap) {
 			if p, ok := privateEnvelopeValue(el.Value, 0x72); ok {
 				found = bytes.Equal(p, []byte{1, 1, 1})
 			}

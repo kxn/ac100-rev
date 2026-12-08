@@ -1048,6 +1048,9 @@ function optionDefaults(s) {
       query_interval: 60,
       max_response: 10,
       ...(s?.options?.multicast || {}),
+      ...(data.config.multicast || {}),
+      snooping: s?.options?.multicast?.snooping ?? true,
+      query: s?.options?.multicast?.query ?? false,
     },
   };
 }

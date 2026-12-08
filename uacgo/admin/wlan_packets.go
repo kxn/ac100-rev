@@ -12,10 +12,12 @@ import (
 // low nibble the pending operation (1 ADD, 2 DEL, 3 DEL then ADD). In-flight
 // packet bytes remain immutable; later DB events update only pending work.
 type wlanPacketState struct {
-	Connection time.Time
-	Waiting    bool
-	Slots      map[[2]uint8]*wlanPacketSlot
-	Stream     *wlanPacketFlight
+	Connection      time.Time
+	Waiting         bool
+	MulticastDirty  bool // native WLAN md5_type tail, independent of checksum capability
+	MulticastMaster bool
+	Slots           map[[2]uint8]*wlanPacketSlot
+	Stream          *wlanPacketFlight
 }
 type wlanPacketSlot struct {
 	Operation                           uint8
@@ -45,7 +47,7 @@ func (m *Manager) wlanPacketStateLocked(ap cweng.APStatus) *wlanPacketState {
 	}
 	s := m.wlanPackets[ap.ID]
 	if s == nil || !s.Connection.Equal(ap.ConnectedAt) {
-		s = &wlanPacketState{Connection: ap.ConnectedAt, Slots: map[[2]uint8]*wlanPacketSlot{}}
+		s = &wlanPacketState{Connection: ap.ConnectedAt, Slots: map[[2]uint8]*wlanPacketSlot{}, MulticastMaster: true}
 		m.wlanPackets[ap.ID] = s
 	}
 	return s
@@ -77,6 +79,7 @@ func (m *Manager) queueWLANIntentLocked(ap cweng.APStatus, sid, version string, 
 		p.Kind = high // DELETE cancels an ADD that has not been constructed.
 	}
 	s.Waiting = true
+	s.MulticastDirty = true
 	p.Service, p.Version, p.Failed = sid, version, ""
 	p.Intent = true
 	p.Operation = operation
@@ -380,6 +383,10 @@ func (m *Manager) buildWLANStream(ap cweng.APStatus, state *wlanPacketState, fli
 		key, p := nextWLANPacketSlot(state)
 		if p == nil {
 			state.Waiting = false
+			if state.MulticastDirty {
+				m.queueWLANMulticastSwitchesLocked(ap)
+				state.MulticastDirty = false
+			}
 			delivery := m.wlanChecksumDrainLocked(ap)
 			m.mu.Unlock()
 			m.observeChecksumDelivery(delivery)

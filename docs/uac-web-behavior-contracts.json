@@ -16429,6 +16429,206 @@
           "name": "TestChecksumTimerLateACKCompletesAfterObserverStops"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-multicast-independent-producers",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "直接反查 V4 WLAN 空分支、enter-RUN 和 IGMP collector/global JCS：71/73按启用RD与逻辑WLAN槽位汇总，cap63保留停用服务，零项照发；独立入队且负ACK不阻断另一个包或延后MD5定时器。70/72及保留的V6 c9从逐WLAN ADD拆到独立全局生产者，UCI igmp_settings与SQL行分开恢复；在线全局写入传播DB字段而不重建WLAN，query变更在ACK前启动timer。固件函数哈希只固定源码身份，本批为直接反汇编核验与loopback/race场景验证，并非完整IGMP原生执行或全部驱动/资源失败的等价证明；白名单master时序、rdmngr_set_multi_rate的全链副作用以及其他既有校验和来源缺口仍待续核。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_ap_enter_run",
+          "address": "0x5e76c0",
+          "size": 496,
+          "sha256": "95cde77b6c74abd37083e616297c52d58f4470262480e260e91de22b02204a52"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_send_callback",
+          "address": "0x5de2ac",
+          "size": 7412,
+          "sha256": "77fdfca68ced64f81cc180a7c6726b1e6018d11440801a65112986280cf26487"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_for_each_entry_bind_ap",
+          "address": "0x5ddba0",
+          "size": 296,
+          "sha256": "544bc83ddfba0af7ec9dfe1d58cf81958d3aa9cd04b67b7cbb20e95e696a9204"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_for_each_entry_bind_ap",
+          "address": "0x5f356c",
+          "size": 1160,
+          "sha256": "8862d861464b4cdc37025220a0320ed72ba44a1ddd33a41f4947367a798c3f0b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_for_collect_igmp_switch_cb",
+          "address": "0x5d7b64",
+          "size": 308,
+          "sha256": "7ca5029747f3af4303e4f621d6cc9ac3a4c5dd4b129d27a2f8dea9704a5c5f5e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_igmp_snooping_switch_to_ap",
+          "address": "0x5de0c4",
+          "size": 488,
+          "sha256": "2f6476366a928b52a65468b61f07b3ca04994a5191a54f0592813217c70e64c6"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_igmp_query_switch_to_ap",
+          "address": "0x5ddf30",
+          "size": 404,
+          "sha256": "975462ce663f3aad75ccbca966eb1d03919b5e14266b2b8a4f074ba34c43402e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_pkt_igmp_snooping_switch_send",
+          "address": "0x5e81fc",
+          "size": 752,
+          "sha256": "0b96c5ab7bd8e0d3aa8748c4c1e59bd095f11c79caf714310e8420948a431106"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_pkt_igmp_query_switch_send",
+          "address": "0x5e861c",
+          "size": 696,
+          "sha256": "72a36ed45d286c00a56ebbb81342e6a89503b7b087cffdd7e841bdccd24d0aa3"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_pkt_igmp_snooping_config_send",
+          "address": "0x5e7f58",
+          "size": 676,
+          "sha256": "caacfe28ba5342bba11d9dcf0dd7bb4f9615949eea2208f8e2de26c3e8d837f0"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_send_igmp_snooping_parameter_to_all_ap_cb",
+          "address": "0x5dc744",
+          "size": 740,
+          "sha256": "941eb433d50f1a8a11c779ea8f4751be3ab87239642e95ddb1fc61577d3363b8"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_send_igmp_query_parameter_to_all_ap_cb",
+          "address": "0x5d7948",
+          "size": 540,
+          "sha256": "b6ee56f02504ec6e86048edb8281520f14c99ffd0247b4f4143d33ff68fda111"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_jcs_global_set",
+          "address": "0x5d62dc",
+          "size": 1784,
+          "sha256": "5464817efea82dbb1077f56b9719d9e8489accca0d3e75a7d60784d42ae28f53"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_entry_for_each_set_igmp_parameter",
+          "address": "0x5f53b4",
+          "size": 296,
+          "sha256": "167df1634e26b3f21fc27de5951d4e926abbc4b2b16ee5f46888c533a024c01d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_init",
+          "address": "0x5e01a0",
+          "size": 3584,
+          "sha256": "25c540a8e9a48c99fe9057b57bbd0f8e2307401d04dcf74f88b6320c00106278"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "multicastGlobalOptions"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "prepareMulticastGlobalUpdate"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "multicastParameterElements"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "queueMulticastParametersLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "queueWLANMasterMulticastLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "wlanMulticastSwitchElementsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "queueWLANMulticastSwitchesLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "wlanPacketPolicyService"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "promoteServiceMulticastGlobal"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "buildWLANStream"
+        },
+        {
+          "path": "uacgo/admin/wlan_batch.go",
+          "symbol": "applyWLANPlan"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_policy.go",
+          "symbol": "convertVendorGlobals"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_multicast_test.go",
+          "name": "TestWLANMulticastCollectorsUseLogicalBindingsAndNativeGates"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast_test.go",
+          "name": "TestWLANMulticastMasterAndDrainAreIndependentOfNegativeACK"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast_test.go",
+          "name": "TestWLANMulticastDrainArmsTimerBeforeSwitchACK"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast_test.go",
+          "name": "TestWLANMulticastGlobalsUseIndependentUCIAndDoNotRebuildWLAN"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast_test.go",
+          "name": "TestWLANMulticastLiveGlobalCallbackArmsWithoutACKOrWLANRebuild"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

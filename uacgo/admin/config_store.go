@@ -28,6 +28,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		m.event("configuration.persist", "source", source, "previous_version", priorVersion, "requested_version", next.Version, "stored_version", m.config.Version, "interface", next.Interface, "services", len(next.Services), "radios", len(next.Radios), "policy", mobilityPolicyVersion(next), "configured_mode", configuredMobilityMode(next), "actual_mode", actualMobilityMode(next), "error", eventError(err))
 	}()
 	next = m.prepareMeshGlobalSwitchLocked(next, source)
+	if source != managementRestore {
+		next = prepareMulticastGlobalUpdate(m.config, next)
+	}
 	if err := validateConfig(next); err != nil {
 		return err
 	}
@@ -96,6 +99,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	next.meshInventory = m.known
 	m.noteMulticastChangeLocked(m.config, next)
+	m.noteMulticastParameterChangeLocked(m.config, next)
 	m.collectWLANPacketChangesLocked(m.config, next)
 	m.config = next
 	published = true
@@ -184,6 +188,10 @@ func configurationDispatchKey(cfg Config) string {
 // Such writes must not cancel an RF operation. Include inherited radio
 // profiles and memberships: changing them can change effective RF/WLAN state.
 func wirelessConfigKey(cfg Config) string {
+	cfg.Services = append([]Service(nil), cfg.Services...)
+	for i := range cfg.Services {
+		cfg.Services[i] = wlanPacketPolicyService(cfg.Services[i])
+	}
 	type rfOptions struct {
 		Radios []RadioSetting
 		Mode   *APRFMode
