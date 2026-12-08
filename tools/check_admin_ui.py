@@ -184,6 +184,9 @@ with sync_playwright() as p:
         profile = copy.deepcopy(aps[:1])
         conf = copy.deepcopy(cfg)
         rf_defaults = copy.deepcopy(defaults)
+        for row in conf["config"]["radios"]:
+            if row.get("advanced") is not None:
+                row["advanced"]["native_ax_state"] = [255] * 8
         conf["config"]["protection"] = {
             "servers": [{"id": "srv", "name": "Router", "address": "192.0.2.1"}],
             "bindings": [
@@ -831,6 +834,7 @@ with sync_playwright() as p:
         assert result["path"] == "radios"
         assert result["body"]["advanced"]["mode"] == int(original_mode)
         assert result["body"]["advanced"]["wmm"] is True
+        assert "native_ax_state" not in result["body"]["advanced"]
         assert not page.locator("#radio-form").count()
 
         visit("mobility")

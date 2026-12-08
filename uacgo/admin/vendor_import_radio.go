@@ -3,7 +3,7 @@ package admin
 import "fmt"
 
 // convertVendorRadio follows the SQLite RF row callback. Native AX text-null
-// sentinels still need a retained state model before aggregate MD5 can use it.
+// sentinels retain their native bytes for the separate Join/master phases.
 func convertVendorRadio(r vendorRow, ap string) (RadioSetting, error) {
 	// The native SQLite callback rejects SQL NULL even for columns whose
 	// values it otherwise ignores. Text "null" is a distinct AX sentinel.
@@ -33,11 +33,15 @@ func convertVendorRadio(r vendorRow, ap string) (RadioSetting, error) {
 		}
 		setting.Frequency = &frequency
 	}
-	if r.data["downlink_mumimo"] == "null" {
-		a.DownlinkMUMIMO = a.Mode >= 10
+	raw := nativeRadioAXBytes(a)
+	unset := false
+	for i, key := range [...]string{"downlink_mumimo", "uplink_mumimo", "downlink_ofdma", "uplink_ofdma", "twt", "gi_mode", "enable_6g", "enable_6g_psc"} {
+		if key != "gi_mode" && r.data[key] == "null" {
+			raw[i], unset = 255, true
+		}
 	}
-	if r.data["uplink_mumimo"] == "null" {
-		a.UplinkMUMIMO = a.Mode >= 10
+	if unset {
+		a = withNativeRadioAXBytes(a, raw)
 	}
 	// rf_chnl_reselect and chErrFrameRatio are recognized but not restored
 	// by rdmngr_db_sqlite_cb; never replay a saved one-shot reselect bit.

@@ -20,7 +20,10 @@ def restore(elf,columns,kick=True):
     m=vm(elf,['rdmngr_db_sqlite_cb'])
     for kind,offset,va,_,size,_,_,_ in elf.segments:
         if kind==1:
-            start=max(va,0x680000)
+            # The literal "null" is at0x67b354, below the old partial
+            # rodata cutoff. Load every original segment so strcmp never
+            # compares against an accidentally zero-filled constant.
+            start=va
             if start<va+size:m.u.mem_write(start,elf.read(start,va+size-start))
     table,record,values,names=0x100000,0x101000,0x102000,0x103000
     m.word(table,1);m.word(table+4,record);m.u.mem_write(record,bytes([0x55])*84)
@@ -30,6 +33,7 @@ def restore(elf,columns,kick=True):
         m.word(values+i*4,0 if value is None else vp)
         if value is not None:m.u.mem_write(vp,value.encode()+b'\0')
     def text(at):return bytes(m.u.mem_read(at,256)).split(b'\0',1)[0]
+    assert text(0x67b354)==b'null', 'Original AX null literal is missing from the VM'
     m.handlers[0x407d10]=lambda:m.ret((text(m.arg(0))>text(m.arg(1)))-(text(m.arg(0))<text(m.arg(1))))
     m.handlers[0x4076d0]=lambda:m.ret(int(text(m.arg(0)) or b'0'))
     m.handlers[SYM['apmngr_db_entry_get_by_id'][0]]=lambda:m.ret(0)

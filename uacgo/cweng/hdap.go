@@ -70,6 +70,8 @@ func (db *APDB) ResolveHDAP(ap *APEntry) {
 func (ap *APEntry) OfflineStatus() APStatus {
 	s := &Session{Addr: &net.UDPAddr{}, apEntry: ap, Created: ap.ConnectionTime}
 	v := s.statusLocked()
+	// A synthesized peer inventory entry did not send this transport's b2.
+	v.RadioFeatureDefaults = nil
 	v.Encapsulated = ap.Encapsulated
 	v.liveSession, v.Address, v.Online, v.State = nil, "", false, "OFFLINE"
 	return v

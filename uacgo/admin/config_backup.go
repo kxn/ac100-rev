@@ -259,6 +259,7 @@ func (m *Manager) checkConfigurationRestore() error {
 }
 
 func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryEntry) error {
+	restoreNativeAXState(&next)
 	if len(entries) == 0 {
 		if err := m.saveManagementFrom(next, managementRestore); err != nil {
 			return err

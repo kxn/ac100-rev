@@ -51,11 +51,6 @@ func TestVendorRadioFieldsMatchOriginalRestoreInstructions(t *testing.T) {
 		if !tc.Kick {
 			continue
 		}
-		// A text-null AX byte remains255 in the native DB. Current bool
-		// fields cannot preserve that state; do not count it as matched.
-		if tc.Kind == "ax_sentinel" && tc.Columns[tc.Changed] != nil && *tc.Columns[tc.Changed] == "null" {
-			continue
-		}
 		r, err := convertVendorRadio(radioVendorRow(tc.Columns), "fixture")
 		if tc.Result != 0 {
 			if err == nil || !strings.Contains(err.Error(), "NULL radio column") {
@@ -78,6 +73,9 @@ func TestVendorRadioFieldsMatchOriginalRestoreInstructions(t *testing.T) {
 			channel = 0
 		}
 		a, d, x := r.Advanced, r.Advanced.DCS, r.Advanced.Reject
+		if got := nativeRadioAXBytes(*a); got != [8]byte(raw[50:58]) {
+			t.Fatal("native AX bytes differ, including unset", got, raw[50:58], tc)
+		}
 		ints := map[string][2]int{
 			"radio": {int(r.Radio), int(binary.BigEndian.Uint32(raw[:4]) & 15)}, "band": {*r.Frequency, s8(8)},
 			"channel": {*r.Channel, channel}, "power-level": {*r.PowerLevel, s8(25)},
@@ -104,7 +102,7 @@ func TestVendorRadioFieldsMatchOriginalRestoreInstructions(t *testing.T) {
 		}
 		matched++
 	}
-	if matched != 79 || rejected != 9 {
+	if matched != 86 || rejected != 9 {
 		t.Fatal("unexpected directly checked scope", matched, rejected)
 	}
 }

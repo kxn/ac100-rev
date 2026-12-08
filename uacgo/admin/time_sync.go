@@ -29,6 +29,12 @@ func (m *Manager) masterTimeSyncNeeded(ap cweng.APStatus) {
 			delete(m.applied, key)
 		}
 		m.queueMeshMasterLocked(ap)
+		next := m.config
+		if prepareRadioAXState(&next, ap, true) {
+			if err := m.saveAPEventConfig(next); err != nil {
+				m.event("radio.defaults_retry_failed", "ap_id", ap.ID, "error", eventError(err))
+			}
+		}
 		m.wakeConfiguration()
 	}
 }

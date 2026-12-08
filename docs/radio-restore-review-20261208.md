@@ -2,6 +2,8 @@
 
 本批沿配置摘要的数据来源，执行原厂 RF SQLite 恢复 callback 并与 Go 的备份转换比较，修复下面的恢复差异。未部署、重启或写入现网。**这不是完整RF数据库投影接入，总配置提交仍是JSON marker。**
 
+后续[AX回调复查](radio-ax-state-review-20261208.md)已补原始状态和两阶段持久化，并纠正旧恢复脚本漏载 `null` 常量的证据问题；以下比较范围同步更新。
+
 ## 已修正
 
 - 原厂信道是signed16，自动值存为 `-1`，其原始字节为 `ffff`。Go原来原样读入，可能因负数或65535超出配置范围而拒绝本可恢复的自动信道。转换现在将这两个表示都映射为Go的自动值0，后续DSSS字段为0。
@@ -15,13 +17,13 @@ RF行转换拆到 [convertVendorRadio](../uacgo/admin/vendor_import_radio.go)，
 
 [脚本](../tools/audit_radio_projection.py)实际执行原始 `rdmngr_db_sqlite_cb`，共 **111个场景**：32个完整行（16组参数×RSSI kick profile0/1），79个信道、被忽略列、AX sentinel及文本开关边界。SQLite列枚举、AP查询、profile容量、索引、libc和内存由明确替身提供，没有运行SQLite引擎、controller线程或AP。
 
-[证据](native-radio-projection-evidence.json)保留原callback生成的84字节记录；其余4个初始化/更新函数只有指纹核验，不能称作本批已执行。Go逐字段直接比较 **79个正常场景和9个SQL NULL失败场景**；native kick profile0的16个场景和7个AX文本 `"null"` 场景不计入Go等价范围。
+[证据](native-radio-projection-evidence.json)保留原callback生成的84字节记录；该脚本中的其余4个初始化/更新函数只有指纹核验，实际追加执行范围见AX复查。旧脚本漏载null字面量，七行输出现已重跑更正。Go逐字段直接比较 **86个正常场景和9个SQL NULL失败场景**，包含七个AX文本null；native kick profile0的16个场景不计入Go等价范围。
 
 [测试](../uacgo/admin/vendor_import_radio_test.go)还用完整的合成加密备份，验证-1/65535自动信道能够转换、继承后的DSSS字段不带重选位，以及SQL NULL在配置发布前报错。没有连接现网来验证这些行为。
 
 ## 尚未完成
 
-1. **AX文本 `"null"` 不是SQL NULL或off。** 原厂在7个开关字段存255；`rdmngr_db_init_11ax_feature@620c9c` 在Join上报时仅填未设置且受型号支持的字段，`rdmngr_db_check_11ax_feature@620a4c` 在主回调再填默认值。Go当前的布尔字段无法保留这一状态，旧MU按mode推值也没有因此获得等价证明。需保留、解析并按相同回调阶段落盘该状态，不能直接用false拼出MD5。本批保留此明确缺项，没有将7个原始场景算作通过的Go对照。
+1. **AX文本 `"null"` 不是SQL NULL或off。** 后续已补独立原始状态、Join/master阶段和重启恢复；旧Go布尔配置已丢失的来源无法自动恢复。原生摘要和完整数据库异步时序仍未完成，详见AX复查，不能直接用false拼出MD5。
 2. 原生数据库的信道0和-1最终都可编码为DSSS自动值0，但它们的原始记录不同。Go公共值0已经合并这两种来源；完整原生摘要投影仍需保留来源状态，不能把协议效果相同视作摘要字节相同。
 3. 本批只修备份恢复不重放瞬时重选位。主动JCS修改在 `_uac_rdmngr_jcs_multi_modify@62c010` 提交后调用 `rdmngr_db_rd_entry_channel_reselect_reset@61fc7c`；Go主动RF设置仍需核对该动作的提交、消费和重连关系，不能以恢复用例声称所有重选行为已修复。
 4. RF编辑/继承后的完整记录、所有异常/能力/主备交错，以及WLAN/IP表投影、12秒本地槽位等待、paired RE和实际驱动完成仍待核对。详见[摘要流复查](native-checksum-stream-review-20261208.md)。

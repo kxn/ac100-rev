@@ -50,6 +50,9 @@ func modelResetRadio(ap cweng.APStatus, c cweng.RadioCapability, enabled bool, p
 	}
 	r.Enabled = &enabled
 	a := r.Advanced
+	// init_comPara writes all eight AX bytes toFF. Join and master
+	// callbacks resolve them later; model reset must not consult cached b2.
+	*a = withNativeRadioAXBytes(*a, [8]byte{255, 255, 255, 255, 255, 255, 255, 255})
 	a.Mode, a.Bandwidth = 7, 2
 	if c.Band == "2.4 GHz" {
 		a.Mode = 6

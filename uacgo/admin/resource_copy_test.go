@@ -35,6 +35,8 @@ func fillResourceValue(v reflect.Value, n int) {
 		}
 	case reflect.Slice:
 		v.Set(reflect.MakeSlice(v.Type(), 2, 2))
+		fallthrough
+	case reflect.Array:
 		for i := range v.Len() {
 			fillResourceValue(v.Index(i), n)
 		}
@@ -60,7 +62,7 @@ func mutateResourceValue(v reflect.Value) {
 		for i := range v.NumField() {
 			mutateResourceValue(v.Field(i))
 		}
-	case reflect.Slice:
+	case reflect.Slice, reflect.Array:
 		for i := range v.Len() {
 			mutateResourceValue(v.Index(i))
 		}

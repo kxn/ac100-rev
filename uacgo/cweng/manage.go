@@ -13,6 +13,8 @@ import (
 )
 
 type APStatus struct {
+	RadioFeatureDefaults *RadioFeatureDefaults `json:"radio_feature_defaults,omitempty"` // This Join's b2, independent of cached model views.
+
 	InventoryOnly       bool    `json:"inventory_only,omitempty"` // restored identity, no AP capability observation
 	HDAPPairReported    bool    `json:"hdap_pair_reported,omitempty"`
 	HDAPPeerMAC         string  `json:"hdap_peer_mac,omitempty"`
@@ -615,6 +617,10 @@ func (s *Session) statusLocked() APStatus {
 		if a.HDAPPeerID != nil {
 			id := *a.HDAPPeerID
 			v.HDAPPeerID = &id
+		}
+		if a.radioFeatureDefaults != nil {
+			d := *a.radioFeatureDefaults
+			v.RadioFeatureDefaults = &d
 		}
 		v.ModelID = a.ModelID
 		v.ProductType, v.MeshDevice = a.ProductType, a.MeshDevice

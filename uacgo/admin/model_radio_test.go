@@ -111,6 +111,9 @@ func TestModelRadioDefaultsMatchOriginalCommonWrites(t *testing.T) {
 		ap := cweng.APStatus{ID: "synthetic", HDAPModel: row.HDAP != 0, GeneralCapabilities: []uint32{1 << 9}, RadioLinkage: &cweng.RadioLinkage{DefaultChannels: []byte{11}, DefaultBandwidths: []byte{1}}}
 		r := modelResetRadio(ap, c, row.Enabled != 0, RadioSetting{})
 		a := r.Advanced
+		if got := nativeRadioAXBytes(*a); got != [8]byte(b[0x2e:0x36]) {
+			t.Fatal("model reset resolved AX bytes before Join/master", got, b[0x2e:0x36])
+		}
 		if a.Mode != int(b[5]) || a.Bandwidth != int(b[6]) || *r.Enabled != (b[0x44] != 0) || *r.Channel != 0 || *r.PowerLevel != int(b[0x15]) || a.MaxClients != int(binary.BigEndian.Uint16(b[0x16:])) || a.Beacon != int(binary.BigEndian.Uint16(b[0x1c:])) || a.DTIM != int(b[0x22]) || a.WMM != (b[0x24] != 0) || a.ShortGI != (b[0x23] != 0) || a.BroadcastProbe != (b[0x26] != 0) {
 			t.Fatal("common reset differs from original writes", row, r)
 		}

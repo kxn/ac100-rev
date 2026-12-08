@@ -1699,6 +1699,7 @@ async function submitService(f) {
 async function submitRadio(f) {
   const { id, radio } = currentRadio;
   const a = structuredClone(currentRadio.advanced);
+  delete a.native_ax_state;
   for (const [k, v] of Object.entries(a)) {
     const el = f.elements[k];
     if (el) a[k] = typeof v === "boolean" ? el.checked : Number(el.value);

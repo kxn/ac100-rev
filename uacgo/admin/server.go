@@ -191,6 +191,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		if err = json.Unmarshal(b, &m.config); err != nil {
 			return nil, err
 		}
+		restoreNativeAXState(&m.config)
 	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
@@ -669,6 +670,9 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		return
 	}
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
+		return
+	}
+	if !m.ensureRadioAXState(ctx, ap) {
 		return
 	}
 	modeFirst := m.modeBeforeRadio(ap)

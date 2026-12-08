@@ -283,6 +283,11 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": "没有需要修改的设置"})
 		return
 	}
+	if r.Advanced != nil {
+		a := *r.Advanced
+		a.NativeAXState = nil
+		r.Advanced = &a
+	}
 	next := m.config
 	next.Version++
 	next.Radios = append([]RadioSetting{}, m.config.Radios...)

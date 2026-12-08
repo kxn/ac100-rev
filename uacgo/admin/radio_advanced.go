@@ -11,6 +11,8 @@ import (
 // RadioAdvanced follows the retained rf_mngr fields in the V6 controller.
 // The base values are the vendor's defaults, not guesses about the AP's state.
 type RadioAdvanced struct {
+	NativeAXState *[8]byte `json:"native_ax_state,omitempty"` // Native DB bytes; 255 remains unset across saves/reconnects.
+
 	DCS               *DCSConfig        `json:"dcs,omitempty"`
 	Reject            *AdmissionControl `json:"admission,omitempty"`
 	Mode              int               `json:"mode"`
@@ -178,16 +180,22 @@ func validateAdvanced(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapability
 	if a.Airtime && !ap.HasCapability(10) {
 		return fmt.Errorf("AP 不支持公平调度")
 	}
-	for name, enabled := range map[string]bool{"downlink_mumimo": a.DownlinkMUMIMO, "uplink_mumimo": a.UplinkMUMIMO, "downlink_ofdma": a.DownlinkOFDMA, "uplink_ofdma": a.UplinkOFDMA, "twt": a.TWT, "enable_6g": a.Enable6G} {
-		if enabled && (!ap.HasCapability(70) || !radioControlFeatures(c)[name]) {
-			return fmt.Errorf("AP 不支持 %s", name)
+	// Retained native DB bytes are not a user edit. Join copies them
+	// verbatim; master fallback uses the model even without general70.
+	// The wire builder applies control capabilities separately. HTTP edits
+	// clear this state before invoking the normal user validation below.
+	if a.NativeAXState == nil {
+		for name, enabled := range map[string]bool{"downlink_mumimo": a.DownlinkMUMIMO, "uplink_mumimo": a.UplinkMUMIMO, "downlink_ofdma": a.DownlinkOFDMA, "uplink_ofdma": a.UplinkOFDMA, "twt": a.TWT, "enable_6g": a.Enable6G} {
+			if enabled && (!ap.HasCapability(70) || !radioControlFeatures(c)[name]) {
+				return fmt.Errorf("AP 不支持 %s", name)
+			}
 		}
-	}
-	if a.GI < -1 || a.GI > 2 || a.PSC6G && !a.Enable6G {
-		return fmt.Errorf("GI 或 6 GHz 设置无效")
-	}
-	if a.GI > 0 && (!ap.HasCapability(70) || !radioControlFeatures(c)["twt"]) {
-		return fmt.Errorf("AP 未声明 GI 时长配置能力")
+		if a.GI < -1 || a.GI > 2 || a.PSC6G && !a.Enable6G {
+			return fmt.Errorf("GI 或 6 GHz 设置无效")
+		}
+		if a.GI > 0 && (!ap.HasCapability(70) || !radioControlFeatures(c)["twt"]) {
+			return fmt.Errorf("AP 未声明 GI 时长配置能力")
+		}
 	}
 	if d := a.DCS; d != nil {
 		if !ap.HasCapability(9) {
@@ -228,6 +236,8 @@ func advancedRadioElements(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapab
 	if a == nil {
 		return out
 	}
+	projected := wireNativeRadioAX(*a, c)
+	a = &projected
 	priv := func(typ uint16, b []byte) {
 		out = append(out, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, typ, []capwap.PrivElementValue{{Type: typ, Value: b}})})
 	}

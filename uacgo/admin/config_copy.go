@@ -28,6 +28,7 @@ func cloneRadio(r RadioSetting) RadioSetting {
 	r.Power, r.PowerLevel = clonePtr(r.Power), clonePtr(r.PowerLevel)
 	r.Advanced = clonePtr(r.Advanced)
 	if a := r.Advanced; a != nil {
+		a.NativeAXState = clonePtr(a.NativeAXState)
 		a.DCS, a.Reject, a.EDCA = clonePtr(a.DCS), clonePtr(a.Reject), clonePtr(a.EDCA)
 		if e := a.EDCA; e != nil {
 			e.Preset, e.Mode = clonePtr(e.Preset), clonePtr(e.Mode)

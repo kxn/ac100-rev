@@ -14072,7 +14072,7 @@
       "id": "v4-radio-sqlite-restore-field-semantics",
       "feature": "controller-core",
       "origin": "firmware",
-      "behavior": "原rdmngr_db_sqlite_cb实际执行111个RF恢复场景，读取合成SQLite列并写84字节记录；仅此callback执行，其余四个初始化/更新锚点仅指纹核验。Go直接核对kick profile1下79个正常字段组合及9个SQL NULL失败；profile0和7个AX文本null场景只保留证据，不计作Go等价。导入-1/65535信道转Go自动0，忽略已存reselect瞬时标志，按严格on识别RF开关；SQL NULL拒绝，不静默转0。完整加密备份转换后按实际模板/单AP继承读取并检查DSSS无重选标志。AX文本null字节255、原生channel0和-1的原始区别、主动JCS重选消费以及整体RF MD5投影仍未完成。",
+      "behavior": "原rdmngr_db_sqlite_cb实际执行111个RF恢复场景；Go核对kick profile1下86个正常字段组合（含7个文本null字节255）及9个SQL NULL失败，profile0的16个场景不计Go范围。原脚本漏载0x67b354处null常量，已加载全部原始段并重跑更正七行证据。导入-1/65535信道转Go自动0，忽略已存reselect瞬时标志，严格on识别RF开关；SQL NULL拒绝。文本null通过独立native_ax_state保留，Join/master由另一个合同核验。原生channel0/-1原始区别、主动JCS重选消费和整体RF MD5投影仍未完成。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -14137,6 +14137,166 @@
         {
           "path": "uacgo/admin/vendor_import_radio_test.go",
           "name": "TestVendorRadioSQLNullFailsBeforePublishingConfiguration"
+        }
+      ]
+    },
+    {
+      "id": "v4-ax-retained-state-and-callback-phases",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "原始init/check指令执行1152组、每组Join/master/Join/master四步，直接比较8字节状态与update2请求；原始Join/master协调器24例覆盖main70、b2缺失、结果码、checksum同异和两个射频次序。Join只用本连接b2补受radio1型号位支持的255；master独立于main70，仅MU为1/OFDMA和TWT为0，GI/6G/PSC不补。保留显式0/1及原始2，模板按AP冻结；新建与型号reset保持未设状态至对应回调，失败持久化阻止RF并按epoch重试，不重放Join。公开布尔值和发送按raw==1投影，显式完整RF编辑清除旧metadata；合成HDAP库存不带另一实体的b2。20次loopback主回调验证无重复静态RF/WLAN/marker。DB工作线程调度、已有旧布尔配置丢失信息的恢复、完整原生摘要和实体驱动未因此证明。 另实际执行原始SQL writer再接原始restore256例，证明运行时raw2等非零值在重启/恢复成为1，GI原字节和255保留；Go仅在启动读取/备份恢复边界转换，普通保存不提前改变运行态，遍历单AP及全部继承位置。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_init_11ax_feature",
+          "address": "0x620c9c",
+          "size": 824,
+          "sha256": "f89741b8694ef14d09198aeda66ab2ed2ad3e5042b00dad5d47e5f97a4ff08f2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_check_11ax_feature",
+          "address": "0x620a4c",
+          "size": 592,
+          "sha256": "a901e2327665ea83334a630fe02ff373b49d967e911a9555316c4a0b3aeaa327"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_capwap_callback_join_req_listen",
+          "address": "0x612038",
+          "size": 640,
+          "sha256": "edadfc4afc1b83aac761bd601012c80e76e822cab6f518fb86f593f540fd67fb"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_multilink_callback_rdmngr_add",
+          "address": "0x616a80",
+          "size": 944,
+          "sha256": "eabded981bbd5d7a6dd025188c63f40a25ea76898538ab21b9a664fd1b310894"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_sqlite_rd_cfg_update",
+          "address": "0x618f84",
+          "size": 1924,
+          "sha256": "0b7635deabd1855d1de3ed73767ceee89ffda096b723da502398f432efcdc52c"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_sqlite_cb",
+          "address": "0x61ae80",
+          "size": 2924,
+          "sha256": "c43f359d637ad4c61931dcb7c930b2576de1697c951f55e085239756348a4c9f"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio_ax_state.go",
+          "symbol": "transitionNativeRadioAX"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state.go",
+          "symbol": "prepareRadioAXState"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state.go",
+          "symbol": "wireNativeRadioAX"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state.go",
+          "symbol": "ensureRadioAXState"
+        },
+        {
+          "path": "uacgo/admin/ap_registration.go",
+          "symbol": "registerAPJoin"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "masterTimeSyncNeeded"
+        },
+        {
+          "path": "uacgo/admin/model_radio.go",
+          "symbol": "modelResetRadio"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "statusLocked"
+        },
+        {
+          "path": "uacgo/cweng/hdap.go",
+          "symbol": "OfflineStatus"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state.go",
+          "symbol": "restoredNativeRadioAX"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state.go",
+          "symbol": "restoreNativeAXState"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXTransitionsMatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXRestartBytesMatchOriginalSQLWriteAndRestore"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXControllerRestartAndBackupRestoreNormalizeOnlyAtLoad"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXJoinAndMasterGatesMatchOriginalCoordinators"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXJoinFreezesPerAPStateWithoutMutatingSharedTemplates"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXJoinMasterPersistenceAndReconnect"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXFailedSaveRetriesOnlyMasterAndRejectsStaleEpoch"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXPollingAndMasterDoNotReplayJoinReport"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXExplicitEditorClearsUnsetAndScalarEditRetainsIt"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXNewRadiosKeepUnsetUntilTheirCallbackPhase"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXRepeatedMasterCallbacksDoNotRepeatRFOrMarkers"
+        },
+        {
+          "path": "uacgo/admin/radio_ax_state_test.go",
+          "name": "TestNativeAXWireProjectionDoesNotEnableRawTwoOrUnset"
+        },
+        {
+          "path": "uacgo/cweng/radio_ax_state_test.go",
+          "name": "TestJoinAXDefaultsAreCurrentPacketDataAndOwnedBySnapshot"
+        },
+        {
+          "path": "uacgo/admin/model_radio_test.go",
+          "name": "TestModelRadioDefaultsMatchOriginalCommonWrites"
         }
       ]
     }
