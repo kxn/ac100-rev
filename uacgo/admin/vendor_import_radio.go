@@ -47,5 +47,10 @@ func convertVendorRadio(r vendorRow, ap string) (RadioSetting, error) {
 	// by rdmngr_db_sqlite_cb; never replay a saved one-shot reselect bit.
 	r.s("rf_chnl_reselect")
 	setting.Advanced = &a
+	var err error
+	setting.NativeRF, err = vendorRFState(setting, r.n("channel"))
+	if err != nil {
+		return RadioSetting{}, err
+	}
 	return setting, nil
 }

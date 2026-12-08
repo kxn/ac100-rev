@@ -221,10 +221,15 @@ func TestHDAPV4RRMReportsTheStoredAutoChannelAndPowerOnlyKeepsIt(t *testing.T) {
 	}
 	r.channels[0], r.v4.channelOK[0] = 6, true
 	old := 1
-	cfg := Config{Radios: []RadioSetting{{AP: ap.ID, Radio: 1, Channel: &old}}}
+	stored := RadioSetting{AP: ap.ID, Radio: 1, Channel: &old}
+	setNativeRFChannel(&stored, 0)
+	cfg := Config{Radios: []RadioSetting{stored}}
 	changes, err := r.changes(rule, cfg)
 	if err != nil || len(changes) != 1 || changes[0].Channel != 0 || changes[0].Setting.Channel == nil || *changes[0].Setting.Channel != 0 {
 		t.Fatal("RRM verification would wait for6 although native setter stores auto", changes, err)
+	}
+	if nativeRFChannel(changes[0].Setting) != -1 || nativeRFChannel(cfg.Radios[0]) != 1 {
+		t.Fatal("RRM's channel setter left an obsolete native0 or mutated the input")
 	}
 	// A TPC-only call must not run the channel gate over an old saved6.
 	rule.Channel, rule.Power = false, true
@@ -233,6 +238,11 @@ func TestHDAPV4RRMReportsTheStoredAutoChannelAndPowerOnlyKeepsIt(t *testing.T) {
 	changes, err = r.changes(rule, cfg)
 	if err != nil || len(changes) != 1 || changes[0].Channel != 6 {
 		t.Fatal("power-only application changed the channel", changes, err)
+	}
+	old = 0
+	changes, err = r.changes(rule, cfg)
+	if err != nil || len(changes) != 1 || nativeRFChannel(changes[0].Setting) != 0 {
+		t.Fatal("TPC-only callback rewrote native0 as auto -1", changes, err)
 	}
 }
 

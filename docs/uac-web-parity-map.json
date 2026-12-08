@@ -284,7 +284,8 @@
         "uacgo/admin/radio_frequency.go",
         "uacgo/cweng/radio_frequency.go",
         "uacgo/admin/template_frequency.go",
-        "uacgo/admin/radio_ax_state.go"
+        "uacgo/admin/radio_ax_state.go",
+        "uacgo/admin/native_rf_record.go"
       ],
       "regressions": [
         "uacgo/admin/band_navigation_test.go",
@@ -309,7 +310,8 @@
         "uacgo/admin/ap_radio_cache_test.go",
         "uacgo/cweng/checksum_commit_test.go",
         "uacgo/admin/radio_ax_state_test.go",
-        "uacgo/cweng/radio_ax_state_test.go"
+        "uacgo/cweng/radio_ax_state_test.go",
+        "uacgo/admin/native_rf_record_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
@@ -328,7 +330,8 @@
         "template-frequency-and-wlan-refresh",
         "ap-radio-indirect-cache-commit-input",
         "ap-private41-indirect-cache-commit",
-        "v4-ax-retained-state-and-callback-phases"
+        "v4-ax-retained-state-and-callback-phases",
+        "v4-typed-rf-record-source-and-model-reset"
       ]
     },
     {

@@ -22,6 +22,7 @@ func cloneSchedule(p *ServiceSchedule) *ServiceSchedule {
 }
 
 func cloneRadio(r RadioSetting) RadioSetting {
+	r.NativeRF = clonePtr(r.NativeRF)
 	r.Frequency = clonePtr(r.Frequency)
 	r.Enabled, r.Channel = clonePtr(r.Enabled), clonePtr(r.Channel)
 	r.Bandwidth = clonePtr(r.Bandwidth)

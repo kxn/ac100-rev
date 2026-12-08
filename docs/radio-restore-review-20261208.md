@@ -24,8 +24,8 @@ RF行转换拆到 [convertVendorRadio](../uacgo/admin/vendor_import_radio.go)，
 ## 尚未完成
 
 1. **AX文本 `"null"` 不是SQL NULL或off。** 后续已补独立原始状态、Join/master阶段和重启恢复；旧Go布尔配置已丢失的来源无法自动恢复。原生摘要和完整数据库异步时序仍未完成，详见AX复查，不能直接用false拼出MD5。
-2. 原生数据库的信道0和-1最终都可编码为DSSS自动值0，但它们的原始记录不同。Go公共值0已经合并这两种来源；完整原生摘要投影仍需保留来源状态，不能把协议效果相同视作摘要字节相同。
+2. 原生数据库的信道0和-1最终都可编码为DSSS自动值0，但它们的原始记录不同。后续 [RF 来源投影](rf-record-projection-review-20261208.md)已保留两种来源并修正 HDAP 继承分支；86例正常恢复现在整段50字节对照。旧 Go 配置缺失的来源不能猜测恢复，完整总摘要仍未接入。
 3. 本批只修备份恢复不重放瞬时重选位。主动JCS修改在 `_uac_rdmngr_jcs_multi_modify@62c010` 提交后调用 `rdmngr_db_rd_entry_channel_reselect_reset@61fc7c`；Go主动RF设置仍需核对该动作的提交、消费和重连关系，不能以恢复用例声称所有重选行为已修复。
-4. RF编辑/继承后的完整记录、所有异常/能力/主备交错，以及WLAN/IP表投影、12秒本地槽位等待、paired RE和实际驱动完成仍待核对。详见[摘要流复查](native-checksum-stream-review-20261208.md)。
+4. RF编辑/继承后的完整记录、所有异常/能力/主备交错，以及WLAN/IP表投影、paired RE和实际驱动完成仍待核对。12秒本地槽位等待已在后续 [WLAN 槽位复查](wlan-cache-reuse-review-20261208.md)移除；ACK后释放与原厂较早解绑仍有差异。详见[摘要流复查](native-checksum-stream-review-20261208.md)。
 
 本批全量普通与race各847个顶层测试通过（含子用例1286项）、2跳过、16包通过；146个合同的569个具名测试均逐项匹配两份全量JSON通过事件。`go vet`、纯Go构建、266个生产文件双向索引及固件指纹检查通过。

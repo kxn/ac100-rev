@@ -2,6 +2,8 @@
 
 本批是完成原厂摘要替换所需的序列化和原始指令证据。**运行时 `admin.commitAP/checkpoint` 尚未改用此模块，当前仍是 JSON marker；不能据本批声称提交算法已对齐。** 未部署、重启或写入现网。
 
+后续 [RF 来源投影复查](rf-record-projection-review-20261208.md)已补未过滤配置到50字节 RF 记录的转换、SQL 来源与 Known mask，并修复型号重置保留 RSSI、native0/-1 的 HDAP 分支及 Mesh 冻结来源。WLAN/IP 与总运行提交仍未接入，不能将 RF 子链路的摘要对照扩大为整个摘要完成。
+
 ## 实际执行的原厂路径
 
 [隔离脚本](../tools/audit_native_config_checksum.py)执行原厂 `rdmngr_init@617ee8`、`uac_wservice_init@5e01a0`，捕获其真实 `apmngr_callback_register` 输入，两个 callback 的优先级都是110，指针分别是 `613130` 和 `5ddcc8`。注册比较、原始链表插入和遍历均执行原指令；按这两个模块的初始化顺序，RF 在 WLAN 之前。原厂 main 中射频初始化早于 WLAN；本工具没有运行完整 main，也没有执行其余所有模块的初始化或证明全局注册表穷尽。

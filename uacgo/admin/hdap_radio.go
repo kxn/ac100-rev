@@ -17,24 +17,26 @@ func hdapEditedChannel(ap cweng.APStatus, channel int) int {
 // properties of the destination. It is not the same-AP RRST strategy.
 func hdapRelatedRadio(source, peer RadioSetting) RadioSetting {
 	peer = cloneRadio(peer)
-	channel := 0
-	if source.Channel != nil {
-		channel = *source.Channel
-	}
+	channel := nativeRFChannel(source)
 	switch {
-	case channel == 0:
+	case channel == -1:
 	case channel == 1:
 		channel = 11
 	case channel == 11:
 		channel = 1
 	case channel >= 2 && channel <= 13:
-		channel = 0
+		channel = -1
 	case channel == 149:
 		channel = 161
 	default:
 		channel = 149
 	}
+	nativeChannel := channel
+	if channel == -1 {
+		channel = 0
+	}
 	peer.Channel = &channel
+	setNativeRFChannel(&peer, nativeChannel)
 	if source.Advanced == nil || peer.Advanced == nil {
 		return peer
 	}

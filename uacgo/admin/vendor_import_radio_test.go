@@ -73,6 +73,10 @@ func TestVendorRadioFieldsMatchOriginalRestoreInstructions(t *testing.T) {
 			channel = 0
 		}
 		a, d, x := r.Advanced, r.Advanced.DCS, r.Advanced.Reject
+		projected, err := nativeRFChecksumRadio(r, cweng.APStatus{EntryID: 1}, cweng.RadioCapability{})
+		if err != nil || string(projected.Entry[8:58]) != string(raw[8:58]) || projected.Entry[72] != raw[72] {
+			t.Fatal("complete native RF checksum record differs", tc, projected, err)
+		}
 		if got := nativeRadioAXBytes(*a); got != [8]byte(raw[50:58]) {
 			t.Fatal("native AX bytes differ, including unset", got, raw[50:58], tc)
 		}

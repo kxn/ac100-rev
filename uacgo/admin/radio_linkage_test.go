@@ -21,12 +21,16 @@ func linkedConfig(ap cweng.APStatus, ch1, ch3 int) Config {
 func TestRadioLinkageCopiesEqualChannelAndModeWithoutMutatingInput(t *testing.T) {
 	ap := linkedAPFixture()
 	cfg := linkedConfig(ap, 40, 36)
+	setNativeRFChannel(&cfg.Radios[1], 0)
 	old := *cfg.Radios[1].Channel
 	if err := planRadioLinkage(&cfg, ap, 1); err != nil {
 		t.Fatal(err)
 	}
 	if *cfg.Radios[0].Channel != 40 || *cfg.Radios[1].Channel != 40 || old != 36 {
 		t.Fatal(cfg)
+	}
+	if got, known := retainedNativeRFChannel(cfg.Radios[1]); !known || got != 40 {
+		t.Fatal("peer callback left an obsolete native channel", got, known)
 	}
 }
 func TestRRSTOrderedRowsAndNoInventedEnableChanges(t *testing.T) {
@@ -64,9 +68,13 @@ func TestRRSTOrderedRowsAndNoInventedEnableChanges(t *testing.T) {
 func TestRRSTNormalizationUsesTableZeroAndControlDefaults(t *testing.T) {
 	ap := linkedAPFixture()
 	cfg := linkedConfig(ap, 48, 36)
+	setNativeRFChannel(&cfg.Radios[0], 0)
 	normalized := normalizeLinkageRadio(cfg.Radios[0], ap.Capabilities[0], cfg, ap)
 	if *normalized.Channel != 36 || normalized.Advanced.Bandwidth != 0 {
 		t.Fatal(normalized)
+	}
+	if got, known := retainedNativeRFChannel(normalized); !known || got != 36 {
+		t.Fatal("table-zero normalization left an obsolete native channel", got, known)
 	}
 	cfg = linkedConfig(ap, 40, 36)
 	wide := *cfg.Radios[0].Advanced

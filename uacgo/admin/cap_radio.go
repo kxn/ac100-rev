@@ -77,7 +77,8 @@ func (m *Manager) queueMeshRFFreezeLocked(ap cweng.APStatus) {
 		clients := r.Advanced.MaxClients
 		rows = append(rows, MeshRadioState{AP: ap.ID, Radio: r.Radio, Baseline: meshRadioBaseline(base[r.Radio]), CommonBaseline: meshCommonBaseline(base[r.Radio]),
 			ModelID: ap.ModelID, Hardware: ap.HardwareVersion, Detached: true, Parent: ap.MeshParent,
-			Enabled: r.Enabled, MaxClients: &clients, Channel: r.Channel, Power: r.Power, PowerLevel: r.PowerLevel, Mode: r.Advanced.Mode, Bandwidth: r.Advanced.Bandwidth})
+			NativeChannel: retainedNativeRFChannelPointer(r),
+			Enabled:       r.Enabled, MaxClients: &clients, Channel: r.Channel, Power: r.Power, PowerLevel: r.PowerLevel, Mode: r.Advanced.Mode, Bandwidth: r.Advanced.Bandwidth})
 	}
 	if len(rows) != 0 {
 		if m.meshRFFreeze == nil {

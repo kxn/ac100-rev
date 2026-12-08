@@ -88,6 +88,7 @@ func modelResetRadio(ap cweng.APStatus, c cweng.RadioCapability, enabled bool, p
 			a.EDCA.Mode = nil
 		}
 	}
+	modelResetRFState(previous, &r)
 	return r
 }
 
@@ -133,6 +134,11 @@ func (m *Manager) resetModelJoinRadiosLocked(cfg *Config, old, ap cweng.APStatus
 		if r.AP == ap.ID {
 			previous[r.Radio] = r
 		}
+	}
+	// Read the actual retained preferences, before wire capability filtering.
+	// init_comPara preserves these four bytes even across a capability change.
+	for radio, p := range previous {
+		previous[radio] = retainedRSSIRadio(*cfg, old.ID, p)
 	}
 	for _, r := range cfg.Radios {
 		if r.AP == ap.ID {

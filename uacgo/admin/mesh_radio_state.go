@@ -24,6 +24,7 @@ type MeshRadioState struct {
 	ModelID        uint32 `json:"model_id,omitempty"`
 	Hardware       string `json:"hardware_version,omitempty"`
 	Channel        *int   `json:"channel,omitempty"`
+	NativeChannel  *int   `json:"native_channel,omitempty"`
 	Power          *int   `json:"power_dbm,omitempty"`
 	PowerLevel     *int   `json:"power_level,omitempty"`
 	Mode           int    `json:"mode"`
@@ -35,10 +36,15 @@ func meshRadioBaseline(r RadioSetting) string {
 	if r.Advanced != nil {
 		mode, width = r.Advanced.Mode, r.Advanced.Bandwidth
 	}
+	var nativeAuto *int
+	if r.Channel != nil && *r.Channel == 0 {
+		nativeAuto = retainedNativeRFChannelPointer(r)
+	}
 	raw, _ := json.Marshal(struct {
 		Channel, Power, Level *int
 		Mode, Width           int
-	}{r.Channel, r.Power, r.PowerLevel, mode, width})
+		NativeAuto            *int `json:",omitempty"`
+	}{r.Channel, r.Power, r.PowerLevel, mode, width, nativeAuto})
 	return fmt.Sprintf("%x", sha256.Sum256(raw))
 }
 
@@ -70,6 +76,13 @@ func retainedMeshRadio(states []MeshRadioState, r RadioSetting, ap cweng.APStatu
 			continue
 		}
 		r.Channel, r.Power, r.PowerLevel = state.Channel, state.Power, state.PowerLevel
+		if state.NativeChannel != nil {
+			setNativeRFChannel(&r, *state.NativeChannel)
+		} else if state.Channel != nil {
+			// Older frozen facts have public auto0 but no native0/-1
+			// provenance. A positive channel is still unambiguous.
+			copyNativeRFChannel(&r, RadioSetting{Channel: state.Channel})
+		}
 		if state.Enabled != nil {
 			r.Enabled = state.Enabled
 		}
@@ -129,7 +142,8 @@ func retainMeshRadioState(old, next Config, inventory map[string]cweng.APStatus)
 			state := MeshRadioState{AP: ap.ID, Radio: applied.Radio, Baseline: current,
 				ModelID: ap.ModelID, Hardware: ap.HardwareVersion,
 				Channel: applied.Channel, Power: applied.Power, PowerLevel: applied.PowerLevel,
-				Mode: applied.Advanced.Mode, Bandwidth: applied.Advanced.Bandwidth}
+				NativeChannel: retainedNativeRFChannelPointer(applied),
+				Mode:          applied.Advanced.Mode, Bandwidth: applied.Advanced.Bandwidth}
 			found := false
 			for i, row := range next.MeshRadioState {
 				if row.AP == ap.ID && row.Radio == applied.Radio {
@@ -160,6 +174,12 @@ func validateMeshRadioState(rows []MeshRadioState) error {
 		}
 		if row.Channel != nil && (*row.Channel < 0 || *row.Channel > 233) || row.Power != nil && (*row.Power < -100 || *row.Power > 100) || row.PowerLevel != nil && (*row.PowerLevel < 1 || *row.PowerLevel > 10) {
 			return fmt.Errorf("Mesh 射频状态参数无效")
+		}
+		if row.NativeChannel != nil {
+			channel := *row.NativeChannel
+			if channel < -1 || channel > 233 || row.Channel == nil || channel != *row.Channel && !(channel == -1 && *row.Channel == 0) {
+				return fmt.Errorf("Mesh 原生信道状态与射频状态不一致")
+			}
 		}
 		seen[slot] = true
 	}

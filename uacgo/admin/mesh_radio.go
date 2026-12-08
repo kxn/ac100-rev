@@ -143,6 +143,7 @@ func meshRadioConfig(cfg Config, ap cweng.APStatus) Config {
 						}
 					}
 					r.Channel = &fallback
+					setNativeRFChannel(&r, fallback)
 				}
 			}
 		}
@@ -183,6 +184,11 @@ func meshRadioConfig(cfg Config, ap cweng.APStatus) Config {
 					ch = 0
 				}
 				r.Channel = &ch
+				if ch == *p.Channel {
+					copyNativeRFChannel(&r, p)
+				} else {
+					setNativeRFChannel(&r, -1)
+				}
 			}
 			if p.PowerLevel != nil {
 				level := *p.PowerLevel

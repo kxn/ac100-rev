@@ -174,7 +174,7 @@ func validateAdvanced(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapability
 	if a.ManagementRate != 1 && c.Band == "2.4 GHz" && !hasInt([]int{2, 11, 12, 22, 48}, a.ManagementRate) {
 		return fmt.Errorf("2.4 GHz 管理帧速率不受支持")
 	}
-	if (a.RSSIRestrict || a.RSSIKick) && (!ap.HasCapability(1) || a.RSSIThreshold > 0 || a.RSSIThreshold < -100 || a.RSSIKickThreshold > 0 || a.RSSIKickThreshold < -100) {
+	if (a.RSSIRestrict || a.RSSIKick) && (r.NativeRF == nil && !ap.HasCapability(1) || a.RSSIThreshold > 0 || a.RSSIThreshold < -100 || a.RSSIKickThreshold > 0 || a.RSSIKickThreshold < -100) {
 		return fmt.Errorf("RSSI 设置无效或设备不支持")
 	}
 	if a.Airtime && !ap.HasCapability(10) {

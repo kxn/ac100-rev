@@ -2,6 +2,8 @@
 
 后续已补CAP enable同步与父链清除保留，RF其他字段的完整传播和物理频段变化仍待核对，见[CAP RF续查](cap-radio-review-20261208.md)。以下保留本批型号事件的独立证据。
 
+后续 [RF 原生记录复查](rf-record-projection-review-20261208.md)发现并修复了 common 重置仍需保留的 RSSI 四字节，补384个非零记录/原生 RF 摘要对照；不能将下文的 common 重置理解为这些偏好也被清除。
+
 承接 `871b5c4` 的[WLAN型号Join复查](wserv-model-join-review-20261208.md)，本批补原厂型号事件中的RF监听器。源码未部署；现网配置、AC/AP进程及回传方式均未更改。
 
 ## 入口与顺序

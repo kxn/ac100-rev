@@ -12,6 +12,8 @@ import (
 )
 
 type RadioSetting struct {
+	NativeRF *NativeRFState `json:"native_rf_state,omitempty"`
+
 	AP         string         `json:"ap_id"`
 	Radio      uint8          `json:"radio_id"`
 	Frequency  *int           `json:"frequency_band,omitempty"` // native freq_band: 0=2.4 GHz, 1=5 GHz
@@ -308,12 +310,24 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 				previous = old
 			}
 		}
+		previous = retainedRSSIRadio(m.config, r.AP, previous)
 		enabled := previous.Enabled == nil || *previous.Enabled
 		r = mergeRadio(modelResetRadio(selectedAP, *capability, enabled, previous), r)
 	} else {
 		r = mergeRadio(previous, r)
 	}
-	if err := validateAdvanced(r, selectedAP, *capability); err != nil {
+	if manualChannel {
+		channel := *r.Channel
+		if channel == 0 {
+			channel = -1
+		}
+		setNativeRFChannel(&r, channel)
+	}
+	validation := r
+	if manualAdvanced {
+		validation.NativeRF = nil // Retained DB preferences do not authorize a new unsupported edit.
+	}
+	if err := validateAdvanced(validation, selectedAP, *capability); err != nil {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}

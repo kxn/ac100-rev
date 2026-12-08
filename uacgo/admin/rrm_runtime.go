@@ -431,6 +431,13 @@ func (r *rrmRun) changes(rule RRMRule, cfg Config) ([]RRMChange, error) {
 			a, ch = rrmRadioMode(*setting.Advanced, n.Cap, linkageChannel(setting, n.AP), previousBandwidth)
 			setting.Advanced = &a
 			setting.Channel = &ch
+			if r.v4 != nil && channelApply {
+				native := ch
+				if native == 0 {
+					native = -1
+				}
+				setNativeRFChannel(&setting, native)
+			}
 		}
 		if powerApply {
 			level := int(r.levels[i])

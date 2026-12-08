@@ -224,6 +224,11 @@ func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
 			peer.Advanced = &a
 			value := ch
 			peer.Channel = &value
+			native := value
+			if native == 0 {
+				native = -1
+			}
+			setNativeRFChannel(&peer, native)
 			if err := validateAdvanced(peer, ap, cap); err != nil {
 				return err
 			}
@@ -279,6 +284,13 @@ func normalizeLinkageRadio(r RadioSetting, cap cweng.RadioCapability, cfg Config
 	}
 	a.Bandwidth = defaultBW
 	r.Advanced = &a
+	if r.Channel == nil || *r.Channel != channel {
+		native := channel
+		if native == 0 {
+			native = -1
+		}
+		setNativeRFChannel(&r, native)
+	}
 	r.Channel = &channel
 	return r
 }
