@@ -28,4 +28,4 @@ WLAN待提交、RF/RRM直接提交和组播独立timer各自保留触发。组�
 
 本批后续执行原ADD/DELETE producer的48种waiting/高低nibble组合，并接入[发送状态机](../uacgo/admin/wlan_packets.go)：未构造的ADD覆盖/取消，已构造后的删建合并，FIFO头读取最新配置，accepted工作跨观察超时继续，真实配置发布与主控重同步分别处理。matching-master按原RF/WLAN静态入口初始化状态，避免RF重发连带触发WLAN；槽位移动不会用旧DELETE完成来确认未发的新ADD。[针对性交错回归](../uacgo/admin/wlan_packets_test.go)覆盖这些情形；集成后的18项相关race回归通过；最后补上deferred DELETE构造时的槽位新占用者检查，5项针对性race回归通过，避免旧待发删除越过新绑定。未跑全量，交叉回归数量不能相加当作覆盖率。
 
-仍需核对完整ADD组装、跨槽游标与全AP流调度、全部callback入口和异常分支、其他型号/AP驱动执行、500ms轮相位及所有缺失原始来源。JSON过渡特别是在线PSK栈字节仍在，不能声称所有AP/操作的摘要已完全原生化。数据库/队列/持久化失败的全部原厂语义及实机长期运行也尚未证明。
+ADD 构造及全 AP 游标/后续事件已分别在[ADD核对](wlan-add-construction-review-20261208.md)与[工作流核对](wlan-ap-stream-review-20261208.md)继续接入。仍需核对全部callback入口和异常分支、完整IGMP尾部、其他型号/AP驱动执行、500ms轮相位及所有缺失原始来源。JSON过渡特别是在线PSK栈字节仍在，不能声称所有AP/操作的摘要已完全原生化。数据库/队列/持久化失败的全部原厂语义及实机长期运行也尚未证明。

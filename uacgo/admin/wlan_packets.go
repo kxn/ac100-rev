@@ -15,6 +15,7 @@ type wlanPacketState struct {
 	Connection time.Time
 	Waiting    bool
 	Slots      map[[2]uint8]*wlanPacketSlot
+	Stream     *wlanPacketFlight
 }
 type wlanPacketSlot struct {
 	Operation                           uint8
@@ -22,12 +23,18 @@ type wlanPacketSlot struct {
 	Kind                                uint8
 	Service, Version, Completed, Failed string
 	Flight                              *wlanPacketFlight
+	Command                             *Service
 }
 type wlanPacketFlight struct {
-	Remaining            int
-	Error                error
-	Done                 chan struct{}
-	Version, Service     string
+	Done     chan struct{}
+	Error    error
+	Pending  *wlanPacketReceipt
+	Receipts map[[2]uint8]wlanPacketReceipt
+}
+
+type wlanPacketReceipt struct {
+	Key                  [2]uint8
+	Service, Version     string
 	Kind                 uint8
 	Generation, Revision uint64
 }
@@ -52,7 +59,7 @@ func (m *Manager) queueWLANIntentLocked(ap cweng.APStatus, sid, version string, 
 		p = &wlanPacketSlot{}
 		s.Slots[key] = p
 	}
-	if p.Service == sid && p.Version == version && p.Intent && p.Failed != version {
+	if p.Service == sid && p.Version == version && p.Operation == operation && p.Intent && p.Failed != version {
 		return p
 	}
 	high := p.Kind & 0xf0
@@ -74,6 +81,10 @@ func (m *Manager) queueWLANIntentLocked(ap cweng.APStatus, sid, version string, 
 	p.Intent = true
 	p.Operation = operation
 	p.Completed = ""
+	p.Command = nil
+	if s.Stream != nil {
+		p.Flight = s.Stream
+	}
 	if p.Kind&15 == 0 && p.Flight == nil {
 		p.Completed = version
 	}
@@ -145,6 +156,17 @@ func (m *Manager) wlanServiceReadyLocked(ap cweng.APStatus, sid, version string)
 		}
 	}
 	cfg := effectiveRadioConfig(m.config, ap)
+	// A partially prepared disabled service can have no packet row for its
+	// second binding yet. Cached completions alone must not acknowledge it.
+	for radio, slot := range m.assignments[ap.ID][sid] {
+		if radioDisabled(cfg, ap.ID, radio) {
+			continue
+		}
+		p := state.Slots[[2]uint8{radio, slot}]
+		if p == nil || p.Service != sid || !p.Intent || p.Flight != nil || p.Kind&15 != 0 || p.Completed != version {
+			return false
+		}
+	}
 	if service, ok := serviceByID(cfg, sid); ok && service.Enabled && !service.Deleting && serviceOptions(service).Schedule.active(time.Now()) && serviceTargets(service, ap.ID, cfg) {
 		selected := selectedServiceRadios(service, ap)
 		for _, capability := range ap.Capabilities {
@@ -167,241 +189,279 @@ func (m *Manager) wlanServiceReadyLocked(ap cweng.APStatus, sid, version string)
 	return found
 }
 
-func (m *Manager) finishWLANPacket(ap cweng.APStatus, radio, slot uint8, flight *wlanPacketFlight, err error) {
+// One accepted native user-defined producer owns the AP's whole pending
+// matrix. Receipts are recorded only after a constructed packet group ACKs;
+// an error in a later slot cannot undo earlier acknowledged groups.
+func (m *Manager) finishWLANPacket(ap cweng.APStatus, flight *wlanPacketFlight, err error) {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	if err != nil && flight.Error == nil {
-		flight.Error = err
-	}
+	flight.Error = err
 	state := m.wlanPackets[ap.ID]
-	if state == nil || !state.Connection.Equal(ap.ConnectedAt) {
-		flight.Remaining--
-		if flight.Remaining == 0 {
-			close(flight.Done)
+	if state != nil && state.Connection.Equal(ap.ConnectedAt) && state.Stream == flight {
+		if err == nil && flight.Pending != nil {
+			flight.Receipts[flight.Pending.Key] = *flight.Pending
+			flight.Pending = nil
 		}
-		return
-	}
-	p := state.Slots[[2]uint8{radio, slot}]
-	flight.Remaining--
-	if flight.Remaining != 0 {
-		return
-	}
-	if p != nil && p.Flight == flight {
-		p.Flight = nil
-		if flight.Error != nil {
-			p.Failed = flight.Version
-		} else if p.Intent && p.Kind&15 == 0 && p.Version == flight.Version {
-			p.Completed = flight.Version
-		}
-		if flight.Error == nil && (flight.Kind == 2 || flight.Kind == 0) && m.masterPolicyCurrentLocked(ap, flight.Generation) && m.batchRevision[ap.ID] == flight.Revision && !m.slotAssignedLocked(ap.ID, radio, slot) {
-			m.noteWLANDeleteLocked(ap.ID, radio, slot)
-		}
-		if flight.Error == nil && m.masterPolicyCurrentLocked(ap, flight.Generation) {
-			cfg := effectiveRadioConfig(m.config, ap)
-			if service, ok := serviceByID(cfg, flight.Service); ok {
-				service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
-				version := serviceVersion(service, ap, cfg)
-				if m.wlanServiceReadyLocked(ap, service.ID, version) {
-					m.applied[ap.ID+"/"+service.ID] = version
-					m.status[ap.ID+"/"+service.ID] = ApplyStatus{AP: ap.ID, Service: service.ID, State: "acknowledged", At: time.Now()}
-				}
+		for key, p := range state.Slots {
+			if p.Flight != flight {
+				continue
+			}
+			p.Flight = nil
+			receipt, acknowledged := flight.Receipts[key]
+			if err != nil && flight.Pending != nil && flight.Pending.Key == key {
+				p.Failed = flight.Pending.Version
+			}
+			if p.Intent && p.Kind&15 == 0 && ((acknowledged && receipt.Version == p.Version && receipt.Service == p.Service) || !acknowledged && err == nil) {
+				p.Completed = p.Version
+			}
+			if acknowledged && (receipt.Kind == 2 || receipt.Kind == 0) && m.masterPolicyCurrentLocked(ap, receipt.Generation) && m.batchRevision[ap.ID] == receipt.Revision && !m.slotAssignedLocked(ap.ID, key[0], key[1]) {
+				m.noteWLANDeleteLocked(ap.ID, key[0], key[1])
 			}
 		}
+		state.Stream = nil
+		m.drainWLANPacketStateLocked(ap)
+		cfg := effectiveRadioConfig(m.config, ap)
+		for _, service := range cfg.Services {
+			if !m.masterPolicyCurrentLocked(ap, m.masterPolicyGenerations[ap.ID]) {
+				break
+			}
+			service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
+			version := serviceVersion(service, ap, cfg)
+			if m.wlanServiceReadyLocked(ap, service.ID, version) {
+				m.applied[ap.ID+"/"+service.ID] = version
+				m.status[ap.ID+"/"+service.ID] = ApplyStatus{AP: ap.ID, Service: service.ID, State: "acknowledged", At: time.Now()}
+			}
+		}
+	}
+	var next *wlanPacketFlight
+	var ticket *cweng.CommandTicket
+	if err == nil && state != nil && m.wlanPackets[ap.ID] == state && state.Connection.Equal(ap.ConnectedAt) {
+		if _, pending := nextWLANPacketSlot(state); pending != nil {
+			next, ticket, _ = m.startWLANStreamLocked(context.Background(), ap)
+		}
+	}
+	m.mu.Unlock()
+	if ticket != nil {
+		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, next, err) })
 	}
 	close(flight.Done)
 	m.wakeConfiguration()
 }
 
-// Queue the core and its dependent attributes together. Completion follows
-// all packets, not the caller's four-second observation deadline.
-func (m *Manager) requestWLANPacket(ctx context.Context, ap cweng.APStatus, command Service, cfg Config, radio, slot uint8) error {
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
-		return fmt.Errorf("AP master callback superseded")
-	}
-	policy, ok := serviceByID(cfg, command.ID)
-	if !ok {
-		policy = command
-	}
-	operation := uint8(2)
+func wlanCommandOperation(ap cweng.APStatus, command, policy Service, cfg Config, radio uint8) uint8 {
 	bound, _ := binding(policy, ap.ID, radio)
 	if command.Enabled || ap.HasCapability(63) && !policy.Deleting && bound && selectedServiceRadios(policy, ap)[radio] && serviceTargets(policy, ap.ID, cfg) {
-		operation = 1
+		return 1
 	}
-	return m.requestWLANIntent(ctx, ap, generation, command, radio, slot, serviceVersion(policy, ap, cfg), operation)
+	return 2
+}
+
+// Do not replace a newer DB producer with a reconciler's older snapshot.
+func (m *Manager) queueWLANCommandLocked(ap cweng.APStatus, command Service, radio, slot uint8, version string, operation uint8) *wlanPacketSlot {
+	state := m.wlanPacketStateLocked(ap)
+	p := state.Slots[[2]uint8{radio, slot}]
+	keep := false
+	if p != nil && p.Intent && (p.Service != command.ID || p.Version != version) {
+		latest := effectiveRadioConfig(m.config, ap)
+		if service, ok := serviceByID(latest, p.Service); ok {
+			service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
+			keep = serviceVersion(service, ap, latest) == p.Version
+		} else {
+			keep = p.Command == nil && p.Operation == 2 && p.Kind&15 != 1 && p.Service == command.ID
+		}
+	}
+	if !keep {
+		if p != nil && p.Service == command.ID && p.Version == version && p.Command != nil && p.Command.Enabled != command.Enabled {
+			p.Intent = false
+		}
+		p = m.queueWLANIntentLocked(ap, command.ID, version, radio, slot, operation)
+	}
+	if p.Service == command.ID && p.Version == version {
+		copy := command
+		p.Command = &copy
+	}
+	return p
 }
 
 func (m *Manager) requestWLANIntent(ctx context.Context, ap cweng.APStatus, generation uint64, command Service, radio, slot uint8, version string, operation uint8) error {
-	intentQueued := false
-	for {
-		m.mu.Lock()
-		if !m.masterPolicyCurrentLocked(ap, generation) {
-			m.mu.Unlock()
-			return fmt.Errorf("AP master callback superseded")
-		}
-		state := m.wlanPacketStateLocked(ap)
-		p := state.Slots[[2]uint8{radio, slot}]
-		if !intentQueued {
-			// A newer DB edit collected while this reconciler waited is
-			// already queued; the older snapshot must not replace it.
-			keep := false
-			if p != nil && p.Intent && (p.Service != command.ID || p.Version != version) {
-				latest := effectiveRadioConfig(m.config, ap)
-				if service, ok := serviceByID(latest, p.Service); ok {
-					service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
-					keep = serviceVersion(service, ap, latest) == p.Version
-				} else {
-					keep = p.Kind&15 != 1 && p.Service == command.ID
-				}
-			}
-			if !keep {
-				p = m.queueWLANIntentLocked(ap, command.ID, version, radio, slot, operation)
-			}
-			intentQueued = true
-		}
-		if p == nil {
-			m.mu.Unlock()
-			return fmt.Errorf("AP WLAN intent superseded")
-		}
-		if old := p.Flight; old != nil {
-			m.mu.Unlock()
-			select {
-			case <-old.Done:
-				if old.Error != nil {
-					return old.Error
-				}
-			case <-ctx.Done():
-				return ctx.Err()
-			}
+	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return fmt.Errorf("AP master callback superseded")
+	}
+	m.queueWLANCommandLocked(ap, command, radio, slot, version, operation)
+	flight, ticket, err := m.startWLANStreamLocked(ctx, ap)
+	m.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	if ticket != nil {
+		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, flight, err) })
+	}
+	return waitWLANStream(ctx, flight)
+}
+
+func waitWLANStream(ctx context.Context, flight *wlanPacketFlight) error {
+	if flight == nil {
+		return nil
+	}
+	select {
+	case <-flight.Done:
+		return flight.Error
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// _packet_next_cur_id_update scans forward from the current cursor, and
+// ADD/DELETE callbacks rewind it when they touch an earlier pending slot.
+// Selecting the smallest live pending key reproduces both operations.
+func nextWLANPacketSlot(state *wlanPacketState) ([2]uint8, *wlanPacketSlot) {
+	var key [2]uint8
+	var next *wlanPacketSlot
+	for k, p := range state.Slots {
+		if !p.Intent || p.Kind&15 == 0 || p.Failed == p.Version {
 			continue
 		}
-		if p.Kind&15 == 0 {
-			m.mu.Unlock()
-			return nil
+		if next == nil || k[0] < key[0] || k[0] == key[0] && k[1] < key[1] {
+			key, next = k, p
 		}
-		flight := &wlanPacketFlight{Done: make(chan struct{}), Service: p.Service, Version: p.Version, Remaining: 1, Generation: generation, Revision: m.batchRevision[ap.ID]}
-		// Construction happens at the FIFO head, after preceding ACK/retry work.
-		// Later DB events may replace/cancel the intent before this callback runs.
-		ticket, err := m.engine.QueueBuildAP(ctx, ap, func() ([]cweng.CommandRequest, bool, error) {
-			m.inventoryMu.Lock()
-			defer m.inventoryMu.Unlock()
-			m.mu.Lock()
-			current, known := m.known[ap.ID]
-			if known && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) {
-				m.mu.Unlock()
-				return nil, false, fmt.Errorf("AP master callback superseded")
-			}
-			state := m.wlanPackets[ap.ID]
-			if state == nil || !state.Connection.Equal(ap.ConnectedAt) || state.Slots[[2]uint8{radio, slot}] != p || p.Flight != flight || !p.Intent {
-				m.mu.Unlock()
-				return nil, false, fmt.Errorf("AP WLAN producer superseded")
-			}
-			kind := p.Kind & 15
-			owner := ""
-			for sid, radios := range m.assignments[ap.ID] {
-				if radios[radio] == slot {
-					owner = sid
-					break
-				}
-			}
-			// Allocation can reuse a logically freed slot while this deferred
-			// callback waits behind another command. It must never delete or
-			// install the former owner over the replacement.
-			if owner != p.Service && (owner != "" || kind == 1) {
-				kind = 0
+	}
+	return key, next
+}
+
+// mu held; QueueBuildAP cannot invoke the builder synchronously. All accepted
+// work and subsequent slot rewinds outlive an observer's waiting deadline.
+func (m *Manager) startWLANStreamLocked(ctx context.Context, ap cweng.APStatus) (*wlanPacketFlight, *cweng.CommandTicket, error) {
+	state := m.wlanPacketStateLocked(ap)
+	if state.Stream != nil {
+		return state.Stream, nil, nil
+	}
+	if _, p := nextWLANPacketSlot(state); p == nil && !state.Waiting {
+		m.drainWLANPacketStateLocked(ap)
+		return nil, nil, nil
+	}
+	flight := &wlanPacketFlight{Done: make(chan struct{}), Receipts: map[[2]uint8]wlanPacketReceipt{}}
+	ticket, err := m.engine.QueueBuildAP(ctx, ap, func() ([]cweng.CommandRequest, bool, error) { return m.buildWLANStream(ap, state, flight) })
+	if err != nil {
+		for _, p := range state.Slots {
+			if p.Intent && p.Kind&15 != 0 {
+				p.Failed = p.Version
+				p.Intent = false
 				p.Kind &= 0xf0
 			}
-			wire := command
-			if p.Service != command.ID || p.Version != version {
-				latest := effectiveRadioConfig(m.config, ap)
-				service, exists := serviceByID(latest, p.Service)
-				if exists {
-					wire = service
-					wire.Enabled = wire.Enabled && serviceOptions(wire).Schedule.active(time.Now())
-					_, vlan := binding(wire, ap.ID, radio)
-					options := serviceOptions(wire)
-					options.VLAN = vlan
-					wire.Options = &options
-				} else if kind == 1 {
-					kind = 0
-					p.Kind = 0
-				}
-			}
-			wire.WLAN = slot
-			if kind != 1 {
-				wire.Enabled = false
-			}
-			flight.Service, flight.Version = p.Service, p.Version
-			if kind != 0 {
-				flight.Kind = kind
-			}
-			flight.Revision = m.batchRevision[ap.ID]
-			flight.Generation = m.masterPolicyGenerations[ap.ID]
-			if kind == 0 {
-				m.mu.Unlock()
-				return nil, false, nil
-			}
-			elements := advancedWLANElements(Service{WLAN: slot}, radio, ap)
-			if kind == 1 {
-				elements = wlanAddElements(wire, radio, ap)
-			}
-			packets := []cweng.CommandRequest{{Type: capwap.MsgIe1, Elements: elements}}
-			if kind == 1 {
-				for _, el := range wlanAddExtraElements(wire, radio, ap) {
-					packets = append(packets, cweng.CommandRequest{Type: 7, Elements: []capwap.Element{el}})
-				}
-			}
-			if kind == 1 {
-				p.Kind = 0x10
-			} else if kind == 3 {
-				p.Kind = 0x21
-			} else {
-				p.Kind = 0x20
-			}
-			if kind != 1 {
-				if err := m.activateWLANDeleteChecksumLocked(ap, flight.Generation); err != nil {
-					m.mu.Unlock()
-					return nil, false, err
-				}
-			}
-			m.mu.Unlock()
-			if !wire.Enabled {
-				m.observeLocationDisabled(ap, radio, slot, time.Now())
-			}
-			return packets, true, nil
-		})
-		if err != nil {
-			p.Failed = version
-			p.Kind &= 0xf0
-			p.Intent = false
-			m.drainWLANPacketStateLocked(ap)
-			m.mu.Unlock()
-			return err
 		}
-		p.Flight = flight
+		state.Waiting = false
+		return nil, nil, err
+	}
+	state.Stream = flight
+	for _, p := range state.Slots {
+		if p.Intent && p.Kind&15 != 0 {
+			p.Flight = flight
+		}
+	}
+	return flight, ticket, nil
+}
+
+func (m *Manager) buildWLANStream(ap cweng.APStatus, state *wlanPacketState, flight *wlanPacketFlight) ([]cweng.CommandRequest, bool, error) {
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
+	m.mu.Lock()
+	// A successful second callback follows the previous group's real ACK.
+	if flight.Pending != nil {
+		flight.Receipts[flight.Pending.Key] = *flight.Pending
+		flight.Pending = nil
+	}
+	current, known := m.known[ap.ID]
+	if m.wlanPackets[ap.ID] != state || state.Stream != flight || !state.Connection.Equal(ap.ConnectedAt) || known && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) {
 		m.mu.Unlock()
-		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, radio, slot, flight, err) })
-		select {
-		case <-flight.Done:
-			if flight.Error != nil {
-				return flight.Error
+		return nil, false, fmt.Errorf("AP WLAN producer superseded")
+	}
+	for {
+		key, p := nextWLANPacketSlot(state)
+		if p == nil {
+			state.Waiting = false
+			delivery := m.wlanChecksumDrainLocked(ap)
+			m.mu.Unlock()
+			m.observeChecksumDelivery(delivery)
+			return nil, false, nil
+		}
+		radio, slot := key[0], key[1]
+		kind := p.Kind & 15
+		p.Flight = flight
+		owner := ""
+		for sid, radios := range m.assignments[ap.ID] {
+			if radios[radio] == slot {
+				owner = sid
+				break
 			}
-		case <-ctx.Done():
-			return ctx.Err()
 		}
-		if flight.Kind != 3 {
-			return nil
+		if owner != p.Service && (owner != "" || kind == 1) {
+			p.Kind &= 0xf0
+			continue
 		}
+		wire := Service{ID: p.Service, WLAN: slot}
+		if p.Command != nil {
+			wire = *p.Command
+		} else {
+			cfg := effectiveRadioConfig(m.config, ap)
+			service, exists := serviceByID(cfg, p.Service)
+			if !exists && kind == 1 {
+				p.Kind = 0
+				continue
+			}
+			if exists {
+				wire = service
+				wire.Enabled = wire.Enabled && serviceOptions(wire).Schedule.active(time.Now())
+				_, vlan := binding(wire, ap.ID, radio)
+				o := serviceOptions(wire)
+				o.VLAN = vlan
+				wire.Options = &o
+			}
+		}
+		wire.WLAN = slot
+		if kind != 1 {
+			wire.Enabled = false
+		}
+		receipt := wlanPacketReceipt{Key: key, Service: p.Service, Version: p.Version, Kind: kind, Generation: m.masterPolicyGenerations[ap.ID], Revision: m.batchRevision[ap.ID]}
+		elements := advancedWLANElements(Service{WLAN: slot}, radio, ap)
+		if kind == 1 {
+			elements = wlanAddElements(wire, radio, ap)
+		}
+		packets := []cweng.CommandRequest{{Type: capwap.MsgIe1, Elements: elements}}
+		if kind == 1 {
+			for _, el := range wlanAddExtraElements(wire, radio, ap) {
+				packets = append(packets, cweng.CommandRequest{Type: 7, Elements: []capwap.Element{el}})
+			}
+		}
+		if kind == 1 {
+			p.Kind = 0x10
+		} else if kind == 3 {
+			p.Kind = 0x21
+		} else {
+			p.Kind = 0x20
+		}
+		flight.Pending = &receipt
+		if kind != 1 {
+			if err := m.activateWLANDeleteChecksumLocked(ap, receipt.Generation); err != nil {
+				m.mu.Unlock()
+				return nil, false, err
+			}
+		}
+		m.mu.Unlock()
+		if !wire.Enabled {
+			m.observeLocationDisabled(ap, radio, slot, time.Now())
+		}
+		return packets, true, nil
 	}
 }
 
 func (m *Manager) drainWLANPacketStateLocked(ap cweng.APStatus) {
 	state := m.wlanPackets[ap.ID]
-	if state == nil || !state.Connection.Equal(ap.ConnectedAt) {
+	if state == nil || !state.Connection.Equal(ap.ConnectedAt) || state.Stream != nil {
 		return
 	}
 	for _, p := range state.Slots {
-		if p.Flight != nil || p.Kind&15 != 0 {
+		if p.Flight != nil || p.Intent && p.Kind&15 != 0 && p.Failed != p.Version {
 			return
 		}
 	}
@@ -448,10 +508,18 @@ func (m *Manager) initializeConfigurationMaster(ap cweng.APStatus, changed bool)
 	}
 	for _, service := range cfg.Services {
 		service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
-		if !service.Enabled || service.Deleting || !serviceTargets(service, ap.ID, cfg) {
+		if service.Deleting || !serviceTargets(service, ap.ID, cfg) {
 			continue
 		}
 		version := serviceVersion(service, ap, cfg)
+		// Native matching-checksum type_init skips disabled services; it
+		// neither emits DELETE nor initializes their last-ADD nibble.
+		if !service.Enabled && !ap.HasCapability(63) {
+			m.applied[ap.ID+"/"+service.ID] = version
+			m.status[ap.ID+"/"+service.ID] = ApplyStatus{AP: ap.ID, Service: service.ID, State: "acknowledged", At: time.Now()}
+			continue
+		}
+		seedFailed := false
 		selected := selectedServiceRadios(service, ap)
 		found := false
 		for _, capability := range ap.Capabilities {
@@ -469,20 +537,29 @@ func (m *Manager) initializeConfigurationMaster(ap cweng.APStatus, changed bool)
 			}
 			if m.assignments[ap.ID][service.ID][radio] == 0 {
 				if _, err := m.allocateRequestedLocked(ap.ID, service.ID, radio, capability.MaxSSID, slot); err != nil {
+					seedFailed = true
 					m.event("wlan.matching_master_binding_failed", "ap_id", ap.ID, "service_id", service.ID, "error", err.Error())
 					continue
 				}
 			}
 			if !m.owned[ap.ID][slot][radio] {
 				if err := m.stageWLANLocked(ap.ID, service.ID, radio, slot, true); err != nil {
+					seedFailed = true
 					m.event("wlan.matching_master_ownership_failed", "ap_id", ap.ID, "service_id", service.ID, "error", err.Error())
 					continue
 				}
 			}
-			state.Slots[[2]uint8{radio, slot}] = &wlanPacketSlot{Operation: 1, Intent: true, Kind: 0x10, Service: service.ID, Version: version, Completed: version}
+			kind := uint8(0x10)
+			if !service.Enabled {
+				kind = 0
+				if old := state.Slots[[2]uint8{radio, slot}]; old != nil {
+					kind = old.Kind & 0xf0
+				}
+			}
+			state.Slots[[2]uint8{radio, slot}] = &wlanPacketSlot{Operation: 1, Intent: true, Kind: kind, Service: service.ID, Version: version, Completed: version}
 			found = true
 		}
-		if found && m.wlanServiceReadyLocked(ap, service.ID, version) {
+		if !seedFailed && (!service.Enabled || found && m.wlanServiceReadyLocked(ap, service.ID, version)) {
 			m.applied[ap.ID+"/"+service.ID] = version
 			m.status[ap.ID+"/"+service.ID] = ApplyStatus{AP: ap.ID, Service: service.ID, State: "acknowledged", At: time.Now()}
 		}

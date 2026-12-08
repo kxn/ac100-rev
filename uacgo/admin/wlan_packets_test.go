@@ -192,6 +192,9 @@ func TestWLANLateACKFollowsOperationButCannotSatisfyNewMaster(t *testing.T) {
 			case <-time.After(time.Second):
 				t.Fatal("ADD not sent")
 			}
+			m.mu.Lock()
+			flight := m.wlanPackets[ap.ID].Stream
+			m.mu.Unlock()
 			cancel()
 			if err := <-done; err == nil {
 				t.Fatal("observer cancellation ignored")
@@ -219,6 +222,13 @@ func TestWLANLateACKFollowsOperationButCannotSatisfyNewMaster(t *testing.T) {
 			defer stop()
 			if _, err := e.Request(wait, ap.ID, 7, nil); err != nil {
 				t.Fatal(err)
+			}
+			// Native type3 continuations yield to queued control packets;
+			// a later ordinary request is not a whole-worker completion fence.
+			select {
+			case <-flight.Done:
+			case <-wait.Done():
+				t.Fatal("accepted WLAN stream did not finish")
 			}
 			m.mu.Lock()
 			version := m.applied[ap.ID+"/"+cfg.Services[0].ID]

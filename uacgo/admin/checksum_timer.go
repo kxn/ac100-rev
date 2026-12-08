@@ -16,6 +16,8 @@ type configurationCommitSnapshot struct {
 }
 
 type checksumCommit struct {
+	Acknowledged bool
+
 	AP                   cweng.APStatus
 	Config               Config
 	Sum                  [16]byte
@@ -144,6 +146,11 @@ func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, c
 	defer m.inventoryMu.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.submitChecksumCommitLocked(ctx, ap, cfg, raw, generation, revision, version, forceTimer, now)
+}
+
+// inventoryMu and mu held by the caller (including the WLAN empty callback).
+func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APStatus, cfg, raw Config, generation, revision uint64, version string, forceTimer bool, now time.Time) (*checksumDelivery, bool) {
 	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
 		return nil, false
 	}
@@ -211,6 +218,13 @@ func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, c
 	if sameChecksumCommit(timer.Last, ap, version, generation, revision) || sameSuppressedChecksumCommit(timer.Suppressed, ap, generation, revision) {
 		return nil, true
 	}
+	// Runtime callback bookkeeping can advance after the WLAN timer sent. It
+	// is not a new DB producer: reuse a real acknowledged identical payload.
+	if previous := timer.Last; previous != nil && previous.Acknowledged && previous.Sum == sum && previous.AP.EntryID == ap.EntryID && previous.AP.ConnectedAt.Equal(ap.ConnectedAt) {
+		p.Acknowledged = true
+		timer.Last = p
+		return &checksumDelivery{commit: p}, true
+	}
 	return m.dispatchChecksumLocked(ctx, p), true
 }
 
@@ -230,14 +244,33 @@ func (m *Manager) dispatchChecksumLocked(ctx context.Context, p *checksumCommit)
 }
 
 func (m *Manager) finishChecksumDelivery(ctx context.Context, delivery *checksumDelivery) {
-	p, err := delivery.commit, delivery.err
+	m.observeChecksumDelivery(delivery)
 	if delivery.ticket != nil {
+		// Waiting is only an observation window. The accepted sender's actual
+		// completion callback owns acknowledgement and durable settlement.
 		wait, cancel := context.WithTimeout(ctx, 4*time.Second)
-		_, err = delivery.ticket.Wait(wait)
+		_, _ = delivery.ticket.Wait(wait)
 		cancel()
 	}
+}
+
+// Session-owned completions do not inherit an observer's waiting deadline.
+func (m *Manager) observeChecksumDelivery(delivery *checksumDelivery) {
+	if delivery == nil {
+		return
+	}
+	if delivery.ticket == nil {
+		m.finishChecksumResult(delivery, delivery.err)
+		return
+	}
+	delivery.ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishChecksumResult(delivery, err) })
+}
+
+func (m *Manager) finishChecksumResult(delivery *checksumDelivery, err error) {
+	p := delivery.commit
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	p.Acknowledged = err == nil
 	if !m.masterPolicyCurrentLocked(p.AP, p.Generation) || m.batchRevision[p.AP.ID] != p.Revision {
 		return
 	}
@@ -307,4 +340,37 @@ func (m *Manager) runChecksumTimers(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// Native WLAN worker empty branch arms independently of later reporting,
+// roaming and policy callbacks. Unknown native DB bytes retain the explicit
+// legacy transition at the normal batch commit instead of inventing a digest.
+// inventoryMu and mu held.
+func (m *Manager) wlanChecksumDrainLocked(ap cweng.APStatus) *checksumDelivery {
+	if !ap.SupportsConfigurationChecksum() || !m.checksumRequests[ap.ID].Equal(ap.ConnectedAt) || ap.ConnectedAt.IsZero() {
+		return nil
+	}
+	generation := m.masterPolicyGenerations[ap.ID]
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		return nil
+	}
+	if source := m.checksumSources[ap.ID]; source != nil && source.Pending {
+		if err := m.activateWLANDeleteChecksumLocked(ap, generation); err != nil {
+			return &checksumDelivery{commit: &checksumCommit{AP: ap, Generation: generation, Revision: m.batchRevision[ap.ID]}, err: err, preparationFailed: true}
+		}
+	}
+	if _, err := m.nativeChecksumValueLocked(ap, m.config); err != nil {
+		m.event("configuration.checksum_drain_deferred", "ap_id", ap.ID, "unresolved_source", err.Error())
+		return nil
+	}
+	cfg := effectiveRadioConfig(m.config, ap)
+	cfg.Services = append([]Service(nil), cfg.Services...)
+	for i := range cfg.Services {
+		cfg.Services[i].Enabled = cfg.Services[i].Enabled && serviceOptions(cfg.Services[i]).Schedule.active(time.Now())
+	}
+	cfg.Services = wlanPolicyServices(cfg.Services)
+	revision := m.batchRevision[ap.ID]
+	version := configurationKey(configurationCommitSnapshot{cfg, ap.ConnectedAt, revision}, ap.ConnectedAt)
+	delivery, _ := m.submitChecksumCommitLocked(context.Background(), ap, cfg, m.config, generation, revision, version, false, time.Time{})
+	return delivery
 }

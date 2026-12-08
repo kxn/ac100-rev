@@ -292,27 +292,26 @@ func (m *Manager) deleteUnboundWLANs(ctx context.Context, ap cweng.APStatus) err
 	sort.Slice(slots, func(i, j int) bool {
 		return slots[i][0] < slots[j][0] || slots[i][0] == slots[j][0] && slots[i][1] < slots[j][1]
 	})
+	// Publish every anonymous deletion before launching the one AP worker.
+	// Waiting for the first DELETE before producing the next slot changes
+	// native cursor rewinds and loses coalescing with intervening DB events.
+	type deletion struct {
+		Radio, Slot      uint8
+		Service, Version string
+	}
+	var commands []deletion
+	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return fmt.Errorf("AP master callback superseded")
+	}
 	for _, key := range slots {
 		radio, slot := key[0], key[1]
-		wait, cancel := context.WithTimeout(m.itemContext(ctx, "wlan-delete"), 4*time.Second)
-		m.mu.Lock()
-		if !m.masterPolicyCurrentLocked(ap, generation) {
-			m.mu.Unlock()
-			cancel()
-			return fmt.Errorf("AP master callback superseded")
-		}
 		if m.slotAssignedLocked(ap.ID, radio, slot) || !m.owned[ap.ID][slot][radio] || m.pendingDeletes[ap.ID][slot][radio] {
-			m.mu.Unlock()
-			cancel()
 			continue
 		}
-		// The deferred producer rechecks ownership when it reaches the FIFO
-		// head, so a replacement allocation cannot be deleted by this old intent.
 		m.dirtyAPLocked(ap.ID)
 		m.requestWLANChecksumTimerLocked(ap)
-		revision := m.batchRevision[ap.ID]
-		// Preserve a producer's cancellation: do not turn a cancelled,
-		// unconstructed ADD into a new physical DELETE on the next pass.
 		sid := fmt.Sprintf("wlan-delete:%d:%d", radio, slot)
 		version := configurationKey(sid, ap.ConnectedAt)
 		if state := m.wlanPackets[ap.ID]; state != nil && state.Connection.Equal(ap.ConnectedAt) {
@@ -320,26 +319,38 @@ func (m *Manager) deleteUnboundWLANs(ctx context.Context, ap cweng.APStatus) err
 				sid, version = pending.Service, pending.Version
 			}
 		}
-		m.mu.Unlock()
-		err := m.requestWLANIntent(wait, ap, generation, Service{ID: sid, WLAN: slot}, radio, slot, version, 2)
-		if err == nil {
-			err = m.activateWLANDeleteChecksum(ap, generation)
-		}
-
-		cancel()
-		if err != nil {
-			return fmt.Errorf("radio %d WLAN %d: %w", radio, slot, err)
-		}
-		m.mu.Lock()
-		current := m.masterPolicyCurrentLocked(ap, generation) && m.batchRevision[ap.ID] == revision
-		if current && !m.slotAssignedLocked(ap.ID, radio, slot) {
-			m.noteWLANDeleteLocked(ap.ID, radio, slot)
-		}
-		m.mu.Unlock()
-		if !current {
-			return fmt.Errorf("AP WLAN deletion superseded")
+		m.queueWLANCommandLocked(ap, Service{ID: sid, WLAN: slot}, radio, slot, version, 2)
+		commands = append(commands, deletion{radio, slot, sid, version})
+	}
+	revision := m.batchRevision[ap.ID]
+	m.mu.Unlock()
+	if len(commands) == 0 {
+		return nil
+	}
+	wait, cancel := context.WithTimeout(m.itemContext(ctx, "wlan-delete"), 4*time.Second)
+	first := commands[0]
+	err := m.requestWLANIntent(wait, ap, generation, Service{ID: first.Service, WLAN: first.Slot}, first.Radio, first.Slot, first.Version, 2)
+	if err == nil {
+		err = m.activateWLANDeleteChecksum(ap, generation)
+	}
+	cancel()
+	if err != nil {
+		return fmt.Errorf("WLAN deletions: %w", err)
+	}
+	m.mu.Lock()
+	current = m.masterPolicyCurrentLocked(ap, generation) && m.batchRevision[ap.ID] == revision
+	if current {
+		for _, command := range commands {
+			if !m.slotAssignedLocked(ap.ID, command.Radio, command.Slot) {
+				m.noteWLANDeleteLocked(ap.ID, command.Radio, command.Slot)
+			}
 		}
 	}
+	m.mu.Unlock()
+	if !current {
+		return fmt.Errorf("AP WLAN deletion superseded")
+	}
+
 	return nil
 }
 

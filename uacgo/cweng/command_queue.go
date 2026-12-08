@@ -75,7 +75,9 @@ type CommandRequest struct {
 // QueueBuildAP models serv_user_defined_packet_send: the callback executes at
 // the transport FIFO head, without engine/session locks, and reads current DB
 // state then. Returning again keeps draining the session-owned producer
-// after its packets complete, regardless of the observer deadline. Ordinary QueueAP packets retain their immutable submission bytes.
+// after its packets complete, regardless of the observer deadline. Continuations
+// rejoin the root FIFO tail between groups, as the native type3 event does.
+// Ordinary QueueAP packets retain their immutable submission bytes.
 func (e *Engine) QueueBuildAP(ctx context.Context, ap APStatus, build func() ([]CommandRequest, bool, error)) (*CommandTicket, error) {
 	s := ap.liveSession
 	if s == nil || !s.Created.Equal(ap.ConnectedAt) {
@@ -209,30 +211,36 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 		q.jobs = q.jobs[1:]
 		e.outboundMu.Unlock()
 		if job.build != nil {
-			job.ticket.result.Status = "skipped"
-			for {
-				requests, again, err := job.build()
-				job.ticket.err = err
-				for _, request := range requests {
-					if job.ticket.err != nil {
-						break
-					}
-					if request.Type%2 == 0 || !(request.Type == 7 || request.Type == 15 || request.Type == 17 || request.Type == 21 || request.Type == 23 || request.Type == 25 || request.Type == capwap.MsgIe1) {
-						job.ticket.err = fmt.Errorf("unsupported AC request type %d", request.Type)
-						break
-					}
-					packet, err := capwap.NewParsedPacket(request.Type)
-					if err != nil {
-						job.ticket.err = err
-						break
-					}
-					packet.Elements = request.Elements
-					job.packet = packet
-					job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, packet, request.Elements)
-				}
-				if job.ticket.err != nil || !again {
+			if job.ticket.result.Status == "" {
+				job.ticket.result.Status = "skipped"
+			}
+			requests, again, err := job.build()
+			job.ticket.err = err
+			for _, request := range requests {
+				if job.ticket.err != nil {
 					break
 				}
+				if request.Type%2 == 0 || !(request.Type == 7 || request.Type == 15 || request.Type == 17 || request.Type == 21 || request.Type == 23 || request.Type == 25 || request.Type == capwap.MsgIe1) {
+					job.ticket.err = fmt.Errorf("unsupported AC request type %d", request.Type)
+					break
+				}
+				packet, err := capwap.NewParsedPacket(request.Type)
+				if err != nil {
+					job.ticket.err = err
+					break
+				}
+				packet.Elements = request.Elements
+				job.packet = packet
+				job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, packet, request.Elements)
+			}
+			if job.ticket.err == nil && again {
+				// Native 58b720 queues a type3 continuation at the root's
+				// tail after a response-requiring group. Preserve the same
+				// accepted ticket but let already queued runtime work run.
+				e.outboundMu.Lock()
+				q.jobs = append(q.jobs, job)
+				e.outboundMu.Unlock()
+				continue
 			}
 		} else if job.reply {
 			job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, job.packet, job.packet.Elements)

@@ -16138,7 +16138,7 @@
       "id": "v4-wlan-add-construction-and-enable",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "执行原WLAN worker与原0400/09/63/94/45/c0序列化和协议字节writer，96个cap63/cap32/安全类型/启停/WPA3/MLO选定组合逐包逐字节比对Go构造。09/63/94均idle100；开放网络也按cap选格式；94携带有长度的NAS-ID和服务enable位，cap63已配置停用服务走ADD+enable0，真实解绑仍DELETE；NAS-ID从SQL恢复保留。原ADD worker直接注入低nibble1，非cap63的停用构造行不代表producer可达。另执行两个原跨槽游标场景，证明radio/slot顺序及较早槽位修改引发删建；Go完整跨槽全AP调度仍待对齐，不能以本payload合格声明其已完成。lookup/模型/能力/分配/容器/发送为替身，未执行真实AP/ACK/驱动或全控制器。",
+      "behavior": "执行原WLAN worker与原0400/09/63/94/45/c0序列化和协议字节writer，96个cap63/cap32/安全类型/启停/WPA3/MLO选定组合逐包逐字节比对Go构造。09/63/94均idle100；开放网络也按cap选格式；94携带有长度的NAS-ID和服务enable位，cap63已配置停用服务走ADD+enable0，真实解绑仍DELETE；NAS-ID从SQL恢复保留。原ADD worker直接注入低nibble1，非cap63的停用构造行不代表producer可达。另执行两个原跨槽游标场景，证明radio/slot顺序及较早槽位修改引发删建；Go全AP工作流与队尾交接由后续v4-wlan-ap-stream-cursor-and-continuation接入并作选定场景核对；本payload合格仍不能证明其全部异常/线程交错。lookup/模型/能力/分配/容器/发送为替身，未执行真实AP/ACK/驱动或全控制器。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -16267,8 +16267,8 @@
           "symbol": "convertVendorService"
         },
         {
-          "path": "uacgo/admin/wlan_packets.go",
-          "symbol": "requestWLANPacket"
+          "path": "uacgo/admin/wlan_batch.go",
+          "symbol": "prepareWLANCommands"
         },
         {
           "path": "uacgo/admin/server.go",
@@ -16287,6 +16287,146 @@
         {
           "path": "uacgo/admin/wlan_add_worker_test.go",
           "name": "TestWLANNASIDImportMatchesOriginalWorkerBoundaries"
+        }
+      ]
+    },
+    {
+      "id": "v4-wlan-ap-stream-cursor-and-continuation",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "原WLAN worker/游标两个场景证明跨radio/slot升序及较早槽位再次修改时的DELETE→ADD回退；原通用发送器58b720块另执行3个非零ACK请求计数输入，真实PLT和list init/insert-last/size指令证明既有控制节点在type3后续事件之前。Go每AP一条session-owned工作流，批量准备所有服务/射频和匿名删除，再按当前矩阵最小待发槽取报文，保留不同槽位ACK回执，后续失败不能抹掉此前成功；观察取消不丢其余槽位；每个报文组后的后续回调排入root队尾，避免连续WLAN阻塞已排队控制。原生摘要源完整时空WLAN回调即启动timer，不被后续运行策略失败挡住；只有真实ACK可标记acknowledged或复用同payload结算新元数据；来源缺失仍在普通批次明确过渡，不能称完整native时序。matching-master不对停用服务制造ADD/DELETE，cap63保留绑定但不虚构type-init ADD。通用发送器仅执行选定块而非完整入口、ACK/重传执行器，Go组内仍逐包等待ACK；IGMP尾部、所有异常/角色/能力和驱动长期运行未穷尽，不是全项目或全线程交错等价证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_ac_data_manager_user_packet_event_process",
+          "address": "0x58b1b4",
+          "size": 2052,
+          "sha256": "337d5a8312c1e88ff91858579f09e07ed07155c19d26927a63876c8c055920a1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_init",
+          "address": "0x51ad90",
+          "size": 80,
+          "sha256": "b4194e13351bbb239ce87f94b955a8a416dcdc5845b64a6015e43c92e59c7890"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_insert_last",
+          "address": "0x51b02c",
+          "size": 116,
+          "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_size",
+          "address": "0x51b208",
+          "size": 108,
+          "sha256": "c43dfc2e799ae9bb0235970a9adad8bc9a2eb6025ab6333f8b11157d83c31b97"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_send_callback",
+          "address": "0x5de2ac",
+          "size": 7412,
+          "sha256": "77fdfca68ced64f81cc180a7c6726b1e6018d11440801a65112986280cf26487"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_next_cur_id_update_by_ap_id",
+          "address": "0x5d917c",
+          "size": 420,
+          "sha256": "ab583fe480cdf1ddd77582362b656997ecde0560b30c4cc2b1e446ab8209266d"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_batch.go",
+          "symbol": "prepareWLANBatch"
+        },
+        {
+          "path": "uacgo/admin/wlan_batch.go",
+          "symbol": "prepareWLANCommands"
+        },
+        {
+          "path": "uacgo/admin/wlan_batch.go",
+          "symbol": "applyWLANPlan"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "nextWLANPacketSlot"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "startWLANStreamLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "buildWLANStream"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "finishWLANPacket"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "initializeConfigurationMaster"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "deleteUnboundWLANs"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "wlanChecksumDrainLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "observeChecksumDelivery"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "finishChecksumResult"
+        },
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "runCommandQueue"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANAPStreamCursorAndRewindMatchOriginalWorker"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANAPStreamRetainsEarlierACKWhenLaterSlotIsRejected"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANAPStreamDrainsAfterObserverCancellationAcrossAllSlots"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANAPStreamNativeChecksumDrainsBeforeUnrelatedRuntimeFailure"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANMatchingMasterDoesNotReplayDisabledConfiguredBindings"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANAPStreamContinuationYieldsToAlreadyQueuedControl"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestChecksumTimerLateACKCompletesAfterObserverStops"
         }
       ]
     }

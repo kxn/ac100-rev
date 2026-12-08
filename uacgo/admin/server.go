@@ -760,6 +760,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.mu.Lock()
 	delete(m.status, ap.ID+"/wlan-deletions")
 	m.mu.Unlock()
+	ctx = m.prepareWLANBatch(ctx, ap, cfg)
 	for _, service := range cfg.Services {
 		if _, _, current := m.masterPolicyContext(ctx, ap); !current {
 			return
@@ -789,17 +790,6 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		if !m.masterPolicyCurrentLocked(ap, generation) {
 			m.mu.Unlock()
 			return
-		}
-		// A new producer event (including an explicit invalidation) must not
-		// be swallowed by the remembered completion of an older event.
-		if m.applied[key] != version {
-			if packets := m.wlanPackets[ap.ID]; packets != nil {
-				for _, p := range packets.Slots {
-					if p.Service == service.ID && p.Flight == nil && p.Kind&15 == 0 && p.Completed == version {
-						p.Intent = false
-					}
-				}
-			}
 		}
 		m.status[key] = state
 		m.mu.Unlock()
@@ -888,109 +878,14 @@ func (m *Manager) ownsAny(ap string, wlan uint8) bool {
 	}
 	return false
 }
-func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg Config) (err error) {
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
-		return fmt.Errorf("AP master callback superseded")
-	}
-	s.Enabled = s.Enabled && !s.Deleting
-	ctx = m.itemContext(ctx, "service:"+s.ID)
-	m.event("wlan.apply", "ap_id", ap.ID, "session", ap.ConnectedAt, "service_id", s.ID, "ssid", s.SSID, "enabled", s.Enabled, "security", s.Security, "radios", selectedServiceRadios(s, ap), "config_version", cfg.Version)
-	staged := false
-	defer func() {
-		if err != nil {
-			err = serviceApplyError{staged, err}
-		}
-	}()
-	if ap.Radios <= 0 || ap.Radios > 31 {
-		return errors.New("AP has not reported any radios")
-	}
-	selected := selectedServiceRadios(s, ap)
-	addConfigured := (s.Enabled || ap.HasCapability(63)) && !s.Deleting && serviceTargets(s, ap.ID, cfg)
-	// Validate every selected target before staging any radio. Incompatible
-	// security on a second radio must not leave the first partially configured.
-	for _, capability := range ap.Capabilities {
-		bound, _ := binding(s, ap.ID, capability.RadioID)
-		if addConfigured && selected[capability.RadioID] && bound && !radioDisabled(cfg, ap.ID, capability.RadioID) {
-			if err := validateServiceCapability(s, ap, capability.RadioID); err != nil {
-				return err
-			}
-			wanted := requestedWLAN(s, ap.ID, capability.RadioID)
-			if old := m.assigned(ap.ID, s.ID, capability.RadioID); wanted != 0 && old != 0 && old != wanted {
-				continue // The unbind pass releases copied-slot moves before allocation.
-			}
-			if _, err := m.allocateRequested(ap.ID, s.ID, capability.RadioID, capability.MaxSSID, wanted); err != nil {
-				return err
-			}
+func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg Config) error {
+	if plans, ok := ctx.Value(wlanBatchPlansKey{}).(map[string]wlanServicePlan); ok {
+		if plan, exists := plans[s.ID]; exists {
+			return m.applyWLANPlan(ctx, ap, plan)
 		}
 	}
-	for radio := uint8(1); radio <= uint8(ap.Radios); radio++ {
-		bound, vlan := binding(s, ap.ID, radio)
-		add := addConfigured && selected[radio] && bound
-		enabled := s.Enabled && add
-		m.mu.Lock()
-		slot := m.assignments[ap.ID][s.ID][radio]
-		owned := slot != 0
-		m.mu.Unlock()
-		wanted := requestedWLAN(s, ap.ID, radio)
-		if wanted != 0 && slot != 0 && slot != wanted {
-			enabled, add = false, false
-		}
-		if add && radioDisabled(cfg, ap.ID, radio) {
-			continue
-		}
-		if !add && !owned {
-			continue
-		}
-		if add {
-			max := 0
-			for _, c := range ap.Capabilities {
-				if c.RadioID == radio {
-					max = c.MaxSSID
-				}
-			}
-			var err error
-			slot, err = m.allocateRequested(ap.ID, s.ID, radio, max, wanted)
-			if err != nil {
-				return err
-			}
-		}
-		if slot == 0 {
-			continue
-		}
-
-		command := s
-		command.WLAN = slot
-		o := serviceOptions(s)
-		o.VLAN = vlan
-		command.Options = &o
-		command.Enabled = enabled
-		c, cancel := context.WithTimeout(ctx, 4*time.Second)
-		var err error
-		if add {
-			err = validateServiceCapability(command, ap, radio)
-		}
-		if err == nil {
-			if !m.dirtyWLANConfiguration(ap, generation) {
-				cancel()
-				return fmt.Errorf("AP master callback superseded")
-			}
-			if add {
-				if err := m.stageCurrentWLAN(ctx, ap, s.ID, radio, slot, true); err != nil {
-					cancel()
-					return err
-				}
-			}
-			staged = true
-			err = m.requestWLANPacket(c, ap, command, cfg, radio, slot)
-		}
-		cancel()
-		if err != nil {
-			return fmt.Errorf("radio %d: %w", radio, err)
-		}
-
-	}
-	return nil
+	commands, err := m.prepareWLANCommands(ctx, ap, s, cfg)
+	return m.applyWLANPlan(ctx, ap, wlanServicePlan{Commands: commands, Error: err})
 }
 
 func validate(s Service) error {

@@ -1,0 +1,75 @@
+{
+  "scope": "Execute the native normal user-defined continuation block at 0x58b720.\n\nThe selected block starts with an already response-requiring packet count;\noriginal allocation coordination, event type3/producer writes, the real PLT\ntrampoline and real linked-list init/tail insertion execute. Allocator and\nmemset are explicit terminal substitutes. An existing control node must stay\nbefore the type3 continuation in the resulting native linked list. The saved frame and root/producer references\nare synthetic. This does not execute a full executor entry, ACK, event loop,\ntransport or driver. Full ADD/cursor execution is recorded independently.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchor": {
+    "name": "cw_ac_data_manager_user_packet_event_process",
+    "address": "0x58b1b4",
+    "size": 2052,
+    "sha256": "337d5a8312c1e88ff91858579f09e07ed07155c19d26927a63876c8c055920a1"
+  },
+  "list_anchors": [
+    {
+      "name": "uac_list_init",
+      "address": "0x51ad90",
+      "size": 80,
+      "sha256": "b4194e13351bbb239ce87f94b955a8a416dcdc5845b64a6015e43c92e59c7890"
+    },
+    {
+      "name": "uac_list_insert_last",
+      "address": "0x51b02c",
+      "size": 116,
+      "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f"
+    },
+    {
+      "name": "uac_list_size",
+      "address": "0x51b208",
+      "size": 108,
+      "sha256": "c43dfc2e799ae9bb0235970a9adad8bc9a2eb6025ab6333f8b11157d83c31b97"
+    }
+  ],
+  "block_start": "0x58b720",
+  "rows": [
+    {
+      "response_requiring_count": 1,
+      "root_queue": "0x130000",
+      "order": [
+        {
+          "type": 2,
+          "producer": 0
+        },
+        {
+          "type": 3,
+          "producer": 1179648
+        }
+      ]
+    },
+    {
+      "response_requiring_count": 3,
+      "root_queue": "0x130000",
+      "order": [
+        {
+          "type": 2,
+          "producer": 0
+        },
+        {
+          "type": 3,
+          "producer": 1179648
+        }
+      ]
+    },
+    {
+      "response_requiring_count": 16,
+      "root_queue": "0x130000",
+      "order": [
+        {
+          "type": 2,
+          "producer": 0
+        },
+        {
+          "type": 3,
+          "producer": 1179648
+        }
+      ]
+    }
+  ]
+}
