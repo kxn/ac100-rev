@@ -14,6 +14,7 @@ import (
 // The AP identity/state snapshot also lets callbacks consult another AP
 // without trying to acquire that AP's session mutex under their own lock.
 type meshAPState struct {
+	PAPVersion         uint64
 	Orphan             bool
 	AP                 APStatus
 	Root, Parent       string
@@ -116,6 +117,10 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 		e.meshMu.Unlock()
 		return
 	}
+	if !exists || old.Parent != row.Parent || old.Orphan != row.Orphan {
+		e.meshPAPVersion++
+		row.PAPVersion = e.meshPAPVersion
+	}
 	e.meshAPs[ap.ID] = row
 	var oldTarget, newTarget APStatus
 	// CAP ownership and CAP<->RE role changes use the same membership
@@ -134,12 +139,15 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 	if moved || changed {
 		// Deleting an RE row reparents its children to their existing CAP;
 		// they do not silently migrate together with that RE (4b7620).
-		for id, child := range e.meshAPs {
+		for _, child := range e.meshAPsInPAPOrderLocked() {
+			id := child.AP.ID
 			if id == ap.ID {
 				continue
 			}
 			if old.Parent != "" && child.Parent == ap.ID {
 				child.Parent = old.Root
+				e.meshPAPVersion++
+				child.PAPVersion = e.meshPAPVersion
 				e.meshAPs[id] = child
 			}
 			if changed && old.Parent == "" && child.Root == old.Root {
@@ -147,6 +155,8 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 				child.AP.Online = false
 				child.Parent = ""
 				child.Root = ""
+				e.meshPAPVersion++
+				child.PAPVersion = e.meshPAPVersion
 				e.meshAPs[id] = child
 				if child.AP.liveSession != nil {
 					detached = append(detached, child.AP.liveSession)
@@ -209,6 +219,23 @@ func (e *Engine) rememberMeshAP(ap APStatus, notify bool) {
 	}
 }
 
+// A monotonically assigned insertion version retains sibling list order
+// across map snapshots, including deleting an RE and appending its children
+// at their existing CAP. Never use Go map iteration for that native list.
+func (e *Engine) meshAPsInPAPOrderLocked() []meshAPState {
+	rows := make([]meshAPState, 0, len(e.meshAPs))
+	for _, row := range e.meshAPs {
+		rows = append(rows, row)
+	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		if rows[i].PAPVersion != rows[j].PAPVersion {
+			return rows[i].PAPVersion < rows[j].PAPVersion
+		}
+		return rows[i].AP.ID < rows[j].AP.ID
+	})
+	return rows
+}
+
 func (e *Engine) observeSessionState(ap APStatus) {
 	if ap.liveSession != nil && ap.liveSession.databaseDeleted.Load() {
 		return
@@ -249,8 +276,25 @@ func (e *Engine) meshRadioObservation(ap APStatus) APStatus {
 	defer e.meshMu.Unlock()
 	if row, ok := e.meshAPs[ap.ID]; ok && row.AP.ConnectedAt.Equal(ap.ConnectedAt) {
 		ap.MeshOrphan = row.Orphan
+		ap.MeshPAP, ap.MeshPAPKnown, ap.MeshPAPVersion = row.Parent, true, row.PAPVersion
 	}
 	return ap
+}
+
+// MeshTopologySnapshot reads the native Mesh DB without acquiring any AP
+// session mutex. Configuration callbacks may call it under Manager.mu.
+// A PAP report changes this tree without changing AP-manager CAP ownership.
+func (e *Engine) MeshTopologySnapshot() []APStatus {
+	e.meshMu.Lock()
+	defer e.meshMu.Unlock()
+	out := make([]APStatus, 0, len(e.meshAPs))
+	for _, row := range e.meshAPs {
+		ap := row.AP
+		ap.MeshPAP, ap.MeshPAPKnown, ap.MeshPAPVersion = row.Parent, true, row.PAPVersion
+		ap.MeshOrphan = row.Orphan
+		out = append(out, ap)
+	}
+	return out
 }
 
 func (e *Engine) queueMeshMACList(ap APStatus, typ uint16, macs []string) {
@@ -338,6 +382,11 @@ func (e *Engine) meshTopologyReport(ctx *Ctx, req, rsp *capwap.ParsedPacket) boo
 		if root := e.meshRootLocked(node.MAC); root != owner {
 			e.meshAPs[node.MAC] = previous
 			continue
+		}
+		if previous.Parent != row.Parent {
+			e.meshPAPVersion++
+			row.PAPVersion = e.meshPAPVersion
+			e.meshAPs[node.MAC] = row
 		}
 		if e.meshChildren == nil {
 			e.meshChildren = map[string]map[string]struct{}{}

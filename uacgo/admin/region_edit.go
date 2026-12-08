@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"sort"
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
@@ -40,6 +41,7 @@ type regionMeshOrder struct {
 	Children map[string][]string
 	Parent   map[string]string
 	Entries  map[string]uint32
+	Versions map[string]uint64
 }
 
 // Mesh DB initialization inserts CAPs first, then REs in AP group/member
@@ -47,28 +49,52 @@ type regionMeshOrder struct {
 // to the new parent's list. Mesh foreach uses that list in preorder, not IDs.
 func (m *Manager) syncRegionMeshOrderLocked() {
 	if m.regionMeshOrder == nil {
-		m.regionMeshOrder = &regionMeshOrder{Children: map[string][]string{}, Parent: map[string]string{}, Entries: map[string]uint32{}}
+		m.regionMeshOrder = &regionMeshOrder{Children: map[string][]string{}, Parent: map[string]string{}, Entries: map[string]uint32{}, Versions: map[string]uint64{}}
+	}
+	// Read current PAP facts at the business callback boundary. A topology
+	// report need not wait for inventory polling before changing traversal.
+	orphans := map[string]bool{}
+	for _, fact := range m.engine.MeshTopologySnapshot() {
+		ap, ok := m.known[fact.ID]
+		if !ok || ap.EntryID != fact.EntryID || !ap.ConnectedAt.Equal(fact.ConnectedAt) || ap.MeshParent != fact.MeshParent {
+			continue
+		}
+		ap.MeshPAP, ap.MeshPAPKnown, ap.MeshPAPVersion = fact.MeshPAP, fact.MeshPAPKnown, fact.MeshPAPVersion
+		// Leave lifecycle-owned MeshOrphan untouched: consuming that
+		// transition here would hide the later RF-freeze callback.
+		orphans[ap.ID] = fact.MeshOrphan
+		m.known[fact.ID] = ap
 	}
 	s := m.regionMeshOrder
 	parentOf := func(ap cweng.APStatus) string {
 		role := roamingRole(ap)
-		if role != 4 && role != 5 && role != 6 && role != 8 || ap.MeshOrphan || meshRadioDetached(m.config, ap) {
+		orphan := ap.MeshOrphan
+		if current, known := orphans[ap.ID]; known {
+			orphan = current
+		}
+		if role != 4 && role != 5 && role != 6 && role != 8 || orphan {
 			return ""
 		}
-		if _, ok := m.known[ap.MeshParent]; !ok {
+		parent := ap.MeshParent
+		if ap.MeshPAPKnown {
+			parent = ap.MeshPAP
+		}
+		if _, ok := m.known[parent]; !ok {
 			return ""
 		}
-		return ap.MeshParent
+		return parent
 	}
 	for id, parent := range s.Parent {
 		ap, ok := m.known[id]
-		if !ok || parentOf(ap) != parent || s.Entries[id] != ap.EntryID {
+		if !ok || parentOf(ap) != parent || s.Entries[id] != ap.EntryID || s.Versions[id] != ap.MeshPAPVersion {
 			s.Children[parent] = slices.DeleteFunc(slices.Clone(s.Children[parent]), func(v string) bool { return v == id })
 			delete(s.Parent, id)
 			delete(s.Entries, id)
+			delete(s.Versions, id)
 		}
 	}
 	m.syncAPTraversalLocked(m.config, false)
+	var pending []cweng.APStatus
 	for _, group := range m.apTraversal.Groups {
 		for _, id := range m.apTraversal.Members[group] {
 			ap := m.known[id]
@@ -79,9 +105,16 @@ func (m *Manager) syncRegionMeshOrderLocked() {
 			if _, exists := s.Parent[id]; exists {
 				continue
 			}
-			s.Parent[id], s.Entries[id] = parent, ap.EntryID
-			s.Children[parent] = append(s.Children[parent], id)
+			pending = append(pending, ap)
 		}
+	}
+	// Several PAP changes may arrive between business callbacks, including
+	// move-away-and-back. Replay insertion order rather than group/ID order.
+	sort.SliceStable(pending, func(i, j int) bool { return pending[i].MeshPAPVersion < pending[j].MeshPAPVersion })
+	for _, ap := range pending {
+		parent := parentOf(ap)
+		s.Parent[ap.ID], s.Entries[ap.ID], s.Versions[ap.ID] = parent, ap.EntryID, ap.MeshPAPVersion
+		s.Children[parent] = append(s.Children[parent], ap.ID)
 	}
 }
 

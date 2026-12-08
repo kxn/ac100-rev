@@ -100,6 +100,7 @@ type Engine struct {
 	meshMu              sync.Mutex
 	meshChildren        map[string]map[string]struct{}
 	meshAPs             map[string]meshAPState
+	meshPAPVersion      uint64
 	meshDeletedEpochs   map[string]time.Time
 	meshRoamTimers      map[string]*time.Timer
 	meshRoamGeneration  map[string]uint64

@@ -33,6 +33,9 @@ type APStatus struct {
 	ProtectionLimits    map[string]int           `json:"protection_limits,omitempty"`
 	RadioLinkage        *RadioLinkage            `json:"radio_linkage,omitempty"`
 	MeshParent          string                   `json:"mesh_parent,omitempty"`
+	MeshPAP             string                   `json:"mesh_pap,omitempty"` // Physical uplink; MeshParent remains AP-manager CAP ownership.
+	MeshPAPKnown        bool                     `json:"mesh_pap_known,omitempty"`
+	MeshPAPVersion      uint64                   `json:"-"` // Runtime Mesh DB insertion/reparent order.
 	MeshOrphan          bool                     `json:"mesh_orphan,omitempty"`
 	Encapsulated        bool                     `json:"encapsulated,omitempty"`
 	RadioModes          []RadioMode              `json:"radio_modes"`

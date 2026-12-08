@@ -1,0 +1,496 @@
+{
+  "scope": "Execute pinned V4 Mesh DB PAP updates and recursive child traversal.\n\nOriginal mesh_db_ap_entry_add and _mesh_db_foreach_add_child own record\nchecks/writes and preorder. Lists, locks, allocation, logging and capacity\nare explicit substitutes. Fixture entries are synthetic. No packet listener,\nAP/driver, SQL daemon or network is run.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "mesh_db_ap_entry_add",
+      "address": "0x4b6d10",
+      "size": 1068,
+      "sha256": "de51ee618e0408f02dea12259d815e1f6b001a5dcb1de72b5d17ccdb5b117489"
+    },
+    {
+      "name": "_mesh_db_foreach_add_child",
+      "address": "0x4b6a84",
+      "size": 436,
+      "sha256": "74954805e6f6c37045c28d4a03c22dae7ad8fabf46640d027d4121bf84fe3af1"
+    },
+    {
+      "name": "mesh_db_ap_entry_delete",
+      "address": "0x4b7620",
+      "size": 604,
+      "sha256": "8079351d563563d699a5c48b772757983a0d14573311552a73a3edd9906622a0"
+    },
+    {
+      "name": "_mesh_ap_entry_init_from_ap_entry",
+      "address": "0x4b8a2c",
+      "size": 452,
+      "sha256": "3ae8907426aa06cee18c00cb758a118dced93f9f922c215af47d06dfb3dfc371"
+    },
+    {
+      "name": "mesh_db_init",
+      "address": "0x4bacb4",
+      "size": 524,
+      "sha256": "a13cec3726cab0be1ec2de7dd992b33e2449594a109269cba261df78d6703d42"
+    },
+    {
+      "name": "_mesh_pkt_wtp_event_req_listen",
+      "address": "0x4c2520",
+      "size": 3216,
+      "sha256": "99e2445d2735f7d572457c02bdf140667d1649954513435e591aa96a582236f1"
+    }
+  ],
+  "rows": [
+    {
+      "operations": [
+        [
+          4,
+          3,
+          1,
+          2,
+          1000
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 2,
+          "rate": 1000,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 3,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            3,
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          4,
+          3,
+          0,
+          2,
+          1000
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 0,
+          "result": 0,
+          "cap": 1,
+          "pap": 2,
+          "wireless": 0,
+          "rate": 0,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 2,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            4,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          4,
+          2,
+          1,
+          1,
+          100
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 4,
+          "parent": 2,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 2,
+          "wireless": 1,
+          "rate": 100,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 2,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            4,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          4,
+          3,
+          1,
+          2,
+          1000
+        ],
+        [
+          4,
+          2,
+          1,
+          1,
+          100
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 2,
+          "rate": 1000,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 3,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "node": 4,
+          "parent": 2,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 2,
+          "wireless": 1,
+          "rate": 100,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 2,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            4,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          2,
+          3,
+          1,
+          2,
+          2000
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 2,
+          "parent": 3,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 2,
+          "rate": 2000,
+          "parents": {
+            "1": 1,
+            "2": 3,
+            "3": 1,
+            "4": 2,
+            "5": 3
+          },
+          "preorder": [
+            3,
+            5,
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          4,
+          3,
+          1,
+          2,
+          1000
+        ],
+        [
+          4,
+          3,
+          0,
+          1,
+          10
+        ],
+        [
+          4,
+          3,
+          1,
+          1,
+          200
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 2,
+          "rate": 1000,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 3,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 0,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 2,
+          "rate": 1000,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 3,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 1,
+          "rate": 200,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 3,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            3,
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          2,
+          1,
+          -1,
+          0,
+          0
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 2,
+          "parent": 1,
+          "update": -1,
+          "result": 0,
+          "cap": 1,
+          "pap": 1,
+          "wireless": 0,
+          "rate": 0,
+          "parents": {
+            "1": 1,
+            "3": 1,
+            "4": 1,
+            "5": 3
+          },
+          "preorder": [
+            3,
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "operations": [
+        [
+          4,
+          3,
+          1,
+          2,
+          1000
+        ],
+        [
+          3,
+          1,
+          -1,
+          0,
+          0
+        ]
+      ],
+      "before": [
+        2,
+        4,
+        3,
+        5
+      ],
+      "results": [
+        {
+          "node": 4,
+          "parent": 3,
+          "update": 1,
+          "result": 0,
+          "cap": 1,
+          "pap": 3,
+          "wireless": 2,
+          "rate": 1000,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 3,
+            "5": 3
+          },
+          "preorder": [
+            2,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "node": 3,
+          "parent": 1,
+          "update": -1,
+          "result": 0,
+          "cap": 1,
+          "pap": 1,
+          "wireless": 0,
+          "rate": 0,
+          "parents": {
+            "1": 1,
+            "2": 1,
+            "4": 1,
+            "5": 1
+          },
+          "preorder": [
+            2,
+            5,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

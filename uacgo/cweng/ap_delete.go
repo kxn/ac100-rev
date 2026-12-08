@@ -25,7 +25,8 @@ func (e *Engine) ForgetAPDatabase(ap APStatus) bool {
 		delete(e.meshRoamTimers, ap.ID)
 		e.meshRoamGeneration[ap.ID]++
 	}
-	for id, child := range e.meshAPs {
+	for _, child := range e.meshAPsInPAPOrderLocked() {
+		id := child.AP.ID
 		if child.Parent != ap.ID {
 			continue
 		}
@@ -34,6 +35,8 @@ func (e *Engine) ForgetAPDatabase(ap APStatus) bool {
 		} else {
 			child.Parent, child.Root, child.Orphan = "", "", true
 		}
+		e.meshPAPVersion++
+		child.PAPVersion = e.meshPAPVersion
 		e.meshAPs[id] = child
 	}
 	e.meshChildren = map[string]map[string]struct{}{}

@@ -808,7 +808,9 @@
         "uacgo/admin/wlan_refresh_test.go",
         "uacgo/admin/wlan_model_join_test.go",
         "uacgo/admin/model_radio_test.go",
-        "uacgo/admin/cap_radio_test.go"
+        "uacgo/admin/cap_radio_test.go",
+        "uacgo/admin/mesh_topology_test.go",
+        "uacgo/cweng/mesh_topology_test.go"
       ],
       "basis": "Mesh AP 配置与协调保留；成员策略独立于任务历史，子 AP 独立会话而共享父传输队列。",
       "evidence_contracts": [
@@ -833,7 +835,8 @@
         "v4-hdap-backup-persistent-association",
         "v4-vendor-persistent-ap-inventory",
         "v4-child-wlan-first-firm",
-        "v4-wlan-direct-cap-change-listener"
+        "v4-wlan-direct-cap-change-listener",
+        "v4-mesh-physical-pap-order-and-region-consumer"
       ]
     },
     {

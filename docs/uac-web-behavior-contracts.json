@@ -19136,6 +19136,110 @@
           "name": "TestRegion160UpdatesSharedResolvedModelAndAlternateWithoutMutatingReport"
         }
       ]
+    },
+    {
+      "id": "v4-mesh-physical-pap-order-and-region-consumer",
+      "feature": "mesh",
+      "origin": "firmware",
+      "behavior": "AP-manager CAP归属与Mesh DB实际PAP分开。拓扑更新保持CAP，换PAP按原生列表追加；相同PAP只更新元数据不重排，普通已有ID Join不重置PAP。区域业务回调读取当前PAP DB，不等待库存轮询，不以RF冻结状态过滤实际Mesh节点；离开又接回仍重排，RE删除按旧子列表顺序在CAP追加。启动按AP分组先CAP后其余条目，PAP从CAP重建，不恢复旧遥测PAP。原始执行覆盖既有节点update/Join-noop/删除及递归遍历，不代表完整报文listener/driver/服务等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "mesh_db_ap_entry_add",
+          "address": "0x4b6d10",
+          "size": 1068,
+          "sha256": "de51ee618e0408f02dea12259d815e1f6b001a5dcb1de72b5d17ccdb5b117489"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_mesh_db_foreach_add_child",
+          "address": "0x4b6a84",
+          "size": 436,
+          "sha256": "74954805e6f6c37045c28d4a03c22dae7ad8fabf46640d027d4121bf84fe3af1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "mesh_db_ap_entry_delete",
+          "address": "0x4b7620",
+          "size": 604,
+          "sha256": "8079351d563563d699a5c48b772757983a0d14573311552a73a3edd9906622a0"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_mesh_ap_entry_init_from_ap_entry",
+          "address": "0x4b8a2c",
+          "size": 452,
+          "sha256": "3ae8907426aa06cee18c00cb758a118dced93f9f922c215af47d06dfb3dfc371"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "mesh_db_init",
+          "address": "0x4bacb4",
+          "size": 524,
+          "sha256": "a13cec3726cab0be1ec2de7dd992b33e2449594a109269cba261df78d6703d42"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_mesh_pkt_wtp_event_req_listen",
+          "address": "0x4c2520",
+          "size": 3216,
+          "sha256": "99e2445d2735f7d572457c02bdf140667d1649954513435e591aa96a582236f1"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "rememberMeshAP"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "meshTopologyReport"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "meshRadioObservation"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "MeshTopologySnapshot"
+        },
+        {
+          "path": "uacgo/cweng/mesh_database.go",
+          "symbol": "meshAPsInPAPOrderLocked"
+        },
+        {
+          "path": "uacgo/cweng/ap_delete.go",
+          "symbol": "ForgetAPDatabase"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "syncRegionMeshOrderLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mesh_topology_test.go",
+          "name": "TestRegionMeshPreorderMatchesOriginalPhysicalPAPUpdates"
+        },
+        {
+          "path": "uacgo/admin/mesh_topology_test.go",
+          "name": "TestRegionMeshUsesCurrentPAPReportsBeforeInventoryPolling"
+        },
+        {
+          "path": "uacgo/admin/mesh_topology_test.go",
+          "name": "TestMeshStartupRebuildsPAPInNativeGroupOrder"
+        },
+        {
+          "path": "uacgo/cweng/mesh_topology_test.go",
+          "name": "TestMeshTopologyKeepsCAPOwnershipAndPublishesOrderedPAPMoves"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

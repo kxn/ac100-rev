@@ -259,6 +259,9 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		for id, ap := range m.known {
 			ap.Online = false
 			ap.State = "OFFLINE"
+			// mesh_db_init rebuilds PAP=CAP from AP-manager inventory;
+			// a saved telemetry topology is not a persistent Mesh DB.
+			ap.MeshPAP, ap.MeshPAPKnown, ap.MeshPAPVersion = "", false, 0
 			m.known[id] = ap
 		}
 	}
@@ -274,8 +277,19 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.UseStore(m)
 	engine.OnDiscoveryAP = m.registerDiscoveryAP
 	var restoredAPs []cweng.APStatus
-	for _, ap := range m.known {
-		restoredAPs = append(restoredAPs, ap)
+	m.syncAPTraversalLocked(m.config, true)
+	// Native mesh_db_init traverses AP groups twice: CAPs first, then
+	// REs. Preserve that insertion order when rebuilding the Mesh DB.
+	for _, caps := range []bool{true, false} {
+		for _, group := range m.apTraversal.Groups {
+			for _, id := range m.apTraversal.Members[group] {
+				ap := m.known[id]
+				role := roamingRole(ap)
+				if (role >= 1 && role <= 3) == caps {
+					restoredAPs = append(restoredAPs, ap)
+				}
+			}
+		}
 	}
 	engine.RestoreMeshInventory(restoredAPs)
 	m.config.meshInventory = m.known
