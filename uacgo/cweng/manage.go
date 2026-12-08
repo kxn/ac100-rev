@@ -169,8 +169,43 @@ type CommandResult struct {
 	Sequence uint8   `json:"sequence"`
 	Result   *uint32 `json:"result_code,omitempty"`
 }
+
+// A matched response can reject a setting without failing the CAP transport.
+// Native ac_msg_handle still drains dependent packets and producer callbacks.
+type CommandRejectedError struct{ Code uint32 }
+
+func (e *CommandRejectedError) Error() string {
+	return fmt.Sprintf("AP rejected command: result %d", e.Code)
+}
+
+// Joins may contain several rejected packets. Never treat a transport/session
+// failure mixed into the same error as a recoverable negative response.
+func IsCommandRejection(err error) bool {
+	if err == nil {
+		return false
+	}
+	if _, ok := err.(*CommandRejectedError); ok {
+		return true
+	}
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
+		children := joined.Unwrap()
+		if len(children) == 0 {
+			return false
+		}
+		for _, child := range children {
+			if !IsCommandRejection(child) {
+				return false
+			}
+		}
+		return true
+	}
+	if wrapped, ok := err.(interface{ Unwrap() error }); ok {
+		return IsCommandRejection(wrapped.Unwrap())
+	}
+	return false
+}
+
 type pendingCommand struct {
-	expected uint32
 	received bool
 	done     chan CommandResult
 }
@@ -400,7 +435,7 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 	interval = min(interval, intervalCap)
 	p.Control.SeqNum = seq
 	p.Elements = elements
-	pending := &pendingCommand{expected: p.Control.MsgType + 1, done: make(chan CommandResult, 1)}
+	pending := &pendingCommand{done: make(chan CommandResult, 1)}
 	s.pending[seq] = pending
 	s.mu.Unlock()
 	defer func() { s.mu.Lock(); delete(s.pending, seq); s.mu.Unlock() }()
@@ -414,7 +449,7 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 			return CommandResult{}, errors.New("AP session closed")
 		}
 		if result.Result != nil && *result.Result != 0 {
-			return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
+			return result, &CommandRejectedError{Code: *result.Result}
 		}
 		return result, nil
 	}
@@ -464,7 +499,7 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 				select {
 				case result := <-pending.done:
 					if result.Result != nil && *result.Result != 0 {
-						return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
+						return result, &CommandRejectedError{Code: *result.Result}
 					}
 					return result, nil
 				default:
@@ -479,7 +514,7 @@ func (e *Engine) executeOnSession(ctx context.Context, s *Session, p *capwap.Par
 				select {
 				case result := <-pending.done:
 					if result.Result != nil && *result.Result != 0 {
-						return result, fmt.Errorf("AP rejected command: result %d", *result.Result)
+						return result, &CommandRejectedError{Code: *result.Result}
 					}
 					return result, nil
 				default:
@@ -520,13 +555,6 @@ func (e *Engine) expirePendingCommand(s *Session, pending *pendingCommand) bool 
 	return true
 }
 func (s *Session) responseResult(req *capwap.ParsedPacket) (*pendingCommand, CommandResult, string) {
-	p := s.pending[req.Control.SeqNum]
-	if p == nil || p.expected != req.Control.MsgType {
-		return nil, CommandResult{}, "no_pending_or_wrong_type"
-	}
-	if p.received {
-		return nil, CommandResult{}, "duplicate_response"
-	}
 	result := CommandResult{Status: "acknowledged", Type: req.Control.MsgType, Sequence: req.Control.SeqNum}
 	for _, el := range req.Elements {
 		if el.Type == 0x21 {
@@ -537,10 +565,59 @@ func (s *Session) responseResult(req *capwap.ParsedPacket) (*pendingCommand, Com
 			result.Result = &v
 		}
 	}
-	if (req.Control.MsgType == 8 || req.Control.MsgType == capwap.MsgIe2) && result.Result == nil {
-		return nil, result, "missing_result_code"
+	switch req.Control.MsgType {
+	case 4, 8, 16, 22, 24, 26, capwap.MsgIe2:
+		if result.Result == nil {
+			return nil, result, "missing_result_code"
+		}
+	}
+	if !nativeResponseElementsPresent(req) {
+		return nil, result, "invalid_response_elements"
+	}
+	p := s.pending[req.Control.SeqNum]
+	if p == nil {
+		return nil, result, "no_pending_sequence"
+	}
+	if p.received {
+		return nil, result, "duplicate_response"
 	}
 	return p, result, "matched"
+}
+
+// ac_msg_handle matches the active sequence, not request-type+1. Preserve the
+// parser's mandatory response-element gate before consuming that sequence.
+// Native cw_header_parse puts WBID at parsed header byte4, used by587040.
+func nativeResponseElementsPresent(p *capwap.ParsedPacket) bool {
+	has := func(typ uint16) bool {
+		for _, e := range p.Elements {
+			if e.Type == typ {
+				return true
+			}
+		}
+		return false
+	}
+	all := func(types ...uint16) bool {
+		for _, typ := range types {
+			if !has(typ) {
+				return false
+			}
+		}
+		return true
+	}
+	switch p.Control.MsgType {
+	case 2, 20:
+		return all(1, 4) && (has(10) || has(11)) && (p.Header.Wbid != 1 || has(0x418))
+	case 4:
+		return all(0x21, 1, 4, 0x35, 0x1e) && (has(10) || has(11)) && (p.Header.Wbid != 1 || has(0x418))
+	case 6:
+		return all(0xc, 0x10, 0x17, 0x28) && (has(2) || has(3))
+	case 8, 16, 22, 24, 26, capwap.MsgIe2:
+		return has(0x21)
+	case 10, 12, 14, 18:
+		return true
+	default:
+		return false
+	}
 }
 
 func (s *Session) acknowledge(req *capwap.ParsedPacket) (bool, string) {

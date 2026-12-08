@@ -24,6 +24,7 @@ type wlanPacketSlot struct {
 	Intent                              bool
 	Kind                                uint8
 	Service, Version, Completed, Failed string
+	Rejection                           string
 	Flight                              *wlanPacketFlight
 	Command                             *Service
 }
@@ -39,6 +40,7 @@ type wlanPacketReceipt struct {
 	Service, Version     string
 	Kind                 uint8
 	Generation, Revision uint64
+	Rejection            string
 }
 
 func (m *Manager) wlanPacketStateLocked(ap cweng.APStatus) *wlanPacketState {
@@ -84,6 +86,7 @@ func (m *Manager) queueWLANIntentLocked(ap cweng.APStatus, sid, version string, 
 	p.Intent = true
 	p.Operation = operation
 	p.Completed = ""
+	p.Rejection = ""
 	p.Command = nil
 	if s.Stream != nil {
 		p.Flight = s.Stream
@@ -192,15 +195,36 @@ func (m *Manager) wlanServiceReadyLocked(ap cweng.APStatus, sid, version string)
 	return found
 }
 
+// Native completion of the configured matrix is separate from the response
+// value. Keep a rejection visible without inventing an ACK-driven DB retry.
+func (m *Manager) wlanServiceResultLocked(ap cweng.APStatus, sid, version string) ApplyStatus {
+	result := ApplyStatus{AP: ap.ID, Service: sid, State: "acknowledged", At: time.Now()}
+	state := m.wlanPackets[ap.ID]
+	if state == nil {
+		return result
+	}
+	var first [2]uint8
+	for key, p := range state.Slots {
+		if p.Service != sid || p.Completed != version || p.Rejection == "" {
+			continue
+		}
+		if result.State != "rejected" || key[0] < first[0] || key[0] == first[0] && key[1] < first[1] {
+			first = key
+			result.State, result.Error = "rejected", fmt.Sprintf("radio %d WLAN %d: %s", key[0], key[1], p.Rejection)
+		}
+	}
+	return result
+}
+
 // One accepted native user-defined producer owns the AP's whole pending
-// matrix. Receipts are recorded only after a constructed packet group ACKs;
-// an error in a later slot cannot undo earlier acknowledged groups.
+// matrix. Receipts record completed groups, including negative responses;
+// a transport error in a later slot cannot undo earlier completed groups.
 func (m *Manager) finishWLANPacket(ap cweng.APStatus, flight *wlanPacketFlight, err error) {
 	m.mu.Lock()
 	flight.Error = err
 	state := m.wlanPackets[ap.ID]
 	if state != nil && state.Connection.Equal(ap.ConnectedAt) && state.Stream == flight {
-		if err == nil && flight.Pending != nil {
+		if (err == nil || cweng.IsCommandRejection(err)) && flight.Pending != nil {
 			flight.Receipts[flight.Pending.Key] = *flight.Pending
 			flight.Pending = nil
 		}
@@ -215,6 +239,7 @@ func (m *Manager) finishWLANPacket(ap cweng.APStatus, flight *wlanPacketFlight, 
 			}
 			if p.Intent && p.Kind&15 == 0 && ((acknowledged && receipt.Version == p.Version && receipt.Service == p.Service) || !acknowledged && err == nil) {
 				p.Completed = p.Version
+				p.Rejection = receipt.Rejection
 			}
 			if acknowledged && (receipt.Kind == 2 || receipt.Kind == 0) && m.masterPolicyCurrentLocked(ap, receipt.Generation) && m.batchRevision[ap.ID] == receipt.Revision && !m.slotAssignedLocked(ap.ID, key[0], key[1]) {
 				m.noteWLANDeleteLocked(ap.ID, key[0], key[1])
@@ -231,13 +256,13 @@ func (m *Manager) finishWLANPacket(ap cweng.APStatus, flight *wlanPacketFlight, 
 			version := serviceVersion(service, ap, cfg)
 			if m.wlanServiceReadyLocked(ap, service.ID, version) {
 				m.applied[ap.ID+"/"+service.ID] = version
-				m.status[ap.ID+"/"+service.ID] = ApplyStatus{AP: ap.ID, Service: service.ID, State: "acknowledged", At: time.Now()}
+				m.status[ap.ID+"/"+service.ID] = m.wlanServiceResultLocked(ap, service.ID, version)
 			}
 		}
 	}
 	var next *wlanPacketFlight
 	var ticket *cweng.CommandTicket
-	if err == nil && state != nil && m.wlanPackets[ap.ID] == state && state.Connection.Equal(ap.ConnectedAt) {
+	if (err == nil || cweng.IsCommandRejection(err)) && state != nil && m.wlanPackets[ap.ID] == state && state.Connection.Equal(ap.ConnectedAt) {
 		if _, pending := nextWLANPacketSlot(state); pending != nil {
 			next, ticket, _ = m.startWLANStreamLocked(context.Background(), ap)
 		}
@@ -369,7 +394,8 @@ func (m *Manager) buildWLANStream(ap cweng.APStatus, state *wlanPacketState, fli
 	m.inventoryMu.Lock()
 	defer m.inventoryMu.Unlock()
 	m.mu.Lock()
-	// A successful second callback follows the previous group's real ACK.
+	// A resumed callback follows the previous group's actual responses,
+	// including negative ACKs; transport failures never resume the producer.
 	if flight.Pending != nil {
 		flight.Receipts[flight.Pending.Key] = *flight.Pending
 		flight.Pending = nil
@@ -448,6 +474,18 @@ func (m *Manager) buildWLANStream(ap cweng.APStatus, state *wlanPacketState, fli
 			p.Kind = 0x20
 		}
 		flight.Pending = &receipt
+		for i := range packets {
+			packets[i].OnComplete = func(_ cweng.CommandResult, err error) {
+				if !cweng.IsCommandRejection(err) {
+					return
+				}
+				m.mu.Lock()
+				defer m.mu.Unlock()
+				if flight.Pending == &receipt {
+					receipt.Rejection = err.Error()
+				}
+			}
+		}
 		if kind != 1 {
 			if err := m.activateWLANDeleteChecksumLocked(ap, receipt.Generation); err != nil {
 				m.mu.Unlock()

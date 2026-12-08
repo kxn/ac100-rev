@@ -58,25 +58,30 @@ func (t *CommandTicket) Wait(ctx context.Context) (CommandResult, error) {
 }
 
 type queuedCommand struct {
-	session *Session
-	ctx     context.Context
-	packet  *capwap.ParsedPacket
-	ticket  *CommandTicket
-	reply   bool
-	build   func() ([]CommandRequest, bool, error)
+	session      *Session
+	ctx          context.Context
+	packet       *capwap.ParsedPacket
+	ticket       *CommandTicket
+	reply        bool
+	build        func() ([]CommandRequest, bool, error)
+	rejections   error
+	continuation bool
 }
 
 // CommandRequest is one packet constructed by a deferred native producer.
 type CommandRequest struct {
-	Type     uint32
-	Elements []capwap.Element
+	Type       uint32
+	Elements   []capwap.Element
+	OnComplete func(CommandResult, error) // Actual packet result, outside queue/session locks.
 }
 
 // QueueBuildAP models serv_user_defined_packet_send: the callback executes at
 // the transport FIFO head, without engine/session locks, and reads current DB
 // state then. Returning again keeps draining the session-owned producer
-// after its packets complete, regardless of the observer deadline. Continuations
-// rejoin the root FIFO tail between groups, as the native type3 event does.
+// after its packets complete, regardless of the observer deadline. The initial
+// callback appends a type3 continuation before waiting for ACKs. A resumed
+// continuation retains its position while inserting the next packet group
+// before itself, as ac_msg_handle does.
 // Ordinary QueueAP packets retain their immutable submission bytes.
 func (e *Engine) QueueBuildAP(ctx context.Context, ap APStatus, build func() ([]CommandRequest, bool, error)) (*CommandTicket, error) {
 	s := ap.liveSession
@@ -216,6 +221,21 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 			}
 			requests, again, err := job.build()
 			job.ticket.err = err
+			// Reserve the native type3 node before ACK wait. Initial dispatch
+			// appends it; ac_msg_handle resumes it in place, inserting new
+			// packets before the same node rather than moving it to the tail.
+			reserved := job.ticket.err == nil && again
+			if reserved {
+				e.outboundMu.Lock()
+				next := job
+				next.continuation = true
+				if job.continuation {
+					q.jobs = append([]queuedCommand{next}, q.jobs...)
+				} else {
+					q.jobs = append(q.jobs, next)
+				}
+				e.outboundMu.Unlock()
+			}
 			for _, request := range requests {
 				if job.ticket.err != nil {
 					break
@@ -232,15 +252,33 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 				packet.Elements = request.Elements
 				job.packet = packet
 				job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, packet, request.Elements)
+				if request.OnComplete != nil {
+					request.OnComplete(job.ticket.result, job.ticket.err)
+				}
+				if IsCommandRejection(job.ticket.err) {
+					// serv_mngr_handle ignores listener return values, and a
+					// matched negative response advances the original wait-list.
+					job.rejections = errors.Join(job.rejections, job.ticket.err)
+					job.ticket.err = nil
+				}
 			}
-			if job.ticket.err == nil && again {
-				// Native 58b720 queues a type3 continuation at the root's
-				// tail after a response-requiring group. Preserve the same
-				// accepted ticket but let already queued runtime work run.
+			if reserved {
 				e.outboundMu.Lock()
-				q.jobs = append(q.jobs, job)
+				for i := range q.jobs {
+					if q.jobs[i].ticket != job.ticket {
+						continue
+					}
+					if job.ticket.err == nil {
+						q.jobs[i].rejections = job.rejections
+					} else {
+						q.jobs = append(q.jobs[:i], q.jobs[i+1:]...)
+					}
+					break
+				}
 				e.outboundMu.Unlock()
-				continue
+				if job.ticket.err == nil {
+					continue
+				}
 			}
 		} else if job.reply {
 			job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
@@ -248,6 +286,7 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 			job.ticket.err = e.sendOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
 			job.ticket.result = CommandResult{Status: "sent", Type: job.packet.Control.MsgType, Sequence: job.packet.Control.SeqNum}
 		}
+		job.ticket.err = errors.Join(job.rejections, job.ticket.err)
 		outcome := job.ticket.result.Status
 		if job.ticket.err != nil {
 			outcome = "failed"

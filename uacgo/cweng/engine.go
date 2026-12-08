@@ -650,7 +650,12 @@ func (e *Engine) handleSessionPacket(s *Session, req *capwap.ParsedPacket, raw [
 		pending.received = true
 		pending.done <- result
 	}
-	_ = s.recvResult(msgType, true)
+	// Original parsing rejects malformed responses before ac_msg_handle. A
+	// valid unmatched sequence still reaches its final RECV_PKT FSM event,
+	// while service listeners and the pending FIFO remain untouched.
+	if reason == "matched" || reason == "no_pending_sequence" || reason == "duplicate_response" {
+		_ = s.recvResult(msgType, true)
+	}
 }
 
 // handleDiscovery mirrors capwap_ac_discovery_handle @0x591ae4:

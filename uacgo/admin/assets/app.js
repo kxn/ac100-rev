@@ -228,6 +228,7 @@ function statePill(state) {
     failed: ["failed", "失败"],
     blocked: ["failed", "受阻"],
     failed_recovered: ["failed", "已回退"],
+    rejected: ["failed", "AP 拒绝"],
   };
   const [cl, label] = info[state] || ["pending", "等待同步"];
   return `<span class="pill ${cl}">${label}</span>`;
@@ -282,7 +283,7 @@ function meterBar(pct, tone = "accent") {
 function serviceStates(s) {
   const states = data.apply.filter((x) => x.service_id === s.id);
   const bad = states.find((x) =>
-    ["failed", "failed_recovered", "blocked"].includes(x.state),
+    ["failed", "failed_recovered", "blocked", "rejected"].includes(x.state),
   );
   const pending = states.find((x) => x.state === "applying");
   return bad || pending || states[0];
@@ -365,7 +366,7 @@ function newID() {
 
 function updateBadgesAndAlerts() {
   const bad = data.apply.filter((a) =>
-    ["failed", "failed_recovered", "blocked"].includes(a.state),
+    ["failed", "failed_recovered", "blocked", "rejected"].includes(a.state),
   ).length;
   const pending = data.apply.filter((a) => a.state === "applying").length;
   const alertBtn = $("#sync-alert");
@@ -891,7 +892,7 @@ function renderAPDetail(id) {
     a.service_id.localeCompare(b.service_id),
   );
   const hasSyncProblem = settings.some((s) =>
-    ["failed", "failed_recovered", "blocked", "applying"].includes(s.state),
+    ["failed", "failed_recovered", "blocked", "rejected", "applying"].includes(s.state),
   );
 
   const radioRows = (ap.capabilities || [])

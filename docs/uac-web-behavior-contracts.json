@@ -16322,7 +16322,7 @@
       "id": "v4-wlan-ap-stream-cursor-and-continuation",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "原WLAN worker/游标两个场景证明跨radio/slot升序及较早槽位再次修改时的DELETE→ADD回退；原通用发送器58b720块另执行3个非零ACK请求计数输入，真实PLT和list init/insert-last/size指令证明既有控制节点在type3后续事件之前。Go每AP一条session-owned工作流，批量准备所有服务/射频和匿名删除，再按当前矩阵最小待发槽取报文，保留不同槽位ACK回执，后续失败不能抹掉此前成功；观察取消不丢其余槽位；每个报文组后的后续回调排入root队尾，避免连续WLAN阻塞已排队控制。原生摘要源完整时空WLAN回调即启动timer，不被后续运行策略失败挡住；只有真实ACK可标记acknowledged或复用同payload结算新元数据；来源缺失仍在普通批次明确过渡，不能称完整native时序。matching-master不对停用服务制造ADD/DELETE，cap63保留绑定但不虚构type-init ADD。通用发送器仅执行选定块而非完整入口、ACK/重传执行器，Go组内仍逐包等待ACK；IGMP尾部、所有异常/角色/能力和驱动长期运行未穷尽，不是全项目或全线程交错等价证明。",
+      "behavior": "原WLAN worker/游标两个场景证明跨radio/slot升序及较早槽位再次修改时的DELETE→ADD回退；原通用发送器58b720块另执行3个非零ACK请求计数输入，真实PLT和list init/insert-last/size指令证明既有控制节点在type3后续事件之前。Go每AP一条session-owned工作流，批量准备所有服务/射频和匿名删除，再按当前矩阵最小待发槽取报文，保留不同槽位ACK回执，后续失败不能抹掉此前成功；观察取消不丢其余槽位；初始回调构造组后即在ACK等待前排入type3续发节点；原ac_msg_handle完整执行的补充证据证明恢复时在原节点前插入依赖包，续发位置保持，不允许等待ACK期间到来的控制包超越。匹配负响应仍推进依赖包、后续槽和空回调，拒绝诊断单独保存，不引入30秒重建。原生摘要源完整时空WLAN回调即启动timer，不被后续运行策略失败挡住；只有真实ACK可标记acknowledged或复用同payload结算新元数据；来源缺失仍在普通批次明确过渡，不能称完整native时序。matching-master不对停用服务制造ADD/DELETE，cap63保留绑定但不虚构type-init ADD。初始发送器只执行选定块；补充ACK证据执行完整ac_msg_handle与服务管理器及真实列表函数，监听器/生产者/FSM/定时器/发送为显式替身，不覆盖实际重传执行器；Go组内仍逐包等待ACK；IGMP尾部、所有异常/角色/能力和驱动长期运行未穷尽，不是全项目或全线程交错等价证明。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -16450,11 +16450,15 @@
         },
         {
           "path": "uacgo/admin/wlan_stream_test.go",
-          "name": "TestWLANAPStreamContinuationYieldsToAlreadyQueuedControl"
+          "name": "TestWLANAPStreamContinuationKeepsPositionAheadOfLaterControl"
         },
         {
           "path": "uacgo/admin/wlan_stream_test.go",
           "name": "TestChecksumTimerLateACKCompletesAfterObserverStops"
+        },
+        {
+          "path": "uacgo/admin/wlan_stream_test.go",
+          "name": "TestWLANAPStreamNegativeACKStillSendsRateMLOAndDrainSwitches"
         }
       ]
     },
@@ -16903,6 +16907,170 @@
         {
           "path": "uacgo/admin/multicast_events_test.go",
           "name": "TestMulticastEventsExplicitIntentRepeatsAndSelectsOnlyNativeCallback"
+        }
+      ]
+    },
+    {
+      "id": "v4-native-response-dependent-queue",
+      "feature": "transport",
+      "origin": "firmware",
+      "behavior": "原ac_msg_handle、serv_mngr_handle/get和真实intrusive list在40个选定响应/故障场景执行：按活动sequence匹配，不附加request-type+1限制；忽略监听器返回值，匹配负响应仍停止重传timer并推进依赖包及type3生产者；有效但不匹配sequence仍发RECV_PKT，未找到manager则不推进。续发节点恢复时在原位置前插入新包。另85个原capwap_parsed_packet_check输入核对响应必需IE及WBID条件。Go测试不声称复现manager分配失败；真实typed IE解码、实际listener/producer/FSM/定时器/发送/驱动均未在oracle执行，不构成完整传输或长期设备等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "ac_msg_handle",
+          "address": "0x59270c",
+          "size": 6748,
+          "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "serv_mngr_handle",
+          "address": "0x599368",
+          "size": 392,
+          "sha256": "244e0c17571bdd4690dcc6449965a396273d134793b06f73fa0b5686140a800d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "serv_msg_mngr_get",
+          "address": "0x599b88",
+          "size": 88,
+          "sha256": "1de816666e0c3fdcf7c78ea363a41dc889eaf35805f0b29000e63da1b76b9347"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_user_send_pkt_node_destroy",
+          "address": "0x5882a0",
+          "size": 76,
+          "sha256": "914d8687b49bd76321d2720576a02d07866e37c653ffde5b342d53c145925405"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_init",
+          "address": "0x51ad90",
+          "size": 80,
+          "sha256": "b4194e13351bbb239ce87f94b955a8a416dcdc5845b64a6015e43c92e59c7890"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_first",
+          "address": "0x51ade0",
+          "size": 116,
+          "sha256": "da026ee49371cb81087cd1a1ba57508cfa5305d06b7b825fbc5fb4eb2c08f1ca"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_next",
+          "address": "0x51aec8",
+          "size": 120,
+          "sha256": "612c79b16bf861cd239b146f9323e0af12aafbe9d016f52a5d08fa1b8fd72b7d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_insert_last",
+          "address": "0x51b02c",
+          "size": 116,
+          "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_insert_before",
+          "address": "0x51b0a0",
+          "size": 120,
+          "sha256": "f04613cb581272d09a38428f37b0e329e2b9a0bda9d809a605cd45f069db2734"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_remove",
+          "address": "0x51b190",
+          "size": 120,
+          "sha256": "d54a7db814ecfb945945aec2aac9fce7bd67362c56178f4135dd50087c395ba4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_list_size",
+          "address": "0x51b208",
+          "size": 108,
+          "sha256": "c43dfc2e799ae9bb0235970a9adad8bc9a2eb6025ab6333f8b11157d83c31b97"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "capwap_parsed_packet_check",
+          "address": "0x587040",
+          "size": 1368,
+          "sha256": "468b887326a403ecadf0c4308d834bc32af711c05ce0402e1c212ce53642b19b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_header_parse",
+          "address": "0x5a0cc0",
+          "size": 416,
+          "sha256": "3bbf844b9801f14c6bb51b86d9f251819cffbd50ea348d9dffa5cc47773869a8"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "serv_msg_mngr_init",
+          "address": "0x599a10",
+          "size": 376,
+          "sha256": "710028369fdef3e21abb6c8583672146cf4fed54e0b93e3daba74d0584708f49"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "responseResult"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "nativeResponseElementsPresent"
+        },
+        {
+          "path": "uacgo/cweng/manage.go",
+          "symbol": "IsCommandRejection"
+        },
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "runCommandQueue"
+        },
+        {
+          "path": "uacgo/cweng/engine.go",
+          "symbol": "handleSessionPacket"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/cweng/native_ack_queue_test.go",
+          "name": "TestNativeACKDependentPacketsAndContinuationPosition"
+        },
+        {
+          "path": "uacgo/cweng/native_ack_queue_test.go",
+          "name": "TestNativeResponseRequiredElements"
+        },
+        {
+          "path": "uacgo/cweng/native_ack_queue_test.go",
+          "name": "TestCommandRejectionDoesNotHideTransportFailures"
+        },
+        {
+          "path": "uacgo/cweng/native_ack_queue_test.go",
+          "name": "TestNativeACKTransportFailureRemovesReservedContinuation"
+        },
+        {
+          "path": "uacgo/cweng/native_ack_queue_test.go",
+          "name": "TestNativeACKInitialContinuationFollowsPreexistingControl"
         }
       ]
     }

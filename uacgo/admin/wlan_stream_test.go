@@ -140,26 +140,39 @@ func TestWLANAPStreamRetainsEarlierACKWhenLaterSlotIsRejected(t *testing.T) {
 		_, _ = f.conn.Write(ack.Assemble())
 	}
 	f.mu.Unlock()
-	if err := m.apply(ctx, ap, cfg.Services[0], cfg); err == nil {
-		t.Fatal("late slot rejection lost")
+	if err := m.apply(ctx, ap, cfg.Services[0], cfg); !cweng.IsCommandRejection(err) {
+		t.Fatal("late slot rejection lost", err)
 	}
 	m.mu.Lock()
-	defer m.mu.Unlock()
 	state := m.wlanPackets[ap.ID]
 	first := state.Slots[[2]uint8{1, 2}]
 	rejected := state.Slots[[2]uint8{2, 1}]
-	unsent := state.Slots[[2]uint8{2, 3}]
-	if first.Completed != first.Version || m.applied[ap.ID+"/earlier"] == "" {
+	later := state.Slots[[2]uint8{2, 3}]
+	firstComplete := first.Completed == first.Version && m.applied[ap.ID+"/earlier"] != ""
+	rejectedComplete := rejected.Completed == rejected.Version && rejected.Failed != rejected.Version && rejected.Rejection != "" && m.status[ap.ID+"/middle"].State == "rejected"
+	laterComplete := later.Kind&15 == 0 && later.Completed == later.Version && m.status[ap.ID+"/first"].State == "acknowledged"
+	drained := state.Stream == nil
+	for _, service := range cfg.Services {
+		key := ap.ID + "/" + service.ID
+		status := m.status[key]
+		status.At = time.Now().Add(-time.Minute)
+		m.status[key] = status
+	}
+	m.mu.Unlock()
+	if !firstComplete {
 		t.Fatal("later failure undid earlier acknowledged slot")
 	}
-	if rejected.Failed != rejected.Version || rejected.Completed == rejected.Version {
-		t.Fatal("rejected slot became acknowledged")
+	if !rejectedComplete {
+		t.Fatal("rejected slot lost its native completion or diagnostic")
 	}
-	if unsent.Kind&15 != 1 || unsent.Completed == unsent.Version {
-		t.Fatal("unsent slot lost pending work or became acknowledged")
+	if !laterComplete || len(wlanStreamOperations(f)) != 3 {
+		t.Fatal("negative response aborted later slots")
 	}
-	if state.Stream != nil {
+	if !drained {
 		t.Fatal("failed stream retained its worker")
+	}
+	if plans := m.prepareWLANBatch(ctx, ap, cfg).Value(wlanBatchPlansKey{}).(map[string]wlanServicePlan); len(plans) != 0 {
+		t.Fatal("negative response manufactured a 30-second WLAN retry", plans)
 	}
 }
 
@@ -289,7 +302,7 @@ func TestWLANMatchingMasterDoesNotReplayDisabledConfiguredBindings(t *testing.T)
 	}
 }
 
-func TestWLANAPStreamContinuationYieldsToAlreadyQueuedControl(t *testing.T) {
+func TestWLANAPStreamContinuationKeepsPositionAheadOfLaterControl(t *testing.T) {
 	m, f, ap, cfg := wlanStreamFixture(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -324,7 +337,7 @@ func TestWLANAPStreamContinuationYieldsToAlreadyQueuedControl(t *testing.T) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	first, control, next := -1, -1, -1
+	first, control, last := -1, -1, -1
 	for i, p := range f.packets {
 		if p.Control.MsgType == 7 && len(p.Elements) == 0 {
 			control = i
@@ -333,14 +346,13 @@ func TestWLANAPStreamContinuationYieldsToAlreadyQueuedControl(t *testing.T) {
 			if el.Type == 0x400 {
 				if first < 0 {
 					first = i
-				} else if next < 0 {
-					next = i
 				}
+				last = i
 			}
 		}
 	}
-	if first < 0 || control <= first || next <= control {
-		t.Fatal("WLAN continuation held the root past queued runtime work", first, control, next)
+	if first < 0 || last <= first || control <= last {
+		t.Fatal("later control overtook the native continuation", first, last, control)
 	}
 }
 
@@ -382,5 +394,86 @@ func TestChecksumTimerLateACKCompletesAfterObserverStops(t *testing.T) {
 	m.mu.Unlock()
 	if status != "acknowledged" || !ack {
 		t.Fatal("real late ACK lost after observer returned", status, ack)
+	}
+}
+
+func TestWLANAPStreamNegativeACKStillSendsRateMLOAndDrainSwitches(t *testing.T) {
+	m, f, ap, cfg := wlanStreamFixture(t)
+	ap.GeneralCapabilities = []uint32{1 << 13, 1 << 11}
+	ap.SubCapabilities = map[uint16]uint32{0x5f: 2}
+	for i := range cfg.Services {
+		cfg.Services[i].Security = "wpa2-psk"
+		cfg.Services[i].Passphrase = "native-password"
+	}
+	m.mu.Lock()
+	m.known[ap.ID] = ap
+	m.config = cfg
+	m.mu.Unlock()
+	f.mu.Lock()
+	f.dropACK = true
+	f.onCommand = func(p *capwap.ParsedPacket) {
+		f.mu.Lock()
+		f.dropACK = true
+		f.mu.Unlock()
+		code := byte(0)
+		for _, el := range p.Elements {
+			if el.Type == 0x400 || el.Type == 0x25 && binary.BigEndian.Uint16(el.Value[6:8]) == 0x45 {
+				code = 1
+			}
+		}
+		ack, _ := capwap.NewParsedPacket(p.Control.MsgType + 1)
+		ack.Control.SeqNum = p.Control.SeqNum
+		ack.Elements = []capwap.Element{{Type: 0x21, Value: []byte{0, 0, 0, code}}}
+		_, _ = f.conn.Write(ack.Assemble())
+	}
+	f.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	ctx = m.prepareWLANBatch(ctx, ap, cfg)
+	if err := m.apply(ctx, ap, cfg.Services[0], cfg); !cweng.IsCommandRejection(err) {
+		t.Fatal("missing actual rejection", err)
+	}
+	// The drain callback submits IGMP packets independently. A trailing FIFO
+	// barrier observes those packets without turning their ACKs into WLAN gates.
+	barrier, err := m.engine.QueueAP(ctx, ap, 7, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = barrier.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
+	f.mu.Lock()
+	var core, rate, mlo int
+	lastWLAN, drain := -1, -1
+	for i, p := range f.packets {
+		for _, el := range p.Elements {
+			if el.Type == 0x400 {
+				core++
+				lastWLAN = i
+			}
+			if el.Type == 0x25 {
+				switch binary.BigEndian.Uint16(el.Value[6:8]) {
+				case 0x45:
+					rate++
+					lastWLAN = i
+				case 0xc0:
+					mlo++
+					lastWLAN = i
+				case 0x71, 0x73:
+					drain = i
+				}
+			}
+		}
+	}
+	f.mu.Unlock()
+	if core != 3 || rate != 3 || mlo != 3 || drain <= lastWLAN {
+		t.Fatal("negative response truncated dependencies or tail", core, rate, mlo, lastWLAN, drain)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, service := range cfg.Services {
+		if m.status[ap.ID+"/"+service.ID].State != "rejected" {
+			t.Fatal("AP rejection was hidden", service.ID)
+		}
 	}
 }

@@ -14,7 +14,7 @@ func TestAcceptedResponseCancelsQueuedRetransmitExpiry(t *testing.T) {
 				s = meshTransportChildForTest(e, root)
 				t.Cleanup(s.clearTimers)
 			}
-			p := &pendingCommand{expected: 8, done: make(chan CommandResult, 1)}
+			p := &pendingCommand{done: make(chan CommandResult, 1)}
 			s.pending = map[uint8]*pendingCommand{19: p}
 			ack, _ := capwap.NewParsedPacket(8)
 			ack.Control.SeqNum = 19
@@ -41,7 +41,7 @@ func TestUnmatchedResponseDoesNotCancelPhysicalRetransmitExpiry(t *testing.T) {
 	e, root, _ := requestTestSession(t)
 	s := meshTransportChildForTest(e, root)
 	t.Cleanup(s.clearTimers)
-	p := &pendingCommand{expected: 8, done: make(chan CommandResult, 1)}
+	p := &pendingCommand{done: make(chan CommandResult, 1)}
 	s.pending = map[uint8]*pendingCommand{19: p}
 	ack, _ := capwap.NewParsedPacket(8)
 	ack.Control.SeqNum = 18

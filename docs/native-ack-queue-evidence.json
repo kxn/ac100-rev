@@ -1,0 +1,2939 @@
+{
+  "scope": "Execute V4 response dispatch and the dependent packet/producer wait-list.\n\nOriginal ac_msg_handle, service manager lookup/dispatch, real list bodies and\nPLT stubs execute. Input is an already-parsed synthetic response. A terminal\nlistener reports the selected result/failure; packet I/O, FSM, clock, timers,\ndestructors, child routing and the resumed producer body are substitutes.\nNo parser, real service listener, socket, retry worker or driver executes.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "ac_msg_handle",
+      "address": "0x59270c",
+      "size": 6748,
+      "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e"
+    },
+    {
+      "name": "serv_mngr_handle",
+      "address": "0x599368",
+      "size": 392,
+      "sha256": "244e0c17571bdd4690dcc6449965a396273d134793b06f73fa0b5686140a800d"
+    },
+    {
+      "name": "serv_msg_mngr_get",
+      "address": "0x599b88",
+      "size": 88,
+      "sha256": "1de816666e0c3fdcf7c78ea363a41dc889eaf35805f0b29000e63da1b76b9347"
+    },
+    {
+      "name": "cw_user_send_pkt_node_destroy",
+      "address": "0x5882a0",
+      "size": 76,
+      "sha256": "914d8687b49bd76321d2720576a02d07866e37c653ffde5b342d53c145925405"
+    },
+    {
+      "name": "uac_list_init",
+      "address": "0x51ad90",
+      "size": 80,
+      "sha256": "b4194e13351bbb239ce87f94b955a8a416dcdc5845b64a6015e43c92e59c7890"
+    },
+    {
+      "name": "uac_list_first",
+      "address": "0x51ade0",
+      "size": 116,
+      "sha256": "da026ee49371cb81087cd1a1ba57508cfa5305d06b7b825fbc5fb4eb2c08f1ca"
+    },
+    {
+      "name": "uac_list_next",
+      "address": "0x51aec8",
+      "size": 120,
+      "sha256": "612c79b16bf861cd239b146f9323e0af12aafbe9d016f52a5d08fa1b8fd72b7d"
+    },
+    {
+      "name": "uac_list_insert_last",
+      "address": "0x51b02c",
+      "size": 116,
+      "sha256": "b498d1dd38790249058d9adc2dac4ed725666ca98a9fa4159bb6a3f66a87341f"
+    },
+    {
+      "name": "uac_list_insert_before",
+      "address": "0x51b0a0",
+      "size": 120,
+      "sha256": "f04613cb581272d09a38428f37b0e329e2b9a0bda9d809a605cd45f069db2734"
+    },
+    {
+      "name": "uac_list_remove",
+      "address": "0x51b190",
+      "size": 120,
+      "sha256": "d54a7db814ecfb945945aec2aac9fce7bd67362c56178f4135dd50087c395ba4"
+    },
+    {
+      "name": "uac_list_size",
+      "address": "0x51b208",
+      "size": 108,
+      "sha256": "c43dfc2e799ae9bb0235970a9adad8bc9a2eb6025ab6333f8b11157d83c31b97"
+    },
+    {
+      "name": "capwap_parsed_packet_check",
+      "address": "0x587040",
+      "size": 1368,
+      "sha256": "468b887326a403ecadf0c4308d834bc32af711c05ce0402e1c212ce53642b19b"
+    },
+    {
+      "name": "cw_header_parse",
+      "address": "0x5a0cc0",
+      "size": 416,
+      "sha256": "3bbf844b9801f14c6bb51b86d9f251819cffbd50ea348d9dffa5cc47773869a8"
+    },
+    {
+      "name": "serv_msg_mngr_init",
+      "address": "0x599a10",
+      "size": 376,
+      "sha256": "710028369fdef3e21abb6c8583672146cf4fed54e0b93e3daba74d0584708f49"
+    }
+  ],
+  "rows": [
+    {
+      "result_code": 0,
+      "listener_failure": false,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          0,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": false,
+      "fault": "sequence",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": false,
+      "fault": "manager",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "sequence",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "manager",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 1,
+      "listener_failure": false,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          1,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": false,
+      "fault": "sequence",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": false,
+      "fault": "manager",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "sequence",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "manager",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": false,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          4294967295,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          4294967295,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          4294967295,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": false,
+      "fault": "sequence",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": false,
+      "fault": "manager",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          4294967295,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          4294967295,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          4294967295,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": true,
+      "fault": "sequence",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": true,
+      "fault": "manager",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 0,
+      "listener_failure": false,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          0,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": false,
+      "fault": "sequence",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": false,
+      "fault": "manager",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "sequence",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "manager",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 1,
+      "listener_failure": false,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          1,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": false,
+      "fault": "sequence",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": false,
+      "fault": "manager",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "sequence",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "manager",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": false,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          4294967295,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          4294967295,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          4294967295,
+          false
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": false,
+      "fault": "sequence",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": false,
+      "fault": "manager",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "listener",
+          4294967295,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          4294967295,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          4294967295,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": true,
+      "fault": "sequence",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": [
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 4294967295,
+      "listener_failure": true,
+      "fault": "manager",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": false,
+      "trace": []
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": true,
+      "trace": [
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          4
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 8,
+      "pending_request_type": 7,
+      "produce_one": true,
+      "trace": [
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          4
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          8
+        ]
+      ]
+    },
+    {
+      "result_code": 0,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": true,
+      "trace": [
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          4
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          0,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    },
+    {
+      "result_code": 1,
+      "listener_failure": true,
+      "fault": "none",
+      "message_type": 3398914,
+      "pending_request_type": 7,
+      "produce_one": true,
+      "trace": [
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          2
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          4
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "producer"
+        ],
+        [
+          "destroy_producer"
+        ],
+        [
+          "fsm",
+          11,
+          7
+        ],
+        [
+          "send",
+          7,
+          3
+        ],
+        [
+          "timer_start"
+        ],
+        [
+          "fsm",
+          12,
+          7
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ],
+        [
+          "listener",
+          1,
+          true
+        ],
+        [
+          "timer_stop"
+        ],
+        [
+          "destroy_packet"
+        ],
+        [
+          "fsm",
+          3,
+          3398914
+        ]
+      ]
+    }
+  ],
+  "response_element_rows": [
+    {
+      "message_type": 2,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        10
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 2,
+      "wbid": 0,
+      "elements": [
+        4,
+        10
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 0,
+      "elements": [
+        1,
+        10
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 0,
+      "elements": [
+        1,
+        4
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        11
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 2,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        1048
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 2,
+      "wbid": 1,
+      "elements": [
+        4,
+        10,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 1,
+      "elements": [
+        1,
+        10,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 2,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        11,
+        1048
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        33,
+        53
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        4,
+        10,
+        30,
+        33,
+        53
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        10,
+        30,
+        33,
+        53
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        30,
+        33,
+        53
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        10,
+        33,
+        53
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        53
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        33
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        11,
+        30,
+        33,
+        53
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        33,
+        53,
+        1048
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        4,
+        10,
+        30,
+        33,
+        53,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        10,
+        30,
+        33,
+        53,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        30,
+        33,
+        53,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        33,
+        53,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        53,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        33,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        30,
+        33,
+        53
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 4,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        11,
+        30,
+        33,
+        53,
+        1048
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        2,
+        12,
+        16,
+        23,
+        40
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        12,
+        16,
+        23,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        2,
+        16,
+        23,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        2,
+        12,
+        23,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        2,
+        12,
+        16,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        2,
+        12,
+        16,
+        23
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 0,
+      "elements": [
+        3,
+        12,
+        16,
+        23,
+        40
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        2,
+        12,
+        16,
+        23,
+        40
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        12,
+        16,
+        23,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        2,
+        16,
+        23,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        2,
+        12,
+        23,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        2,
+        12,
+        16,
+        40
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        2,
+        12,
+        16,
+        23
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 6,
+      "wbid": 1,
+      "elements": [
+        3,
+        12,
+        16,
+        23,
+        40
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 8,
+      "wbid": 0,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 8,
+      "wbid": 0,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 8,
+      "wbid": 1,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 8,
+      "wbid": 1,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 10,
+      "wbid": 0,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 10,
+      "wbid": 1,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 12,
+      "wbid": 0,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 12,
+      "wbid": 1,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 14,
+      "wbid": 0,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 14,
+      "wbid": 1,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 16,
+      "wbid": 0,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 16,
+      "wbid": 0,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 16,
+      "wbid": 1,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 16,
+      "wbid": 1,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 18,
+      "wbid": 0,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 18,
+      "wbid": 1,
+      "elements": [],
+      "accepted": true
+    },
+    {
+      "message_type": 20,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        10
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 20,
+      "wbid": 0,
+      "elements": [
+        4,
+        10
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 0,
+      "elements": [
+        1,
+        10
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 0,
+      "elements": [
+        1,
+        4
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 0,
+      "elements": [
+        1,
+        4,
+        11
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 20,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10,
+        1048
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 20,
+      "wbid": 1,
+      "elements": [
+        4,
+        10,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 1,
+      "elements": [
+        1,
+        10,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        1048
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        10
+      ],
+      "accepted": false
+    },
+    {
+      "message_type": 20,
+      "wbid": 1,
+      "elements": [
+        1,
+        4,
+        11,
+        1048
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 22,
+      "wbid": 0,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 22,
+      "wbid": 0,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 22,
+      "wbid": 1,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 22,
+      "wbid": 1,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 24,
+      "wbid": 0,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 24,
+      "wbid": 0,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 24,
+      "wbid": 1,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 24,
+      "wbid": 1,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 26,
+      "wbid": 0,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 26,
+      "wbid": 0,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 26,
+      "wbid": 1,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 26,
+      "wbid": 1,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 3398914,
+      "wbid": 0,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 3398914,
+      "wbid": 0,
+      "elements": [],
+      "accepted": false
+    },
+    {
+      "message_type": 3398914,
+      "wbid": 1,
+      "elements": [
+        33
+      ],
+      "accepted": true
+    },
+    {
+      "message_type": 3398914,
+      "wbid": 1,
+      "elements": [],
+      "accepted": false
+    }
+  ]
+}

@@ -756,13 +756,21 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	if err != nil {
 		m.mu.Lock()
 		if m.masterPolicyCurrentLocked(ap, generation) {
-			m.status[ap.ID+"/wlan-deletions"] = ApplyStatus{AP: ap.ID, Service: "wlan-deletions", State: "failed", Error: err.Error(), At: time.Now()}
+			state := "failed"
+			if cweng.IsCommandRejection(err) {
+				state = "rejected"
+			}
+			m.status[ap.ID+"/wlan-deletions"] = ApplyStatus{AP: ap.ID, Service: "wlan-deletions", State: state, Error: err.Error(), At: time.Now()}
 		}
 		m.mu.Unlock()
-		return
+		if !cweng.IsCommandRejection(err) {
+			return
+		}
 	}
 	m.mu.Lock()
-	delete(m.status, ap.ID+"/wlan-deletions")
+	if err == nil {
+		delete(m.status, ap.ID+"/wlan-deletions")
+	}
 	m.mu.Unlock()
 	ctx = m.prepareWLANBatch(ctx, ap, cfg)
 	for _, service := range cfg.Services {
@@ -820,8 +828,13 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 			m.mu.Unlock()
 			return
 		}
-		if err != nil && m.wlanServiceReadyLocked(ap, service.ID, version) {
-			state.State, state.Error = "acknowledged", ""
+		if m.wlanServiceReadyLocked(ap, service.ID, version) {
+			result := m.wlanServiceResultLocked(ap, service.ID, version)
+			if result.State == "rejected" {
+				state.State, state.Error = result.State, result.Error
+			} else if err != nil {
+				state.State, state.Error = "acknowledged", ""
+			}
 		}
 		m.status[key] = state
 		m.applied[key] = version
