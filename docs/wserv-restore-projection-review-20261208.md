@@ -27,6 +27,6 @@ SQLite 行枚举、libc 字符串/整数/内存操作以及最后的 entry-load 
 
 WLAN checksum 从完整服务记录偏移300开始取206/217字节，还按能力加入 enable/MLO，并替换每个 radio-slot 的绑定 VLAN。本批只提供恢复字段的来源证据，没有加入这个 typed 记录生成器。SSID/crypto padding、创建/修改/继承后的保留字节、关闭服务及槽位生命周期仍需逐项接入。
 
-IP 白名单原生表还包含独立编号、20字节地址对象、relay/enable及保留字节，不能用界面中的 IP 字符串替代。其恢复与动态编辑路径、完整 callback 汇总及运行时替换尚未完成，见[总摘要复查](native-checksum-stream-review-20261208.md)。
+IP 白名单原生表还包含独立编号、20字节地址对象、relay/enable及保留字节，不能用界面中的 IP 字符串替代。后续 [IP 原生状态复查](ip-state-projection-review-20261208.md)已补恢复与动态 FIFO 编辑/重建；完整 callback 汇总及运行时替换仍未完成，见[总摘要复查](native-checksum-stream-review-20261208.md)。
 
 本批全量普通/race 各875个顶层用例通过，含子用例1319项、2跳过、16包；150个合同中的598个具名测试逐项匹配两份通过日志。固件指纹、269个生产 Go 文件索引、`go vet` 和纯 Go 构建通过。

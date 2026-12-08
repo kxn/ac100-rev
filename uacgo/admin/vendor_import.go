@@ -364,10 +364,16 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		return nil, err
 	}
 	if err := rd.table("wserv_ip.db", "igmp_ip_tbl", nil, func(r vendorRow) error {
-		r.n("id")
-		cfg.MulticastGroups = append(cfg.MulticastGroups, MulticastGroup{IP: r.s("ip_addr"), Enabled: r.on("enable"), Relay: r.on("relay")})
+		row, err := convertVendorMulticast(r)
+		if err != nil {
+			return err
+		}
+		cfg.MulticastGroups = append(cfg.MulticastGroups, row)
 		return nil
 	}); err != nil {
+		return nil, err
+	}
+	if err := restoreNativeIPState(cfg); err != nil {
 		return nil, err
 	}
 	if err := convertVendorGlobals(a, cfg, &out.Report, targetMode); err != nil {

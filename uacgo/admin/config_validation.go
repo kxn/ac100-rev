@@ -35,6 +35,9 @@ func validateConfig(cfg Config) error {
 	if err := validateMulticastGroups(cfg.MulticastGroups); err != nil {
 		return err
 	}
+	if err := validateNativeIPState(cfg); err != nil {
+		return err
+	}
 	if cfg.Mobility != nil {
 		if err := cfg.Mobility.validate(cfg); err != nil {
 			return err

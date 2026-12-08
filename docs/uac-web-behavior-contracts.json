@@ -14649,6 +14649,250 @@
           "name": "TestVendorWLANRestoreTruncationReachesWireAndNULLRejectsBackup"
         }
       ]
+    },
+    {
+      "id": "v4-ip-restore-allocator-and-checksum-source",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "保留IP表28字节payload及原槽位；SQL enable严格on，relay按atoi低8位而非文本开关，非canonical byte原样参与collector/摘要。160个SQL场景中Go直接比较151个有效恢复整28字节、IP-only原始注册callback/MD5及collector顺序/地址族，7个NULL/ID失败；2个原厂忽略地址转换失败而接受family0的场景仍为Go产品验证拒绝，不能宣称这些错误中间状态相同。原始ID constructor/cost/fix/alloc/free及DB load/delete/add/modify/status执行4条轨迹171步，含64轮增删和8次交错rebuild、状态保留非零padding/full modify清padding；证据保留335个原生快照，Go直接比较其中326个有效/轨迹快照的payload/占用/剩余FIFO/MD5。删除ID入队尾，startup/restore按已知ID重新cost/fix；旧Go缺ID历史标unknown不猜。批量HTTP保持未变行，status-only改enable，其他已有行修改后新行按FIFO分配；多条请求以旧slot顺序删除、请求顺序增加，这是Go批量API选定的原生原语序列，不声称所有原JCS请求的事务与异常部分成功相同。完整加密备份、HTTP编辑、重启、落盘失败原子性及重复ID覆盖。完整WLAN/总摘要接入和初始空名单发送门禁/真实网络callback未完成。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_ip_for_each_cb",
+          "address": "0x5f6a30",
+          "size": 644,
+          "sha256": "56f5b4f514377331705e080b246a048352478bc0f89938aed78d2857192126d2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_ipaddr_convert_str2binary",
+          "address": "0x51a7b0",
+          "size": 296,
+          "sha256": "43a2c779249091a536b597493b85cb51a6088ae7504e08073eccc2fd6db3ddf4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_load",
+          "address": "0x5ee3c8",
+          "size": 392,
+          "sha256": "af3522474ad07055e18877e113cd39ae39cc5b80558bf7fdb82394cd201db835"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_add",
+          "address": "0x5ee6b4",
+          "size": 412,
+          "sha256": "cd2ea14ebf90aa020391258d36e8357099275cc31e1fd51bdcb62c7396e0603b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_del",
+          "address": "0x5ee850",
+          "size": 304,
+          "sha256": "c05847260291beac89473db6b46ca7109332d92f508bf0b0bc239128b5a47805"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_modify",
+          "address": "0x5ee980",
+          "size": 512,
+          "sha256": "9653a7beacb31acc626f48eae7dd82cfac476c61df0ece24b3190f95d9dcca4f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_set_status",
+          "address": "0x5eeb80",
+          "size": 284,
+          "sha256": "a9b479a4ceda8d3016f836089ee3910c70bc4b6fe210cb20aad9835413e9dfa5"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_id_alloc",
+          "address": "0x519c20",
+          "size": 124,
+          "sha256": "403bed1bcba78718d12f27056c8146a03e8483637e68dd7f1883febaeaf0d77b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_id_free",
+          "address": "0x519c9c",
+          "size": 164,
+          "sha256": "2eba16628bc84d6003a9bcc9473f06d26d98755f12fe1ae7613bd48f34eac04a"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_id_cost",
+          "address": "0x519d40",
+          "size": 120,
+          "sha256": "d0456358d1bdadcad52537d55c38da02f5e9f426b78a8fbadc27145f1c25a2ec"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_id_fix",
+          "address": "0x519db8",
+          "size": 144,
+          "sha256": "3dec7a6843e4dbb3fc4b2442f7f426b147c31fcef6f28425381effb3d07956e1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_id_new",
+          "address": "0x51993c",
+          "size": 292,
+          "sha256": "3572fc10f2e5e1f8bf0c3015f7d3f2f98b6d2682c65aeebc42aaedb91df747e1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_igmp_white_list_collect",
+          "address": "0x5f5638",
+          "size": 304,
+          "sha256": "2c1b503f7cf2ceed25fe066a972bcd91c2be8e9dcf6792864c9727d501aaa7fe"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_ip_checksum_calc",
+          "address": "0x5eec9c",
+          "size": 288,
+          "sha256": "94aa3cb1fe282843e08e5b45a429fb110282525dbec37b1c8acc868a599dccfc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_caculate",
+          "address": "0x52b030",
+          "size": 272,
+          "sha256": "feed62a7d5ef2f0905a79a7cb44ac1489eca7f52fd653b0a1db86601791633dc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_callback_proc",
+          "address": "0x52a504",
+          "size": 540,
+          "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Init",
+          "address": "0x51be78",
+          "size": 60,
+          "sha256": "18e36bd21cd092cace984f27fa636a14a7d088cba1b58e51b5a4057bb6f6a5a9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Update",
+          "address": "0x51beb4",
+          "size": 292,
+          "sha256": "34b18c7a37f913217a82ddadc4757c08343b5f991a28600c8860d5bb917a1075"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Final",
+          "address": "0x51bfd8",
+          "size": 308,
+          "sha256": "c88d8834814c60d82eea736e5ca00b23013daaafcc490a28bcb16cd75db7d128"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "Transform",
+          "address": "0x51b350",
+          "size": 2856,
+          "sha256": "0b5f0ccdd699b6fa7dded060345dd35aa95e8d80a9eb5215d5d4a5c430ad4228"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "nativeIPAddress"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "nativeIPSlot"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "nativeIPRelay"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "projectNativeIPRecord"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "nativeIPChecksumTable"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "newNativeIPRow"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "restoreNativeIPState"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "validateNativeIPState"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state.go",
+          "symbol": "planNativeIPUpdate"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_multicast.go",
+          "symbol": "convertVendorMulticast"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "multicastGroupValue"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "multicastRoutes"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/native_ip_state_test.go",
+          "name": "TestNativeIPRestoreRecordsAndMD5MatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state_test.go",
+          "name": "TestNativeIPAllocatorDeleteAddAndRebuildMatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state_test.go",
+          "name": "TestNativeIPHTTPPreservesIdentityAndRestartRebuildsQueue"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state_test.go",
+          "name": "TestNativeIPUnknownHistoryAndValidationDoNotInventSlots"
+        },
+        {
+          "path": "uacgo/admin/native_ip_state_test.go",
+          "name": "TestNativeIPFailedManagementSaveRetainsFIFOAndRecords"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_multicast_test.go",
+          "name": "TestVendorIPBackupKeepsNativeSlotsFlagsAndRejectsFailedRows"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

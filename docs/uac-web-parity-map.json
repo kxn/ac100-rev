@@ -223,7 +223,9 @@
         "uacgo/admin/wlan_copy.go",
         "uacgo/admin/wlan_creation.go",
         "uacgo/admin/wlan_refresh.go",
-        "uacgo/admin/vendor_import_service.go"
+        "uacgo/admin/vendor_import_service.go",
+        "uacgo/admin/native_ip_state.go",
+        "uacgo/admin/vendor_import_multicast.go"
       ],
       "regressions": [
         "uacgo/admin/assignments_test.go",
@@ -242,7 +244,9 @@
         "uacgo/admin/wlan_refresh_test.go",
         "uacgo/admin/wlan_model_join_test.go",
         "uacgo/admin/commit_interleave_test.go",
-        "uacgo/admin/vendor_import_service_test.go"
+        "uacgo/admin/vendor_import_service_test.go",
+        "uacgo/admin/native_ip_state_test.go",
+        "uacgo/admin/vendor_import_multicast_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -258,7 +262,8 @@
         "v4-wlan-default-and-mask-refresh",
         "v4-wlan-model-join-old-role-order",
         "v4-logical-wlan-slots-and-ap-cache-reuse",
-        "v4-wlan-sql-restore-field-parsing"
+        "v4-wlan-sql-restore-field-parsing",
+        "v4-ip-restore-allocator-and-checksum-source"
       ]
     },
     {

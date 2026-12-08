@@ -63,6 +63,8 @@ func (r RadioList) MarshalJSON() ([]byte, error) {
 }
 
 type Config struct {
+	NativeIPAllocator *NativeIPAllocator `json:"native_ip_allocator,omitempty"`
+
 	dispatchGeneration  uint64
 	dispatchSnapshot    bool
 	meshInventory       map[string]cweng.APStatus
@@ -193,6 +195,9 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		}
 		restoreNativeAXState(&m.config)
 	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+	if err := restoreNativeIPState(&m.config); err != nil {
 		return nil, err
 	}
 	if err := engine.UseConfigChecksumStore(filepath.Join(dataDir, "config-checksums.json")); err != nil {
