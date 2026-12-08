@@ -58,6 +58,9 @@ func (m *Manager) saveManagementCommitFrom(next Config, source managementWrite, 
 		if err := restoreNativeIPState(&next); err != nil {
 			return err
 		}
+		if _, err := restoreNativeWLANConfig(&next); err != nil {
+			return err
+		}
 	} else if next.meshRFHold == nil {
 		next.meshRFHold = m.config.meshRFHold
 	}

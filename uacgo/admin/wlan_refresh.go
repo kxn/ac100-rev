@@ -14,9 +14,12 @@ type WLANRefreshTarget struct {
 }
 
 func wlanPolicyServices(services []Service) []Service {
+	// Pending work and checksum provenance are not wire policy. The native
+	// checksum adapter must consume the retained source before this view.
 	out := slices.Clone(services)
 	for i := range out {
 		out[i].BindingRefreshPending = nil
+		out[i].NativeWLAN = nil
 	}
 	return out
 }
@@ -184,9 +187,11 @@ func (m *Manager) refreshServiceWLANsLocked(cfg *Config, old *Service, id string
 	if old != nil {
 		oldPolicy = *old
 		oldPolicy.BindingRefreshPending = nil
+		oldPolicy.NativeWLAN = nil
 	}
 	newPolicy := s
 	newPolicy.BindingRefreshPending = nil
+	newPolicy.NativeWLAN = nil
 	if old == nil || !reflect.DeepEqual(oldPolicy, newPolicy) {
 		for apID, ap := range m.known {
 			if ap.MeshParent != "" && !hasString(cfg.RetiredAPs, apID) {

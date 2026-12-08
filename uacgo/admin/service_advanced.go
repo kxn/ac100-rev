@@ -99,7 +99,7 @@ func validateWirelessOptions(s Service) error {
 		validRate := func(kind, value int, legacy []int) bool {
 			return kind == 0 && hasInt(legacy, value) || kind == 1 && value >= 0 && value <= 255
 		}
-		if x.QueryInterval < 1 || x.QueryInterval > 65535 || x.MaxResponse < 1 || x.MaxResponse > 255 || x.MaxResponse > x.QueryInterval || !validRate(x.RateType2G, x.Rate2G, []int{1, 2, 5, 6, 9, 11, 12, 18, 24, 36, 48, 54}) || !validRate(x.RateType5G, x.Rate5G, []int{6, 9, 12, 18, 24, 36, 48, 54}) {
+		if (x.QueryInterval < 1 || x.QueryInterval > 65535 || x.MaxResponse < 1 || x.MaxResponse > 255 || x.MaxResponse > x.QueryInterval || !validRate(x.RateType2G, x.Rate2G, []int{1, 2, 5, 6, 9, 11, 12, 18, 24, 36, 48, 54}) || !validRate(x.RateType5G, x.Rate5G, []int{6, 9, 12, 18, 24, 36, 48, 54})) && !nativeWLANRestoredMulticastMatches(s) {
 			return fmt.Errorf("组播速率或查询周期无效")
 		}
 	}
@@ -304,6 +304,7 @@ func wirelessExtraElements(s Service, radio uint8, ap cweng.APStatus) []capwap.E
 	return out
 }
 func redactService(s Service) Service {
+	s.NativeWLAN = nil
 	s.HasPassword = s.Passphrase != ""
 	s.Passphrase = ""
 	return s

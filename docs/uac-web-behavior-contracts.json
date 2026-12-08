@@ -14893,6 +14893,202 @@
           "name": "TestVendorIPBackupKeepsNativeSlotsFlagsAndRejectsFailedRows"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-native-core-and-sql-reload-lifecycle",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "提供WLAN core217字节及Known bitmap，控制enable/MLO另取4字节；PSK不在metadata中重复存储，投影使用当前Passphrase，公开API隐藏来源元数据。SQL71场景整217字节/controlword/568组原callback MD5比较，含GBK/UTF8原始SSID与byte bool257/-1。原JCS add/modify144例覆盖open/PSK/WPA2WPA3、stack0/5a/a5、启停/MLO/125或257周期；PSK的443..445三字节从调用栈复制且参与摘要，Go仅比较已知字节并标未知，不能强行填0；观察到完整native记录后再比较1152组摘要。再执行原SQL重载144例并与Go恢复整217字节/1152组摘要比较，零化padding且组播rate/query ushort只保留低8位。总2872个唯一RF+单WLAN绑定原MD5组合，RF/rate固定合成原生输入，IP表空，非全Config适配。启动/管理恢复按同样规则更新native状态，原SQL产生的Query<MaxResponse或零rate等边界需保留且能启动；仅当参数匹配受留存native记录时允许，HTTP完整编辑忽略伪造metadata继续正常校验，部分编辑保留未改偏好。新增mask解析只改恢复byte开关；原JCS生命周期DB与回调是替身，不证明完整绑定、定时器/异常发包/真实AP或总提交，运行marker仍JSON。 来源metadata不参与wire policy/RRM guard/批次身份或Mesh绑定sync判断，补来源不得重放绑定；restore比较绑定/服务参数时单独排除重建的来源。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_jcs_add",
+          "address": "0x5e410c",
+          "size": 8536,
+          "sha256": "f089fc49e3af9d587a3b50a4787b2fb8998004a2ca93458d1784a8910a529af4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_jcs_modify",
+          "address": "0x5e13b8",
+          "size": 9188,
+          "sha256": "be7bff455b587b5b3f88ed57b77eebb5a74aa836d4f83239a50a4d9781363338"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wserv_for_each_cb",
+          "address": "0x5f70f0",
+          "size": 2004,
+          "sha256": "51595c05ca57fe078c500255b3528559d50d4e91cd9bbd0cc0c1763960a44269"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_callback_proc",
+          "address": "0x52a504",
+          "size": 540,
+          "sha256": "7ae044c1ba2c280ab6ce99f9db6191531b59ce479c0b2e815f300fca779a6355"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_caculate",
+          "address": "0x52b030",
+          "size": 272,
+          "sha256": "feed62a7d5ef2f0905a79a7cb44ac1489eca7f52fd653b0a1db86601791633dc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_checksum_update_cb",
+          "address": "0x5ddcc8",
+          "size": 616,
+          "sha256": "52284c76af5a0e8cfa9eba224f5c5ea62781fd4dde0775800710aea2329535b9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_for_each_entry_checksum_calc",
+          "address": "0x5d7734",
+          "size": 532,
+          "sha256": "a6670230968d2e74c566b2d2d8e3e02cd43b625218f6186f667412e3816a2a37"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_for_each_entry_bind_ap",
+          "address": "0x5f356c",
+          "size": 1160,
+          "sha256": "8862d861464b4cdc37025220a0320ed72ba44a1ddd33a41f4947367a798c3f0b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Init",
+          "address": "0x51be78",
+          "size": 60,
+          "sha256": "18e36bd21cd092cace984f27fa636a14a7d088cba1b58e51b5a4057bb6f6a5a9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Update",
+          "address": "0x51beb4",
+          "size": 292,
+          "sha256": "34b18c7a37f913217a82ddadc4757c08343b5f991a28600c8860d5bb917a1075"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "MD5_Final",
+          "address": "0x51bfd8",
+          "size": 308,
+          "sha256": "c88d8834814c60d82eea736e5ca00b23013daaafcc490a28bcb16cd75db7d128"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "Transform",
+          "address": "0x51b350",
+          "size": 2856,
+          "sha256": "0b5f0ccdd699b6fa7dded060345dd35aa95e8d80a9eb5215d5d4a5c430ad4228"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "nativeWLANSecurityType"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "projectNativeWLANState"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "storedNativeWLANState"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "vendorWLANState"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "editedNativeWLANState"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "restoreNativeWLANConfig"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "nativeWLANRestoredMulticastMatches"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record.go",
+          "symbol": "nativeWLANChecksumService"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_service.go",
+          "symbol": "convertVendorService"
+        },
+        {
+          "path": "uacgo/admin/service_advanced.go",
+          "symbol": "validateWirelessOptions"
+        },
+        {
+          "path": "uacgo/admin/service_advanced.go",
+          "symbol": "redactService"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "saveService"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "wlanPolicyServices"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh.go",
+          "symbol": "refreshServiceWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/management.go",
+          "symbol": "serviceVersion"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/native_wlan_record_test.go",
+          "name": "TestNativeWLANSQLFullCoreAndMD5MatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record_test.go",
+          "name": "TestNativeWLANJCSKnownBytesObservedSourceAndSQLReloadMatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record_test.go",
+          "name": "TestNativeWLANRestartRestoreRetainsNativeBoundaryAndManualEditorValidates"
+        },
+        {
+          "path": "uacgo/admin/native_wlan_record_test.go",
+          "name": "TestNativeWLANProjectionRejectsMissingFieldsAndPreservesSourceOwnership"
+        },
+        {
+          "path": "uacgo/admin/wlan_refresh_test.go",
+          "name": "TestPendingWLANMetadataDoesNotChangePolicyOrAllowMalformedJobs"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy_test.go",
+          "name": "TestAPCopyWLANBindingsPreserveSlotsVLANAndDescendants"
+        },
+        {
+          "path": "uacgo/admin/wlan_creation_test.go",
+          "name": "TestTemplateWLANCreationCopiesOnceThenAutoBindsDisabledServices"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

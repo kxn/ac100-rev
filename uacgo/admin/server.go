@@ -33,6 +33,8 @@ import (
 var assets embed.FS
 
 type Service struct {
+	NativeWLAN *NativeWLANState `json:"native_wlan_state,omitempty"`
+
 	BindingRefreshPending []WLANRefreshTarget `json:"binding_refresh_pending,omitempty"`
 	APBindings            []ServiceAPBinding  `json:"ap_bindings,omitempty"`
 	BindingsExplicit      bool                `json:"bindings_explicit,omitempty"`
@@ -198,6 +200,10 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		return nil, err
 	}
 	if err := restoreNativeIPState(&m.config); err != nil {
+		return nil, err
+	}
+	wlanRestored, err := restoreNativeWLANConfig(&m.config)
+	if err != nil {
 		return nil, err
 	}
 	if err := engine.UseConfigChecksumStore(filepath.Join(dataDir, "config-checksums.json")); err != nil {
@@ -431,7 +437,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	if resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
+	if wlanRestored || resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}
@@ -970,6 +976,7 @@ func validate(s Service) error {
 func (m *Manager) saveService(s Service) (Service, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	manualOptions := s.Options != nil
 	for _, g := range s.Groups {
 		found := false
 		for _, group := range m.config.Groups {
@@ -1018,7 +1025,17 @@ func (m *Manager) saveService(s Service) (Service, error) {
 			return s, errors.New("VLAN 池不存在或正在删除")
 		}
 	}
-	if err := validate(s); err != nil {
+	validation := s
+	validation.NativeWLAN = nil // Incoming metadata cannot authorize an invalid UI edit.
+	if previous != nil && !manualOptions {
+		validation.NativeWLAN = previous.NativeWLAN
+	}
+	if err := validate(validation); err != nil {
+		return s, err
+	}
+	var err error
+	s.NativeWLAN, err = editedNativeWLANState(previous, s)
+	if err != nil {
 		return s, err
 	}
 	if idx < 0 {

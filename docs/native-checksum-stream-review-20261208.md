@@ -8,6 +8,8 @@
 
 后续 [IP 原生状态核验](ip-state-projection-review-20261208.md)已补 IP 槽位、28字节输入、FIFO编辑与恢复重建。151个有效恢复/边界及4条171步动态轨迹直接比较原记录、collector与 IP-only MD5；总摘要的运行时替换仍未完成。
 
+再续 [WLAN core与恢复复查](wlan-native-core-review-20261208.md)已补217字节来源投影、71个SQL场景和144个JCS/SQL重载场景，修复Go启动/管理恢复没有按原SQL规则重建字段的问题。PSK编辑的443..445三字节来自未初始化栈区，未知时不填零；完整聚合与运行提交尚未接入。
+
 ## 实际执行的原厂路径
 
 [隔离脚本](../tools/audit_native_config_checksum.py)执行原厂 `rdmngr_init@617ee8`、`uac_wservice_init@5e01a0`，捕获其真实 `apmngr_callback_register` 输入，两个 callback 的优先级都是110，指针分别是 `613130` 和 `5ddcc8`。注册比较、原始链表插入和遍历均执行原指令；按这两个模块的初始化顺序，RF 在 WLAN 之前。原厂 main 中射频初始化早于 WLAN；本工具没有运行完整 main，也没有执行其余所有模块的初始化或证明全局注册表穷尽。

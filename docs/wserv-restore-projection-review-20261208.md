@@ -25,7 +25,7 @@ SQLite 行枚举、libc 字符串/整数/内存操作以及最后的 entry-load 
 
 ## 后续仍需完成
 
-WLAN checksum 从完整服务记录偏移300开始取206/217字节，还按能力加入 enable/MLO，并替换每个 radio-slot 的绑定 VLAN。本批只提供恢复字段的来源证据，没有加入这个 typed 记录生成器。SSID/crypto padding、创建/修改/继承后的保留字节、关闭服务及槽位生命周期仍需逐项接入。
+WLAN checksum 从完整服务记录偏移300开始取206/217字节，还按能力加入 enable/MLO，并替换每个 radio-slot 的绑定 VLAN。后续 [WLAN core复查](wlan-native-core-review-20261208.md)已补typed投影和启动/管理恢复；原PSK编辑存在三个栈来源字节，未知时不能拼零。完整聚合、继承/绑定/槽位和异常callback仍需继续接入。
 
 IP 白名单原生表还包含独立编号、20字节地址对象、relay/enable及保留字节，不能用界面中的 IP 字符串替代。后续 [IP 原生状态复查](ip-state-projection-review-20261208.md)已补恢复与动态 FIFO 编辑/重建；完整 callback 汇总及运行时替换仍未完成，见[总摘要复查](native-checksum-stream-review-20261208.md)。
 

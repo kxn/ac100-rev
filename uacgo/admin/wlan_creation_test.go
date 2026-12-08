@@ -128,7 +128,7 @@ func TestTemplateWLANCreationCopiesOnceThenAutoBindsDisabledServices(t *testing.
 		t.Fatal("reconnect repeated template/firm processing")
 	}
 	restored, _ := meshRestoreManager(t, filepath.Dir(m.path))
-	if !reflect.DeepEqual(cfg.Services, restored.snapshot().Services) {
+	if !reflect.DeepEqual(wlanPolicyServices(cfg.Services), wlanPolicyServices(restored.snapshot().Services)) {
 		t.Fatal("creation rows lost on restart")
 	}
 }

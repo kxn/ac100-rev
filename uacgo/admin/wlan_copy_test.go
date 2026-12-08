@@ -226,7 +226,9 @@ func TestAPCopyWLANBindingsPreserveSlotsVLANAndDescendants(t *testing.T) {
 	if w = callManagement(t, restored, "POST", "restore", backup); w.Code != 202 {
 		t.Fatal(w.Code, w.Body.String())
 	}
-	if !reflect.DeepEqual(cfg.Services, restored.snapshot().Services) {
+	// Restore rebuilds checksum source bytes; the copied binding/policy rows
+	// must remain equivalent independently of that internal provenance.
+	if !reflect.DeepEqual(wlanPolicyServices(cfg.Services), wlanPolicyServices(restored.snapshot().Services)) {
 		t.Fatal("backup restore lost copied DB bindings")
 	}
 	pruned := pruneRemovedAPConfig(cfg, map[string]bool{target: true, child: true, leaf: true})

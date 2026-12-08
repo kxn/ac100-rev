@@ -256,6 +256,7 @@ func TestPendingWLANMetadataDoesNotChangePolicyOrAllowMalformedJobs(t *testing.T
 	key, wireless, version := configurationDispatchKey(cfg), wirelessConfigKey(cfg), serviceVersion(cfg.Services[0], m.known[root], cfg)
 	commitKey := configurationKey(cfg, m.known[root].ConnectedAt)
 	cfg.Services[0].BindingRefreshPending = []WLANRefreshTarget{{AP: root, Kind: "refresh"}}
+	cfg.Services[0].NativeWLAN = &NativeWLANState{MLOKnown: true, RestoredMulticast: true}
 	if configurationDispatchKey(cfg) != key || wirelessConfigKey(cfg) != wireless || serviceVersion(cfg.Services[0], m.known[root], cfg) != version {
 		t.Fatal("operational pending metadata invalidated RF/master policy")
 	}

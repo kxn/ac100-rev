@@ -41,16 +41,20 @@ func convertVendorService(r vendorRow) (service Service, supported bool, err err
 	if r.n("bw_ctrl_mode") == 0 {
 		mode = "ssid"
 	}
-	o.RateLimit = &WirelessRateLimit{Enabled: intOn("bw_ctrl_enable"), Mode: mode, Upload: r.n("up_limit") * 8, Download: r.n("down_limit") * 8}
+	o.RateLimit = &WirelessRateLimit{Enabled: byte(r.n("bw_ctrl_enable")) == 1, Mode: mode, Upload: r.n("up_limit") * 8, Download: r.n("down_limit") * 8}
 	// The SQL callback stores each of these in a ushort but explicitly
 	// masks the parsed value to8 bits. This is a restore operation; live
 	// JCS writes use the full ushort and must not share this truncation.
 	byteInShort := func(key string) int { return r.n(key) & 255 }
-	o.Multicast = &MulticastOptions{ConfigureGlobal: true, GlobalSnooping: textOn("igmp_snooping_enable"), Snooping: textOn("igmp_snooping_switch"), Query: textOn("igmp_query_switch"), DropUnknown: intOn("igmp_drop_unknown"), Rate2G: byteInShort("igmp_2g_rate"), Rate5G: byteInShort("igmp_5g_rate"), RateType2G: r.n("igmp_2g_rate_type"), RateType5G: r.n("igmp_5g_rate_type"), QueryInterval: byteInShort("igmp_query_interval"), MaxResponse: int(uint8(r.n("igmp_max_resp_time")))}
+	o.Multicast = &MulticastOptions{ConfigureGlobal: true, GlobalSnooping: textOn("igmp_snooping_enable"), Snooping: textOn("igmp_snooping_switch"), Query: textOn("igmp_query_switch"), DropUnknown: byte(r.n("igmp_drop_unknown")) == 1, Rate2G: byteInShort("igmp_2g_rate"), Rate5G: byteInShort("igmp_5g_rate"), RateType2G: r.n("igmp_2g_rate_type"), RateType5G: r.n("igmp_5g_rate_type"), QueryInterval: byteInShort("igmp_query_interval"), MaxResponse: int(uint8(r.n("igmp_max_resp_time")))}
 	mask := uint16(r.n("default_bind_freq"))
 	if textOn("auto_bind") {
 		s.AutoBindFrequencies = &mask
 	}
 	s.Options = &o
+	s.NativeWLAN, err = vendorWLANState(s, r)
+	if err != nil {
+		return Service{}, false, err
+	}
 	return s, true, nil
 }
