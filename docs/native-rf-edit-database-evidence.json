@@ -1,0 +1,402 @@
+{
+  "scope": "Execute V4 ordinary RF JCS writes on retained RAM radio records.\n\nOriginal JSON field selection/sentinel construction, full84-byte RF DB setter\nand callback ordering execute. JSON nodes, AP/model/DB lookup, index/locks,\nchannel validation, enable-only writes, checksum, transport, peer linkage and\ncallback dispatch are substitutes. Sparse raw inputs illustrate native unset\nbytes; the Go HTTP API has its own input expansion, not this raw JSON schema.\nThis does not execute Lua/SQLite, a driver, service or physical AP.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_rdmngr_jcs_modify",
+      "address": "0x62978c",
+      "size": 10372,
+      "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068"
+    },
+    {
+      "name": "rdmngr_db_rd_entry_set",
+      "address": "0x61fad4",
+      "size": 416,
+      "sha256": "ebc3474ba4d2100433043838aea83b500a31ca543c26e84f87d21d6830907315"
+    },
+    {
+      "name": "_uac_rdmngr_check_rd_chnl",
+      "address": "0x6294a4",
+      "size": 744,
+      "sha256": "2477f3337f58b04338946f7a8158ed375537ec5a173fdd3c0827855503fbe96d"
+    }
+  ],
+  "rows": [
+    {
+      "change": {
+        "power_level": 6
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101ffff00ffffff0000000000000000000006ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000",
+      "writes": [
+        "000000110000001101ffff00ffffff0000000000000000000006ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000"
+      ],
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          5
+        ],
+        [
+          "linked"
+        ],
+        [
+          "reselect_reset"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "channel": 149
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101ffff000095ff00000000000000000000ffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000",
+      "writes": [
+        "000000110000001101ffff000095ff00000000000000000000ffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000"
+      ],
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          5
+        ],
+        [
+          "linked"
+        ],
+        [
+          "reselect_reset"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "bandwidth": 0
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101ff0000ffffff00000000000000000000ffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000",
+      "writes": [
+        "000000110000001101ff0000ffffff00000000000000000000ffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000"
+      ],
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          5
+        ],
+        [
+          "linked"
+        ],
+        [
+          "reselect_reset"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "wmm": "off"
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101ffff00ffffff00000000000000000000ffffffff00ffffffffffffffffff00ffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000",
+      "writes": [
+        "000000110000001101ffff00ffffff00000000000000000000ffffffff00ffffffffffffffffff00ffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000"
+      ],
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          5
+        ],
+        [
+          "linked"
+        ],
+        [
+          "reselect_reset"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "rf_state": "off",
+        "channel": 149,
+        "bandwidth": 0
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "writes": [],
+      "trace": [
+        [
+          "disable"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "onoff_nms"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "rf_state": "on"
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101ffff00ffffff00000000000000000000ffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000",
+      "writes": [
+        "000000110000001101ffff00ffffff00000000000000000000ffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff01ff00000000000000000000"
+      ],
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "callback",
+          5
+        ],
+        [
+          "linked"
+        ],
+        [
+          "reselect_reset"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "freq_band": 1,
+        "mode": 9,
+        "bandwidth": 3,
+        "channel": 36,
+        "power_level": 10,
+        "max_usr": 64,
+        "antenna": 0,
+        "frag_thr": 2346,
+        "bcn_intvl": 201,
+        "manage_frame_rate": 1,
+        "rts_thr": 2346,
+        "dtim_prd": 1,
+        "rf_chnl_reselect": 0,
+        "wmm": "on"
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "0000001100000011010903000024ff000000000000000000000a00400000092a00c9ffff092a0101ff01ffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff010000000000000000000000",
+      "writes": [
+        "0000001100000011010903000024ff000000000000000000000a00400000092a00c9ffff092a0101ff01ffffffffffffffffffffffffff00ffff00000000000000ffffffff00ffff010000000000000000000000"
+      ],
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "linked"
+        ]
+      ]
+    },
+    {
+      "change": {
+        "freq_band": 1,
+        "mode": 9,
+        "bandwidth": 3,
+        "channel": 36,
+        "power_level": 10,
+        "max_usr": 64,
+        "antenna": 0,
+        "frag_thr": 2346,
+        "bcn_intvl": 201,
+        "manage_frame_rate": 1,
+        "rts_thr": 2346,
+        "dtim_prd": 1,
+        "rf_chnl_reselect": 0,
+        "wmm": "on",
+        "rf_state": "off"
+      },
+      "before": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000",
+      "after": "000000110000001101090200002400000000000000000000000a00400000092a0064092a010101010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "writes": [],
+      "trace": [
+        [
+          "disable"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send"
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "onoff_nms"
+        ]
+      ]
+    }
+  ]
+}

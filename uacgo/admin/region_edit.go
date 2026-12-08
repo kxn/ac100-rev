@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"slices"
 	"sort"
 	"time"
@@ -29,6 +30,65 @@ type RegionRadioState struct {
 	Bandwidth int    `json:"bandwidth"`
 	Common    bool   `json:"common"`
 	Enabled   *bool  `json:"enabled,omitempty"`
+}
+
+type regionRFEdit struct {
+	Common  bool
+	Enabled bool
+}
+
+// Ordinary JCS RF edits overwrite the common record, including fields that
+// happen to equal durable preferences. Its OFF branch writes only enable.
+// A common-field hash cannot distinguish those producer intents. Retain an
+// empty runtime row as a consumed-write marker so an old RF worker snapshot
+// still reloads today's DB instead of restoring its pre-edit region values.
+func (m *Manager) prepareRegionRFEditsLocked(next Config) (Config, bool) {
+	if len(next.regionRFEdits) == 0 {
+		return next, false
+	}
+	before := map[radioSlot]RadioSetting{}
+	for slot := range next.regionRFEdits {
+		ap, ok := m.known[slot.AP]
+		if !ok {
+			continue
+		}
+		for _, r := range effectiveRadioConfig(m.config, ap).Radios {
+			if r.AP == slot.AP && r.Radio == slot.Radio {
+				before[slot] = r
+			}
+		}
+	}
+	next.RegionRadios = cloneRegionRadios(next.RegionRadios)
+	for i, state := range next.RegionRadios {
+		edit, found := next.regionRFEdits[radioSlot{state.AP, state.Radio}]
+		ap, known := m.known[state.AP]
+		if !found || !known || state.EntryID != ap.EntryID {
+			continue
+		}
+		if state.Baseline != regionRadioBaseline(m.config, ap, state.Radio) {
+			// An earlier independent RF/Mesh input already replaced these
+			// facts. Rebasing an OFF edit must not revive an obsolete row.
+			state.Common, state.Enabled = false, nil
+		}
+		if edit.Common {
+			state.Common = false
+		}
+		if edit.Enabled {
+			state.Enabled = nil
+		}
+		state.Baseline = regionRadioBaseline(next, ap, state.Radio)
+		next.RegionRadios[i] = state
+	}
+	changed := false
+	for slot, old := range before {
+		for _, r := range effectiveRadioConfig(next, m.known[slot.AP]).Radios {
+			if r.AP == slot.AP && r.Radio == slot.Radio && !reflect.DeepEqual(old, r) {
+				changed = true
+			}
+		}
+	}
+	next.regionRFEdits = nil
+	return next, changed
 }
 
 type regionWLANObserver struct {

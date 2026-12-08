@@ -403,7 +403,8 @@
         "uacgo/admin/radio_master_test.go",
         "uacgo/admin/runtime_control_test.go",
         "uacgo/admin/region_edit_test.go",
-        "uacgo/cweng/model_region_rf_test.go"
+        "uacgo/cweng/model_region_rf_test.go",
+        "uacgo/admin/region_rf_edit_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
@@ -425,7 +426,8 @@
         "v4-ax-retained-state-and-callback-phases",
         "v4-typed-rf-record-source-and-model-reset",
         "v4-region-rf-common-and-enable-callback",
-        "v4-region-rrst-leaves-and-shared-model160"
+        "v4-region-rrst-leaves-and-shared-model160",
+        "v4-rf-full-editor-versus-off-write-scope"
       ]
     },
     {

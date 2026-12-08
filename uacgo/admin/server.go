@@ -69,6 +69,7 @@ type Config struct {
 	APRegionDB        map[string]APRegionRecord `json:"native_ap_regions,omitempty"`
 	RegionRadios      []RegionRadioState        `json:"-"` // Region RF common writes are RAM-only, unlike AP region SQL.
 	regionRFSkipAP    string
+	regionRFEdits     map[radioSlot]regionRFEdit    // One-shot RF editor writes, never serialized policy.
 	APManagementDB    map[string]APManagementRecord `json:"native_ap_management,omitempty"`
 	APLog             *APLogConfig                  `json:"ap_log,omitempty"`
 	Telnet            *APTelnetConfig               `json:"ap_telnet,omitempty"`

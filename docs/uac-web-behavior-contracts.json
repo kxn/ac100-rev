@@ -19240,6 +19240,84 @@
           "name": "TestMeshTopologyKeepsCAPOwnershipAndPublishesOrderedPAPMoves"
         }
       ]
+    },
+    {
+      "id": "v4-rf-full-editor-versus-off-write-scope",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "普通RF编辑对已表示的common字段按生产者写入范围覆盖，不能只用channel/power/mode/BW指纹判断旧区域RAM事实是否仍有效。OFF只写enable，保留有效common RAM，不触发额外RRST同伴修改，不把临时common写进持久RF；过期事实不得重生。重复持久RF输入仍可能改变RAM，唤醒该RF生产者，旧RF快照读取当前记录，避免重放全部master。原始执行包括JCS选择/哨兵构造和84字节setter；Go HTTP具有自己的输入展开，未声称与原始稀疏JSON或全部84字节等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rd_entry_set",
+          "address": "0x61fad4",
+          "size": 416,
+          "sha256": "ebc3474ba4d2100433043838aea83b500a31ca543c26e84f87d21d6830907315"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_rdmngr_check_rd_chnl",
+          "address": "0x6294a4",
+          "size": 744,
+          "sha256": "2477f3337f58b04338946f7a8158ed375537ec5a173fdd3c0827855503fbe96d"
+        },
+        {
+          "kind": "v4-file",
+          "path": "usr/lib/lua/luci/controller/admin/apmng_rf.lua",
+          "sha256": "70514c10593a806ebc627f893ad5b1fe5dfd6a0e1b74e69770c7e4e25cf6242f"
+        },
+        {
+          "kind": "v4-file",
+          "path": "usr/lib/lua/luci/torchlight/uac/rdmngr_sqlApi.lua",
+          "sha256": "4c75449d5dc7532a5cef51d4e826d29b57cdf372d44c435e644444c6fd8d098c"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "prepareRegionRFEditsLocked"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "saveRadioHTTP"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reconcileRadio"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/region_rf_edit_test.go",
+          "name": "TestRegionRFEditorOverwritesCommonEvenWhenItsFingerprintIsUnchanged"
+        },
+        {
+          "path": "uacgo/admin/region_rf_edit_test.go",
+          "name": "TestRegionRFOffPreservesRAMCommonAndDoesNotRunPeerLinkage"
+        },
+        {
+          "path": "uacgo/admin/region_rf_edit_test.go",
+          "name": "TestRegionRFRepeatedDurableWriteWakesProducerAndRejectsOldRFView"
+        },
+        {
+          "path": "uacgo/admin/region_rf_edit_test.go",
+          "name": "TestRegionRFOffDoesNotReviveAnAlreadyReplacedCommonRow"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

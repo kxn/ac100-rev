@@ -77,9 +77,10 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	if err := m.validateConfigForAPs(next); err != nil {
 		return err
 	}
+	next, runtimeRFChanged := m.prepareRegionRFEditsLocked(next)
 	dispatchChanged := configurationDispatchKey(next) != configurationDispatchKey(m.config)
 	rateDatabaseChanged := !reflect.DeepEqual(next.Rates, m.config.Rates)
-	if source != managementRRM && source != managementAPEvent && wirelessChanged {
+	if source != managementRRM && source != managementAPEvent && (wirelessChanged || runtimeRFChanged) {
 		for _, job := range m.rrmJobs {
 			switch job.State {
 			case "preparing", "collecting", "planning", "applying":
@@ -150,6 +151,11 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	if rateDatabaseChanged && !dispatchChanged {
 		// A rate DB write wakes its status observer, but cannot revoke an
 		// already accepted RF producer or turn it into another OFF/ON.
+		m.wakeConfiguration()
+	}
+	if runtimeRFChanged && !dispatchChanged {
+		// Repeating durable RF input can still overwrite a RAM-only region
+		// result. Wake its producer without replaying unrelated master work.
 		m.wakeConfiguration()
 	}
 	if source != managementRestore && source != managementTelnetAction {

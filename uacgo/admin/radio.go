@@ -322,13 +322,14 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 	// _uac_rdmngr_jcs_modify's OFF branch ignores all common-parameter
 	// edits, including frequency, before closing the retained RD record.
-	if r.Enabled != nil && !*r.Enabled {
+	off := r.Enabled != nil && !*r.Enabled
+	if off {
 		r = RadioSetting{AP: r.AP, Radio: r.Radio, Enabled: r.Enabled}
 	}
 	manualChannel := r.Channel != nil
 	manualAdvanced := r.Advanced != nil
 	requestedAdvanced := r.Advanced
-	manualLinkage := manualChannel || r.Advanced != nil || r.Enabled != nil || r.Bandwidth != nil
+	manualLinkage := !off && (manualChannel || r.Advanced != nil || r.Enabled != nil || r.Bandwidth != nil)
 	_ = m.APs()
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -390,6 +391,7 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 	next := m.config
 	next.Version++
+	next.regionRFEdits = map[radioSlot]regionRFEdit{{r.AP, r.Radio}: {Common: !off, Enabled: r.Enabled != nil}}
 	next.Radios = append([]RadioSetting{}, m.config.Radios...)
 	idx := -1
 	var previous RadioSetting
