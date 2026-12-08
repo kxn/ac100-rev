@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"sort"
 	"time"
-	"uacgo/capwap"
 	"uacgo/cweng"
 )
 
@@ -175,6 +174,7 @@ func (m *Manager) prepareWLANUnbindsLocked(ap cweng.APStatus, cfg Config) error 
 	if err := atomicJSON(filepath.Join(filepath.Dir(m.path), "wlan-state.json"), next); err != nil {
 		return err
 	}
+	m.captureWLANDeleteChecksumLocked(ap, cfg)
 	m.assignments, m.owned = next.Assignments, next.Owned
 	for _, r := range removals {
 		m.resetVAPFactsLocked(ap.ID, r.radio, r.slot)
@@ -306,17 +306,26 @@ func (m *Manager) deleteUnboundWLANs(ctx context.Context, ap cweng.APStatus) err
 			cancel()
 			continue
 		}
-		// Preserve FIFO order through submission: a replacement allocation cannot
-		// slip between the stale-owner check and queuing its DELETE.
+		// The deferred producer rechecks ownership when it reaches the FIFO
+		// head, so a replacement allocation cannot be deleted by this old intent.
 		m.dirtyAPLocked(ap.ID)
-		m.requestChecksumTimerLocked(ap)
+		m.requestWLANChecksumTimerLocked(ap)
 		revision := m.batchRevision[ap.ID]
-		ticket, err := m.engine.QueueAP(wait, ap, capwap.MsgIe1, []capwap.Element{{Type: 0x0403, Value: []byte{radio, slot}}})
-		m.mu.Unlock()
-		if err == nil {
-			m.observeLocationDisabled(ap, radio, slot, time.Now())
-			_, err = ticket.Wait(wait)
+		// Preserve a producer's cancellation: do not turn a cancelled,
+		// unconstructed ADD into a new physical DELETE on the next pass.
+		sid := fmt.Sprintf("wlan-delete:%d:%d", radio, slot)
+		version := configurationKey(sid, ap.ConnectedAt)
+		if state := m.wlanPackets[ap.ID]; state != nil && state.Connection.Equal(ap.ConnectedAt) {
+			if pending := state.Slots[[2]uint8{radio, slot}]; pending != nil && pending.Intent && pending.Operation == 2 && (pending.Kind&15 == 0 || pending.Kind&15 == 2) {
+				sid, version = pending.Service, pending.Version
+			}
 		}
+		m.mu.Unlock()
+		err := m.requestWLANIntent(wait, ap, generation, Service{ID: sid, WLAN: slot}, Config{}, radio, slot, version)
+		if err == nil {
+			err = m.activateWLANDeleteChecksum(ap, generation)
+		}
+
 		cancel()
 		if err != nil {
 			return fmt.Errorf("radio %d WLAN %d: %w", radio, slot, err)

@@ -150,7 +150,6 @@ func (m *Manager) applyMulticastGroups(ctx context.Context, ap cweng.APStatus, c
 	ticket, err := m.engine.QueueAP(m.itemContext(ctx, "multicast-groups"), ap, 7, []capwap.Element{privateSetting(0x74, value)})
 	if err == nil && pending {
 		m.dirtyMasterPolicyLocked(ap, generation, "multicast-groups", policyVersion)
-		m.requestChecksumTimerLocked(ap)
 	}
 	revision := m.batchRevision[ap.ID]
 	m.mu.Unlock()

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"uacgo/capwap"
 	"uacgo/internal/eventlog"
 )
@@ -12,10 +13,39 @@ import (
 // serv_packet_send queues an immutable packet; business policies must not
 // wait for one AP's ACK before issuing another AP's command.
 type CommandTicket struct {
-	ID     uint64
-	done   chan struct{}
-	result CommandResult
-	err    error
+	ID        uint64
+	done      chan struct{}
+	result    CommandResult
+	err       error
+	mu        sync.Mutex
+	finished  bool
+	callbacks []func(CommandResult, error)
+}
+
+// OnComplete follows the session-owned operation even when a caller's Wait
+// timed out. Callbacks run without Engine/session/queue locks held.
+func (t *CommandTicket) OnComplete(fn func(CommandResult, error)) {
+	t.mu.Lock()
+	if !t.finished {
+		t.callbacks = append(t.callbacks, fn)
+		t.mu.Unlock()
+		return
+	}
+	result, err := t.result, t.err
+	t.mu.Unlock()
+	fn(result, err)
+}
+
+func (t *CommandTicket) finish() {
+	t.mu.Lock()
+	t.finished = true
+	callbacks := t.callbacks
+	t.callbacks = nil
+	t.mu.Unlock()
+	for _, fn := range callbacks {
+		fn(t.result, t.err)
+	}
+	close(t.done)
 }
 
 func (t *CommandTicket) Wait(ctx context.Context) (CommandResult, error) {
@@ -33,7 +63,31 @@ type queuedCommand struct {
 	packet  *capwap.ParsedPacket
 	ticket  *CommandTicket
 	reply   bool
+	build   func() ([]CommandRequest, bool, error)
 }
+
+// CommandRequest is one packet constructed by a deferred native producer.
+type CommandRequest struct {
+	Type     uint32
+	Elements []capwap.Element
+}
+
+// QueueBuildAP models serv_user_defined_packet_send: the callback executes at
+// the transport FIFO head, without engine/session locks, and reads current DB
+// state then. Returning again keeps draining the session-owned producer
+// after its packets complete, regardless of the observer deadline. Ordinary QueueAP packets retain their immutable submission bytes.
+func (e *Engine) QueueBuildAP(ctx context.Context, ap APStatus, build func() ([]CommandRequest, bool, error)) (*CommandTicket, error) {
+	s := ap.liveSession
+	if s == nil || !s.Created.Equal(ap.ConnectedAt) {
+		return nil, errors.New("AP snapshot has no matching live session")
+	}
+	if build == nil {
+		return nil, errors.New("missing packet builder")
+	}
+	p, _ := capwap.NewParsedPacket(capwap.MsgIe1)
+	return e.enqueuePacket(PinAP(ctx, ap), s, p, true, build)
+}
+
 type commandQueue struct {
 	jobs []queuedCommand
 	wake chan struct{}
@@ -71,6 +125,13 @@ func (e *Engine) queueOnSession(ctx context.Context, s *Session, p *capwap.Parse
 	return e.queuePacket(ctx, s, p, elements, true)
 }
 func (e *Engine) queuePacket(ctx context.Context, s *Session, p *capwap.ParsedPacket, elements []capwap.Element, reply bool) (*CommandTicket, error) {
+	p.Elements = append([]capwap.Element{}, elements...)
+	for i := range p.Elements {
+		p.Elements[i].Value = append([]byte{}, p.Elements[i].Value...)
+	}
+	return e.enqueuePacket(ctx, s, p, reply, nil)
+}
+func (e *Engine) enqueuePacket(ctx context.Context, s *Session, p *capwap.ParsedPacket, reply bool, build func() ([]CommandRequest, bool, error)) (*CommandTicket, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -84,10 +145,6 @@ func (e *Engine) queuePacket(ctx context.Context, s *Session, p *capwap.ParsedPa
 	case <-root.closed:
 		return nil, errors.New("AP transport closed")
 	default:
-	}
-	p.Elements = append([]capwap.Element{}, elements...)
-	for i := range p.Elements {
-		p.Elements[i].Value = append([]byte{}, p.Elements[i].Value...)
 	}
 	ticket := &CommandTicket{ID: e.commandID.Add(1), done: make(chan struct{})}
 	e.outboundMu.Lock()
@@ -114,7 +171,7 @@ func (e *Engine) queuePacket(ctx context.Context, s *Session, p *capwap.ParsedPa
 	}
 	// An accepted serv_packet_send belongs to the CAP session. A caller
 	// timing out stops waiting, not the ACK/retry lifecycle or FIFO item.
-	q.jobs = append(q.jobs, queuedCommand{s, context.WithoutCancel(ctx), p, ticket, reply})
+	q.jobs = append(q.jobs, queuedCommand{session: s, ctx: context.WithoutCancel(ctx), packet: p, ticket: ticket, reply: reply, build: build})
 	select {
 	case q.wake <- struct{}{}:
 	default:
@@ -134,7 +191,7 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 			for _, job := range pending {
 				job.ticket.err = errors.New("AP transport closed")
 				e.Events.Context(job.ctx, "command.completed", "outcome", "failed", "error", job.ticket.err.Error())
-				close(job.ticket.done)
+				job.ticket.finish()
 			}
 			return
 		default:
@@ -151,7 +208,33 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 		q.jobs[0] = queuedCommand{}
 		q.jobs = q.jobs[1:]
 		e.outboundMu.Unlock()
-		if job.reply {
+		if job.build != nil {
+			job.ticket.result.Status = "skipped"
+			for {
+				requests, again, err := job.build()
+				job.ticket.err = err
+				for _, request := range requests {
+					if job.ticket.err != nil {
+						break
+					}
+					if request.Type%2 == 0 || !(request.Type == 7 || request.Type == 15 || request.Type == 17 || request.Type == 21 || request.Type == 23 || request.Type == 25 || request.Type == capwap.MsgIe1) {
+						job.ticket.err = fmt.Errorf("unsupported AC request type %d", request.Type)
+						break
+					}
+					packet, err := capwap.NewParsedPacket(request.Type)
+					if err != nil {
+						job.ticket.err = err
+						break
+					}
+					packet.Elements = request.Elements
+					job.packet = packet
+					job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, packet, request.Elements)
+				}
+				if job.ticket.err != nil || !again {
+					break
+				}
+			}
+		} else if job.reply {
 			job.ticket.result, job.ticket.err = e.executeOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
 		} else {
 			job.ticket.err = e.sendOnSession(job.ctx, job.session, job.packet, job.packet.Elements)
@@ -162,6 +245,6 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 			outcome = "failed"
 		}
 		e.Events.Context(job.ctx, "command.completed", "outcome", outcome, "request_sequence", job.packet.Control.SeqNum, "response_sequence", job.ticket.result.Sequence, "result_code", job.ticket.result.Result, "error", errorText(job.ticket.err))
-		close(job.ticket.done)
+		job.ticket.finish()
 	}
 }

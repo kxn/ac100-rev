@@ -79,16 +79,12 @@ func (m *Manager) nativeConfigurationDatabaseLocked(ap cweng.APStatus, cfg Confi
 			}
 			slot := m.assignments[ap.ID][service.ID][radio]
 			wanted := requestedWLAN(service, ap.ID, radio)
-			if !service.Enabled && wanted != 0 {
-				// Native cap63 keeps disabled configured bindings in its DB,
-				// independently of Go's cached-delete ownership reservations.
+			if wanted != 0 {
+				// A concrete AP binding is already a native DB row. AP cache ownership
+				// and whether its ADD has been sent do not change this checksum input.
 				slot = wanted
-			} else if wanted != 0 && slot != wanted {
-				// A Go slot move can span two command batches. Do not hash
-				// the destination before the producer has staged its ADD:
-				// otherwise the same marker would suppress that later batch.
-				continue
 			}
+
 			if slot == 0 {
 				if service.Enabled {
 					return db, fmt.Errorf("service %s radio %d has no staged native binding", service.ID, radio)
@@ -161,6 +157,7 @@ func (m *Manager) retainNativeRegion(ap cweng.APStatus, generation uint64, regio
 		return err
 	}
 	m.identities = next
+	m.replaceActiveChecksumSourceLocked(ap.ID)
 	m.requestChecksumTimerLocked(ap)
 	return nil
 }

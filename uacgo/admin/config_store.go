@@ -96,6 +96,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	next.meshInventory = m.known
 	m.noteMulticastChangeLocked(m.config, next)
+	m.collectWLANPacketChangesLocked(m.config, next)
 	m.config = next
 	published = true
 	m.highPerformance.Channels = channels
@@ -134,6 +135,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	if err := m.prepareKnownWLANUnbindsLocked(next); err != nil {
 		m.event("wlan.unbind_persist_failed", "error", err.Error())
 		m.wakeConfiguration()
+	}
+	if source == managementRestore {
+		m.checksumSources = nil
 	}
 	if resourcesChanged {
 		m.applyControllerResources()

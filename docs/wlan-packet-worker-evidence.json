@@ -1,0 +1,883 @@
+{
+  "scope": "Execute V4 WLAN MD5, empty/delete worker branches and ADD/DELETE producer states.\n\nOriginal JCS deletion coordinator, producer, checksum-update coordinator,\npending-state helpers, packet worker and MD5 timer arm/DB wrappers execute. The checksum contribution body\nuses distinct synthetic digests to identify calculation times; full native\nserialization is independently exercised by audit_native_config_checksum.py.\nJSON access, service disable/delete, bitmap collection, AP/checksum lookup,\nRD status/capacity lookup (producer vectors use enabled RD, cap63 and service),\nlocks, allocators, OS timers, packet containers/assembly, IGMP tail senders and\ntransport submission are explicit substitutes. No AP,\nACK, real worker thread, timer service or driver is run. Unselected external\nservices trap instead of silently succeeding.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_wserv_add_cb",
+      "address": "0x5d8b64",
+      "size": 1288,
+      "sha256": "76f1478c43db29058d9aaae376bbf1864f4b5e83865d5978d34d47222d2efe2e"
+    },
+    {
+      "name": "_uac_wserv_del_cb",
+      "address": "0x5d9320",
+      "size": 1048,
+      "sha256": "05487a457ea4f6f09befd625451690e8c0e9f854dc8aec2de960d890b9f5488a"
+    },
+    {
+      "name": "_uac_wserv_packet_type_init_cb",
+      "address": "0x5d906c",
+      "size": 272,
+      "sha256": "774b90db9935ce3ebdf0f49e59e0ea34dd4c6e08d9611a182e5187480d7e93f1"
+    },
+    {
+      "name": "_uac_wserv_packet_cur_id_get_by_ap_id",
+      "address": "0x5d881c",
+      "size": 216,
+      "sha256": "37ae1986c892b225961cd7d5ab3efc06b69e14f23f3c6727e30a50bd8168b870"
+    },
+    {
+      "name": "_uac_wserv_packet_cur_id_set_by_ap_id",
+      "address": "0x5d88f4",
+      "size": 192,
+      "sha256": "401ff88d9fba91493e0fe5424c99c9ec900cebc4c81524f0d317c8aa2090af5f"
+    },
+    {
+      "name": "_uac_wserv_jcs_del",
+      "address": "0x5e3d74",
+      "size": 920,
+      "sha256": "aa26188e91a1ed57548cd3add9cae74494f6debdc903e40c7895080b332a6a28"
+    },
+    {
+      "name": "_uac_wserv_update_aps_md5",
+      "address": "0x5d7f18",
+      "size": 912,
+      "sha256": "c0357c7efedd2f098077b8c6d66e64c38d0010fee75a04915956245eff52cc47"
+    },
+    {
+      "name": "_uac_wserv_packet_send_callback",
+      "address": "0x5de2ac",
+      "size": 7412,
+      "sha256": "77fdfca68ced64f81cc180a7c6726b1e6018d11440801a65112986280cf26487"
+    },
+    {
+      "name": "apmngr_checksum_update",
+      "address": "0x52bd24",
+      "size": 1076,
+      "sha256": "6742cf5bad1c06bc90689b0dce970aab18684b36afd3609451eabbe4ef970dc4"
+    },
+    {
+      "name": "apmngr_pkt_checksum_pkt_send",
+      "address": "0x55b3b8",
+      "size": 328,
+      "sha256": "351673a8fd6501bb7211c3387082927d08967a12972c7bec03d2c1672aa61140"
+    },
+    {
+      "name": "_uac_wserv_packet_waiting_status_get_by_ap_id",
+      "address": "0x5d7dc0",
+      "size": 180,
+      "sha256": "811fd63ac7ed61851d436068f7afc22618f5b191988bbae0ccf61ae74966dab7"
+    },
+    {
+      "name": "_uac_wserv_packet_waiting_status_set_by_ap_id",
+      "address": "0x5d8778",
+      "size": 164,
+      "sha256": "3c031fca15980b55dd1c06facd39df52affb12df4f69f11ec08039690be710ee"
+    },
+    {
+      "name": "_uac_wserv_packet_md5_type_set_by_ap_id",
+      "address": "0x5d7e74",
+      "size": 164,
+      "sha256": "24818afef828ff9628ae4b9deee447506d13d2a144f6d9f2fc63c423ea2b1548"
+    },
+    {
+      "name": "_uac_wserv_packet_last_send_status_set_by_ap_id",
+      "address": "0x5d89b4",
+      "size": 164,
+      "sha256": "d1cf3432cb223ea71ab07f2bb7ff77c321ffb1b8e9752ebac6916347bdef49f4"
+    },
+    {
+      "name": "_uac_wserv_packet_type_get_by_wlan_id",
+      "address": "0x5d61cc",
+      "size": 272,
+      "sha256": "4358f8495cbb02ffa0a3c10d7237598b305734adaa350f24b25749c237b52040"
+    },
+    {
+      "name": "_uac_wserv_packet_type_set_by_wlan_id",
+      "address": "0x5d8a58",
+      "size": 268,
+      "sha256": "d157444fb7c20d360b05260044b5a3380ab14101954f02199b0849761bad44c7"
+    },
+    {
+      "name": "_uac_wserv_packet_next_cur_id_update_by_ap_id",
+      "address": "0x5d917c",
+      "size": 420,
+      "sha256": "ab583fe480cdf1ddd77582362b656997ecde0560b30c4cc2b1e446ab8209266d"
+    },
+    {
+      "name": "apmngr_entry_timer_start",
+      "address": "0x5305fc",
+      "size": 952,
+      "sha256": "3b0e4d72dc5bb95e299d619bdb4083ce3c51b2150194f06475a9008f75343291"
+    },
+    {
+      "name": "_apmngr_ap_entry_timer_send_md5_handler",
+      "address": "0x52a3e8",
+      "size": 244,
+      "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+    },
+    {
+      "name": "apmngr_db_ap_entry_timer_start",
+      "address": "0x53d670",
+      "size": 1020,
+      "sha256": "1475279c10a716604dd8bdc9346e00b386b30157ea63b1f157d89e1e41fc7984"
+    },
+    {
+      "name": "apmngr_db_ap_entry_timer_time_set",
+      "address": "0x53dcd0",
+      "size": 384,
+      "sha256": "44313702a00bcab23e23f49dfc1cbf3913e1e83f3b86eae3c7b2e0e445084503"
+    },
+    {
+      "name": "apmngr_db_timer_md5_send_interval_default_get",
+      "address": "0x53906c",
+      "size": 12,
+      "sha256": "167ae16c0b9bdc0503686cd58004720de43a642d1c87d480452ceb9893fdbf4e"
+    },
+    {
+      "name": "apmngr_db_timer_md5_send_interval_gap_get",
+      "address": "0x539078",
+      "size": 12,
+      "sha256": "1b3f7dd54cb17250fbc50aa4d51e4ec18fc01c4c8dad04b08966103cfc9a54b1"
+    },
+    {
+      "name": "apmngr_db_timer_md5_send_interval_max_get",
+      "address": "0x539084",
+      "size": 12,
+      "sha256": "7debb17a90d08a1b5245568cb482b96898e927d727742e5fd57276c3ca8975d7"
+    }
+  ],
+  "static_join_anchor": {
+    "name": "_apmngr_pkt_join_req_listen",
+    "address": "0x555d80",
+    "size": 8544,
+    "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+  },
+  "join_scope": "Static Join callsite 0x556c24 updates the DB checksum after run-state/connect work; the full Join is not executed here.",
+  "rows": [
+    {
+      "rrm": false,
+      "later_update": false,
+      "before": "ffff010100",
+      "after": "ffff000000",
+      "result": 1,
+      "desired": "830e3512354e0d0c1657b51058c7a0a7",
+      "timers": [
+        [
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ],
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "rrm": false,
+      "later_update": true,
+      "before": "ffff010100",
+      "after": "ffff000000",
+      "result": 1,
+      "desired": "a17f01f64b243785936ed4761cc0c2c3",
+      "timers": [
+        [
+          10,
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ]
+      ],
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "calculate",
+          "later-edit",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "desired",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ]
+      ]
+    },
+    {
+      "rrm": true,
+      "later_update": false,
+      "before": "ffff010100",
+      "after": "ffff000000",
+      "result": 1,
+      "desired": "830e3512354e0d0c1657b51058c7a0a7",
+      "timers": [],
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ]
+      ]
+    },
+    {
+      "rrm": true,
+      "later_update": true,
+      "before": "ffff010100",
+      "after": "ffff000000",
+      "result": 1,
+      "desired": "a17f01f64b243785936ed4761cc0c2c3",
+      "timers": [],
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "calculate",
+          "later-edit",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "desired",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ]
+      ]
+    },
+    {
+      "delete_type": 2,
+      "result": 1,
+      "after": "ffff010100",
+      "type_after": 32,
+      "trace": [
+        [
+          "packet",
+          1027,
+          "0101"
+        ]
+      ]
+    },
+    {
+      "delete_type": 3,
+      "result": 1,
+      "after": "0000010100",
+      "type_after": 33,
+      "trace": [
+        [
+          "packet",
+          1027,
+          "0101"
+        ]
+      ]
+    },
+    {
+      "scenario": "rrm_existing_timer",
+      "rrm": true,
+      "timers": [
+        [
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ],
+      "desired": "a17f01f64b243785936ed4761cc0c2c3",
+      "after": "ffff000000",
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "calculate",
+          "later-edit",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "desired",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ]
+      ]
+    },
+    {
+      "scenario": "busy_then_drain",
+      "timers": [
+        [
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ],
+      "after": "ffff000000",
+      "desired": "830e3512354e0d0c1657b51058c7a0a7",
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "scenario": "rf_direct_and_rrm_wlan",
+      "desired": "de112eee269c4c682079f589bdaee756",
+      "packets": [
+        [
+          65,
+          "de112eee269c4c682079f589bdaee756"
+        ]
+      ],
+      "timers": [
+        [
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ],
+      "after": "ffff000000",
+      "trace": [
+        [
+          "service_event",
+          3
+        ],
+        [
+          "disable"
+        ],
+        [
+          "bound_bitmap"
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "entry_delete"
+        ],
+        [
+          "child_sync"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "calculate",
+          "later-edit",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "desired",
+          "a17f01f64b243785936ed4761cc0c2c3"
+        ],
+        [
+          "calculate",
+          "rf-edit",
+          "de112eee269c4c682079f589bdaee756"
+        ],
+        [
+          "desired",
+          "de112eee269c4c682079f589bdaee756"
+        ],
+        [
+          "packet",
+          65,
+          "de112eee269c4c682079f589bdaee756"
+        ],
+        [
+          "direct_send",
+          1
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ]
+      ]
+    }
+  ],
+  "producer_rows": [
+    {
+      "waiting": false,
+      "before": 0,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": false,
+      "before": 0,
+      "operation": 2,
+      "after": 2
+    },
+    {
+      "waiting": false,
+      "before": 1,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": false,
+      "before": 1,
+      "operation": 2,
+      "after": 2
+    },
+    {
+      "waiting": false,
+      "before": 2,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": false,
+      "before": 2,
+      "operation": 2,
+      "after": 2
+    },
+    {
+      "waiting": false,
+      "before": 3,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": false,
+      "before": 3,
+      "operation": 2,
+      "after": 2
+    },
+    {
+      "waiting": false,
+      "before": 16,
+      "operation": 1,
+      "after": 17
+    },
+    {
+      "waiting": false,
+      "before": 16,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": false,
+      "before": 17,
+      "operation": 1,
+      "after": 17
+    },
+    {
+      "waiting": false,
+      "before": 17,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": false,
+      "before": 18,
+      "operation": 1,
+      "after": 17
+    },
+    {
+      "waiting": false,
+      "before": 18,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": false,
+      "before": 19,
+      "operation": 1,
+      "after": 17
+    },
+    {
+      "waiting": false,
+      "before": 19,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": false,
+      "before": 32,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": false,
+      "before": 32,
+      "operation": 2,
+      "after": 34
+    },
+    {
+      "waiting": false,
+      "before": 33,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": false,
+      "before": 33,
+      "operation": 2,
+      "after": 34
+    },
+    {
+      "waiting": false,
+      "before": 34,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": false,
+      "before": 34,
+      "operation": 2,
+      "after": 34
+    },
+    {
+      "waiting": false,
+      "before": 35,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": false,
+      "before": 35,
+      "operation": 2,
+      "after": 34
+    },
+    {
+      "waiting": true,
+      "before": 0,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": true,
+      "before": 0,
+      "operation": 2,
+      "after": 0
+    },
+    {
+      "waiting": true,
+      "before": 1,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": true,
+      "before": 1,
+      "operation": 2,
+      "after": 0
+    },
+    {
+      "waiting": true,
+      "before": 2,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": true,
+      "before": 2,
+      "operation": 2,
+      "after": 0
+    },
+    {
+      "waiting": true,
+      "before": 3,
+      "operation": 1,
+      "after": 1
+    },
+    {
+      "waiting": true,
+      "before": 3,
+      "operation": 2,
+      "after": 0
+    },
+    {
+      "waiting": true,
+      "before": 16,
+      "operation": 1,
+      "after": 19
+    },
+    {
+      "waiting": true,
+      "before": 16,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": true,
+      "before": 17,
+      "operation": 1,
+      "after": 19
+    },
+    {
+      "waiting": true,
+      "before": 17,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": true,
+      "before": 18,
+      "operation": 1,
+      "after": 19
+    },
+    {
+      "waiting": true,
+      "before": 18,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": true,
+      "before": 19,
+      "operation": 1,
+      "after": 19
+    },
+    {
+      "waiting": true,
+      "before": 19,
+      "operation": 2,
+      "after": 18
+    },
+    {
+      "waiting": true,
+      "before": 32,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": true,
+      "before": 32,
+      "operation": 2,
+      "after": 32
+    },
+    {
+      "waiting": true,
+      "before": 33,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": true,
+      "before": 33,
+      "operation": 2,
+      "after": 32
+    },
+    {
+      "waiting": true,
+      "before": 34,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": true,
+      "before": 34,
+      "operation": 2,
+      "after": 32
+    },
+    {
+      "waiting": true,
+      "before": 35,
+      "operation": 1,
+      "after": 33
+    },
+    {
+      "waiting": true,
+      "before": 35,
+      "operation": 2,
+      "after": 32
+    }
+  ]
+}

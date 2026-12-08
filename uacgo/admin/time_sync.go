@@ -56,8 +56,23 @@ func (m *Manager) dirtyConfiguration(ap cweng.APStatus, generation uint64) bool 
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		return false
 	}
+	m.replaceActiveChecksumSourceLocked(ap.ID)
 	m.dirtyAPLocked(ap.ID)
 	m.requestChecksumTimerLocked(ap)
+	return true
+}
+
+// A non-deletion WLAN producer writes the current WLAN DB, replacing even a
+// deletion checksum which has not reached its packet-worker callback yet.
+func (m *Manager) dirtyWLANConfiguration(ap cweng.APStatus, generation uint64) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		return false
+	}
+	delete(m.checksumSources, ap.ID)
+	m.dirtyAPLocked(ap.ID)
+	m.requestWLANChecksumTimerLocked(ap)
 	return true
 }
 

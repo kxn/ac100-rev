@@ -112,6 +112,14 @@ func (m *Manager) resyncConfiguration(ap cweng.APStatus) {
 			delete(m.applied, key)
 		}
 	}
+	if state := m.wlanPackets[ap.ID]; state != nil && state.Connection.Equal(ap.ConnectedAt) {
+		// Keep the constructed nibble and session-owned operation, but no
+		// old acknowledgement may satisfy this new master initialization.
+		for _, pending := range state.Slots {
+			pending.Intent = false
+			pending.Completed = ""
+		}
+	}
 	delete(m.settled, ap.ID)
 	delete(m.settling, ap.ID)
 	m.wakeWorkingChannels()

@@ -25,6 +25,9 @@ func (m *Manager) allocate(ap, sid string, radio uint8, max int) (uint8, error) 
 func (m *Manager) allocateRequested(ap, sid string, radio uint8, max int, wanted uint8) (uint8, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.allocateRequestedLocked(ap, sid, radio, max, wanted)
+}
+func (m *Manager) allocateRequestedLocked(ap, sid string, radio uint8, max int, wanted uint8) (uint8, error) {
 	if max < 1 || max > 16 {
 		return 0, fmt.Errorf("AP 射频的 SSID 容量未知或无效")
 	}

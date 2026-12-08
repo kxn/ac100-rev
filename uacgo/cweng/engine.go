@@ -77,7 +77,8 @@ type Engine struct {
 	configChecksums       map[string][16]byte
 	checksumPath          string
 	OnConfigurationResync func(APStatus)
-	OnMaster              func(APStatus) // fires even when checksum matches (e.g. clock callback)
+	OnMasterChecksum      func(APStatus, bool) // changed flag passed to native master WLAN initialization
+	OnMaster              func(APStatus)       // fires even when checksum matches (e.g. clock callback)
 	OnDiscoveryAP         func(APStatus) error
 
 	// EntEvent hooks override ent2 reset and ent1 run. Natural teardown

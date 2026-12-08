@@ -15202,7 +15202,7 @@
       "id": "v4-native-checksum-runtime-adapter",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "完整保留来源时由unfiltered Config、RF/rates/WLAN/本地绑定/IP/AP地区和SSIDMLO状态构造总快照并实际发送native private41；48个选定原注册/迭代/回调/MD5组合与Go总摘要直接比较。会话时间/批次号/标签/其他AP配置不参与native摘要。cap63关闭绑定独立于Go wire ownership，slot move未staged目标不提前散列以免后续ADD重复marker。地区/MLO原字节保留SQL低8位，Join仅置MLO1并保留cap83缺b5或cap59缺90的提前返回门禁，已有身份恢复也更新来源并取消旧epoch；地区显式写入持久化，override撤销不复活备份字节。来源缺失时明确legacy-json事件并保持旧路径，是待移除的过渡，不证明完整替换。原32个timer分支证明10/13秒重装、首更新>60秒立即发送和摘要快照/到期清理，后续调度接入见v4-checksum-timer-lifecycle-and-desired-state；也未执行完整Join/SQLwriter或证明所有全局注册器穷尽。正常/race验证只选相关链路，无实机。",
+      "behavior": "完整保留来源时由unfiltered Config、RF/rates/WLAN/本地绑定/IP/AP地区和SSIDMLO状态构造总快照并实际发送native private41；48个选定原注册/迭代/回调/MD5组合与Go总摘要直接比较。会话时间/批次号/标签/其他AP配置不参与native摘要。cap63关闭绑定独立于Go wire ownership，后续单批解绑接入后具体AP绑定以DB配置槽位为准，wire ownership/ADD时点不再改变该来源。地区/MLO原字节保留SQL低8位，Join仅置MLO1并保留cap83缺b5或cap59缺90的提前返回门禁，已有身份恢复也更新来源并取消旧epoch；地区显式写入持久化，override撤销不复活备份字节。来源缺失时明确legacy-json事件并保持旧路径，是待移除的过渡，不证明完整替换。原32个timer分支证明10/13秒重装、首更新>60秒立即发送和摘要快照/到期清理，后续调度接入见v4-checksum-timer-lifecycle-and-desired-state；也未执行完整Join/SQLwriter或证明所有全局注册器穷尽。正常/race验证只选相关链路，无实机。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -15374,7 +15374,7 @@
         },
         {
           "path": "uacgo/admin/native_checksum_test.go",
-          "name": "TestNativeChecksumSlotMoveDoesNotPublishUnstagedDestination"
+          "name": "TestNativeChecksumConfiguredBindingDoesNotDependOnWireOwnership"
         },
         {
           "path": "uacgo/admin/native_checksum_test.go",
@@ -15394,7 +15394,7 @@
       "id": "v4-checksum-timer-lifecycle-and-desired-state",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "配置摘要提交接入首次10秒、再次13秒、距首次严格>60秒立即发送和uint32差值；Linux按原uac_time_secs使用CLOCK_MONOTONIC及time(NULL)失败回退。timer保存arm时摘要，到期重新查当前master，旧epoch ACK不结算新批次；普通断开保留AP条目timer，真实删除清timer及期望摘要并经删除日志恢复。期望DB更新与packet发送分开，旧payload不覆盖新DB；到期或最大值发送失败仍消费timer。普通WLAN drain受RRM排除，独立组播变更提交后在ACK前重装。32个原指令timer向量和6个clock向量服务均有显式替身，Go相关回归仅loopback；尚未证明500ms轮相位、所有producer门禁、底层timer-add故障及所有producer快照时序等价；逻辑解绑释放已由后续独立合同接入，来源不全仍有legacy-json过渡。",
+      "behavior": "配置摘要提交接入首次10秒、再次13秒、距首次严格>60秒立即发送和uint32差值；Linux按原uac_time_secs使用CLOCK_MONOTONIC及time(NULL)失败回退。timer保存arm时摘要，到期重新查当前master，旧epoch ACK不结算新批次；普通断开保留AP条目timer，真实删除清timer及期望摘要并经删除日志恢复。期望DB更新与packet发送分开，旧payload不覆盖新DB；到期或最大值发送失败仍消费timer。普通WLAN drain受RRM排除且消费flag，RF/RRM直接提交独立保留，独立组播变更提交后在ACK前重装；三个触发不互相消费。32个原指令timer向量和6个clock向量服务均有显式替身，Go相关回归仅loopback；尚未证明500ms轮相位、所有producer门禁、底层timer-add故障及所有producer快照时序等价；逻辑解绑释放已由后续独立合同接入，来源不全仍有legacy-json过渡。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -15594,7 +15594,7 @@
       "id": "v4-wlan-unbind-before-marker-and-durable-cache-cleanup",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "12个原DB disable/unbind/bind/event-dispatcher指令组合证明：禁用保留绑定，真实解绑在packet callback之前清槽，离线或callback失败也不等AP ACK即可复用。Go配置发布/重连启动/WLAN生产前释放已解绑逻辑槽位，独立Owned槽位持久保留可能存在的AP缓存；先DELETE后ADD，满容量新服务排前或连续多次迁移可在一个marker前完成。ADD提交前持久化ownership，删除服务行不丢匿名清理，删除回执按连接/master epoch与revision隔离；marker结算仅移除无新占用者的旧wire ownership。删除中服务不占配置槽位或再次复制。未知模型不臆造自动频段解绑。未执行完整JCS/worker/协议解析/物理驱动；原厂删除前checksum update与延迟sender最终选取的中间快照、全部角色/能力门禁、底层持久化失败等价仍未证明；没有现网验证。",
+      "behavior": "12个原DB disable/unbind/bind/event-dispatcher指令组合证明：禁用保留绑定，真实解绑在packet callback之前清槽，离线或callback失败也不等AP ACK即可复用。Go配置发布/重连启动/WLAN生产前释放已解绑逻辑槽位，独立Owned槽位持久保留可能存在的AP缓存；先DELETE后ADD，满容量新服务排前或连续多次迁移可在一个marker前完成。ADD提交前持久化ownership，删除服务行不丢匿名清理，删除回执按连接/master epoch与revision隔离；marker结算仅移除无新占用者的旧wire ownership。删除中服务不占配置槽位或再次复制。未知模型不臆造自动频段解绑。未执行完整JCS/worker/协议解析/物理驱动；删除前checksum update与延迟sender的选定中间快照路径已由后续v4-wlan-worker-checksum-source-and-independent-producers接入；全部ADD合并/角色/能力门禁、底层持久化失败等价仍未证明；没有现网验证。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -15739,6 +15739,398 @@
         {
           "path": "uacgo/admin/reconcile_integration_test.go",
           "name": "TestDeferredDeleteKeepsWireIntentWithoutHoldingLogicalSlotThroughRestart"
+        }
+      ]
+    },
+    {
+      "id": "v4-wlan-worker-checksum-source-and-independent-producers",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "原JCS删除协调器/MD5生产者/checksum_update/worker/状态helper/timer及直接sender执行9个选定组合：删除前更新的DB摘要经空队列回调排入timer，后续producer覆盖，RRM抑制仍消费WLAN flag但不取消旧timer，RF直接发送不受此门禁；busy保留flag，DELETE2/3保留不同后续操作。MD5贡献函数使用不同synthetic摘要标识计算时点，完整serializer由独立48向量覆盖；非完整worker/驱动执行。Go保留删除前快照至后续DB producer替换，DELETE提交后ACK前更新期望DB，drain才arm；缺历史源仍明确JSON过渡。WLAN、RF/RRM直接提交、独立组播timer分别消费自己的触发，组播不被RRM总入口暂停；旧timer到期不复活已消费flag。具体AP绑定按DB槽位参与摘要，Join完整来源时在后续master报告前刷新期望DB，保留已排队旧timer副本。Join仅静态查指令和Go回归，未执行原完整Join；另执行原ADD/DELETE producer回调的48种waiting/高低nibble组合；Go按是否已构造合并ADD/删除/删建，回调在FIFO头读取最新DB，accepted producer的后续操作及ACK不随观察超时取消；真实配置发布的epoch变化可保留当前DB工作，changed-master重同步不被旧ACK确认。matching-master按原RF/WLAN静态入口初始化已有状态，避免重发。槽位移动的旧DELETE不能确认尚未发送的新ADD。全部ADD组装/跨槽游标、角色/能力与异常分支及500ms相位仍未穷尽。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_jcs_del",
+          "address": "0x5e3d74",
+          "size": 920,
+          "sha256": "aa26188e91a1ed57548cd3add9cae74494f6debdc903e40c7895080b332a6a28"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_update_aps_md5",
+          "address": "0x5d7f18",
+          "size": 912,
+          "sha256": "c0357c7efedd2f098077b8c6d66e64c38d0010fee75a04915956245eff52cc47"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_send_callback",
+          "address": "0x5de2ac",
+          "size": 7412,
+          "sha256": "77fdfca68ced64f81cc180a7c6726b1e6018d11440801a65112986280cf26487"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_update",
+          "address": "0x52bd24",
+          "size": 1076,
+          "sha256": "6742cf5bad1c06bc90689b0dce970aab18684b36afd3609451eabbe4ef970dc4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_pkt_checksum_pkt_send",
+          "address": "0x55b3b8",
+          "size": 328,
+          "sha256": "351673a8fd6501bb7211c3387082927d08967a12972c7bec03d2c1672aa61140"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_waiting_status_get_by_ap_id",
+          "address": "0x5d7dc0",
+          "size": 180,
+          "sha256": "811fd63ac7ed61851d436068f7afc22618f5b191988bbae0ccf61ae74966dab7"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_waiting_status_set_by_ap_id",
+          "address": "0x5d8778",
+          "size": 164,
+          "sha256": "3c031fca15980b55dd1c06facd39df52affb12df4f69f11ec08039690be710ee"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_md5_type_set_by_ap_id",
+          "address": "0x5d7e74",
+          "size": 164,
+          "sha256": "24818afef828ff9628ae4b9deee447506d13d2a144f6d9f2fc63c423ea2b1548"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_last_send_status_set_by_ap_id",
+          "address": "0x5d89b4",
+          "size": 164,
+          "sha256": "d1cf3432cb223ea71ab07f2bb7ff77c321ffb1b8e9752ebac6916347bdef49f4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_type_get_by_wlan_id",
+          "address": "0x5d61cc",
+          "size": 272,
+          "sha256": "4358f8495cbb02ffa0a3c10d7237598b305734adaa350f24b25749c237b52040"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_type_set_by_wlan_id",
+          "address": "0x5d8a58",
+          "size": 268,
+          "sha256": "d157444fb7c20d360b05260044b5a3380ab14101954f02199b0849761bad44c7"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_next_cur_id_update_by_ap_id",
+          "address": "0x5d917c",
+          "size": 420,
+          "sha256": "ab583fe480cdf1ddd77582362b656997ecde0560b30c4cc2b1e446ab8209266d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_entry_timer_start",
+          "address": "0x5305fc",
+          "size": 952,
+          "sha256": "3b0e4d72dc5bb95e299d619bdb4083ce3c51b2150194f06475a9008f75343291"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_ap_entry_timer_send_md5_handler",
+          "address": "0x52a3e8",
+          "size": 244,
+          "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_entry_timer_start",
+          "address": "0x53d670",
+          "size": 1020,
+          "sha256": "1475279c10a716604dd8bdc9346e00b386b30157ea63b1f157d89e1e41fc7984"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_entry_timer_time_set",
+          "address": "0x53dcd0",
+          "size": 384,
+          "sha256": "44313702a00bcab23e23f49dfc1cbf3913e1e83f3b86eae3c7b2e0e445084503"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_default_get",
+          "address": "0x53906c",
+          "size": 12,
+          "sha256": "167ae16c0b9bdc0503686cd58004720de43a642d1c87d480452ceb9893fdbf4e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_gap_get",
+          "address": "0x539078",
+          "size": 12,
+          "sha256": "1b3f7dd54cb17250fbc50aa4d51e4ec18fc01c4c8dad04b08966103cfc9a54b1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_max_get",
+          "address": "0x539084",
+          "size": 12,
+          "sha256": "7debb17a90d08a1b5245568cb482b96898e927d727742e5fd57276c3ca8975d7"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_add_cb",
+          "address": "0x5d8b64",
+          "size": 1288,
+          "sha256": "76f1478c43db29058d9aaae376bbf1864f4b5e83865d5978d34d47222d2efe2e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_del_cb",
+          "address": "0x5d9320",
+          "size": 1048,
+          "sha256": "05487a457ea4f6f09befd625451690e8c0e9f854dc8aec2de960d890b9f5488a"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_type_init_cb",
+          "address": "0x5d906c",
+          "size": 272,
+          "sha256": "774b90db9935ce3ebdf0f49e59e0ea34dd4c6e08d9611a182e5187480d7e93f1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_cur_id_get_by_ap_id",
+          "address": "0x5d881c",
+          "size": 216,
+          "sha256": "37ae1986c892b225961cd7d5ab3efc06b69e14f23f3c6727e30a50bd8168b870"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_cur_id_set_by_ap_id",
+          "address": "0x5d88f4",
+          "size": 192,
+          "sha256": "401ff88d9fba91493e0fe5424c99c9ec900cebc4c81524f0d317c8aa2090af5f"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/checksum_source.go",
+          "symbol": "captureWLANDeleteChecksumLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_source.go",
+          "symbol": "nativeChecksumValueLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_source.go",
+          "symbol": "replaceActiveChecksumSourceLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_source.go",
+          "symbol": "activateWLANDeleteChecksum"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "requestChecksumTimerLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "requestWLANChecksumTimerLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "hasChecksumRequestLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "sameSuppressedChecksumCommit"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "checksumCommitQueuedLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "submitChecksumCommit"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "fireChecksumTimers"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "dirtyConfiguration"
+        },
+        {
+          "path": "uacgo/admin/time_sync.go",
+          "symbol": "dirtyWLANConfiguration"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "prepareWLANUnbindsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "deleteUnboundWLANs"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "upsertAPLocked"
+        },
+        {
+          "path": "uacgo/admin/native_checksum.go",
+          "symbol": "nativeConfigurationDatabaseLocked"
+        },
+        {
+          "path": "uacgo/admin/native_checksum.go",
+          "symbol": "retainNativeRegion"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "reconcileAP"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "queueWLANIntentLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "collectWLANPacketChangesLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "requestWLANIntent"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "finishWLANPacket"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "initializeConfigurationMaster"
+        },
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "QueueBuildAP"
+        },
+        {
+          "path": "uacgo/cweng/command_queue.go",
+          "symbol": "OnComplete"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestNativeDeleteChecksumIsStoredBeforeACKAndSurvivesServiceRemoval"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestNativeDeleteChecksumLaterProducerReplacesPendingPayload"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestNativeDeleteChecksumMissingHistoricalSourceDoesNotClaimNative"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestNativeDeleteChecksumJoinDropsSourceWithoutChangingQueuedTimer"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestNativeDeleteChecksumRoleChangeCannotKeepOldWLANContribution"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestWLANWorkerRRMConsumptionMatchesOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestWLANWorkerRRMConsumedFlagSurvivesOlderTimerExpiry"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestChecksumMulticastTimerDoesNotConsumeWLANDrain"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestChecksumRRMDirectCommitRemainsIndependentOfMulticastTimer"
+        },
+        {
+          "path": "uacgo/admin/checksum_source_test.go",
+          "name": "TestMulticastChangeBypassesRRMOrdinaryReconcilePause"
+        },
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeChecksumConfiguredBindingDoesNotDependOnWireOwnership"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerRRMExcludesWLANDrainButNotMulticastChange"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANPendingTransitionsMatchOriginalCallbacks"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANDeferredBuildUsesLatestDBOrCancelsUnconstructedADD"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANConstructedADDThenEditUsesDeleteAdd"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANLateACKFollowsOperationButCannotSatisfyNewMaster"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANMatchingMasterSeedsConstructedStateWithoutADD"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANMoveDeleteCompletionCannotAcknowledgeUnsentDestination"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets_test.go",
+          "name": "TestWLANDeferredOldDeleteCannotDeleteReplacementOwner"
         }
       ]
     }

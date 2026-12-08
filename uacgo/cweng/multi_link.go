@@ -155,7 +155,7 @@ func (e *Engine) registerMultiLink() {
 		// Configuration synchronization callbacks are invoked on master entry
 		// (and on capability51 reports), not on a repeated old link value.
 		if masterCallback {
-			e.fireMasterCallback(s.statusLocked())
+			e.fireMasterCallback(s.statusLocked(), s.multiChanged)
 		}
 		if masterCallback && s.multiChanged && e.OnConfigurationResync != nil {
 			e.OnConfigurationResync(s.statusLocked())
@@ -250,7 +250,14 @@ func (e *Engine) queueMasterAddresses(ap APStatus) {
 	}
 }
 
-func (e *Engine) fireMasterCallback(ap APStatus) {
+func (e *Engine) fireMasterCallback(ap APStatus, changed ...bool) {
+	mismatch := true
+	if len(changed) != 0 {
+		mismatch = changed[0]
+	}
+	if e.OnMasterChecksum != nil {
+		e.OnMasterChecksum(ap, mismatch)
+	}
 	if e.OnMaster != nil {
 		e.OnMaster(ap)
 	}

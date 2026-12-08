@@ -27,11 +27,12 @@ type checksumCommit struct {
 // Pending.Sum is the copied timer payload; only the settlement metadata can
 // follow a newer acknowledged batch with the very same digest.
 type configurationChecksumTimer struct {
-	EntryID uint32
-	First   uint32
-	Due     time.Time
-	Pending *checksumCommit
-	Last    *checksumCommit
+	EntryID    uint32
+	First      uint32
+	Due        time.Time
+	Pending    *checksumCommit
+	Last       *checksumCommit
+	Suppressed *checksumCommit // A consumed WLAN flag, independent of an older timer expiry.
 }
 
 type checksumDelivery struct {
@@ -58,8 +59,24 @@ func (m *Manager) rrmChecksumSuppressedLocked(ap cweng.APStatus) bool {
 	return false
 }
 
+// RF/settings producers retain their direct RRM submission. The WLAN
+// worker's pending flag is distinct and is consumed at drain even under RRM.
 func (m *Manager) requestChecksumTimerLocked(ap cweng.APStatus) {
-	if !ap.SupportsConfigurationChecksum() || m.rrmChecksumSuppressedLocked(ap) {
+	if !ap.SupportsConfigurationChecksum() {
+		return
+	}
+	if m.rrmChecksumSuppressedLocked(ap) {
+		if m.checksumDirect == nil {
+			m.checksumDirect = map[string]time.Time{}
+		}
+		m.checksumDirect[ap.ID] = ap.ConnectedAt
+		return
+	}
+	m.requestWLANChecksumTimerLocked(ap)
+}
+
+func (m *Manager) requestWLANChecksumTimerLocked(ap cweng.APStatus) {
+	if !ap.SupportsConfigurationChecksum() {
 		return
 	}
 	if m.checksumRequests == nil {
@@ -68,13 +85,24 @@ func (m *Manager) requestChecksumTimerLocked(ap cweng.APStatus) {
 	m.checksumRequests[ap.ID] = ap.ConnectedAt
 }
 
+func (m *Manager) hasChecksumRequestLocked(ap cweng.APStatus) bool {
+	return !ap.ConnectedAt.IsZero() && (m.checksumRequests[ap.ID].Equal(ap.ConnectedAt) || m.checksumDirect[ap.ID].Equal(ap.ConnectedAt))
+}
+
 func sameChecksumCommit(p *checksumCommit, ap cweng.APStatus, version string, generation, revision uint64) bool {
 	return p != nil && p.AP.ConnectedAt.Equal(ap.ConnectedAt) && p.Version == version && p.Generation == generation && p.Revision == revision
 }
 
+func sameSuppressedChecksumCommit(p *checksumCommit, ap cweng.APStatus, generation, revision uint64) bool {
+	return p != nil && p.AP.ConnectedAt.Equal(ap.ConnectedAt) && p.Generation == generation && p.Revision == revision
+}
+
 func (m *Manager) checksumCommitQueuedLocked(ap cweng.APStatus, version string, generation, revision uint64) bool {
+	if m.hasChecksumRequestLocked(ap) {
+		return false
+	}
 	timer := m.checksumTimers[ap.ID]
-	return timer != nil && (sameChecksumCommit(timer.Pending, ap, version, generation, revision) || sameChecksumCommit(timer.Last, ap, version, generation, revision))
+	return timer != nil && (sameChecksumCommit(timer.Pending, ap, version, generation, revision) || sameChecksumCommit(timer.Last, ap, version, generation, revision) || sameSuppressedChecksumCommit(timer.Suppressed, ap, generation, revision))
 }
 
 // Native seconds are uint32 and the maximum test is strictly greater than60.
@@ -95,10 +123,8 @@ func checksumTimerDeadline(first, seconds uint32, now time.Time) (uint32, time.T
 // inventoryMu and mu held. Update the desired DB sum before arming. Sending
 // an older timer snapshot later must not roll this value back in the Engine.
 func (m *Manager) checksumMarkerLocked(ap cweng.APStatus, cfg, raw Config, revision uint64) ([16]byte, error) {
-	db, projectionErr := m.nativeConfigurationDatabaseLocked(ap, raw)
-	var sum [16]byte
+	sum, projectionErr := m.nativeChecksumValueLocked(ap, raw)
 	if projectionErr == nil {
-		sum = db.Checksum()
 		m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "native-v4")
 	} else {
 		b, err := json.Marshal(configurationCommitSnapshot{cfg, ap.ConnectedAt, revision})
@@ -121,6 +147,13 @@ func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, c
 	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
 		return nil, false
 	}
+	if forceTimer {
+		// The independent IGMP producer recalculates the current DB after its send.
+		delete(m.checksumSources, ap.ID)
+	} else if source := m.checksumSources[ap.ID]; source != nil && source.Pending {
+		source.Pending = false
+		m.requestWLANChecksumTimerLocked(ap)
+	}
 	sum, err := m.checksumMarkerLocked(ap, cfg, raw, revision)
 	p := &checksumCommit{AP: ap, Config: cfg, Sum: sum, Version: version, Generation: generation, Revision: revision}
 	if err != nil {
@@ -138,12 +171,27 @@ func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, c
 		timer = &configurationChecksumTimer{EntryID: ap.EntryID}
 		m.checksumTimers[ap.ID] = timer
 	}
+	direct := !forceTimer && !ap.ConnectedAt.IsZero() && m.checksumDirect[ap.ID].Equal(ap.ConnectedAt)
+	if direct {
+		delete(m.checksumDirect, ap.ID)
+		delete(m.checksumRequests, ap.ID) // RF sends now; the same drain consumes WLAN's flag.
+		timer.Last, timer.Suppressed = p, nil
+		return m.dispatchChecksumLocked(ctx, p), true
+	}
 	requested := forceTimer || m.checksumRequests[ap.ID].Equal(ap.ConnectedAt) && !ap.ConnectedAt.IsZero()
-	if requested && (forceTimer || !m.rrmChecksumSuppressedLocked(ap)) {
-		delete(m.checksumRequests, ap.ID)
+	if requested {
+		if !forceTimer {
+			delete(m.checksumRequests, ap.ID)
+		}
+		if !forceTimer && m.rrmChecksumSuppressedLocked(ap) {
+			// The native empty WLAN worker clears md5_type even when RRM suppresses
+			// rearming. Keep any older timer untouched; polling cannot revive this flag.
+			timer.Suppressed = p
+			return nil, true
+		}
 		var immediate bool
 		timer.First, timer.Due, immediate = checksumTimerDeadline(timer.First, seconds, now)
-		timer.Pending, timer.Last = p, nil
+		timer.Pending, timer.Last, timer.Suppressed = p, nil, nil
 		m.status[ap.ID+"/configuration-commit"] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "queued", At: now}
 		m.wakeChecksumTimerLocked()
 		if !immediate {
@@ -160,7 +208,7 @@ func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, c
 		}
 		return nil, true
 	}
-	if sameChecksumCommit(timer.Last, ap, version, generation, revision) {
+	if sameChecksumCommit(timer.Last, ap, version, generation, revision) || sameSuppressedChecksumCommit(timer.Suppressed, ap, generation, revision) {
 		return nil, true
 	}
 	return m.dispatchChecksumLocked(ctx, p), true

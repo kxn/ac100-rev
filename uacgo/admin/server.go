@@ -140,6 +140,8 @@ type Manager struct {
 	checksumWake            chan struct{}
 	checksumTimers          map[string]*configurationChecksumTimer
 	checksumRequests        map[string]time.Time
+	checksumDirect          map[string]time.Time
+	checksumSources         map[string]*nativeChecksumDatabaseSnapshot
 	rrmRuns                 map[string]*rrmRun
 	rrmJobs                 map[string]RRMJob
 	roamJobs                map[string][]*roamJob
@@ -158,6 +160,7 @@ type Manager struct {
 	operations              map[string]APOperation
 	pendingDeletes          map[string]map[uint8]map[uint8]bool
 	wlanDeleteEpochs        map[string]wlanDeleteEpoch
+	wlanPackets             map[string]*wlanPacketState
 	settling                map[string]commitSettlement
 	batchRevision           map[string]uint64
 	settledVersions         map[string]uint64
@@ -215,6 +218,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		return nil, err
 	}
 	engine.OnConfigurationResync = m.resyncConfiguration
+	engine.OnMasterChecksum = m.initializeConfigurationMaster
 	engine.OnMaster = m.masterTimeSyncNeeded
 	namesMigrated := migrateAPNames(&m.config)
 	if b, err = os.ReadFile(filepath.Join(dataDir, "known-aps.json")); err == nil {
@@ -679,6 +683,14 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		return
 	}
 	if m.rrmStep(ctx, ap) {
+		// A live IGMP-list change is an independent native foreach producer,
+		// not an item in RRM's paused ordinary configuration batch.
+		m.mu.Lock()
+		_, pending := m.multicastChanges[ap.ID]
+		m.mu.Unlock()
+		if pending {
+			m.applyMulticastGroups(ctx, ap, cfg)
+		}
 		return
 	}
 	if changed, err := m.ensureEDCARules(); err != nil {
@@ -757,7 +769,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		version := serviceVersion(service, ap, cfg)
 		m.mu.Lock()
 		previous := m.status[key]
-		done := m.applied[key] == version && ((previous.State != "failed" && previous.State != "blocked") || time.Since(previous.At) < 30*time.Second)
+		done := m.applied[key] == version && ((previous.State != "failed" && previous.State != "blocked") || time.Since(previous.At) < 30*time.Second) && !m.wlanServicePendingLocked(ap.ID, service.ID)
 		m.mu.Unlock()
 		if done {
 			continue
@@ -777,6 +789,17 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		if !m.masterPolicyCurrentLocked(ap, generation) {
 			m.mu.Unlock()
 			return
+		}
+		// A new producer event (including an explicit invalidation) must not
+		// be swallowed by the remembered completion of an older event.
+		if m.applied[key] != version {
+			if packets := m.wlanPackets[ap.ID]; packets != nil {
+				for _, p := range packets.Slots {
+					if p.Service == service.ID && p.Flight == nil && p.Kind&15 == 0 && p.Completed == version {
+						p.Intent = false
+					}
+				}
+			}
 		}
 		m.status[key] = state
 		m.mu.Unlock()
@@ -803,11 +826,17 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 			m.mu.Unlock()
 			return
 		}
+		if err != nil && m.wlanServiceReadyLocked(ap, service.ID, version) {
+			state.State, state.Error = "acknowledged", ""
+		}
 		m.status[key] = state
 		m.applied[key] = version
 		m.mu.Unlock()
 
 	}
+	m.mu.Lock()
+	m.drainWLANPacketStateLocked(ap)
+	m.mu.Unlock()
 	m.applyMulticastGroups(ctx, ap, checksumConfig)
 	m.syncWorkingChannels(ctx)
 	m.applyReporting(ctx, ap, cfg)
@@ -940,7 +969,7 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 			err = validateServiceCapability(command, ap, radio)
 		}
 		if err == nil {
-			if !m.dirtyConfiguration(ap, generation) {
+			if !m.dirtyWLANConfiguration(ap, generation) {
 				cancel()
 				return fmt.Errorf("AP master callback superseded")
 			}
@@ -951,25 +980,11 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 				}
 			}
 			staged = true
-			if enabled {
-				_, err = m.requestMasterCommand(c, ap, capwap.MsgIe1, advancedWLANElements(command, radio, ap))
-			} else {
-				err = m.requestLocationDisable(c, ap, capwap.MsgIe1, advancedWLANElements(command, radio, ap), radio, slot)
-			}
+			err = m.requestWLANPacket(c, ap, command, cfg, radio, slot)
 		}
 		cancel()
 		if err != nil {
 			return fmt.Errorf("radio %d: %w", radio, err)
-		}
-		if enabled {
-			for _, el := range wirelessExtraElements(command, radio, ap) {
-				c, cancel := context.WithTimeout(ctx, 4*time.Second)
-				_, err := m.requestMasterPolicy(c, ap, []capwap.Element{el})
-				cancel()
-				if err != nil {
-					return fmt.Errorf("radio %d extra: %w", radio, err)
-				}
-			}
 		}
 
 	}
@@ -1418,6 +1433,14 @@ func hasString(xs []string, v string) bool {
 // mu held. Session-specific failures cannot block a new session, but WLAN
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
+	if state := m.wlanPackets[ap]; state != nil && state.Connection.Equal(connection) {
+		delete(m.wlanPackets, ap)
+	}
+
+	if request, ok := m.checksumDirect[ap]; ok && request.Equal(connection) {
+		delete(m.checksumDirect, ap)
+	}
+
 	// ACK receipts belong to the old session; Owned tombstones are durable.
 	if m.wlanDeleteEpochs[ap].Connection.Equal(connection) {
 		delete(m.pendingDeletes, ap)

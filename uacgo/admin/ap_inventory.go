@@ -2,6 +2,7 @@ package admin
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -139,6 +140,9 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 	}
 	m.identities = next
 	m.mu.Lock()
+	// Original Join recomputes from the current DB after connect/firm. A
+	// previous JCS deletion's intermediate source is not inherited by Join.
+	delete(m.checksumSources, id)
 	if exists && !reflect.DeepEqual(old.NativeChecksum, row.NativeChecksum) {
 		m.invalidateMasterPolicyLocked(id)
 		m.dirtyAPLocked(id)
@@ -148,6 +152,17 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 		m.known[id] = cweng.APStatus{ID: id, MAC: ap.MAC, Serial: ap.Serial, EntryID: ap.EntryID, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, GeneralCapabilities: ap.GeneralCapabilities, MeshParent: ap.MeshParent, ConnectedAt: row.Connection, State: "OFFLINE"}
 	}
 	knownErr := atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known)
+	// 556c24: after Join's connect/firm updates, native checksum_update(...,0)
+	// refreshes the expected DB before later master/checksum reports arrive.
+	fresh := m.observedRadioFrequencyLocked(ap.OfflineStatus())
+	if m.engine != nil && fresh.SupportsConfigurationChecksum() {
+		if db, err := m.nativeConfigurationDatabaseLocked(fresh, m.config); err == nil {
+			knownErr = errors.Join(knownErr, m.engine.SetDesiredConfigChecksum(id, db.Checksum()))
+			m.event("configuration.checksum_source", "ap_id", id, "format", "native-v4", "phase", "join")
+		} else {
+			m.event("configuration.checksum_join_deferred", "ap_id", id, "unresolved_source", err.Error())
+		}
+	}
 	m.mu.Unlock()
 	return knownErr
 }

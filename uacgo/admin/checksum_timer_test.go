@@ -354,18 +354,33 @@ func TestChecksumTimerRRMExcludesWLANDrainButNotMulticastChange(t *testing.T) {
 	m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
 	m.mu.Unlock()
 	ctx, generation, _ := m.masterPolicyContext(context.Background(), ap)
-	m.dirtyConfiguration(ap, generation)
+	m.dirtyConfiguration(ap, generation) // The RF/RRM producer still commits directly.
 	m.commitAP(ctx, ap, Config{})
 	if len(checksumWireValues(f)) != 1 {
-		t.Fatal("RRM direct submission was deferred by the WLAN timer")
+		t.Fatal("RRM RF direct commit was suppressed")
 	}
+	m.dirtyWLANConfiguration(ap, generation)
+	m.commitAP(ctx, ap, Config{})
+	if len(checksumWireValues(f)) != 1 {
+		t.Fatal("RRM WLAN drain incorrectly sent another marker")
+	}
+	m.mu.Lock()
+	delete(m.rrmJobs, "running")
+	m.mu.Unlock()
+	m.commitAP(ctx, ap, Config{})
+	if len(checksumWireValues(f)) != 1 {
+		t.Fatal("consumed WLAN flag revived after RRM finished")
+	}
+	m.mu.Lock()
+	m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
+	m.mu.Unlock()
 	cfg := saveMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1", Enabled: true}})
 	m.applyMulticastGroups(context.Background(), ap, cfg)
 	m.mu.Lock()
 	armed := m.checksumTimers[ap.ID].Pending != nil
 	m.mu.Unlock()
 	if !armed {
-		t.Fatal("independent multicast producer incorrectly inherited the RRM gate")
+		t.Fatal("independent multicast producer inherited the WLAN RRM gate")
 	}
 }
 

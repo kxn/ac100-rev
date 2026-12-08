@@ -185,21 +185,23 @@ func TestNativeChecksumRejectsUnknownSourcesAndSkipsUnusedModules(t *testing.T) 
 	}
 }
 
-func TestNativeChecksumSlotMoveDoesNotPublishUnstagedDestination(t *testing.T) {
+func TestNativeChecksumConfiguredBindingDoesNotDependOnWireOwnership(t *testing.T) {
 	evidence := readNativeChecksumAdapterOracle(t)
 	m := &Manager{identities: map[string]apIdentity{}, assignments: WLANAssignments{}}
 	ap, cfg := configureNativeChecksumFixture(t, m, cweng.APStatus{ID: "native"}, evidence, nativeChecksumAdapterRow{Cap43: true, Cap63: true, RadioMask: 3})
-	// Move an enabled WLAN. The first batch only removes its old slot;
-	// hashing the not-yet-staged destination would suppress batch two.
-	cfg.Services[0].APBindings[0].Radios[0].WLAN = 3
-	first, err := m.nativeConfigurationChecksum(ap, cfg)
+	original, err := m.nativeConfigurationChecksum(ap, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
+	cfg.Services[0].APBindings[0].Radios[0].WLAN = 3
+	first, err := m.nativeConfigurationChecksum(ap, cfg)
+	if err != nil || first == original {
+		t.Fatal("concrete DB slot change was not reflected before AP transmission", err)
+	}
 	m.assignments[ap.ID][cfg.Services[0].ID][1] = 3
 	second, err := m.nativeConfigurationChecksum(ap, cfg)
-	if err != nil || first == second {
-		t.Fatal("staged ADD did not change marker", err)
+	if err != nil || first != second {
+		t.Fatal("wire staging changed an already-configured native DB binding", err)
 	}
 	// A cap63-disabled binding still contributes after wire ownership is
 	// released. Its configured slot is independent of that Go reservation.
