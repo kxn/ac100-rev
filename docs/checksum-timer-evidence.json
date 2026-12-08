@@ -1,0 +1,595 @@
+{
+  "scope": "Execute the V4 MD5 timer arm/rearm and expiry paths.\n\nOriginal wrapper, DB timer-start/time-set and default getters execute. Lookup,\nclock, allocator, OS timer add/remove, checksum packet submission and timer-stop\nare explicit substitutes. Captures the queued digest snapshot, strict maximum\nboundary and the DB wrapper's treatment of lower-level timer-add failure.\nNo worker clock, actual timer service, network or AP executes.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "defaults": [
+    10,
+    3,
+    60
+  ],
+  "anchors": [
+    {
+      "name": "apmngr_entry_timer_start",
+      "address": "0x5305fc",
+      "size": 952,
+      "sha256": "3b0e4d72dc5bb95e299d619bdb4083ce3c51b2150194f06475a9008f75343291"
+    },
+    {
+      "name": "_apmngr_ap_entry_timer_send_md5_handler",
+      "address": "0x52a3e8",
+      "size": 244,
+      "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+    },
+    {
+      "name": "apmngr_db_ap_entry_timer_start",
+      "address": "0x53d670",
+      "size": 1020,
+      "sha256": "1475279c10a716604dd8bdc9346e00b386b30157ea63b1f157d89e1e41fc7984"
+    },
+    {
+      "name": "apmngr_db_ap_entry_timer_time_set",
+      "address": "0x53dcd0",
+      "size": 384,
+      "sha256": "44313702a00bcab23e23f49dfc1cbf3913e1e83f3b86eae3c7b2e0e445084503"
+    },
+    {
+      "name": "apmngr_db_timer_md5_send_interval_default_get",
+      "address": "0x53906c",
+      "size": 12,
+      "sha256": "167ae16c0b9bdc0503686cd58004720de43a642d1c87d480452ceb9893fdbf4e"
+    },
+    {
+      "name": "apmngr_db_timer_md5_send_interval_gap_get",
+      "address": "0x539078",
+      "size": 12,
+      "sha256": "1b3f7dd54cb17250fbc50aa4d51e4ec18fc01c4c8dad04b08966103cfc9a54b1"
+    },
+    {
+      "name": "apmngr_db_timer_md5_send_interval_max_get",
+      "address": "0x539084",
+      "size": 12,
+      "sha256": "7debb17a90d08a1b5245568cb482b96898e927d727742e5fd57276c3ca8975d7"
+    }
+  ],
+  "rows": [
+    {
+      "previous": 0,
+      "now": 100,
+      "fault": "none",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          10,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 101
+    },
+    {
+      "previous": 0,
+      "now": 100,
+      "fault": "lookup",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 0,
+      "timer_id": 99
+    },
+    {
+      "previous": 0,
+      "now": 100,
+      "fault": "allocate",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 100,
+      "timer_id": 99
+    },
+    {
+      "previous": 0,
+      "now": 100,
+      "fault": "timer_add",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          10,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 0,
+      "now": 100,
+      "fault": "send",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          10,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 101
+    },
+    {
+      "previous": 100,
+      "now": 105,
+      "fault": "none",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 101
+    },
+    {
+      "previous": 100,
+      "now": 105,
+      "fault": "lookup",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 100,
+      "timer_id": 99
+    },
+    {
+      "previous": 100,
+      "now": 105,
+      "fault": "allocate",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 100,
+      "timer_id": 99
+    },
+    {
+      "previous": 100,
+      "now": 105,
+      "fault": "timer_add",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 105,
+      "fault": "send",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 101
+    },
+    {
+      "previous": 100,
+      "now": 160,
+      "fault": "none",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 101
+    },
+    {
+      "previous": 100,
+      "now": 160,
+      "fault": "lookup",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 100,
+      "timer_id": 99
+    },
+    {
+      "previous": 100,
+      "now": 160,
+      "fault": "allocate",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 100,
+      "timer_id": 99
+    },
+    {
+      "previous": 100,
+      "now": 160,
+      "fault": "timer_add",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 160,
+      "fault": "send",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 100,
+      "timer_id": 101
+    },
+    {
+      "previous": 100,
+      "now": 161,
+      "fault": "none",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 161,
+      "fault": "lookup",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 100,
+      "timer_id": 99
+    },
+    {
+      "previous": 100,
+      "now": 161,
+      "fault": "allocate",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 161,
+      "fault": "timer_add",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 161,
+      "fault": "send",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 4294967280,
+      "now": 32,
+      "fault": "none",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 4294967280,
+      "timer_id": 101
+    },
+    {
+      "previous": 4294967280,
+      "now": 32,
+      "fault": "lookup",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 4294967280,
+      "timer_id": 99
+    },
+    {
+      "previous": 4294967280,
+      "now": 32,
+      "fault": "allocate",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 4294967280,
+      "timer_id": 99
+    },
+    {
+      "previous": 4294967280,
+      "now": 32,
+      "fault": "timer_add",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 4294967280,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 4294967280,
+      "now": 32,
+      "fault": "send",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "remove_os_timer",
+          99
+        ],
+        [
+          "add_os_timer",
+          13,
+          "00112233445566778899aabbccddeeff"
+        ]
+      ],
+      "first_update": 4294967280,
+      "timer_id": 101
+    },
+    {
+      "previous": 4294967280,
+      "now": 80,
+      "fault": "none",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 4294967280,
+      "now": 80,
+      "fault": "lookup",
+      "expiry": false,
+      "result": 4294967295,
+      "trace": [],
+      "first_update": 4294967280,
+      "timer_id": 99
+    },
+    {
+      "previous": 4294967280,
+      "now": 80,
+      "fault": "allocate",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 4294967280,
+      "now": 80,
+      "fault": "timer_add",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 4294967280,
+      "now": 80,
+      "fault": "send",
+      "expiry": false,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 113,
+      "fault": "none",
+      "expiry": true,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    },
+    {
+      "previous": 100,
+      "now": 113,
+      "fault": "send",
+      "expiry": true,
+      "result": 0,
+      "trace": [
+        [
+          "send",
+          "00112233445566778899aabbccddeeff"
+        ],
+        [
+          "stop_db_timer",
+          3,
+          1
+        ]
+      ],
+      "first_update": 0,
+      "timer_id": 4294967295
+    }
+  ]
+}

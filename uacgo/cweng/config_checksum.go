@@ -10,8 +10,8 @@ import (
 // before packet serialization. Entries retain the native big-endian packed
 // layout, including padding: RFEntry84, WServConfig517 and IPEntry32.
 //
-// This is the checksum serializer, not a conversion from admin.Config. The
-// runtime commit path must not use it until that database projection is ready.
+// This is the checksum serializer. admin's runtime adapter supplies retained
+// native records and rejects incomplete provenance before selecting it.
 type V4ChecksumDatabase struct {
 	Role         uint32
 	Capability43 bool

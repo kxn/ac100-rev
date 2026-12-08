@@ -20,6 +20,15 @@ type vendorAPInventoryRow struct {
 func readVendorAPInventoryRow(r vendorRow, mac string) (vendorAPInventoryRow, error) {
 	var row vendorAPInventoryRow
 	row.MAC, row.role = mac, r.s("ap_role")
+	row.NativeChecksum = &NativeAPChecksumState{Region: 255}
+	for key, dst := range map[string]*uint8{"region_code": &row.NativeChecksum.Region, "ssid_mlo_support": &row.NativeChecksum.SSIDMLO} {
+		if r.nulls[key] {
+			return row, fmt.Errorf("NULL %s cannot be restored by the native callback", key)
+		}
+		if r.has(key) {
+			*dst = uint8(r.n(key))
+		}
+	}
 	if r.has("ap_role") && r.nulls["ap_role"] {
 		return row, fmt.Errorf("NULL AP role cannot be restored by the native callback")
 	}

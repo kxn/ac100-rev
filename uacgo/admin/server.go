@@ -151,6 +151,7 @@ type Manager struct {
 	roamingRadioReset       map[radioSlot]bool
 	clientRefresh           map[string]time.Time
 	policyOwners            map[string]map[string]bool
+	multicastChanges        map[string]multicastChange
 	operations              map[string]APOperation
 	pendingDeletes          map[string]map[string]map[uint8]uint8
 	settling                map[string]commitSettlement
@@ -687,6 +688,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		return
 	}
 	modeFirst := m.modeBeforeRadio(ap)
+	checksumConfig := cfg
 	cfg = effectiveRadioConfig(cfg, ap)
 	navigation := cfg.BandNavigation
 	m.applyBandNavigation(ctx, ap, navigation)
@@ -782,7 +784,9 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.applyTelemetry(ctx, ap)
 	m.applyMasterTimeSync(ctx, ap)
 
-	m.commitAP(ctx, ap, cfg)
+	// Commit bookkeeping uses the established effective view, while native
+	// checksum projection needs the retained, unfiltered database sources.
+	m.commitAPWithChecksumConfig(ctx, ap, cfg, checksumConfig)
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
 		return
 	}
@@ -1376,6 +1380,9 @@ func hasString(xs []string, v string) bool {
 // mu held. Session-specific failures cannot block a new session, but WLAN
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
+	if change, ok := m.multicastChanges[ap]; ok && change.Connection.Equal(connection) {
+		delete(m.multicastChanges, ap)
+	}
 	if epoch, ok := m.highPerformance.ModeTargets[ap]; ok && epoch == connection {
 		delete(m.highPerformance.ModeTargets, ap)
 	}

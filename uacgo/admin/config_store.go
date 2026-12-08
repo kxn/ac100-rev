@@ -95,6 +95,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		m.stopMeshDiscoveryLocked(context.Background(), false)
 	}
 	next.meshInventory = m.known
+	m.noteMulticastChangeLocked(m.config, next)
 	m.config = next
 	published = true
 	m.highPerformance.Channels = channels

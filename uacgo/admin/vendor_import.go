@@ -216,7 +216,7 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		return nil, err
 	}
 	var inventoryRows []vendorAPInventoryRow
-	if err := rd.table("apmngr.db", "ApEntryCfg_table", []string{"bluetooth_enable", "cloud_config_id", "telnet_status", "firmware_id", "ssid_mlo_support"}, func(r vendorRow) error {
+	if err := rd.table("apmngr.db", "ApEntryCfg_table", []string{"bluetooth_enable", "cloud_config_id", "telnet_status", "firmware_id"}, func(r vendorRow) error {
 		mac, err := vendorMAC(r.s("mac"))
 		if err != nil {
 			return err

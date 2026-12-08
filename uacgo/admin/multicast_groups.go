@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"slices"
+	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -73,11 +74,100 @@ func multicastGroupValue(rows []MulticastGroup) []byte {
 	binary.BigEndian.PutUint32(b, count)
 	return b
 }
-func (m *Manager) applyMulticastGroups(ctx context.Context, ap cweng.APStatus, cfg Config) {
-	if !ap.HasCapability(43) || (len(cfg.MulticastGroups) == 0 && !m.policyOwned(ap.ID, "multicast-groups")) {
+
+// A native change callback sends even a zero-count collector result. The
+// enter-RUN helper skips that result. Historical ownership cannot distinguish
+// the two, and must not turn a later connection into a live deletion event.
+type multicastChange struct {
+	Connection time.Time
+	Version    string
+}
+
+func multicastRecipient(ap cweng.APStatus) bool {
+	role := roamingRole(ap)
+	return ap.ConfigurationActive() && ap.HasCapability(43) && (role <= 4 || role == 6 || role == 8)
+}
+
+func multicastConfigurationVersion(rows []MulticastGroup) string {
+	if len(rows) == 0 {
+		rows = nil
+	}
+	return configurationKey(rows, time.Time{})
+}
+
+// m.mu held, after the durable configuration write succeeds. Keep the event
+// bound to its recipients' sessions, independently of config/master epochs:
+// an unrelated config edit must not lose a pending clear or its retry.
+func (m *Manager) noteMulticastChangeLocked(previous, next Config) {
+	version := multicastConfigurationVersion(next.MulticastGroups)
+	if version == multicastConfigurationVersion(previous.MulticastGroups) {
 		return
 	}
-	m.applyPolicy(ctx, ap, "multicast-groups", cfg.MulticastGroups, []capwap.Element{privateSetting(0x74, multicastGroupValue(cfg.MulticastGroups))})
+	if m.multicastChanges == nil {
+		m.multicastChanges = map[string]multicastChange{}
+	}
+	for id, ap := range m.known {
+		if !multicastRecipient(ap) {
+			delete(m.multicastChanges, id)
+			continue
+		}
+		m.multicastChanges[id] = multicastChange{ap.ConnectedAt, version}
+		key := id + "/multicast-groups"
+		delete(m.applied, key)
+		delete(m.masterReplayVersions, key)
+	}
+}
+
+func (m *Manager) applyMulticastGroups(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	if !multicastRecipient(ap) {
+		return
+	}
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return
+	}
+	version := multicastConfigurationVersion(cfg.MulticastGroups)
+	m.mu.Lock()
+	change, pending := m.multicastChanges[ap.ID]
+	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == version
+	m.mu.Unlock()
+	value := multicastGroupValue(cfg.MulticastGroups)
+	if binary.BigEndian.Uint32(value) == 0 && !pending {
+		return
+	}
+	key := ap.ID + "/multicast-groups"
+	policyVersion := configurationKey(cfg.MulticastGroups, ap.ConnectedAt)
+	m.mu.Lock()
+	st := m.status[key]
+	done := m.applied[key] == policyVersion && (st.State != "failed" || time.Since(st.At) < 30*time.Second)
+	if done || !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
+	// serv_packet_send returns on submission, before the ACK. Only the
+	// live-change callback updates the checksum and starts its send timer,
+	// and only after submission succeeds. The enter-RUN helper does neither.
+	ticket, err := m.engine.QueueAP(m.itemContext(ctx, "multicast-groups"), ap, 7, []capwap.Element{privateSetting(0x74, value)})
+	if err == nil && pending {
+		m.dirtyMasterPolicyLocked(ap, generation, "multicast-groups", policyVersion)
+	}
+	m.mu.Unlock()
+	if err == nil {
+		_, err = ticket.Wait(ctx)
+	}
+	st = ApplyStatus{AP: ap.ID, Service: "multicast-groups", State: "acknowledged", At: time.Now()}
+	if err != nil {
+		st.State, st.Error = "failed", err.Error()
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		return
+	}
+	m.applied[key], m.status[key] = policyVersion, st
+	if pending && m.multicastChanges[ap.ID] == change && err == nil {
+		delete(m.multicastChanges, ap.ID)
+	}
 }
 func (m *Manager) multicastRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/multicast-groups", func(w http.ResponseWriter, r *http.Request) {

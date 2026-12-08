@@ -1,0 +1,6651 @@
+{
+  "scope": "Execute V4 enter-RUN and live IGMP whitelist dispatch branches.\n\nOriginal MIPS executes the enter-RUN coordinator, initial helper, change\nproducer, per-AP callback and packet sender. DB/address/collector, allocation,\npacket containers/assembly, checksum update and timer services are explicit\nsubstitutes. Foreach records its callback argument; callback execution is a\nseparate set of vectors. No socket, worker, real timer or AP driver runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_wserv_igmp_white_list_to_ap",
+      "address": "0x5e741c",
+      "size": 676,
+      "sha256": "93e06aa2027dbe019bcdc48c9998cde4146dfbb93e720b1ac2f90f78143e5376"
+    },
+    {
+      "name": "_uac_wserv_send_igmp_white_list_to_all_ap_cb",
+      "address": "0x5d5ff8",
+      "size": 468,
+      "sha256": "a4bd46d1adbde03b4c781690ed14a4b492509f7a02321e5bfb87eebbf28ace7d"
+    },
+    {
+      "name": "uac_wservice_igmp_white_list_change",
+      "address": "0x5e6264",
+      "size": 300,
+      "sha256": "7109d8e6cda4f766a5982f252866124d4fb0981f84e656845850b285c51b8ca4"
+    },
+    {
+      "name": "_uac_wserv_ap_enter_run",
+      "address": "0x5e76c0",
+      "size": 496,
+      "sha256": "95cde77b6c74abd37083e616297c52d58f4470262480e260e91de22b02204a52"
+    },
+    {
+      "name": "_uac_wserv_pkt_igmp_group_policy_send",
+      "address": "0x5e88d4",
+      "size": 636,
+      "sha256": "71732445725ea898c0c64f1a04321ebff180c5de1f981469f0aa08b4cd3b9e83"
+    }
+  ],
+  "rows": [
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "entry",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "allocate",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "collect",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 0,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "entry",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "allocate",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "collect",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "init",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "lookup",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "buffer",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "parsed",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "policy_allocate",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "message",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "assemble",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "send",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 1,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "entry",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "allocate",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "collect",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "init",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "lookup",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "buffer",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "parsed",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "policy_allocate",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "message",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "assemble",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "send",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "initial",
+      "count": 32,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "entry",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "allocate",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "collect",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "init",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "lookup",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "buffer",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "parsed",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "message",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "assemble",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "send",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "checksum",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "timer",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "null_payload",
+      "result": 1,
+      "trace": []
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 0,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "entry",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "allocate",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "collect",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "init",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "lookup",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "buffer",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "parsed",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "policy_allocate",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "message",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "assemble",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "send",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "checksum",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "timer",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "null_payload",
+      "result": 1,
+      "trace": []
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 1,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "entry",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "allocate",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "collect",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "init",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "lookup",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "buffer",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "parsed",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "policy_allocate",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "message",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "assemble",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "send",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "checksum",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "timer",
+      "result": 1,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "null_payload",
+      "result": 1,
+      "trace": []
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "callback",
+      "count": 32,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "checksum"
+        ],
+        [
+          "timer_default"
+        ],
+        [
+          "timer",
+          3,
+          1,
+          17
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "entry",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "allocate",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "collect",
+      "result": 4294967295,
+      "trace": [
+        [
+          "collect",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "foreach",
+      "result": 4294967295,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 0,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          0
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "entry",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "allocate",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "collect",
+      "result": 4294967295,
+      "trace": [
+        [
+          "collect",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "foreach",
+      "result": 4294967295,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 1,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          1
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "entry",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "allocate",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "collect",
+      "result": 4294967295,
+      "trace": [
+        [
+          "collect",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "foreach",
+      "result": 4294967295,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "radio_count",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "change",
+      "count": 32,
+      "fault": "wlan_enter",
+      "result": 0,
+      "trace": [
+        [
+          "collect",
+          32
+        ],
+        [
+          "foreach",
+          23003136,
+          "0x5d5ff8",
+          32
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "entry",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "collect",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          0
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "radio_count",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 0,
+      "fault": "wlan_enter",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "entry",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "collect",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          1
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          1
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "radio_count",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 1,
+      "fault": "wlan_enter",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "entry",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "collect",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "init",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "lookup",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "no_recipient",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "parsed",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "policy_allocate",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "message",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "send",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "checksum",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "timer",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "null_payload",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "foreach",
+      "result": 0,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_parameter_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "entry",
+          3
+        ],
+        [
+          "collect",
+          32
+        ],
+        [
+          "address_init"
+        ],
+        [
+          "lookup",
+          1,
+          1,
+          23003136,
+          1,
+          43
+        ],
+        [
+          "private74",
+          32
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "address_destroy"
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "radio_count",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "enter",
+      "count": 32,
+      "fault": "wlan_enter",
+      "result": 4294967295,
+      "trace": [
+        [
+          "entry",
+          3
+        ],
+        [
+          "wlan_enter"
+        ]
+      ]
+    }
+  ]
+}

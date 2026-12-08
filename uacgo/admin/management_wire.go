@@ -240,7 +240,13 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 			if !m.dirtyMasterPolicy(ap, generation, "ap-settings", version) {
 				return nil
 			}
+			if o.RegionCode != nil {
+				err = m.retainNativeRegion(ap, generation, *o.RegionCode)
+			}
 			for _, batch := range radioBatches(els) {
+				if err != nil {
+					break
+				}
 				if _, err = m.requestMasterPolicy(ctx, ap, batch); err != nil {
 					break
 				}

@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"time"
 	"uacgo/cweng"
@@ -24,16 +25,17 @@ type ConfigurationBackup struct {
 // APInventoryEntry contains persistent identity, not an AP session or
 // telemetry. Names and all policy settings have one authority: Config.
 type APInventoryEntry struct {
-	MAC             string `json:"mac"`
-	EntryID         uint32 `json:"entry_id"`
-	PeerMAC         string `json:"peer_mac,omitempty"`
-	ModelID         uint32 `json:"model_id"`
-	Model           string `json:"model,omitempty"`
-	HardwareVersion string `json:"hardware_version,omitempty"`
-	ProductType     uint8  `json:"product_type"`
-	MeshDevice      bool   `json:"mesh_device,omitempty"`
-	MeshParent      string `json:"mesh_parent,omitempty"`
-	Encapsulated    bool   `json:"encapsulated,omitempty"`
+	NativeChecksum  *NativeAPChecksumState `json:"native_checksum,omitempty"`
+	MAC             string                 `json:"mac"`
+	EntryID         uint32                 `json:"entry_id"`
+	PeerMAC         string                 `json:"peer_mac,omitempty"`
+	ModelID         uint32                 `json:"model_id"`
+	Model           string                 `json:"model,omitempty"`
+	HardwareVersion string                 `json:"hardware_version,omitempty"`
+	ProductType     uint8                  `json:"product_type"`
+	MeshDevice      bool                   `json:"mesh_device,omitempty"`
+	MeshParent      string                 `json:"mesh_parent,omitempty"`
+	Encapsulated    bool                   `json:"encapsulated,omitempty"`
 }
 
 // Preserve the first paired-only schema-1 representation on import.
@@ -75,7 +77,7 @@ func (m *Manager) apBackupLocked() ([]APInventoryEntry, error) {
 		if observed, ok := m.known[mac]; ok {
 			ap = observed
 		}
-		out = append(out, APInventoryEntry{MAC: mac, EntryID: row.ID, PeerMAC: peerMAC, ModelID: row.Model, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, MeshParent: ap.MeshParent, Encapsulated: ap.Encapsulated})
+		out = append(out, APInventoryEntry{NativeChecksum: clonePtr(row.NativeChecksum), MAC: mac, EntryID: row.ID, PeerMAC: peerMAC, ModelID: row.Model, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, MeshParent: ap.MeshParent, Encapsulated: ap.Encapsulated})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].MAC < out[j].MAC })
 	return out, validateAPInventory(out)
@@ -148,6 +150,10 @@ func (m *Manager) planAPRestoreLocked(entries []APInventoryEntry) (map[string]ap
 				return nil, nil, nil, fmt.Errorf("AP %s 与现有身份冲突", entry.MAC)
 			}
 			assigned[entry.MAC] = old.ID
+			if entry.NativeChecksum != nil {
+				old.NativeChecksum = clonePtr(entry.NativeChecksum)
+				identities[entry.MAC] = old
+			}
 		}
 	}
 	// Reserve all nonconflicting source IDs before allocating replacements.
@@ -179,7 +185,7 @@ func (m *Manager) planAPRestoreLocked(entries []APInventoryEntry) (map[string]ap
 			generation = cutoff.Add(time.Nanosecond)
 		}
 		ap := cweng.APStatus{ID: entry.MAC, MAC: entry.MAC, EntryID: assigned[entry.MAC], ModelID: entry.ModelID, Model: entry.Model, HardwareVersion: entry.HardwareVersion, ProductType: entry.ProductType, MeshDevice: entry.MeshDevice, MeshParent: entry.MeshParent, Encapsulated: entry.Encapsulated, ConnectedAt: generation, State: "OFFLINE", InventoryOnly: true}
-		row := apIdentity{ID: ap.EntryID, Model: ap.ModelID, Connection: generation}
+		row := apIdentity{ID: ap.EntryID, Model: ap.ModelID, Connection: generation, NativeChecksum: clonePtr(entry.NativeChecksum)}
 		if entry.PeerMAC != "" {
 			peerID, baseID, direction := assigned[entry.PeerMAC], assigned[entry.MAC], uint32(1)
 			if entry.MAC > entry.PeerMAC {
@@ -286,6 +292,13 @@ func (m *Manager) restoreConfigurationLocked(next Config, entries []APInventoryE
 	if err := m.saveManagementCommitFrom(next, managementRestore, commit); err != nil {
 		m.known = prior
 		return err
+	}
+	for id, row := range identities {
+		if old, exists := m.identities[id]; exists && !reflect.DeepEqual(old.NativeChecksum, row.NativeChecksum) {
+			m.invalidateMasterPolicyLocked(id)
+			m.dirtyAPLocked(id)
+			m.wakeConfiguration()
+		}
 	}
 	m.identities = identities
 	m.wlanCAPEvents = nil

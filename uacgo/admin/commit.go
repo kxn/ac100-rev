@@ -11,6 +11,10 @@ import (
 // family AC capability51 independently selects deferred cache application.
 // Legacy APs finish on command ACKs without a private41 marker or cache delay.
 func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	m.commitAPWithChecksumConfig(ctx, ap, cfg, cfg)
+}
+
+func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APStatus, cfg, checksumConfig Config) {
 	cfg.Services = wlanPolicyServices(cfg.Services)
 	ctx, generation, current := m.masterPolicyContext(ctx, ap)
 	if !current {
@@ -74,7 +78,18 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 	var err error
 	checksum := ap.SupportsConfigurationChecksum()
 	if checksum {
-		err = m.checkpoint(m.itemContext(ctx, "configuration-commit"), ap.ID, snapshot, ap)
+		var marker any = snapshot
+		sum, projectionErr := m.nativeConfigurationChecksum(ap, checksumConfig)
+		if projectionErr == nil {
+			marker = sum
+			m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "native-v4")
+		} else {
+			// Legacy Go stores and live PSK edits can lack original DB
+			// bytes. Retain the old transport behavior explicitly until
+			// those sources are reconstructed; never label it native MD5.
+			m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "legacy-json", "unresolved_source", projectionErr.Error())
+		}
+		err = m.checkpoint(m.itemContext(ctx, "configuration-commit"), ap.ID, marker, ap)
 	}
 	state := ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
 	if err != nil {

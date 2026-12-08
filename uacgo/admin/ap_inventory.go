@@ -5,16 +5,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"time"
 	"uacgo/cweng"
 )
 
 type apIdentity struct {
-	ID         uint32          `json:"entry_id"`
-	Model      uint32          `json:"model_id"`
-	Connection time.Time       `json:"connection,omitempty"`
-	HDAP       *cweng.APStatus `json:"hdap_snapshot,omitempty"`
+	NativeChecksum *NativeAPChecksumState `json:"native_checksum,omitempty"`
+	ID             uint32                 `json:"entry_id"`
+	Model          uint32                 `json:"model_id"`
+	Connection     time.Time              `json:"connection,omitempty"`
+	HDAP           *cweng.APStatus        `json:"hdap_snapshot,omitempty"`
 }
 
 func (m *Manager) inventoryPath() string {
@@ -88,6 +90,15 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 	}
 	old, exists := m.identities[id]
 	row := old
+	if !exists {
+		// apmngr_db_entry_init clears SSID MLO support and sets region FF.
+		row.NativeChecksum = &NativeAPChecksumState{Region: 255}
+	} else {
+		row.NativeChecksum = clonePtr(old.NativeChecksum)
+	}
+	if row.NativeChecksum != nil && ap.SSIDMLOJoinUpdate() {
+		row.NativeChecksum.SSIDMLO = 1
+	}
 	row.Connection = ap.ConnectionTime
 	if row.Connection.IsZero() {
 		row.Connection = time.Now()
@@ -128,6 +139,11 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 	}
 	m.identities = next
 	m.mu.Lock()
+	if exists && !reflect.DeepEqual(old.NativeChecksum, row.NativeChecksum) {
+		m.invalidateMasterPolicyLocked(id)
+		m.dirtyAPLocked(id)
+		m.wakeConfiguration()
+	}
 	if _, known := m.known[id]; !known {
 		m.known[id] = cweng.APStatus{ID: id, MAC: ap.MAC, Serial: ap.Serial, EntryID: ap.EntryID, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, GeneralCapabilities: ap.GeneralCapabilities, MeshParent: ap.MeshParent, ConnectedAt: row.Connection, State: "OFFLINE"}
 	}

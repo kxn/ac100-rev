@@ -226,7 +226,8 @@
         "uacgo/admin/vendor_import_service.go",
         "uacgo/admin/native_ip_state.go",
         "uacgo/admin/vendor_import_multicast.go",
-        "uacgo/admin/native_wlan_record.go"
+        "uacgo/admin/native_wlan_record.go",
+        "uacgo/admin/native_checksum.go"
       ],
       "regressions": [
         "uacgo/admin/assignments_test.go",
@@ -248,7 +249,9 @@
         "uacgo/admin/vendor_import_service_test.go",
         "uacgo/admin/native_ip_state_test.go",
         "uacgo/admin/vendor_import_multicast_test.go",
-        "uacgo/admin/native_wlan_record_test.go"
+        "uacgo/admin/native_wlan_record_test.go",
+        "uacgo/admin/multicast_dispatch_test.go",
+        "uacgo/admin/native_checksum_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -266,7 +269,9 @@
         "v4-logical-wlan-slots-and-ap-cache-reuse",
         "v4-wlan-sql-restore-field-parsing",
         "v4-ip-restore-allocator-and-checksum-source",
-        "v4-wlan-native-core-and-sql-reload-lifecycle"
+        "v4-wlan-native-core-and-sql-reload-lifecycle",
+        "v4-multicast-initial-versus-live-change-dispatch",
+        "v4-native-checksum-runtime-adapter"
       ]
     },
     {

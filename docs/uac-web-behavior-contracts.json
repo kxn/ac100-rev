@@ -15089,6 +15089,306 @@
           "name": "TestTemplateWLANCreationCopiesOnceThenAutoBindsDisabledServices"
         }
       ]
+    },
+    {
+      "id": "v4-multicast-initial-versus-live-change-dispatch",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "原enter-RUN协调器、单AP白名单helper、运行变更producer/foreach参数、per-AP callback及packet sender共228个原指令分支组合。初始collector启用数为0时不发送，运行变更即使为0也发送private74；recipient使用master/role0x15f0000/cap43。原发送成功后才checksum_update并启动MD5 timer，原helper不自行更新摘要。Go本批修正空名单/全disabled门禁、历史ownership跨重连导致的多发，以及角色5/7/未知与standby过滤；持久化成功后绑定当时接收AP的会话保存变更事件，ACK失败保留重试，其他配置epoch变化不丢事件，旧ACK不能消费新变更或新master epoch。Go仅9个正常初始/变更向量直接比较74发送次数/条数；其余原fault分支只证明原控制流，未声称全部实现。Go单独使用QueueAP，初始helper不dirty，live变更仅提交成功后dirty且不等ACK；取消/提交失败不dirty。仍等待ACK发布管理状态并以批末commit发送marker，尚非原MD5 timer驱动提交，失败后的业务层重试也未证明等价；总marker仍JSON。启动不复活事件，在线恢复配置按Go原有原地应用语义产生变更，不等于原厂整机恢复/重启。网络验证仅loopback模型，无真实驱动或现网。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_igmp_white_list_to_ap",
+          "address": "0x5e741c",
+          "size": 676,
+          "sha256": "93e06aa2027dbe019bcdc48c9998cde4146dfbb93e720b1ac2f90f78143e5376"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_send_igmp_white_list_to_all_ap_cb",
+          "address": "0x5d5ff8",
+          "size": 468,
+          "sha256": "a4bd46d1adbde03b4c781690ed14a4b492509f7a02321e5bfb87eebbf28ace7d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_igmp_white_list_change",
+          "address": "0x5e6264",
+          "size": 300,
+          "sha256": "7109d8e6cda4f766a5982f252866124d4fb0981f84e656845850b285c51b8ca4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_ap_enter_run",
+          "address": "0x5e76c0",
+          "size": 496,
+          "sha256": "95cde77b6c74abd37083e616297c52d58f4470262480e260e91de22b02204a52"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_pkt_igmp_group_policy_send",
+          "address": "0x5e88d4",
+          "size": 636,
+          "sha256": "71732445725ea898c0c64f1a04321ebff180c5de1f981469f0aa08b4cd3b9e83"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "multicastRecipient"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "multicastConfigurationVersion"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "noteMulticastChangeLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "applyMulticastGroups"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "clearAPSessionLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastDispatchMatchesNativeInitialAndChangeVectors"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastInitialEmptyDisabledAndHistoricalOwnerDoNotSend"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastLiveDisabledEditsClearOnceAndCommitAfterPolicy"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastFailedClearSurvivesUnrelatedEditAndRetries"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastLateACKCannotConsumeNewChangeOrMasterEpoch"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastSessionLossAndFailedSaveDoNotCreateHistoricalClear"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastRecipientsMatchNativeRoleMaskAndMasterGate"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastDirtyBoundaryFollowsSubmissionAndOnlyLiveCallback"
+        }
+      ]
+    },
+    {
+      "id": "v4-native-checksum-runtime-adapter",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "完整保留来源时由unfiltered Config、RF/rates/WLAN/本地绑定/IP/AP地区和SSIDMLO状态构造总快照并实际发送native private41；48个选定原注册/迭代/回调/MD5组合与Go总摘要直接比较。会话时间/批次号/标签/其他AP配置不参与native摘要。cap63关闭绑定独立于Go wire ownership，slot move未staged目标不提前散列以免后续ADD重复marker。地区/MLO原字节保留SQL低8位，Join仅置MLO1并保留cap83缺b5或cap59缺90的提前返回门禁，已有身份恢复也更新来源并取消旧epoch；地区显式写入持久化，override撤销不复活备份字节。来源缺失时明确legacy-json事件并保持旧路径，是待移除的过渡，不证明完整替换。原32个timer分支证明10/13秒重装、首更新>60秒立即发送和摘要快照/到期清理，Go本批尚未接入该调度；也未执行完整Join/SQLwriter或证明所有全局注册器穷尽。正常/race验证只选相关链路，无实机。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_entry_init",
+          "address": "0x53a310",
+          "size": 412,
+          "sha256": "34c4e263de4d2269d4bcf889171f9592dc9d1dbf84eafd985f4c1da3d73e70ff"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_sqlite_ap_cfg_restore",
+          "address": "0x534db4",
+          "size": 3076,
+          "sha256": "502c31b5cc8d2753efb2bd4dc1eb8cd00a2fbca887bf31ef039f34a7c7eff588"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_is_ap_support_ssid_mlo_feature",
+          "address": "0x53c080",
+          "size": 368,
+          "sha256": "4a494bbaed7cda7a6e5bace4ab30a7c3c52d9006e6367bdd223df1fd76eca562"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ssid_mlo_support_update",
+          "address": "0x53c738",
+          "size": 448,
+          "sha256": "48b224e8f4e8156431e6af76deca5e877cffd3780859345d0468b7fa29c41ed2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_pkt_join_req_listen",
+          "address": "0x555d80",
+          "size": 8544,
+          "sha256": "d34de9704987eee846c3179cb559244c7720b477231753256e3e23f577a2d96b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_caculate",
+          "address": "0x52b030",
+          "size": 272,
+          "sha256": "feed62a7d5ef2f0905a79a7cb44ac1489eca7f52fd653b0a1db86601791633dc"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_checksum_update_cb",
+          "address": "0x5ddcc8",
+          "size": 616,
+          "sha256": "52284c76af5a0e8cfa9eba224f5c5ea62781fd4dde0775800710aea2329535b9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_checksum_update_cb",
+          "address": "0x613130",
+          "size": 448,
+          "sha256": "c75921566e2918eeeb6b2ef2b1accfd482fc59e357d59f01b623f16f7483c877"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_entry_timer_start",
+          "address": "0x5305fc",
+          "size": 952,
+          "sha256": "3b0e4d72dc5bb95e299d619bdb4083ce3c51b2150194f06475a9008f75343291"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_ap_entry_timer_send_md5_handler",
+          "address": "0x52a3e8",
+          "size": 244,
+          "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_entry_timer_start",
+          "address": "0x53d670",
+          "size": 1020,
+          "sha256": "1475279c10a716604dd8bdc9346e00b386b30157ea63b1f157d89e1e41fc7984"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_entry_timer_time_set",
+          "address": "0x53dcd0",
+          "size": 384,
+          "sha256": "44313702a00bcab23e23f49dfc1cbf3913e1e83f3b86eae3c7b2e0e445084503"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_default_get",
+          "address": "0x53906c",
+          "size": 12,
+          "sha256": "167ae16c0b9bdc0503686cd58004720de43a642d1c87d480452ceb9893fdbf4e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_gap_get",
+          "address": "0x539078",
+          "size": 12,
+          "sha256": "1b3f7dd54cb17250fbc50aa4d51e4ec18fc01c4c8dad04b08966103cfc9a54b1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_max_get",
+          "address": "0x539084",
+          "size": 12,
+          "sha256": "7debb17a90d08a1b5245568cb482b96898e927d727742e5fd57276c3ca8975d7"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/native_checksum.go",
+          "symbol": "nativeConfigurationDatabaseLocked"
+        },
+        {
+          "path": "uacgo/admin/native_checksum.go",
+          "symbol": "nativeConfigurationChecksum"
+        },
+        {
+          "path": "uacgo/admin/native_checksum.go",
+          "symbol": "retainNativeRegion"
+        },
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "commitAPWithChecksumConfig"
+        },
+        {
+          "path": "uacgo/admin/telemetry.go",
+          "symbol": "checkpoint"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_inventory.go",
+          "symbol": "readVendorAPInventoryRow"
+        },
+        {
+          "path": "uacgo/admin/ap_inventory.go",
+          "symbol": "upsertAPLocked"
+        },
+        {
+          "path": "uacgo/cweng/apelem.go",
+          "symbol": "SSIDMLOJoinUpdate"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeChecksumConfigAggregateMatchesOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeChecksumCommitSendsNativeBytesAndIgnoresSessionAndOtherAPState"
+        },
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeChecksumRejectsUnknownSourcesAndSkipsUnusedModules"
+        },
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeChecksumSlotMoveDoesNotPublishUnstagedDestination"
+        },
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeAPChecksumStateSurvivesBackupAndJoinWithoutResettingMLO"
+        },
+        {
+          "path": "uacgo/admin/native_checksum_test.go",
+          "name": "TestNativeAPRegionWriteSurvivesOverrideRemovalAndRejectsOldEpoch"
+        },
+        {
+          "path": "uacgo/cweng/apelem_test.go",
+          "name": "TestSSIDMLOJoinUpdateRespectsNativeEarlyReturnBlocks"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

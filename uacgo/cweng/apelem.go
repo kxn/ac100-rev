@@ -103,6 +103,7 @@ type APEntry struct {
 	SubCapabilities      map[uint16]uint32
 	Capabilities         []RadioCapability
 	radioFeatureDefaults *RadioFeatureDefaults
+	joinFeatureInfo      bool
 	MAC                  string
 	Model                string
 	HardwareVersion      string
@@ -161,6 +162,9 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 					}
 					if binary.BigEndian.Uint16(v) == 0x90 {
 						e.linkageControl = append([]byte{}, v[4:4+n]...)
+					}
+					if binary.BigEndian.Uint16(v) == 0xb5 {
+						e.joinFeatureInfo = true
 					}
 					if binary.BigEndian.Uint16(v) == 0xbb {
 						if modes, err := ParseRadioModes(v[4 : 4+n]); err == nil {
@@ -302,4 +306,12 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 
 	refreshRadioLinkage(e)
 	return e, nil
+}
+
+// The native Join listener returns before its sticky MLO update if either
+// an advertised cap83 feature block or cap59 RRST control block is absent.
+func (e *APEntry) SSIDMLOJoinUpdate() bool {
+	return e.SubCapabilities[95]&2 != 0 &&
+		(!e.HasCapability(83) || e.joinFeatureInfo) &&
+		(!e.HasCapability(59) || e.linkageControl != nil)
 }

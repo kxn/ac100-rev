@@ -1,5 +1,7 @@
 # 原厂配置摘要字节流复查（2026-12-08）
 
+后续[运行接入复查](native-checksum-runtime-review-20261208.md)已将完整来源的总摘要接入实际private41发送；缺失来源仍明确走旧JSON路径，提交timer尚未替换。下文是该serializer批次当时的状态与证明范围。
+
 本批是完成原厂摘要替换所需的序列化和原始指令证据。**运行时 `admin.commitAP/checkpoint` 尚未改用此模块，当前仍是 JSON marker；不能据本批声称提交算法已对齐。** 未部署、重启或写入现网。
 
 后续 [RF 来源投影复查](rf-record-projection-review-20261208.md)已补未过滤配置到50字节 RF 记录的转换、SQL 来源与 Known mask，并修复型号重置保留 RSSI、native0/-1 的 HDAP 分支及 Mesh 冻结来源。WLAN/IP 与总运行提交仍未接入，不能将 RF 子链路的摘要对照扩大为整个摘要完成。

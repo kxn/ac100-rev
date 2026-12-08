@@ -73,11 +73,15 @@ func (m *Manager) refreshAPHTTP(w http.ResponseWriter, r *http.Request) {
 // The V6 AC ends configuration synchronization with a 16-byte opaque checksum.
 // MD5 here is the vendor's configuration marker, not a security primitive.
 func (m *Manager) checkpoint(ctx context.Context, id string, v any, ap ...cweng.APStatus) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
+	sum, native := v.([16]byte)
+	if !native {
+		b, err := json.Marshal(v)
+		if err != nil {
+			return err
+		}
+		sum = md5.Sum(b)
 	}
-	sum := md5.Sum(b)
+	var err error
 	c, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	elements := []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41, []capwap.PrivElementValue{{Type: 0x41, Value: sum[:]}})}}

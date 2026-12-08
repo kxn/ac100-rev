@@ -23,8 +23,17 @@ func TestMulticastListWireAndRemovalThroughUDP(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
 	ap.GeneralCapabilities = []uint32{0, 1 << 11}
-	m.applyMulticastGroups(context.Background(), ap, Config{MulticastGroups: rows})
-	m.applyMulticastGroups(context.Background(), ap, Config{})
+	m.mu.Lock()
+	m.known[ap.ID] = ap
+	m.mu.Unlock()
+	if w := callManagement(t, m, "POST", "multicast-groups", rows); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	m.applyMulticastGroups(context.Background(), ap, m.snapshot())
+	if w := callManagement(t, m, "POST", "multicast-groups", []MulticastGroup{}); w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	m.applyMulticastGroups(context.Background(), ap, m.snapshot())
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	last := f.packets[len(f.packets)-1].Elements[0]
