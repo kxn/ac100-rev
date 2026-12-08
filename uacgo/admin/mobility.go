@@ -280,7 +280,9 @@ func (m *Manager) applyBalance(ctx context.Context, ap cweng.APStatus, cfg Confi
 	if enabled {
 		els = append(els, privateSetting(0x3e, binary.BigEndian.AppendUint32(nil, uint32(int32(r.RSSI)))))
 	}
-	m.applyPolicy(ctx, ap, "balance", r, els)
+	// balance_packet_send assembles26 and optional3e in one request and
+	// returns at serv_packet_send acceptance, before any AP response.
+	m.submitRuntimeControl(ctx, ap, "balance", r, els)
 }
 func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Config) bool {
 	if ctx.Err() != nil {
@@ -296,22 +298,6 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	m.applyBalance(ctx, ap, cfg)
 	if ctx.Err() != nil {
 		return false
-	}
-	m.mu.Lock()
-	epoch, globalMode := m.highPerformance.ModeTargets[ap.ID]
-	globalMode = globalMode && epoch.Equal(ap.ConnectedAt)
-	m.mu.Unlock()
-	if globalMode {
-		// The global mode producer is a consumed9d/57 attempt, including
-		// queue failure. A later master is a new callback at its normal
-		// priority, rather than a retry of this old global transition.
-		defer func() {
-			m.mu.Lock()
-			defer m.mu.Unlock()
-			if m.masterPolicyCurrentLocked(ap, generation) {
-				delete(m.highPerformance.ModeTargets, ap.ID)
-			}
-		}()
 	}
 	mode := m.effectiveMobilityMode(cfg)
 	applyMode := func() bool {
@@ -336,7 +322,7 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	// _wstat_roam_update_wireless_network_mode_to_ap and
 	// _wsta_intelligent_roam_set_wireless_network_mode_send build the
 	// 0x9d element; both V4 and V6 go through this order.
-	if !globalMode && !m.queueRoamingWorkingChannels(ctx, ap) {
+	if !m.queueRoamingWorkingChannels(ctx, ap) {
 		return false
 	}
 	if !applyMode() {

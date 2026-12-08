@@ -45,8 +45,8 @@ func TestMobilityModeAndRSSIStatisticsActuallyReachAP(t *testing.T) {
 			}
 		}
 	}
-	if !bytes.Equal(got[0x9d], []byte{3, 0, 30}) {
-		t.Fatalf("missing compatibility silence parameters %x", got[0x9d])
+	if len(got[0x9d]) != 0 {
+		t.Fatalf("compatible master invented a global-mode9d command %x", got[0x9d])
 	}
 	if !bytes.Equal(got[0x55], []byte{1, 1, 1, 0, 120, 0, 17, 0, 120}) {
 		t.Fatalf("RSSI statistics switch/period ignored %x", got[0x55])

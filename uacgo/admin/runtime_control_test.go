@@ -110,11 +110,13 @@ func runtimeControlFixture(t *testing.T) (*Manager, *deferredAP, cweng.APStatus,
 	m, _, f, ap, cfg := sendTimingFixture(t)
 	ap.GeneralCapabilities = append(ap.GeneralCapabilities, 0, 1<<8)
 	cfg.Mobility.Silence = &RoamSilence{Count: 3, Seconds: 30}
+	cfg.Mobility.NetworkMode, cfg.Mobility.CurrentMode = 1, 1
 	m.mu.Lock()
 	m.known[ap.ID], m.config = ap, cfg
 	m.mu.Unlock()
 	// Balance is a separate earlier priority100 producer, outside this chain.
 	m.applyBalance(context.Background(), ap, cfg)
+	checksumReceiptBarrier(t, m, ap)
 	return m, f, ap, cfg
 }
 
@@ -189,6 +191,7 @@ func TestRuntimeAcceptedControlsSurviveSameMasterResyncTail(t *testing.T) {
 	m, f, ap, cfg := runtimeControlFixture(t)
 	m.masterTimeSyncNeeded(ap)
 	m.applyBalance(context.Background(), ap, cfg)
+	checksumReceiptBarrier(t, m, ap)
 	entered, _ := holdInterleaveACK(t, f)
 	m.applyReporting(context.Background(), ap, cfg)
 	first := waitMasterRFPacket(t, entered)
@@ -347,23 +350,18 @@ func TestRuntimeStatisticsAndRoamingUseOriginalRoleFilter(t *testing.T) {
 }
 
 func TestRuntimeFailedGlobalModeAttemptDoesNotRetainRetryPriority(t *testing.T) {
-	m, _, ap, cfg := runtimeControlFixture(t)
+	m, _, ap, _ := runtimeControlFixture(t)
 	ap.ConnectedAt = ap.ConnectedAt.Add(time.Hour)
-	// Only72: the global9d sender fails independently of66/cap25.
 	ap.GeneralCapabilities = []uint32{0, 0, 1 << 8}
 	m.mu.Lock()
 	m.known[ap.ID] = ap
-	m.highPerformance.ModeTargets = map[string]time.Time{ap.ID: ap.ConnectedAt}
-	m.mu.Unlock()
-	if m.applyMobility(context.Background(), ap, cfg) {
-		t.Fatal("unavailable CAP transport accepted the global mode sender")
-	}
-	if m.modeBeforeRadio(ap) {
-		t.Fatal("failed native attempt retained an invented global retry phase")
-	}
-	m.mu.Lock()
+	m.broadcastModeChangeLocked()
+	broadcast := m.modeBroadcast
 	state := m.status[ap.ID+"/roaming-mode"]
 	m.mu.Unlock()
+	if broadcast.Result != 0 || broadcast.Failures != 1 || len(broadcast.Calls) != 2 || broadcast.Calls[1].Kind != "roaming" {
+		t.Fatal("native global operation stopped after a callback returned1", broadcast)
+	}
 	if state.State != "blocked" {
 		t.Fatal("submission failure lost its diagnostic", state)
 	}

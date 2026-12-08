@@ -146,6 +146,8 @@ type Manager struct {
 	radioMasters            map[string]*radioMasterEvent
 	radioOperations         map[radioSlot]*radioOperation
 	runtimeControls         map[string]*runtimeControlSubmission
+	apTraversal             *apTraversal
+	modeBroadcast           *modeBroadcast
 	runtimeMasterResync     map[string]time.Time
 	runtimeMasterSerial     map[string]uint64
 	statisticsDB            *capwap.PrivStatisticsControl
@@ -472,6 +474,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	}
 	control := reportingControl(m.config, "")
 	m.statisticsDB = &control // wsta_roam_db_init -> stats_db_ctl_rssi_update, once per startup.
+	m.syncAPTraversalLocked(m.config, true)
 	m.applyControllerResources()
 	return m, nil
 }
@@ -724,7 +727,6 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	if !m.ensureRadioAXState(ctx, ap) {
 		return
 	}
-	modeFirst := m.modeBeforeRadio(ap)
 	checksumConfig := cfg
 	cfg = effectiveRadioConfig(cfg, ap)
 	navigation := cfg.BandNavigation
@@ -732,11 +734,6 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.applyStorm(ctx, ap, cfg)
 	m.applyBalance(ctx, ap, cfg)
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
-		return
-	}
-	// A global mode transition is a separate producer: retain its9d-before-RF
-	// ordering, rather than moving it behind normal master initialization.
-	if modeFirst && !m.applyMobility(ctx, ap, cfg) {
 		return
 	}
 	m.applyPools(ctx, ap, cfg)
@@ -860,9 +857,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.syncWorkingChannels(ctx)
 	m.applyReporting(ctx, ap, cfg)
 	m.applyProtectionStage(ctx, ap, cfg, true)
-	if !modeFirst {
-		m.applyMobility(ctx, ap, cfg)
-	}
+	m.applyMobility(ctx, ap, cfg)
 	m.applyTelemetry(ctx, ap)
 	m.applyMasterTimeSync(ctx, ap)
 
@@ -1421,9 +1416,6 @@ func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
 	}
 	if change, ok := m.multicastParamChanges[ap]; ok && change.Connection.Equal(connection) {
 		delete(m.multicastParamChanges, ap)
-	}
-	if epoch, ok := m.highPerformance.ModeTargets[ap]; ok && epoch == connection {
-		delete(m.highPerformance.ModeTargets, ap)
 	}
 	for key, fact := range m.vapFacts {
 		if key.AP == ap && fact.Connection.Equal(connection) {

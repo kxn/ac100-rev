@@ -27,7 +27,6 @@ type highPerformanceState struct {
 	Connections map[string]time.Time                  `json:"-"`
 	PendingScan bool                                  `json:"-"`
 	Timer       *time.Timer                           `json:"-"`
-	ModeTargets map[string]time.Time                  `json:"-"`
 }
 
 func (h *highPerformanceState) resetCollection() {
@@ -81,7 +80,7 @@ func (m *Manager) prepareHighPerformanceLocked(next Config, source managementWri
 	if actualMobilityMode(m.config) != 1 && actualMobilityMode(next) == 1 {
 		supported := false
 		for _, ap := range m.known {
-			supported = supported || ap.ConfigurationActive() && ap.HasCapability(72)
+			supported = supported || ap.ConfigurationActive() && runtimeControlRecipient(ap) && ap.HasCapability(72)
 		}
 		if !supported {
 			channels = mobility.CommonChannels{}
@@ -281,9 +280,16 @@ func (m *Manager) startHighPerformanceACSLocked(now time.Time) error {
 	h.Expected = map[string]time.Time{}
 	h.Reports = map[string][]capwap.ChannelScanSample{}
 	h.Connections = map[string]time.Time{}
-	for id, ap := range m.known {
-		if ap.ConfigurationActive() && ap.HasCapability(72) {
-			h.Expected[id] = ap.ConnectedAt
+	m.syncAPTraversalLocked(m.config, false)
+	var scanAPs []cweng.APStatus
+	for _, group := range m.apTraversal.Groups {
+		for _, id := range m.apTraversal.Members[group] {
+			ap := m.known[id]
+			ap.ID = id
+			if ap.ConfigurationActive() && runtimeControlRecipient(ap) && ap.HasCapability(72) {
+				h.Expected[id] = ap.ConnectedAt
+				scanAPs = append(scanAPs, ap)
+			}
 		}
 	}
 	if len(h.Expected) == 0 {
@@ -303,8 +309,7 @@ func (m *Manager) startHighPerformanceACSLocked(now time.Time) error {
 			m.finishHighPerformanceACSLocked()
 		}
 	})
-	for id := range h.Expected {
-		ap := m.known[id]
+	for _, ap := range scanAPs {
 		request := capwap.ChannelScanRequest{Dwell: 100}
 		for _, c := range ap.Capabilities {
 			channels := ""
@@ -416,8 +421,9 @@ func (m *Manager) tickHighPerformance(now time.Time) {
 }
 
 // Mode transition sends the silence block and roam parameters before the
-// ACS entry. Queue failures abort the transition; a later AP result cannot
-// rewind that accepted send or defer the native collection timer.
+// ACS entry. The global wrappers convert failures to1 and their coordinator
+// still succeeds; those diagnostics cannot defer its collection timer.
+// Separate per-master submissions retain their own readiness diagnostics.
 func (m *Manager) highPerformanceModeReadyLocked() (bool, error) {
 	ready := true
 	for _, ap := range m.known {
@@ -444,7 +450,7 @@ func (m *Manager) highPerformanceModeReadyLocked() (bool, error) {
 			}
 			s := m.status[key]
 			flight := m.runtimeControls[key]
-			if s.State == "blocked" || s.State == "failed" && (flight == nil || !flight.Submitted) {
+			if (s.State == "blocked" || s.State == "failed" && (flight == nil || !flight.Submitted)) && (flight == nil || !flight.NativeGlobal) {
 				return false, fmt.Errorf("AP %s 模式参数下发失败：%s", ap.ID, s.Error)
 			}
 		}

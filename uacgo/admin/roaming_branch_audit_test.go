@@ -260,6 +260,7 @@ func TestRoamingCapabilities25And72AreIndependent(t *testing.T) {
 				ap.GeneralCapabilities[2] = 1 << 8
 			}
 			m.known[ap.ID] = ap
+			m.config = highPerformanceTestConfig()
 			ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), time.Second)
 			defer cancel()
 			m.applyMobility(ctx, ap, m.config)
@@ -288,12 +289,15 @@ func TestRoamingSilenceUsesConfiguredUCIEquivalentValues(t *testing.T) {
 	m.known[ap.ID] = ap
 	p := defaultMobility()
 	m.config.Mobility = &p
-	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), time.Second)
-	defer cancel()
-	m.applyMobility(ctx, ap, m.config)
+
+	m.mu.Lock()
+	m.broadcastModeChangeLocked()
+	m.mu.Unlock()
 	checksumReceiptBarrier(t, m, ap)
 	p.Silence = &RoamSilence{Count: 7, Seconds: 61}
-	m.applyMobility(ctx, ap, m.config)
+	m.mu.Lock()
+	m.broadcastModeChangeLocked()
+	m.mu.Unlock()
 	checksumReceiptBarrier(t, m, ap)
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
@@ -397,7 +401,10 @@ func TestBandNavigationConfigurationDoesNotDependOnModelQueries(t *testing.T) {
 			ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), time.Second)
 			defer cancel()
 			m.applyBandNavigation(ctx, ap, &BandNavigation{Enabled: true, Threshold5G: 20, Difference: 4, MaxFailures: 10})
+			checksumReceiptBarrier(t, m, ap)
+			m.mu.Lock()
 			state := m.status[ap.ID+"/band-navigation"]
+			m.mu.Unlock()
 			if state.State != "acknowledged" {
 				t.Fatal("model error became successful configuration", state)
 			}

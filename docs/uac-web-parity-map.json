@@ -442,12 +442,14 @@
         "uacgo/admin/native_radio_test.go",
         "uacgo/admin/navigation_interlock_test.go",
         "uacgo/admin/roaming_branch_audit_test.go",
-        "uacgo/cweng/rpc_test.go"
+        "uacgo/cweng/rpc_test.go",
+        "uacgo/admin/early_master_control_test.go"
       ],
       "basis": "633a60 仅能力3+全局配置下发，不加同服务/VLAN/射频开启门禁；0x3a 与射频0x4c分开。实际踢除由 AP 执行。",
       "evidence_contracts": [
         "band-navigation",
-        "model-fallback-error-classification"
+        "model-fallback-error-classification",
+        "v4-early-master-control-submission"
       ]
     },
     {
@@ -585,7 +587,9 @@
         "uacgo/mobility/select.go",
         "uacgo/mobility/station_db.go",
         "uacgo/mobility/statistics.go",
-        "uacgo/mobility/tables_generated.go"
+        "uacgo/mobility/tables_generated.go",
+        "uacgo/admin/ap_traversal.go",
+        "uacgo/admin/mode_broadcast.go"
       ],
       "regressions": [
         "uacgo/admin/automatic_mode_test.go",
@@ -615,7 +619,8 @@
         "uacgo/mobility/convergence_review_test.go",
         "uacgo/cweng/convergence_review_test.go",
         "uacgo/admin/send_timing_review_test.go",
-        "uacgo/admin/policy_transition_review_test.go"
+        "uacgo/admin/policy_transition_review_test.go",
+        "uacgo/admin/mode_broadcast_test.go"
       ],
       "basis": "4e89ac→4e8440→4e6564→4e5638；JAL不是旧_roaming_nbr_select。原整数表/排序/四候选/弱信号回退；不增加ACK冷却。V6默认兼容2。 空邻居跨客户端候选复用属于用户明确要求修复的厂商缺陷，单独列入firmware-bug-fix合同；其余策略继续按原分支。入口清单见roaming-entry-audit.json。 按独立V4 1.4.3证据补入固定高性能1、自动0及共同信道/回退重分配；入口、uClibc和数据指纹见v4-high-performance-evidence.json；V4/V6候选、估速与PMK逐入口对照，来源同时选择模式控制与客户端决策，自动回退不跨版本；V4 balance策略回调和PMK NULL缺陷单列证据。",
       "evidence_contracts": [
@@ -639,7 +644,9 @@
         "station-statistics-sender-slot-gate",
         "working-channel-current-config-snapshot",
         "statistics-retained-location-reset",
-        "matching-master-runtime-replay"
+        "matching-master-runtime-replay",
+        "v4-global-mode-group-traversal",
+        "v4-v6-master-silence-entry-gate"
       ]
     },
     {

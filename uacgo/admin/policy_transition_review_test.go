@@ -55,7 +55,10 @@ func TestPolicyTransitionModeChangeStopsOldACKBatch(t *testing.T) {
 	// RF/WLAN packets already accepted before the edit remain in the FIFO.
 	// They must not permit this revoked batch to start later runtime callbacks.
 	for _, typ := range sendTimingEvents(f)[start:] {
-		if typ == 0x55 || typ == 0x57 || typ == 0x41 {
+		// The committed writer itself has already queued its new9d/57/ACS.
+		//55 and41 are not part of that operation and cannot come from
+		// the revoked worker after its old RF/WLAN receipt returns.
+		if typ == 0x55 || typ == 0x41 {
 			t.Fatal("old mode continued after committed mode switch", sendTimingEvents(f))
 		}
 	}
@@ -304,10 +307,10 @@ func TestPolicyTransitionAcceptedModeWriteDoesNotRetryOnNegativeACK(t *testing.T
 			ap.GeneralCapabilities = append(ap.GeneralCapabilities, 0, 1<<8)
 			m.mu.Lock()
 			m.known[ap.ID] = ap
-			m.highPerformance.ModeTargets = map[string]time.Time{ap.ID: ap.ConnectedAt}
 			m.mu.Unlock()
 			// The earlier native master callback has already sent66 before
 			// this independent global9d/57 transition is invoked.
+			m.applyBalance(context.Background(), ap, cfg)
 			m.queueRoamingWorkingChannels(context.Background(), ap)
 			checksumReceiptBarrier(t, m, ap)
 			f.mu.Lock()
@@ -315,12 +318,12 @@ func TestPolicyTransitionAcceptedModeWriteDoesNotRetryOnNegativeACK(t *testing.T
 			f.mu.Unlock()
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
-			if !m.applyMobility(ctx, ap, cfg) {
-				t.Fatal("accepted mode sender waited for an AP ACK")
-			}
+			m.mu.Lock()
+			m.broadcastModeChangeLocked()
+			m.mu.Unlock()
 			checksumReceiptBarrier(t, m, ap)
-			if m.modeBeforeRadio(ap) {
-				t.Fatal("negative ACK restored a consumed mode transition")
+			if m.modeBroadcast.Result != 0 {
+				t.Fatal("late negative ACK changed the native global return")
 			}
 			m.mu.Lock()
 			for _, kind := range []string{"roaming-mode", "roaming"} {
@@ -338,9 +341,7 @@ func TestPolicyTransitionAcceptedModeWriteDoesNotRetryOnNegativeACK(t *testing.T
 			if len(sendTimingEvents(f)) != before {
 				t.Fatal("negative ACK created a business retry")
 			}
-			if m.modeBeforeRadio(ap) {
-				t.Fatal("consumed transition retained its former priority")
-			}
+
 		})
 	}
 }
@@ -369,7 +370,7 @@ func TestPolicyTransitionGlobalModeTargetsMatchNativeAddressFilter(t *testing.T)
 			compatible.NetworkMode = 2
 			next.Mobility = &compatible
 			err := m.persistConfigLocked(next, managementAPEvent)
-			_, selected := m.highPerformance.ModeTargets[ap.ID]
+			selected := m.runtimeControls[ap.ID+"/roaming-mode"] != nil || m.runtimeControls[ap.ID+"/roaming"] != nil
 			m.mu.Unlock()
 			if err != nil {
 				t.Fatal(err)

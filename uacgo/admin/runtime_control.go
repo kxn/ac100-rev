@@ -11,9 +11,10 @@ import (
 // later AP ACK observes the request; it cannot restart the business callback
 // or prevent the next callback from submitting its own request.
 type runtimeControlSubmission struct {
-	AP        cweng.APStatus
-	Version   string
-	Submitted bool
+	AP           cweng.APStatus
+	Version      string
+	Submitted    bool
+	NativeGlobal bool
 }
 
 func runtimeControlRecipient(ap cweng.APStatus) bool {
@@ -21,36 +22,47 @@ func runtimeControlRecipient(ap cweng.APStatus) bool {
 	return role <= 8 && uint32(0x15f0000)&(1<<(uint32(role)+16)) != 0
 }
 
-// Only reporting/roaming controls with source-proven asynchronous senders
+// Only controls with source-proven asynchronous senders
 // use this boundary. Other producers retain their independently audited paths.
 func (m *Manager) submitRuntimeControl(ctx context.Context, ap cweng.APStatus, kind string, value any, elements []capwap.Element) bool {
 	if ctx.Err() != nil {
 		return false
 	}
 	m.mu.Lock()
+	delivery, accepted := m.queueRuntimeControlLocked(ctx, ap, kind, value, elements, false)
+	m.mu.Unlock()
+	m.observeRuntimeControl(delivery)
+	return accepted
+}
+
+type runtimeControlDelivery struct {
+	Flight *runtimeControlSubmission
+	Kind   string
+	Ticket *cweng.CommandTicket
+}
+
+// Manager.mu held; the caller attaches observers after unlocking, or in a
+// separate goroutine when a native synchronous DB writer owns this mutex.
+func (m *Manager) queueRuntimeControlLocked(ctx context.Context, ap cweng.APStatus, kind string, value any, elements []capwap.Element, nativeGlobal bool) (*runtimeControlDelivery, bool) {
 	ctx, generation, current := m.masterPolicyContextLocked(ctx, ap)
 	if !current {
-		m.mu.Unlock()
-		return false
+		return nil, false
 	}
 	if live, ok := m.known[ap.ID]; ok && !runtimeControlRecipient(live) {
-		m.mu.Unlock()
-		return true // Native address selection consults the current AP DB.
+		return nil, true
 	}
 	key := ap.ID + "/" + kind
 	version := configurationKey(value, ap.ConnectedAt)
-	if m.applied[key] == version {
+	if !nativeGlobal && m.applied[key] == version {
 		flight := m.runtimeControls[key]
-		accepted := flight == nil || flight.Submitted
-		m.mu.Unlock()
-		return accepted
+		return nil, flight == nil || flight.Submitted
 	}
 	if m.runtimeControls == nil {
 		m.runtimeControls = map[string]*runtimeControlSubmission{}
 	}
-	flight := &runtimeControlSubmission{AP: ap, Version: version}
+	flight := &runtimeControlSubmission{AP: ap, Version: version, NativeGlobal: nativeGlobal}
 	m.runtimeControls[key] = flight
-	m.applied[key] = version // A native callback attempt is consumed, including queue failure.
+	m.applied[key] = version
 	if kind != "reporting" {
 		m.dirtyMasterPolicyLocked(ap, generation, kind, version)
 	}
@@ -62,21 +74,31 @@ func (m *Manager) submitRuntimeControl(ctx context.Context, ap cweng.APStatus, k
 		flight.Submitted = true
 	}
 	m.status[key] = state
-	m.mu.Unlock()
 	if err != nil {
-		return false
+		return nil, false
 	}
-	ticket.OnComplete(func(_ cweng.CommandResult, err error) {
+	return &runtimeControlDelivery{Flight: flight, Kind: kind, Ticket: ticket}, true
+}
+
+func (m *Manager) observeRuntimeControl(delivery *runtimeControlDelivery) {
+	if delivery == nil {
+		return
+	}
+	flight, kind := delivery.Flight, delivery.Kind
+	ap := flight.AP
+	key := ap.ID + "/" + kind
+	delivery.Ticket.OnComplete(func(_ cweng.CommandResult, err error) {
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		// Identity, not a reusable content signature, owns this receipt.
 		// A new master clears it; unrelated DB edits keep an accepted send.
-		if m.runtimeControls[key] != flight || m.applied[key] != version {
+		if m.runtimeControls[key] != flight || m.applied[key] != flight.Version {
 			return
 		}
 		if current, ok := m.known[ap.ID]; ok && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) {
 			return
 		}
+		state := m.status[key] // Preserve producer metadata such as EffectiveEnabled.
 		state.State, state.Error, state.At = "acknowledged", "", time.Now()
 		if err != nil {
 			state.State, state.Error = "failed", err.Error()
@@ -87,5 +109,4 @@ func (m *Manager) submitRuntimeControl(ctx context.Context, ap cweng.APStatus, k
 		m.status[key] = state
 		m.wakeConfiguration()
 	})
-	return true
 }

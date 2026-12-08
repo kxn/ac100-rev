@@ -38,6 +38,9 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	revision := m.nextAPStateRevisionLocked(ap.ID)
 	m.noteMeshRFLossLocked(old, ap)
 	m.known[ap.ID] = ap
+	if !exists || old.EntryID != ap.EntryID {
+		m.syncAPTraversalLocked(m.config, false)
+	}
 	m.noteWLANCAPChangeLocked(old, ap)
 	// These are logical DB updates, also valid for offline/standby entries.
 	// Transport producers retain their independent master/RUN gates.

@@ -192,9 +192,9 @@ func TestV4AutomaticCompatibleJoinAndTransitionUseDifferentModeBlocks(t *testing
 	if modeBlocks != 0 {
 		t.Fatal("new compatibility-mode AP received an invented mode-change block")
 	}
-	m.highPerformance.ModeTargets = map[string]time.Time{ap.ID: ap.ConnectedAt}
-	delete(m.applied, ap.ID+"/roaming")
-	m.applyMobility(context.Background(), ap, m.config)
+	m.mu.Lock()
+	m.broadcastModeChangeLocked()
+	m.mu.Unlock()
 	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	defer f.mu.Unlock()

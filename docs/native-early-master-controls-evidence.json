@@ -1,0 +1,320 @@
+{
+  "scope": "Execute V4 balance/band master wrappers and their complete packet senders.\n\nDB/capability/address reads, balance connection bookkeeping, packet allocation,\nlist initialization, element append, assembly and serv_packet_send are explicit\nsubstitutes. Original coordinators decide recipient gates, element grouping and\nsubmission failure returns. Captured element values are the native sender's\ninputs to cw_service_msg_add, not a claim to execute its serializer or driver.\nNo ACK, thread, service or network runs; unknown external targets trap.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "balance_multilink_callback_balance_wtp_add",
+      "address": "0x4596d4",
+      "size": 716,
+      "sha256": "fb1ed4958a4d4062722305259578eb8fd6a8f37ff36d365424123821259ee72a"
+    },
+    {
+      "name": "balance_packet_send",
+      "address": "0x45802c",
+      "size": 944,
+      "sha256": "cf2d3981877a2e7d5453717573dc1e2c4dd2d5da009c051ab3d1f2363b9e3023"
+    },
+    {
+      "name": "band_navigation_wtp_packt_send",
+      "address": "0x55f244",
+      "size": 572,
+      "sha256": "d744a14a700bb288fb9a9b75411226b7c41057caa576ce5c4d2061c9dd83ae68"
+    },
+    {
+      "name": "band_navigation_packet_send",
+      "address": "0x55f040",
+      "size": 516,
+      "sha256": "18b1d647ba93938a18692ff3e5f8537221bc25333a8cff14b0cbd474bb8b4d76"
+    }
+  ],
+  "rows": [
+    {
+      "kind": "balance",
+      "enabled": false,
+      "recipient": false,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": false,
+      "recipient": false,
+      "submission_failed": true,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": false,
+      "recipient": true,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [
+        [
+          {
+            "type": 38,
+            "value": "0000000100000000"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": false,
+      "recipient": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "packets": [
+        [
+          {
+            "type": 38,
+            "value": "0000000100000000"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": true,
+      "recipient": false,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": true,
+      "recipient": false,
+      "submission_failed": true,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": true,
+      "recipient": true,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [
+        [
+          {
+            "type": 38,
+            "value": "0000000100000001"
+          },
+          {
+            "type": 62,
+            "value": "ffffffbf"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "balance",
+      "enabled": true,
+      "recipient": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "packets": [
+        [
+          {
+            "type": 38,
+            "value": "0000000100000001"
+          },
+          {
+            "type": 62,
+            "value": "ffffffbf"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": null
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": false,
+      "recipient": false,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": false,
+      "recipient": false,
+      "submission_failed": true,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": false,
+      "recipient": true,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [
+        [
+          {
+            "type": 58,
+            "value": "0014040a"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": false,
+      "recipient": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "packets": [
+        [
+          {
+            "type": 58,
+            "value": "0014040a"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": true,
+      "recipient": false,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": true,
+      "recipient": false,
+      "submission_failed": true,
+      "result": 0,
+      "packets": [],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": true,
+      "recipient": true,
+      "submission_failed": false,
+      "result": 0,
+      "packets": [
+        [
+          {
+            "type": 58,
+            "value": "0114040a"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    },
+    {
+      "kind": "band-navigation",
+      "enabled": true,
+      "recipient": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "packets": [
+        [
+          {
+            "type": 58,
+            "value": "0114040a"
+          }
+        ]
+      ],
+      "address_queries": [
+        {
+          "role_mask": 23003136,
+          "capability": 3
+        }
+      ]
+    }
+  ]
+}

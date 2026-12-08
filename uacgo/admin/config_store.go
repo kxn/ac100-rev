@@ -106,22 +106,12 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	// Published DB state is not an old worker snapshot. Live native DB
 	// callbacks must not inherit the editor's pre-save dispatch generation.
 	next.dispatchSnapshot, next.dispatchGeneration = false, 0
+	m.syncAPTraversalLocked(m.config, false)
 	m.config = next
+	m.syncAPTraversalLocked(next, source == managementRestore)
 	published = true
 	m.highPerformance.Channels = channels
 	if previousMode != actualMobilityMode(next) || source == managementRestore {
-		m.highPerformance.ModeTargets = nil
-		if previousMode != actualMobilityMode(next) && v4Transition {
-			m.highPerformance.ModeTargets = map[string]time.Time{}
-			for id, ap := range m.known {
-				// The global mode producer uses master-only addresses and
-				// role mask0x15f0000 (0..4,6,8), not all RUN transports.
-				role := roamingRole(ap)
-				if ap.ConfigurationActive() && (role <= 4 || role == 6 || role == 8) {
-					m.highPerformance.ModeTargets[id] = ap.ConnectedAt
-				}
-			}
-		}
 		m.highPerformance.resetCollection()
 		m.highPerformance.State = ""
 		m.highPerformance.PendingScan = actualMobilityMode(next) == 1 && source != managementRestore
@@ -142,6 +132,16 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		// A rate DB write wakes its status observer, but cannot revoke an
 		// already accepted RF producer or turn it into another OFF/ON.
 		m.wakeConfiguration()
+	}
+	if source != managementRestore && previousMode != actualMobilityMode(next) && v4Transition {
+		m.broadcastModeChangeLocked()
+		if actualMobilityMode(next) == 1 {
+			// check_cur_wireless_network_mode enters ACS immediately after
+			// the two native traversals, including their per-AP failures.
+			if err := m.startHighPerformanceACSLocked(time.Now()); err != nil {
+				m.event("acs.mode_entry_failed", "error", err.Error())
+			}
+		}
 	}
 	// Logical DB unbinds do not wait for a recipient, packet ACK or marker.
 	// Config is already durable; a failed ledger write is retried by workers

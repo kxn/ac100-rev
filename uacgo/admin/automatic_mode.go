@@ -187,23 +187,9 @@ func (m *Manager) redistributeCompatibilityChannelsLocked(cfg Config, clock func
 	return cfg
 }
 
-// A new AP joining automatic mode's compatibility state receives57, not a
-// gratuitous9d. Existing transition participants receive9d first. Explicit
-// standalone silence overrides are also applied to new compatible APs.
+// Both original master callbacks skip RF-info/9d in compatibility mode.
+// Stored/imported silence values are data for the global mode sender, not
+// an instruction to invent9d when an ordinary compatible AP enters master.
 func (m *Manager) modeBlockRequiredLocked(ap cweng.APStatus, cfg Config) bool {
-	if !ap.HasCapability(72) {
-		return false
-	}
-	if usesV4Modes(cfg) && actualMobilityMode(cfg) == 2 {
-		epoch, member := m.highPerformance.ModeTargets[ap.ID]
-		return member && epoch == ap.ConnectedAt || cfg.Mobility.Silence != nil
-	}
-	return true
-}
-
-func (m *Manager) modeBeforeRadio(ap cweng.APStatus) bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	epoch, member := m.highPerformance.ModeTargets[ap.ID]
-	return member && epoch == ap.ConnectedAt
+	return ap.HasCapability(72) && actualMobilityMode(cfg) == 1
 }

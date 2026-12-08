@@ -122,6 +122,7 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 		delete(m.multicastGroupFlights, id)
 		delete(m.checksumTimers, id)
 		delete(m.radioMasters, id)
+		m.forgetAPTraversalLocked(id)
 		delete(m.runtimeMasterResync, id)
 		delete(m.runtimeMasterSerial, id)
 		for key, flight := range m.runtimeControls {

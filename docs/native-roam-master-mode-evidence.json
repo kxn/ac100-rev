@@ -1,0 +1,173 @@
+{
+  "scope": "Execute V4/V6 roam master coordinators to verify the9d entry gate.\n\nOnly each complete master callback executes original instructions. Config/AP\nreads, memset/logging, working-channel entry points, RF-info,9d/57 entry points\nand automatic-mode count queries are explicit substitutes. Eligible AP/CAP is\nassumed for sender-entry traces; packets/drivers are not executed. All reached\nexternal targets must be reviewed handlers. No sockets or firmware threads run.\n",
+  "anchors": [
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+      "address": "0x489930",
+      "size": 436,
+      "sha256": "b4322c2ea1367e77d957607d031bc0c791411b8ab80db93e0cd7dc5e07a68940"
+    },
+    {
+      "version": "v6",
+      "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+      "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+      "address": "0x4e90e8",
+      "size": 496,
+      "sha256": "8cc21d4efb3a851188fd2db2b6dc2659405ccd12b11f5a258ec0c4ba7aa4f0ca"
+    }
+  ],
+  "rows": [
+    {
+      "version": "v4",
+      "configured": 0,
+      "actual": 1,
+      "trace": [
+        "working_channels",
+        "rf_info",
+        "9d",
+        "57"
+      ],
+      "sends9d": true,
+      "result": 0
+    },
+    {
+      "version": "v4",
+      "configured": 0,
+      "actual": 2,
+      "trace": [
+        "working_channels",
+        "57"
+      ],
+      "sends9d": false,
+      "result": 0
+    },
+    {
+      "version": "v4",
+      "configured": 1,
+      "actual": 1,
+      "trace": [
+        "working_channels",
+        "rf_info",
+        "9d",
+        "57"
+      ],
+      "sends9d": true,
+      "result": 0
+    },
+    {
+      "version": "v4",
+      "configured": 1,
+      "actual": 2,
+      "trace": [
+        "working_channels",
+        "rf_info",
+        "9d",
+        "57"
+      ],
+      "sends9d": true,
+      "result": 0
+    },
+    {
+      "version": "v4",
+      "configured": 2,
+      "actual": 1,
+      "trace": [
+        "working_channels",
+        "57"
+      ],
+      "sends9d": false,
+      "result": 0
+    },
+    {
+      "version": "v4",
+      "configured": 2,
+      "actual": 2,
+      "trace": [
+        "working_channels",
+        "57"
+      ],
+      "sends9d": false,
+      "result": 0
+    },
+    {
+      "version": "v6",
+      "configured": 0,
+      "actual": 1,
+      "trace": [
+        "working_channels",
+        "ssid_working_channels",
+        "rf_info",
+        "9d",
+        "57"
+      ],
+      "sends9d": true,
+      "result": 0
+    },
+    {
+      "version": "v6",
+      "configured": 0,
+      "actual": 2,
+      "trace": [
+        "working_channels",
+        "ssid_working_channels",
+        "57"
+      ],
+      "sends9d": false,
+      "result": 0
+    },
+    {
+      "version": "v6",
+      "configured": 1,
+      "actual": 1,
+      "trace": [
+        "working_channels",
+        "ssid_working_channels",
+        "rf_info",
+        "9d",
+        "57"
+      ],
+      "sends9d": true,
+      "result": 0
+    },
+    {
+      "version": "v6",
+      "configured": 1,
+      "actual": 2,
+      "trace": [
+        "working_channels",
+        "ssid_working_channels",
+        "rf_info",
+        "9d",
+        "57"
+      ],
+      "sends9d": true,
+      "result": 0
+    },
+    {
+      "version": "v6",
+      "configured": 2,
+      "actual": 1,
+      "trace": [
+        "working_channels",
+        "ssid_working_channels",
+        "57"
+      ],
+      "sends9d": false,
+      "result": 0
+    },
+    {
+      "version": "v6",
+      "configured": 2,
+      "actual": 2,
+      "trace": [
+        "working_channels",
+        "ssid_working_channels",
+        "57"
+      ],
+      "sends9d": false,
+      "result": 0
+    }
+  ]
+}

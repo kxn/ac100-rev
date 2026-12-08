@@ -10,12 +10,16 @@ import (
 func TestBandNavigationUsesCAPWAPIndependentlyOfNativeModel(t *testing.T) {
 	m, f, ap := nativeModelAP(t, func(json.RawMessage) json.RawMessage { t.Error("band navigation invoked native model"); return nil })
 	m.applyBandNavigation(context.Background(), ap, &BandNavigation{Enabled: true, Threshold5G: 20, Difference: 4, MaxFailures: 10})
-	if got := m.status[ap.ID+"/band-navigation"]; got.State != "acknowledged" {
+	checksumReceiptBarrier(t, m, ap)
+	m.mu.Lock()
+	got := m.status[ap.ID+"/band-navigation"]
+	m.mu.Unlock()
+	if got.State != "acknowledged" {
 		t.Fatal(got)
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if len(f.packets) != 1 || f.packets[0].Elements[0].Value[7] != 0x3a {
+	if len(f.packets) != 2 || f.packets[0].Elements[0].Value[7] != 0x3a {
 		t.Fatal("not the original private3a request", f.packets)
 	}
 }

@@ -3532,7 +3532,7 @@
       "id": "roaming-capability-controls",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "能力25对应57、72独立对应9d。模式2取default_roam_cnt/default_silence_time，不依赖能力25；Go的缺省3/30明确归为独立程序初值，API/Web可设置，配置身份随参数变化。规则绑定检查按原AP/分组冲突分支。 9d/57按sender提交推进而非AP ACK；迟到拒绝不截断后继或生成业务重试，队列失败只消费本次回调。",
+      "behavior": "能力25对应57、72独立对应9d的接收门禁；普通V4/V6主控在兼容模式跳过RF-info/9d，保存/导入Silence不是发送意图。全局模式2的9d生产者读取default_roam_cnt/default_silence_time，不依赖能力25；Go缺省3/30归为独立程序初值，API/Web可保存参数。9d/57按sender提交推进，迟到拒绝不截断后继或产生业务重试；全局和普通主控的返回分支分别对照。",
       "sources": [
         {
           "kind": "uac",
@@ -3919,7 +3919,7 @@
       "id": "v4-fixed-high-performance-coordinator",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "显式来源标记的V4固定高性能模式1：加入/手工/上报传播与ACS完成分开；ACS双频AP用overall-best5，加入用low5优先；报表求和、拒绝分支、6秒缺省容器等待、cap72/cap25独立。V4来源的候选/估速/PMK分支另见跨版本合同；未标记的V6基线策略不改写；自动模式的进入/回退另列合同；不声称是1.4.4完整控制器。 全局mode切换的9d/57生产者仅作用于主链路与角色mask0x15f0000；过渡优先级仅保留至本轮9d/57完成队列提交，队列失败保留诊断；AP迟到拒绝不恢复业务重试，之后master回调恢复统计55之后的漫游阶段，兼容模式不沿用一次性的9d。",
+      "behavior": "显式V4固定高性能模式1：全局模式切换在配置提交中同步完成两次组/AP遍历，先所有9d再所有57；回调失败返回1仍继续，外层只检查-1，所以这些发送失败不阻止随后立即进入ACS。普通master仍在55之后执行66/[9d]/57，不保留逐AP全局重试优先级。ACS双频AP用overall-best5、加入用low5优先；6秒缺省采集容器等待，cap72/cap25独立，扫描目标和提交沿用组/AP列表及主链路/角色筛选。V4候选/估速/PMK另见合同；不宣称为1.4.4完整控制器。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -4755,10 +4755,6 @@
         {
           "path": "uacgo/admin/automatic_mode.go",
           "symbol": "modeBlockRequiredLocked"
-        },
-        {
-          "path": "uacgo/admin/automatic_mode.go",
-          "symbol": "modeBeforeRadio"
         },
         {
           "path": "uacgo/admin/high_performance.go",
@@ -9265,7 +9261,7 @@
       "id": "master-send-phase-order",
       "feature": "transport",
       "origin": "firmware",
-      "behavior": "主链路回调按signed8降序，Mesh125、管理121、频段/均衡100、RD/ARP90、WLAN80、统计/DHCP/漫游10，130校时为-126。普通初始化先WLAN/组播再55，再显式66/c0及57；全局模式切换保留9d先于RF的独立路径。单个管理回调失败不截断后续回调，Go失败批次不提交。 统计55、66/c0与9d/57不等待AP ACK；同一master的resync收尾保留已受理控制，真正的新master才重放。普通漫游参数编辑不借配置generation重放55/66。 66/c0提交失败终止该次漫游回调，工作信道通知失败不产生30秒业务重试；全局模式生产者不额外调用66。跨AP的两次全局广播遍历仍未由本合同证明。 9d/57运行控制诊断不阻止独立RF/WLAN摘要标志与回执完成。",
+      "behavior": "主链路回调按signed8降序，Mesh125、管理121、频段/均衡100、RD/ARP90、WLAN80、统计/DHCP/漫游10，130校时为-126。普通初始化先WLAN/组播再55，再显式66/c0及57；全局模式切换保留9d先于RF的独立路径。单个管理回调失败不截断后续回调，Go失败批次不提交。 统计55、66/c0与9d/57不等待AP ACK；同一master的resync收尾保留已受理控制，真正的新master才重放。普通漫游参数编辑不借配置generation重放55/66。 66/c0提交失败终止该次漫游回调，工作信道通知失败不产生30秒业务重试；全局模式生产者不额外调用66。跨AP全局遍历的原厂执行与Go对照另见v4-global-mode-group-traversal。 9d/57运行控制诊断不阻止独立RF/WLAN摘要标志与回执完成。 频段/均衡100提交和同包边界另见v4-early-master-control-submission；管理121的多子命令等待仍未在本批对齐。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -17575,6 +17571,270 @@
         {
           "path": "uacgo/admin/checksum_timer_test.go",
           "name": "TestChecksumTimerReconnectResolvesNewTransportWithoutSettlingOldBatch"
+        }
+      ]
+    },
+    {
+      "id": "v4-global-mode-group-traversal",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "完整执行原厂全局模式协调器、两层foreach、真实链表、移组与回调wrapper：32场景覆盖组/成员原顺序、移出再返回、能力与角色/在线门禁、各发送失败和两轮所有发送失败；均先完成9d遍历再57，wrapper返回1不停止foreach，根入口仍返回0并在转1时立即进入ACS。Go32例逐项对照回调序列，同故障输入的两例对照phase返回值；实际多AP队列、阻塞ACK、ABA及连接更换另测。原发送函数体/CAP查询、分配、锁、UCI与ACS为明确替身，不证明驱动、真实多机空口时序或所有并发交错。初始列表沿用SQL/profile顺序；缺少历史数据的旧Go库存使用entryID后备，不能据此恢复未知原厂运行历史。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wireless_network_mode_change_handle",
+          "address": "0x484624",
+          "size": 476,
+          "sha256": "664da5a2142253218557befef0dd147b654a6e1fde129eaff86a00e48d1e2d67"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "check_cur_wireless_network_mode",
+          "address": "0x486994",
+          "size": 276,
+          "sha256": "a1162680c78b8e73c18e1f3b406e8fec6acd318f1a312f68e461741faedeb378"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_foreach_proc",
+          "address": "0x5382e4",
+          "size": 424,
+          "sha256": "286310638002ba3922380311e4cc43b6aa09872ec537e1e449d5929a85a29383"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_foreach_proc_by_group",
+          "address": "0x537ff4",
+          "size": 752,
+          "sha256": "89549055be3db6da4eff82670c43dd4ea97a333df24552355685a9f94e2166aa"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_entry_group_join",
+          "address": "0x53fc64",
+          "size": 732,
+          "sha256": "a3afd34521854d3c0954e609f5df25a900ac967b228d96c0a6bf2e534cae76a2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_db_entry_group_insert",
+          "address": "0x533e84",
+          "size": 264,
+          "sha256": "c2d8f70663236cbd6399ec4f57ad897998ea21667d7f7081e07c5dbfc1be0843"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wstat_roam_update_wireless_network_mode_to_ap",
+          "address": "0x483c44",
+          "size": 368,
+          "sha256": "920540009fc2bc112d941f9bff41b5591c4dee0778c6931c97fe7ff40b87d69b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "local_wsta_intelligent_roam_set_params_cb",
+          "address": "0x489ae4",
+          "size": 104,
+          "sha256": "fbb97a30cc87cb1de1277eb83451105174ff9a00f0b814fb99eb97996eca92d9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wsta_roam_db_cfg_get",
+          "address": "0x482b80",
+          "size": 144,
+          "sha256": "af85c711a51e4fff2944621835d0062940f51b8de498d9ac88ee754938e2a648"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wsta_roam_db_cfg_set",
+          "address": "0x482af0",
+          "size": 144,
+          "sha256": "7e95b5c80976379ceb768bb6bfde24af236ba2cd1cb57c86921c7ec6f01ad0cf"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_traversal.go",
+          "symbol": "syncAPTraversalLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_traversal.go",
+          "symbol": "forgetAPTraversalLocked"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast.go",
+          "symbol": "broadcastModeChangeLocked"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "queueRuntimeControlLocked"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "observeRuntimeControl"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/high_performance.go",
+          "symbol": "startHighPerformanceACSLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestModeBroadcastTraversalMatchesOriginalMemberLists"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestModeBroadcastSavesSubmitBothPhasesBeforeAnyAPWorker"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestModeBroadcastEnteringOneStartsACSAfterBothPhasesDespiteQueueFailure"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestModeBroadcastRapidABAPreservesEachImmutablePhaseAndReceipt"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestModeBroadcastNewConnectionDoesNotInheritOldReceipt"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestAPTraversalReconnectDeleteAndGroupCreationKeepNativeListPositions"
+        }
+      ]
+    },
+    {
+      "id": "v4-v6-master-silence-entry-gate",
+      "feature": "roaming",
+      "origin": "firmware",
+      "behavior": "完整执行V4/V6主控漫游回调12个配置/实际模式分支；有效CAP与低AP计数为明确输入，DB、信道、RF-info、9d/57入口和日志为替身。两版配置2及自动态实际2都跳过9d；模式1/自动态1才进入RF-info/9d。Go对照V4分支及已开放的V6模式2，V6保留的0/1代码仅为二进制参考，不启用Web禁止模式。保存/从备份导入的静默默认值及自定义值均不改变普通兼容主控门禁；真正全局切换另有独立9d生产者。",
+      "sources": [
+        {
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+          "address": "0x489930",
+          "size": 436,
+          "sha256": "b4322c2ea1367e77d957607d031bc0c791411b8ab80db93e0cd7dc5e07a68940",
+          "kind": "v4-uac"
+        },
+        {
+          "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+          "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+          "address": "0x004e90e8",
+          "size": 496,
+          "sha256": "8cc21d4efb3a851188fd2db2b6dc2659405ccd12b11f5a258ec0c4ba7aa4f0ca",
+          "kind": "uac"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/automatic_mode.go",
+          "symbol": "modeBlockRequiredLocked"
+        },
+        {
+          "path": "uacgo/admin/mobility.go",
+          "symbol": "applyMobility"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast.go",
+          "symbol": "broadcastModeChangeLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestRoamMasterModeGateMatchesOriginalV4AndV6"
+        },
+        {
+          "path": "uacgo/admin/mode_broadcast_test.go",
+          "name": "TestCompatibleMasterNeverInfers9DFromImportedSilenceValues"
+        }
+      ]
+    },
+    {
+      "id": "v4-early-master-control-submission",
+      "feature": "band-steering",
+      "origin": "firmware",
+      "behavior": "执行原厂频段引导/均衡master wrapper及完整sender16个隔离场景，DB/CAP/组包及serv_packet_send为明确替身。两者在提交返回，不等待AP ACK；角色mask0x15f0000，频段引导另需能力3，均衡不加能力门禁。均衡26及启用时3e同属一条request，不拆成逐条ACK。Go仅对照可发送且提交成功的4个原packet分组，真实loopback另覆盖持有首ACK仍提交后继漫游、双拒绝不产生轮询业务重试、新master重放及旧回执隔离、提交失败消耗一次尝试。此合同不涵盖管理121多子命令及驱动。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "balance_multilink_callback_balance_wtp_add",
+          "address": "0x4596d4",
+          "size": 716,
+          "sha256": "fb1ed4958a4d4062722305259578eb8fd6a8f37ff36d365424123821259ee72a"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "balance_packet_send",
+          "address": "0x45802c",
+          "size": 944,
+          "sha256": "cf2d3981877a2e7d5453717573dc1e2c4dd2d5da009c051ab3d1f2363b9e3023"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "band_navigation_wtp_packt_send",
+          "address": "0x55f244",
+          "size": 572,
+          "sha256": "d744a14a700bb288fb9a9b75411226b7c41057caa576ce5c4d2061c9dd83ae68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "band_navigation_packet_send",
+          "address": "0x55f040",
+          "size": 516,
+          "sha256": "18b1d647ba93938a18692ff3e5f8537221bc25333a8cff14b0cbd474bb8b4d76"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/band_navigation.go",
+          "symbol": "applyBandNavigation"
+        },
+        {
+          "path": "uacgo/admin/mobility.go",
+          "symbol": "applyBalance"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "queueRuntimeControlLocked"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "observeRuntimeControl"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/early_master_control_test.go",
+          "name": "TestEarlyMasterControlsMatchOriginalPacketGroups"
+        },
+        {
+          "path": "uacgo/admin/early_master_control_test.go",
+          "name": "TestEarlyMasterControlsDoNotAwaitACKOrRetryRejectedCallbacks"
+        },
+        {
+          "path": "uacgo/admin/early_master_control_test.go",
+          "name": "TestEarlyMasterNewMasterOwnsIdenticalReceipt"
+        },
+        {
+          "path": "uacgo/admin/early_master_control_test.go",
+          "name": "TestEarlyMasterSubmissionFailureConsumesAttempt"
         }
       ]
     }

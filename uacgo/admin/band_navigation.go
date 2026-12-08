@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -63,38 +62,23 @@ func (m *Manager) applyBandNavigation(ctx context.Context, ap cweng.APStatus, b 
 	if b == nil || !ap.HasCapability(3) {
 		return
 	}
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
+	if ctx.Err() != nil {
 		return
 	}
 	key := ap.ID + "/band-navigation"
 	version := configurationKey(b, ap.ConnectedAt)
 	m.mu.Lock()
-	done := m.applied[key] == version && (m.status[key].State != "failed" || time.Since(m.status[key].At) < 30*time.Second)
-	m.mu.Unlock()
-	if done {
-		return
-	}
-	c, cancel := context.WithTimeout(ctx, 12*time.Second)
-	defer cancel()
-	enabled := b.Enabled
-	state := ApplyStatus{AP: ap.ID, Service: "band-navigation", State: "acknowledged", At: time.Now(), EffectiveEnabled: &enabled}
 	// band_navigation_wtp_packt_send: capability3 selects private3a.
-	// A TDCP model probe/write is not part of this production path.
-	_, err := m.requestMasterPolicy(c, ap, []capwap.Element{b.element()})
-	if err != nil {
-		state.State = "failed"
-		state.Error = err.Error()
+	// The original sender returns on submission, not on a later AP ACK.
+	delivery, _ := m.queueRuntimeControlLocked(ctx, ap, "band-navigation", b, []capwap.Element{b.element()}, false)
+	if m.applied[key] == version {
+		enabled := b.Enabled
+		state := m.status[key]
+		state.EffectiveEnabled = &enabled
+		m.status[key] = state
 	}
-	state.At = time.Now()
-	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
-	}
-	m.status[key] = state
-	m.applied[key] = version
 	m.mu.Unlock()
+	m.observeRuntimeControl(delivery)
 }
 func (m *Manager) bandNavigationHTTP(w http.ResponseWriter, r *http.Request) {
 	var b BandNavigation
