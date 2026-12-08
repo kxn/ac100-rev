@@ -287,6 +287,9 @@ func TestChecksumTimerReconnectResolvesNewTransportWithoutSettlingOldBatch(t *te
 	}
 	for _, delivery := range m.fireChecksumTimers(context.Background(), time.Unix(110, 0)) {
 		m.finishChecksumDelivery(context.Background(), delivery)
+		if delivery.commit.Receipt == nil || !delivery.commit.Receipt.Connection.Equal(replacement.ConnectedAt) || !delivery.commit.Acknowledged {
+			t.Fatal("receipt did not follow actual expiry recipient")
+		}
 	}
 	if len(checksumWireValues(oldAP)) != 0 || len(checksumWireValues(newAP)) != 1 {
 		t.Fatal("AP DB timer did not resolve the replacement master transport")

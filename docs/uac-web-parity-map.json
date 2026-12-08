@@ -270,7 +270,8 @@
         "uacgo/admin/wlan_stream_test.go",
         "uacgo/admin/wlan_multicast_test.go",
         "uacgo/admin/multicast_events_test.go",
-        "uacgo/admin/wlan_radio_callback_test.go"
+        "uacgo/admin/wlan_radio_callback_test.go",
+        "uacgo/admin/checksum_receipt_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -298,7 +299,8 @@
         "v4-wlan-ap-stream-cursor-and-continuation",
         "v4-wlan-multicast-independent-producers",
         "v4-multicast-live-event-fifo-and-intent",
-        "v4-radio-wlan-callback-last-send"
+        "v4-radio-wlan-callback-last-send",
+        "v4-checksum-receipt-and-runtime-metadata"
       ]
     },
     {

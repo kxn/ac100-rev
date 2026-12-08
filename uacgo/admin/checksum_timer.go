@@ -15,8 +15,18 @@ type configurationCommitSnapshot struct {
 	Revision   uint64
 }
 
+// One physical marker attempt can serve later runtime-only metadata. Its
+// immutable receipt distinguishes ACK/rejection/no-recipient from settlement.
+type checksumReceipt struct {
+	Outcome, Error string
+	Connection     time.Time
+	Ticket         *cweng.CommandTicket
+	observed       bool
+}
+
 type checksumCommit struct {
 	Acknowledged bool
+	Receipt      *checksumReceipt
 
 	AP                   cweng.APStatus
 	Config               Config
@@ -27,7 +37,7 @@ type checksumCommit struct {
 
 // The timer belongs to the AP DB entry, not a CAP session or config epoch.
 // Pending.Sum is the copied timer payload; only the settlement metadata can
-// follow a newer acknowledged batch with the very same digest.
+// follow newer runtime-only metadata with the very same physical attempt.
 type configurationChecksumTimer struct {
 	EntryID    uint32
 	First      uint32
@@ -42,6 +52,7 @@ type checksumDelivery struct {
 	ticket            *cweng.CommandTicket
 	err               error
 	preparationFailed bool
+	skipped           bool
 }
 
 func (m *Manager) wakeChecksumTimerLocked() {
@@ -157,7 +168,7 @@ func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APSta
 		m.requestWLANChecksumTimerLocked(ap)
 	}
 	sum, err := m.checksumMarkerLocked(ap, cfg, raw, revision)
-	p := &checksumCommit{AP: ap, Config: cfg, Sum: sum, Version: version, Generation: generation, Revision: revision}
+	p := &checksumCommit{AP: ap, Config: cfg, Sum: sum, Version: version, Generation: generation, Revision: revision, Receipt: &checksumReceipt{Connection: ap.ConnectedAt}}
 	if err != nil {
 		return &checksumDelivery{commit: p, err: err, preparationFailed: true}, true
 	}
@@ -213,13 +224,16 @@ func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APSta
 	if sameChecksumCommit(timer.Last, ap, version, generation, revision) || sameSuppressedChecksumCommit(timer.Suppressed, ap, generation, revision) {
 		return nil, true
 	}
-	// Runtime callback bookkeeping can advance after the WLAN timer sent. It
-	// is not a new DB producer: reuse a real acknowledged identical payload.
-	if previous := timer.Last; previous != nil && previous.Acknowledged && previous.Sum == sum && previous.AP.EntryID == ap.EntryID && previous.AP.ConnectedAt.Equal(ap.ConnectedAt) {
-		p.Acknowledged = true
+	// Runtime bookkeeping is not a new DB producer. Bind its latest
+	// metadata to the already queued/completed attempt, including rejection
+	// or no-recipient, without inventing another native send.
+	if previous := timer.Last; previous != nil && previous.Receipt != nil && previous.Sum == sum && previous.AP.EntryID == ap.EntryID && previous.Receipt.Connection.Equal(ap.ConnectedAt) {
+		p.Receipt = previous.Receipt
+		p.Acknowledged = p.Receipt.Outcome == "acknowledged"
 		timer.Last = p
-		return &checksumDelivery{commit: p}, true
+		return &checksumDelivery{commit: p, ticket: p.Receipt.Ticket}, true
 	}
+	timer.Last = p
 	return m.dispatchChecksumLocked(ctx, p), true
 }
 
@@ -231,10 +245,17 @@ func (m *Manager) dispatchChecksumLocked(ctx context.Context, p *checksumCommit)
 	if !known {
 		ap = p.AP
 	}
+	if p.Receipt != nil {
+		p.Receipt.Connection = ap.ConnectedAt
+	}
 	if ap.EntryID != p.AP.EntryID || !ap.ConfigurationActive() || !ap.SupportsConfigurationChecksum() {
+		delivery.skipped = true
 		return delivery
 	}
 	delivery.ticket, delivery.err = m.engine.QueueChecksumSnapshot(m.itemContext(ctx, "configuration-commit"), ap, p.Sum)
+	if p.Receipt != nil {
+		p.Receipt.Ticket = delivery.ticket
+	}
 	return delivery
 }
 
@@ -254,6 +275,20 @@ func (m *Manager) observeChecksumDelivery(delivery *checksumDelivery) {
 	if delivery == nil {
 		return
 	}
+	if receipt := delivery.commit.Receipt; receipt != nil {
+		m.mu.Lock()
+		complete := receipt.Outcome != ""
+		register := !receipt.observed
+		receipt.observed = true
+		m.mu.Unlock()
+		if complete || delivery.ticket == nil {
+			m.finishChecksumResult(delivery, delivery.err)
+			return
+		}
+		if !register {
+			return
+		}
+	}
 	if delivery.ticket == nil {
 		m.finishChecksumResult(delivery, delivery.err)
 		return
@@ -265,16 +300,42 @@ func (m *Manager) finishChecksumResult(delivery *checksumDelivery, err error) {
 	p := delivery.commit
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	p.Acknowledged = err == nil
+	receipt := p.Receipt
+	if receipt == nil {
+		receipt = &checksumReceipt{}
+	}
+	if receipt.Outcome == "" {
+		receipt.Outcome = "acknowledged"
+		if delivery.skipped {
+			receipt.Outcome = "not_applicable"
+		}
+		if err != nil {
+			receipt.Outcome, receipt.Error = "failed", err.Error()
+			if cweng.IsCommandRejection(err) {
+				receipt.Outcome = "rejected"
+			}
+		}
+	}
+	p.Acknowledged = receipt.Outcome == "acknowledged"
+	if p.Receipt != nil && !delivery.preparationFailed {
+		// A newer native producer can own a timer with identical metadata/bytes.
+		// Receipt identity, not digest equality, decides which completion owns it.
+		timer := m.checksumTimers[p.AP.ID]
+		if timer == nil || timer.Last == nil || timer.Last.Receipt != receipt || timer.Pending != nil {
+			return
+		}
+		p = timer.Last
+		p.Acknowledged = receipt.Outcome == "acknowledged"
+	}
 	if !m.masterPolicyCurrentLocked(p.AP, p.Generation) || m.batchRevision[p.AP.ID] != p.Revision {
 		return
 	}
-	state := ApplyStatus{AP: p.AP.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
-	if err != nil {
-		state.State, state.Error = "failed", err.Error()
+	state := ApplyStatus{AP: p.AP.ID, Service: "configuration-commit", State: receipt.Outcome, Error: receipt.Error, At: time.Now()}
+	if delivery.skipped || receipt.Outcome == "not_applicable" {
+		state.Reason = "发送时没有可接收配置摘要的主控会话"
 	}
 	m.applied[p.AP.ID+"/configuration-commit"], m.status[p.AP.ID+"/configuration-commit"] = p.Version, state
-	if err == nil {
+	if p.Acknowledged {
 		m.settling[p.AP.ID] = commitSettlement{Version: p.Version, Connection: p.AP.ConnectedAt, Generation: p.Generation, Revision: p.Revision}
 		if err := m.completeAcknowledgedCommitLocked(p.AP, p.Config, p.Version, p.Generation, p.Revision); err != nil {
 			state.State, state.Error = "failed", err.Error()

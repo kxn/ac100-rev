@@ -359,6 +359,11 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 			}
 			changed = true
 		}
+		rejectSubmission := func(reason string) {
+			j.State, j.Error, j.Updated = "failed", reason, now
+			j.submissionFailed = j.submissions != nil && len(j.submissions) < len(j.Targets)
+			changed = true
+		}
 		switch j.State {
 		case "collecting":
 			if j.CommonChannelPhase {
@@ -522,8 +527,10 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 					done = false
 					break
 				}
-				if m.status[ap+"/configuration-commit"].State == "failed" {
-					fail("AP 拒绝优化配置提交")
+				if commit := m.status[ap+"/configuration-commit"]; commit.State == "rejected" || commit.State == "failed" {
+					// Native RRM does not observe a checksum ACK (or a Go
+					// metadata/persistence error) as an RF restore trigger.
+					rejectSubmission(commit.Error)
 					done = false
 					break
 				}
@@ -544,9 +551,8 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 						// The native producer already submitted the full RF
 						// set. A negative result is diagnostic, not an RRM
 						// rollback or a reason to manufacture another batch.
-						j.State, j.Error, j.Updated = "failed", st.Error, now
-						j.submissionFailed = j.submissions != nil && len(j.submissions) < len(j.Targets)
-						changed, done = true, false
+						rejectSubmission(st.Error)
+						done = false
 						break
 					}
 					if st.State == "failed" || st.State == "failed_recovered" {

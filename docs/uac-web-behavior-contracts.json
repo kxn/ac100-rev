@@ -17293,6 +17293,106 @@
           "name": "TestRRMRFFastAPRejectionDoesNotCancelAnotherAPProducer"
         }
       ]
+    },
+    {
+      "id": "v4-checksum-receipt-and-runtime-metadata",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "沿用已固定原timer/发送器及通用响应执行证据：MD5到期选择当前cap4/51 master，发送msg7/private41并请求传输ACK，随后无条件停止/清timer，提交失败或无接收者也消费该次事件；匹配负响应只推进CAP通用队列，不产生MD5业务重试。各证据分别执行选定原函数并有显式替身，不是单个端到端控制器执行。Go将物理marker回执与运行期元数据分离：等待ACK期间以及ACK/拒绝/发送失败/无接收者完成后，同payload无新DB事件可共享回执而不重发；无接收者不伪造ACK。新原生producer即使摘要和元数据相同也有独立回执/timer，旧ACK不能替新事件结算。回执记录实际到期接收者连接，原批次metadata仍受master/连接/revision约束。checksum拒绝或本机发送/元数据失败只影响RRM诊断，不触发额外RF恢复。首次无flag无历史回执的fallback、所有listener副作用、完整线程交错和真实driver长期运行仍未穷尽；来源缺失的legacy-json路径仍单独说明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_pkt_checksum_pkt_send_by_id",
+          "address": "0x55b500",
+          "size": 604,
+          "sha256": "c22dbcecdff2f559ef125efb640a59e49b5b1433e4e9b2a925a3da2aa12f5a12"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_pkt_checksum_pkt_send",
+          "address": "0x55b3b8",
+          "size": 328,
+          "sha256": "351673a8fd6501bb7211c3387082927d08967a12972c7bec03d2c1672aa61140"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_ap_entry_timer_send_md5_handler",
+          "address": "0x52a3e8",
+          "size": 244,
+          "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_entry_timer_start",
+          "address": "0x5305fc",
+          "size": 952,
+          "sha256": "3b0e4d72dc5bb95e299d619bdb4083ce3c51b2150194f06475a9008f75343291"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "ac_msg_handle",
+          "address": "0x59270c",
+          "size": 6748,
+          "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "serv_mngr_handle",
+          "address": "0x599368",
+          "size": 392,
+          "sha256": "244e0c17571bdd4690dcc6449965a396273d134793b06f73fa0b5686140a800d"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "submitChecksumCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "dispatchChecksumLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "observeChecksumDelivery"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "finishChecksumResult"
+        },
+        {
+          "path": "uacgo/admin/rrm_jobs.go",
+          "symbol": "tickRRM"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/checksum_receipt_test.go",
+          "name": "TestChecksumReceiptSharesInflightMarkerAcrossRuntimeMetadata"
+        },
+        {
+          "path": "uacgo/admin/checksum_receipt_test.go",
+          "name": "TestChecksumReceiptTerminalOutcomesDoNotInventRuntimeRetry"
+        },
+        {
+          "path": "uacgo/admin/checksum_receipt_test.go",
+          "name": "TestChecksumReceiptOldACKCannotSettleFreshIdenticalProducer"
+        },
+        {
+          "path": "uacgo/admin/checksum_receipt_test.go",
+          "name": "TestChecksumReceiptFailureDoesNotTriggerRRMRestoration"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerReconnectResolvesNewTransportWithoutSettlingOldBatch"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [
