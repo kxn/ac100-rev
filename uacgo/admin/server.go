@@ -730,8 +730,9 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		return
 	}
 	m.applyPools(ctx, ap, cfg)
+	rrmRadios := m.submitRRMRadioPlan(ctx, ap, cfg, checksumConfig)
 	for _, radio := range cfg.Radios {
-		if radio.AP == ap.ID {
+		if radio.AP == ap.ID && !rrmRadios[radio.Radio] {
 			m.reconcileRadio(ctx, ap, radio, cfg)
 		}
 	}

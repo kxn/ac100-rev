@@ -352,6 +352,7 @@ func TestChecksumTimerRRMExcludesWLANDrainButNotMulticastChange(t *testing.T) {
 	m, f, ap := multicastDispatchFixture(t)
 	m.mu.Lock()
 	m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
+	m.wlanPacketStateLocked(ap).RRM = true
 	m.mu.Unlock()
 	ctx, generation, _ := m.masterPolicyContext(context.Background(), ap)
 	m.dirtyConfiguration(ap, generation) // The RF/RRM producer still commits directly.
@@ -366,6 +367,7 @@ func TestChecksumTimerRRMExcludesWLANDrainButNotMulticastChange(t *testing.T) {
 	}
 	m.mu.Lock()
 	delete(m.rrmJobs, "running")
+	m.wlanPacketStateLocked(ap).RRM = false
 	m.mu.Unlock()
 	m.commitAP(ctx, ap, Config{})
 	if len(checksumWireValues(f)) != 1 {
@@ -373,6 +375,7 @@ func TestChecksumTimerRRMExcludesWLANDrainButNotMulticastChange(t *testing.T) {
 	}
 	m.mu.Lock()
 	m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
+	m.wlanPacketStateLocked(ap).RRM = true
 	m.mu.Unlock()
 	cfg := saveMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1", Enabled: true}})
 	m.applyMulticastGroups(context.Background(), ap, cfg)

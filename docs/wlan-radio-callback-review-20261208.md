@@ -16,4 +16,4 @@
 
 新增交错验证阻塞一台 loopback AP 的 WLAN ACK，在另一个射频上提交 OFF，检查其未构造ADD立即消失；再提交ON且返回负ACK，检查绑定ADD仍完整下发。另核对4个原始return3发送轨迹和原有射频重启/重新启用场景。未跑全量测试。
 
-RRM还存在明确缺口：`rrm_set_to_all_ap` 先经 `rrm_ap_is_rrm_set(...,0)` 设置AP is_rrm，再提交 RF修改，最后 `rrm_ap_is_rrm_set(...,1)` 在该AP最后一个有效radio处理完成后清位并调用 RD callback6。Go任务进入applying发生在RF真正提交之前，不能在该时刻冒充原厂结束回调。此边界及整个 is_rrm 生命周期需要继续接齐；本批没有加入这个提前触发点。通用发送失败、真实重传/资源失败、完整manager线程交错和驱动长期行为也未宣称等价。
+RRM还存在明确缺口：`rrm_set_to_all_ap` 先经 `rrm_ap_is_rrm_set(...,0)` 设置AP is_rrm，再提交 RF修改，最后 `rrm_ap_is_rrm_set(...,1)` 在该AP最后一个有效radio处理完成后清位并调用 RD callback6。Go任务进入applying发生在RF真正提交之前，不能在该时刻冒充原厂结束回调。后续[RF 提交追加核验](rrm-rf-submission-review-20261208.md)已经接入所选 V4 下发路径，按实际提交阶段设置/清除该位和调用结束回调；仍未用任务进入applying冒充该事件。通用发送失败、真实重传/资源失败、完整manager线程交错和驱动长期行为也未宣称等价。

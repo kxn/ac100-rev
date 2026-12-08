@@ -15,6 +15,11 @@ import (
 )
 
 type RRMJob struct {
+	submissionFailed bool // Diagnostic failure does not cancel unsent AP producers.
+	// Live native RF submission is separate from persisted job/ACK observation.
+	submissions map[string]*rrmRFSubmission
+	before      *Config
+
 	Phase                   string               `json:"phase,omitempty"`
 	PowerSkipped            bool                 `json:"power_skipped,omitempty"`
 	ChannelCollectionFailed bool                 `json:"channel_collection_failed,omitempty"`
@@ -100,7 +105,7 @@ func (m *Manager) startRRM(rule RRMRule, id string) (RRMJob, error) { // Manager
 		return RRMJob{}, fmt.Errorf("请至少选择信道或功率优化")
 	}
 	for _, j := range m.rrmJobs {
-		if j.State == "collecting" || j.State == "applying" {
+		if j.State == "collecting" || j.State == "applying" || j.submissionFailed {
 			return RRMJob{}, fmt.Errorf("已有无线优化任务正在运行")
 		}
 	}
@@ -308,6 +313,7 @@ func (m *Manager) failRRM(id, reason string) {
 	defer m.mu.Unlock()
 	j := m.rrmJobs[id]
 	j.State = "failed"
+	j.before = nil
 	j.Error = reason
 	j.Updated = time.Now()
 	m.rrmJobs[id] = j
@@ -448,6 +454,7 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 				fail(err.Error())
 				break
 			}
+			before := m.config
 			next := m.config
 			next.Radios = append([]RadioSetting{}, next.Radios...)
 			for _, c := range plan {
@@ -481,10 +488,26 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 			j.AppliedVersion = m.config.Version
 			j.AppliedSignature = wirelessConfigKey(m.config)
 			j.State = "applying"
+			j.before = &before
+			j.submissions = nil
 			j.Updated = now
 			changed = true
 			for ap := range j.Targets {
 				m.invalidateRadioSettingsLocked(ap)
+			}
+		case "failed":
+			if j.submissionFailed {
+				// The native root submits the other APs independently of
+				// a fast AP's ACK. Cancel only a superseded/offline target.
+				valid := j.AppliedSignature == "" || j.AppliedSignature == wirelessConfigKey(m.config)
+				for ap, connection := range j.Targets {
+					a := m.known[ap]
+					valid = valid && a.ConfigurationActive() && a.ConnectedAt.Equal(connection)
+				}
+				if !valid {
+					j.submissionFailed = false
+					j.before = nil
+				}
 			}
 		case "applying":
 			if j.AppliedSignature != "" && wirelessConfigKey(m.config) != j.AppliedSignature {
@@ -504,11 +527,28 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 					done = false
 					break
 				}
-				for _, c := range j.Changes {
-					if c.AP != ap {
-						continue
+				radios := map[uint8]bool{}
+				for _, change := range j.Changes {
+					if change.AP == ap {
+						radios[change.Radio] = true
 					}
-					st := m.status[ap+"/radio:"+strconv.Itoa(int(c.Radio))]
+				}
+				if submission := j.submissions[ap]; submission != nil && submission.Connection.Equal(connection) {
+					for radio := range submission.Radios {
+						radios[radio] = true
+					}
+				}
+				for radio := range radios {
+					st := m.status[ap+"/radio:"+strconv.Itoa(int(radio))]
+					if st.State == "rejected" || st.State == "blocked" {
+						// The native producer already submitted the full RF
+						// set. A negative result is diagnostic, not an RRM
+						// rollback or a reason to manufacture another batch.
+						j.State, j.Error, j.Updated = "failed", st.Error, now
+						j.submissionFailed = j.submissions != nil && len(j.submissions) < len(j.Targets)
+						changed, done = true, false
+						break
+					}
 					if st.State == "failed" || st.State == "failed_recovered" {
 						fail(st.Error)
 						done = false
@@ -516,13 +556,20 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 					}
 					done = done && (st.State == "acknowledged" || st.State == "verified") && st.At.After(j.Updated)
 				}
+				if j.State == "failed" {
+					break
+				}
 				b, _ := json.Marshal(m.config)
 				var active Config
 				_ = json.Unmarshal(b, &active)
 				for i := range active.Services {
 					active.Services[i].Enabled = active.Services[i].Enabled && serviceOptions(active.Services[i]).Schedule.active(now)
 				}
+				active.Services = wlanPolicyServices(active.Services)
 				done = done && m.settled[ap] == configurationKey(effectiveRadioConfig(active, a), a.ConnectedAt)
+			}
+			if j.State == "failed" {
+				break
 			}
 			if done {
 				j.State = "completed"
@@ -531,6 +578,9 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 			} else if now.Sub(j.Updated) > 3*time.Minute {
 				fail("优化配置下发或提交超时")
 			}
+		}
+		if j.State == "failed" && !j.submissionFailed || j.State == "completed" {
+			j.before = nil
 		}
 		m.rrmJobs[id] = j
 		if j.State != "collecting" {

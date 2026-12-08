@@ -17,6 +17,7 @@ type wlanPacketState struct {
 	MulticastDirty  bool // native WLAN md5_type tail, independent of checksum capability
 	MulticastMaster bool
 	LastSend        bool // native checksum callback yields its producer once (return3)
+	RRM             bool // native AP is_rrm during RF submission, independent of the business job
 	Slots           map[[2]uint8]*wlanPacketSlot
 	Stream          *wlanPacketFlight
 }
@@ -62,10 +63,17 @@ func (m *Manager) wlanPacketStateLocked(ap cweng.APStatus) *wlanPacketState {
 // makes the producer repost itself once before resuming its matrix scan.
 func (m *Manager) radioWLANCallback(ctx context.Context, ap cweng.APStatus, radio uint8, enabled bool) {
 	m.mu.Lock()
+	flight, ticket := m.radioWLANCallbackLocked(ctx, ap, radio, enabled)
+	m.mu.Unlock()
+	if ticket != nil {
+		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, flight, err) })
+	}
+}
+
+func (m *Manager) radioWLANCallbackLocked(ctx context.Context, ap cweng.APStatus, radio uint8, enabled bool) (*wlanPacketFlight, *cweng.CommandTicket) {
 	_, generation, current := m.masterPolicyContextLocked(ctx, ap)
 	if !current || !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
+		return nil, nil
 	}
 	state := m.wlanPacketStateLocked(ap)
 	if !enabled {
@@ -96,11 +104,7 @@ func (m *Manager) radioWLANCallback(ctx context.Context, ap cweng.APStatus, radi
 			delete(m.applied, ap.ID+"/"+service.ID)
 		}
 	}
-	flight, ticket := m.startWLANRadioChecksumLocked(ctx, ap)
-	m.mu.Unlock()
-	if ticket != nil {
-		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, flight, err) })
-	}
+	return m.startWLANRadioChecksumLocked(ctx, ap)
 }
 
 // _uac_wserv_checksum_cb@5d9738 is shared by RD on/off and RRM-end.

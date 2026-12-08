@@ -286,6 +286,7 @@ func TestWLANWorkerRRMConsumptionMatchesOriginalInstructions(t *testing.T) {
 		m.checksumSources = map[string]*nativeChecksumDatabaseSnapshot{ap.ID: {AP: ap, Ready: true, Sum: [16]byte(value), Final: final}}
 		if row.RRM {
 			m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
+			m.wlanPacketStateLocked(ap).RRM = true
 		}
 		m.requestWLANChecksumTimerLocked(ap)
 		m.mu.Unlock()
@@ -295,6 +296,7 @@ func TestWLANWorkerRRMConsumptionMatchesOriginalInstructions(t *testing.T) {
 		armed := timer != nil && timer.Pending != nil
 		_, requested := m.checksumRequests[ap.ID]
 		delete(m.rrmJobs, "running")
+		m.wlanPacketStateLocked(ap).RRM = false
 		m.mu.Unlock()
 		if armed != (len(row.Timers) != 0) || requested || row.After != "ffff000000" {
 			t.Fatal("native drain/consumption differs", row, armed, requested)
@@ -313,12 +315,14 @@ func TestWLANWorkerRRMConsumedFlagSurvivesOlderTimerExpiry(t *testing.T) {
 	m.mu.Lock()
 	old := m.checksumTimers[ap.ID].Pending.Sum
 	m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
+	m.wlanPacketStateLocked(ap).RRM = true
 	m.mu.Unlock()
 	ctx, generation, _ := m.masterPolicyContext(context.Background(), ap)
 	m.dirtyWLANConfiguration(ap, generation)
 	m.commitAP(ctx, ap, Config{})
 	m.mu.Lock()
 	delete(m.rrmJobs, "running")
+	m.wlanPacketStateLocked(ap).RRM = false
 	timer := m.checksumTimers[ap.ID]
 	if timer.Pending == nil || timer.Pending.Sum != old || timer.Suppressed == nil {
 		m.mu.Unlock()
@@ -366,6 +370,7 @@ func TestChecksumRRMDirectCommitRemainsIndependentOfMulticastTimer(t *testing.T)
 	cfg := saveMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1", Enabled: true}})
 	m.mu.Lock()
 	m.rrmJobs["running"] = RRMJob{State: "applying", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
+	m.wlanPacketStateLocked(ap).RRM = true
 	m.mu.Unlock()
 	ctx, generation, _ := m.masterPolicyContext(context.Background(), ap)
 	m.dirtyConfiguration(ap, generation)

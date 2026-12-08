@@ -1,0 +1,516 @@
+{
+  "scope": "Execute original V4 RRM RF coordinator, is_rrm helper and AP DB bit writer.\n\nThe full combined channel/power coordinator executes on synthetic collector\ncontainers, including real group/AP iteration, end checks, DB is_rrm writes\nand RD callback selection. RF modification is an explicit terminal producer,\nreturning success/failure while recording the DB bit; no RF serializer, actual\nRF DB mutation, service callback, packet transport, ACK or driver runs here.\nAllocation, locks, diagnostics, level conversion and result synchronization\nare substitutes. Unreviewed callees trap. This is selected-path evidence.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "rrm_set_to_all_ap",
+      "address": "0x4ac130",
+      "size": 1728,
+      "sha256": "0eca1883f664352e8b063f9fb4c1c8715376bd729a86abb9c98cff904595ac8e"
+    },
+    {
+      "name": "rrm_ap_is_rrm_set",
+      "address": "0x4aac44",
+      "size": 468,
+      "sha256": "005f33f52f4e4d571e6fa31c6f79d1e02ee5c6c324cc89a23bacaa3bc2b51dfe"
+    },
+    {
+      "name": "apmngr_db_ap_is_rrm_set",
+      "address": "0x540100",
+      "size": 420,
+      "sha256": "d00b7d3e7eada3df6a883e4ad60ce5306e315f734e8c2fec505eb48b357952da"
+    }
+  ],
+  "rows": [
+    {
+      "groups_mask": 1,
+      "rf_failure": false,
+      "radios": [
+        3
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          false
+        ],
+        [
+          "callback",
+          6,
+          3,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 1,
+      "rf_failure": true,
+      "radios": [
+        3
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          true
+        ],
+        [
+          "callback",
+          6,
+          3,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 2,
+      "rf_failure": false,
+      "radios": [
+        1
+      ],
+      "trace": [
+        [
+          "rf",
+          1,
+          0,
+          false
+        ],
+        [
+          "callback",
+          6,
+          1,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 2,
+      "rf_failure": true,
+      "radios": [
+        1
+      ],
+      "trace": [
+        [
+          "rf",
+          1,
+          0,
+          true
+        ],
+        [
+          "callback",
+          6,
+          1,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 3,
+      "rf_failure": false,
+      "radios": [
+        3,
+        1
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          false
+        ],
+        [
+          "rf",
+          1,
+          1,
+          false
+        ],
+        [
+          "callback",
+          6,
+          1,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 3,
+      "rf_failure": true,
+      "radios": [
+        3,
+        1
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          true
+        ],
+        [
+          "rf",
+          1,
+          1,
+          true
+        ],
+        [
+          "callback",
+          6,
+          1,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 4,
+      "rf_failure": false,
+      "radios": [
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          2,
+          0,
+          false
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 4,
+      "rf_failure": true,
+      "radios": [
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          2,
+          0,
+          true
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 5,
+      "rf_failure": false,
+      "radios": [
+        3,
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          false
+        ],
+        [
+          "rf",
+          2,
+          1,
+          false
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 5,
+      "rf_failure": true,
+      "radios": [
+        3,
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          true
+        ],
+        [
+          "rf",
+          2,
+          1,
+          true
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 6,
+      "rf_failure": false,
+      "radios": [
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          1,
+          0,
+          false
+        ],
+        [
+          "rf",
+          2,
+          0,
+          false
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 6,
+      "rf_failure": true,
+      "radios": [
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          1,
+          0,
+          true
+        ],
+        [
+          "rf",
+          2,
+          0,
+          true
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 7,
+      "rf_failure": false,
+      "radios": [
+        3,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          false
+        ],
+        [
+          "rf",
+          1,
+          1,
+          false
+        ],
+        [
+          "rf",
+          2,
+          1,
+          false
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "groups_mask": 7,
+      "rf_failure": true,
+      "radios": [
+        3,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "rf",
+          3,
+          1,
+          true
+        ],
+        [
+          "rf",
+          1,
+          1,
+          true
+        ],
+        [
+          "rf",
+          2,
+          1,
+          true
+        ],
+        [
+          "callback",
+          6,
+          2,
+          0
+        ],
+        [
+          "sync"
+        ],
+        [
+          "callback",
+          3,
+          15,
+          0
+        ]
+      ]
+    }
+  ]
+}

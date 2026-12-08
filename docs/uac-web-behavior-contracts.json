@@ -17090,7 +17090,7 @@
       "id": "v4-radio-wlan-callback-last-send",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "原RD enable/disable/RRM-end协调器及checksum回调执行6个waiting输入；foreach为空替身，不证明其成员遍历。原disable将RD全部槽高nibble置20，checksum回调设置last_send；原worker先返回3并清flag，再在后续空回调发IGMP及安排timer。原JCS静态入口确认RF成功入队后调用on/off callback，位于ACK之前。Go的RF on/off已接入：清除未构造待发ADD、保留逻辑绑定、重新启用重发已绑定ADD、返回3重投递、独立保留负ACK；ACK后不再重复失效已由callback重建的服务。RRM结束的真实RF提交边界、is_rrm位生命周期和整套重连/角色交错仍未集成证明；不能把Go任务进入applying等同原厂RRM结束。原始checksum即时DB写和完整manager事件线程/资源失败也未穷尽。",
+      "behavior": "原RD enable/disable/RRM-end协调器及checksum回调执行6个waiting输入；foreach为空替身，不证明其成员遍历。原disable将RD全部槽高nibble置20，checksum回调设置last_send；原worker先返回3并清flag，再在后续空回调发IGMP及安排timer。原JCS静态入口确认RF成功入队后调用on/off callback，位于ACK之前。Go的RF on/off已接入：清除未构造待发ADD、保留逻辑绑定、重新启用重发已绑定ADD、返回3重投递、独立保留负ACK；ACK后不再重复失效已由callback重建的服务。RRM提交边界与is_rrm位已由v4-rrm-rf-submission-and-native-bit接入所选V4路径；Go任务applying与RF阶段分开。其全部异常/角色交错仍未证明。原始checksum即时DB写和完整manager事件线程/资源失败也未穷尽。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -17187,6 +17187,110 @@
         {
           "path": "uacgo/admin/wlan_radio_callback_test.go",
           "name": "TestWLANRadioCallbackLateEnableReadsCurrentRDState"
+        }
+      ]
+    },
+    {
+      "id": "v4-rrm-rf-submission-and-native-bit",
+      "feature": "rrm",
+      "origin": "firmware",
+      "behavior": "执行原rrm_set_to_all_ap、rrm_ap_is_rrm_set及AP DB is_rrm写入函数，14个所选group mask/终端RF producer返回值场景确认2G→5G1→5G2顺序，2G入口置位，最后有效组清位后callback6，RF producer失败不截断协调器。RF修改/回调/转换/分配/结果同步为显式替身，不执行RF报文/ACK/驱动。Go的所选V4计划现在成组提交同AP OFF/ON及WLAN callback，再清is_rrm并调用结束checksum回调；param0只写期望DB，保留每RF进度，不伪造立即priv41。job状态不再替代native bit；负ACK独立记录且不能取消其他AP待交付producer或制造ON恢复重试。连接/主控epoch和提交身份约束晚到结果，observer取消不撤销计划。完成检查使用实际提交RF和commit相同服务策略视图。原RRM完整RF DB/联动递归、所有资源失败、共同信道分支、跨AP原始线程顺序及实际驱动仍未穷尽；不是全项目等价证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rrm_set_to_all_ap",
+          "address": "0x4ac130",
+          "size": 1728,
+          "sha256": "0eca1883f664352e8b063f9fb4c1c8715376bd729a86abb9c98cff904595ac8e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rrm_ap_is_rrm_set",
+          "address": "0x4aac44",
+          "size": 468,
+          "sha256": "005f33f52f4e4d571e6fa31c6f79d1e02ee5c6c324cc89a23bacaa3bc2b51dfe"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_is_rrm_set",
+          "address": "0x540100",
+          "size": 420,
+          "sha256": "d00b7d3e7eada3df6a883e4ad60ce5306e315f734e8c2fec505eb48b357952da"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_rdmngr_chnl_pwr_modify_by_rdid",
+          "address": "0x62f37c",
+          "size": 1964,
+          "sha256": "cefae1749c47e99b53d1603c4a7efe1f662509e9c5a769e3d0db93d537fd7dd4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_rd_rrm_is_end",
+          "address": "0x5d9a5c",
+          "size": 304,
+          "sha256": "cb35c2cb8411fe14e513c980792d6a14db1ea4da091e1bbb4f0e66ce90c61634"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_update",
+          "address": "0x52bd24",
+          "size": 1076,
+          "sha256": "6742cf5bad1c06bc90689b0dce970aab18684b36afd3609451eabbe4ef970dc4"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/rrm_apply.go",
+          "symbol": "submitRRMRadioPlan"
+        },
+        {
+          "path": "uacgo/admin/rrm_jobs.go",
+          "symbol": "tickRRM"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "rrmChecksumSuppressedLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "radioWLANCallbackLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMRFSubmissionMatchesNativeGroupsAndEndBoundary"
+        },
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMRFNegativeACKDoesNotRecoverOrRepeatSubmission"
+        },
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMChecksumGateUsesNativeRFBitNotJobState"
+        },
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMRFEndArmsNativeChecksumWithoutImmediateMarker"
+        },
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMRFLateCompletionsDoNotConsumeNewEpoch"
+        },
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMCompletionUsesSubmittedRFsAndCommitPolicyView"
+        },
+        {
+          "path": "uacgo/admin/rrm_apply_test.go",
+          "name": "TestRRMRFFastAPRejectionDoesNotCancelAnotherAPProducer"
         }
       ]
     }

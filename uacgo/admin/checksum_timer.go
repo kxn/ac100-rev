@@ -52,13 +52,8 @@ func (m *Manager) wakeChecksumTimerLocked() {
 }
 
 func (m *Manager) rrmChecksumSuppressedLocked(ap cweng.APStatus) bool {
-	for _, job := range m.rrmJobs {
-		connection, target := job.Targets[ap.ID]
-		if target && connection.Equal(ap.ConnectedAt) && (job.State == "preparing" || job.State == "collecting" || job.State == "applying") {
-			return true
-		}
-	}
-	return false
+	state := m.wlanPackets[ap.ID]
+	return state != nil && state.Connection.Equal(ap.ConnectedAt) && state.RRM
 }
 
 // RF/settings producers retain their direct RRM submission. The WLAN

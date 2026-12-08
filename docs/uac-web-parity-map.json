@@ -650,7 +650,8 @@
         "uacgo/rrm/power.go",
         "uacgo/admin/rrm_v4.go",
         "uacgo/rrm/v4.go",
-        "uacgo/admin/hdap_radio.go"
+        "uacgo/admin/hdap_radio.go",
+        "uacgo/admin/rrm_apply.go"
       ],
       "regressions": [
         "uacgo/admin/config_store_test.go",
@@ -662,7 +663,8 @@
         "uacgo/rrm/firmware_test.go",
         "uacgo/rrm/v4_test.go",
         "uacgo/admin/hdap_names_test.go",
-        "uacgo/admin/hdap_radio_test.go"
+        "uacgo/admin/hdap_radio_test.go",
+        "uacgo/admin/rrm_apply_test.go"
       ],
       "basis": "527c70/52763c→librrm_business.so+ab44→5094/677c；原有向图、局部枚举和第三入边功率；90s、低高5G/两轮/冻结集合/基线与平滑图/按顺序提交。 每条规则独立选择strategy_version；V4按4aef30→4b07f8/4b0180与4b1750，分组、收集、失败保留、量化上下界和新一轮邻居单列v4-rrm-evidence.json，不以V6库代替。",
       "evidence_contracts": [
@@ -673,7 +675,8 @@
         "v4-independent-rrm-policy",
         "component-policy-selection",
         "ap-edit-empty-lists-policy-identity",
-        "v4-hdap-channel-write-gates"
+        "v4-hdap-channel-write-gates",
+        "v4-rrm-rf-submission-and-native-bit"
       ]
     },
     {
