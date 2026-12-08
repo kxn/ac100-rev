@@ -30,6 +30,7 @@ type deferredAP struct {
 	dropCommit    bool
 	dropACK       bool
 	dropAll       bool
+	holdCache     bool // ACK commands/markers while synthetic event delivery is withheld.
 	rejectPrivate uint16
 	rejectCount   int
 	sequence      []string
@@ -197,14 +198,9 @@ func newModeledAP(t *testing.T, e *cweng.Engine, deferred bool, joinOptions ...f
 					}
 				}
 				if marker || f.immediate {
-					for k, v := range f.staged {
-						if v == "" {
-							delete(f.active, k)
-						} else {
-							f.active[k] = v
-						}
+					if !f.holdCache {
+						f.effectCacheLocked()
 					}
-					f.staged = map[[2]byte]string{}
 					if marker {
 						f.commits++
 					}
@@ -230,6 +226,17 @@ func newModeledAP(t *testing.T, e *cweng.Engine, deferred bool, joinOptions ...f
 		}
 	}()
 	return f, ap
+}
+
+func (f *deferredAP) effectCacheLocked() {
+	for k, v := range f.staged {
+		if v == "" {
+			delete(f.active, k)
+		} else {
+			f.active[k] = v
+		}
+	}
+	f.staged = map[[2]byte]string{}
 }
 
 func TestCapacityBlockedCreateDoesNotPreventPendingDeleteCommit(t *testing.T) {
@@ -470,20 +477,8 @@ func TestDeferredDeleteHoldsSlotThroughFailedCommitAndRestart(t *testing.T) {
 	delete(m.applied, ap.ID+"/configuration-commit")
 	m.mu.Unlock()
 	m.commitAP(ctx, ap, cfg)
-	m.mu.Lock()
-	st := m.settling[ap.ID]
-	m.mu.Unlock()
-	if st.Version == "" {
-		t.Fatal("commit did not create settlement")
-	}
-	if err = m.settleWLANs(ap.ID, st.Version, ap.ConnectedAt, time.Now()); err != nil {
-		t.Fatal(err)
-	}
-	if m.assigned(ap.ID, s.ID, 1) == 0 {
-		t.Fatal("freed before deferred apply interval")
-	}
-	if err = m.settleWLANs(ap.ID, st.Version, ap.ConnectedAt, st.Ready); err != nil {
-		t.Fatal(err)
+	if m.assigned(ap.ID, s.ID, 1) != 0 {
+		t.Fatal("successful commit retained a timed slot reservation")
 	}
 	if slot, err := m.allocate(ap.ID, "guest", 1, 1); err != nil || slot != 1 {
 		t.Fatal("committed slot never became reusable", slot, err)

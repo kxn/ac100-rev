@@ -20,7 +20,8 @@ type wlanState struct {
 type commitSettlement struct {
 	Version    string
 	Connection time.Time
-	Ready      time.Time
+	Generation uint64
+	Revision   uint64
 }
 
 func (m *Manager) dirtyAP(ap string) {
@@ -147,18 +148,21 @@ func (m *Manager) stageWLANLocked(ap, sid string, radio, slot uint8, enabled boo
 	return nil
 }
 
-// Checksum APs require a matching batch commit ACK and local reservation hold;
-// legacy APs finish after their command ACKs. Changes/reconnection reset
-// settlement; no independent goroutine releases slots.
-func (m *Manager) settleWLANs(ap, version string, connection time.Time, now time.Time) error {
+// This completes controller bookkeeping after the batch ACK. Native AC slot
+// removal does not wait for an AP cache/driver timer. The AP applies its cache
+// asynchronously; epoch/revision checks prevent an old ACK releasing new work.
+func (m *Manager) settleWLANs(ap, version string, connection time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.settleWLANsLocked(ap, version, connection, now)
+	return m.settleWLANsLocked(ap, version, connection)
 }
 
-func (m *Manager) settleWLANsLocked(ap, version string, connection time.Time, now time.Time) error {
+func (m *Manager) settleWLANsLocked(ap, version string, connection time.Time) error {
 	st, ok := m.settling[ap]
-	if !ok || st.Version != version || !st.Connection.Equal(connection) || now.Before(st.Ready) {
+	if !ok || st.Version != version || !st.Connection.Equal(connection) || st.Generation != m.masterPolicyGenerations[ap] || st.Revision != m.batchRevision[ap] {
+		return nil
+	}
+	if current, known := m.known[ap]; known && (!current.ConnectedAt.Equal(connection) || !current.ConfigurationActive()) {
 		return nil
 	}
 	// Build a new record, so a failed disk write leaves all reservations held.

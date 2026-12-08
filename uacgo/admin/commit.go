@@ -28,7 +28,9 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 	key := ap.ID + "/configuration-commit"
 	m.mu.Lock()
 	previous := m.status[key]
-	done := m.applied[key] == version && (previous.State != "failed" || time.Since(previous.At) < 30*time.Second)
+	settlement, awaitingDurability := m.settling[ap.ID]
+	awaitingDurability = awaitingDurability && settlement.Version == version && settlement.Generation == generation && settlement.Revision == revision && settlement.Connection.Equal(ap.ConnectedAt)
+	done := m.applied[key] == version && (awaitingDurability || previous.State != "failed" || time.Since(previous.At) < 30*time.Second)
 	bandKey := ap.ID + "/band-navigation"
 	failed := cfg.BandNavigation != nil && ap.HasCapability(3) && m.applied[bandKey] == configurationKey(cfg.BandNavigation, ap.ConnectedAt) && m.status[bandKey].State == "failed"
 	failed = failed || m.status[ap.ID+"/ap-settings"].State == "failed"
@@ -59,43 +61,14 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 	}
 	if done {
 		m.mu.Lock()
-		if !m.masterPolicyCurrentLocked(ap, generation) {
+		if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
 			m.mu.Unlock()
 			return
 		}
-		settlement, exists := m.settling[ap.ID]
-		refresh := exists && settlement.Version == version && !time.Now().Before(settlement.Ready)
-		if err := m.settleWLANsLocked(ap.ID, version, ap.ConnectedAt, time.Now()); err != nil {
+		if err := m.completeAcknowledgedCommitLocked(ap, cfg, version, generation, revision); err != nil {
 			m.status[key] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "failed", Error: err.Error(), At: time.Now()}
-			m.mu.Unlock()
-			return
 		}
 		m.mu.Unlock()
-		if refresh {
-			m.mu.Lock()
-			if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
-				m.mu.Unlock()
-				return
-			}
-			// A deferred WLAN create becomes real only after settlement.
-			// Re-notify its local slot then; an earlier c0 may have found
-			// no VAP in the AP's steering module.
-			if supportsChannelBySSID(ap) {
-				delete(m.applied, ap.ID+"/working-channels-by-ssid")
-			}
-			m.settled[ap.ID] = configurationKey(cfg, ap.ConnectedAt)
-			if m.settledVersions == nil {
-				m.settledVersions = map[string]uint64{}
-			}
-			m.settledVersions[ap.ID] = cfg.Version
-			m.status[key] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
-			m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "acknowledged_batch_and_local_reservation_hold_elapsed; requesting fresh telemetry")
-			m.mu.Unlock()
-			if ap.SupportsTDCP() {
-				_ = m.reportAction(ctx, ap.ID, "off", "stop_report")
-				_ = m.requestTelemetry(ctx, ap.ID)
-			}
-		}
 		return
 	}
 	var err error
@@ -109,34 +82,38 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 		state.Error = err.Error()
 	}
 	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
+	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
 		m.mu.Unlock()
 		return
 	}
 	m.applied[key] = version
 	m.status[key] = state
 	if err == nil {
-		ready := time.Now()
-		if checksum {
-			// This local reservation hold is not the native AP timer. XAP3007
-			// private41 schedules ~330ms before applying the cache; physical
-			// slot deletion/driver completion still needs separate evidence.
-			ready = ready.Add(12 * time.Second)
-		}
-		m.settling[ap.ID] = commitSettlement{version, ap.ConnectedAt, ready}
-		if !checksum {
-			if err := m.settleWLANsLocked(ap.ID, version, ap.ConnectedAt, ready); err != nil {
-				state.State, state.Error = "failed", err.Error()
-				m.status[key] = state
-			} else {
-				m.settled[ap.ID] = configurationKey(cfg, ap.ConnectedAt)
-				if m.settledVersions == nil {
-					m.settledVersions = map[string]uint64{}
-				}
-				m.settledVersions[ap.ID] = cfg.Version
-				m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "commands_acknowledged; AP_has_no_checksum_transport")
-			}
+		m.settling[ap.ID] = commitSettlement{Version: version, Connection: ap.ConnectedAt, Generation: generation, Revision: revision}
+		if err := m.completeAcknowledgedCommitLocked(ap, cfg, version, generation, revision); err != nil {
+			state.State, state.Error = "failed", err.Error()
+			m.status[key] = state
 		}
 	}
 	m.mu.Unlock()
+}
+
+// Completion describes the acknowledged controller batch, not physical AP
+// application. AP private41/cache delivery is asynchronous and owns its timer.
+func (m *Manager) completeAcknowledgedCommitLocked(ap cweng.APStatus, cfg Config, version string, generation, revision uint64) error {
+	st, exists := m.settling[ap.ID]
+	if !exists || st.Version != version || st.Generation != generation || st.Revision != revision || !st.Connection.Equal(ap.ConnectedAt) || !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
+		return nil
+	}
+	if err := m.settleWLANsLocked(ap.ID, version, ap.ConnectedAt); err != nil {
+		return err
+	}
+	m.settled[ap.ID] = configurationKey(cfg, ap.ConnectedAt)
+	if m.settledVersions == nil {
+		m.settledVersions = map[string]uint64{}
+	}
+	m.settledVersions[ap.ID] = cfg.Version
+	m.status[ap.ID+"/configuration-commit"] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
+	m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "controller_batch_acknowledged; AP_cache_and_driver_application_are_asynchronous")
+	return nil
 }

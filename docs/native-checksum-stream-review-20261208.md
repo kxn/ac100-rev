@@ -27,7 +27,7 @@
 
 **这不是从 `admin.Config` 转换的完成版。** 下一步仍需按原数据库的初始化/编辑/继承/绑定语义构建完整快照，保留被散列的字段和padding，并核实所有有效注册器。随后才能替换 `checkpoint` 的 JSON marker，并验证重连、重复提交、跨批删除/创建和主备交错。当前模块没有改变实际下发字节或定时器。
 
-12秒本地槽位预留、真实驱动完成、paired RE分支、实体Mesh回传切换和长期运行仍为未完成项，见[提交回调复查](checksum-commit-review-20261208.md)。
+12秒本地槽位预留已在后续[WLAN复查](wlan-cache-reuse-review-20261208.md)移除；Go的ACK后释放与原厂DB较早解绑仍有差异。真实驱动完成、paired RE分支、实体Mesh回传切换和长期运行仍为未完成项，见[提交回调复查](checksum-commit-review-20261208.md)。
 
 ## 本批验证
 

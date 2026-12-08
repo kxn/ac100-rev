@@ -2,6 +2,8 @@
 
 本批修改未部署，未重启、改配置或切换现网。以 AC V4 UAC 和 XAP3007 DMS 原始指令为依据，继续从提交 sender、定时器、事件注册与间接 callback 追到缓存应用。本批不能作为完整配置摘要、驱动执行或长期实机行为已对齐的证明。
 
+后续[WLAN缓存与槽位复查](wlan-cache-reuse-review-20261208.md)已执行同槽缓存覆盖和AC逻辑解绑回调，移除Go额外12秒hold并补ACK revision门禁。逻辑结算仍不等于物理驱动完成，完整原厂DB释放/发送时序还未对齐。
+
 ## 已修正
 
 原厂 `apmngr_pkt_checksum_pkt_send_by_id@55b500` 只选择 master 地址：先查询 AP capability4，无接收者再查 capability51；两者皆无时成功返回而不发送。实际 sender 发送 message7/private41、16字节摘要、ACK模式1。此前 Go 对所有 AP 都发送 private41，并等待缓存提交；现在仅对支持能力的 AP 发送。注意这里是 **AP 上报的 capability4/51**，不同于下节 **AC 宣告的 capability51**。
@@ -33,7 +35,7 @@ Go 的真实 Join response 已宣告 AC capability51，测试从生成的0x32响
 
 ## 尚未完成的对齐
 
-**不能将 Go 的12秒槽位等待解释为原厂 AP 的执行定时器。** 当前保留这个本地预留等待；在证明物理删除、驱动完成以及删除/创建跨批次缓存关系之前，本批没有仅按短 timer 修改该数值。它仍是待对齐项。
+**不能将 Go 的12秒槽位等待解释为原厂 AP 的执行定时器。** 后续已核验同槽缓存覆盖和逻辑解绑，移除此本地等待；没有改成另一个猜测延时，详见WLAN复查。Go在本批ACK后释放、原厂DB解绑更早的差别，以及物理驱动完成仍未解决。
 
 原厂 MD5 由注册的 checksum callbacks 组合 RF、rate、WLAN、IP pool 与能力相关字段；Go 当前提交 marker 仍来自 Config/Connection/batchRevision 的 JSON 摘要，**并未逐字节等价**。字段集合、顺序、disabled/role/capability门禁与批次合并仍需核对并修正，不能将16字节长度相同视为算法等价。
 

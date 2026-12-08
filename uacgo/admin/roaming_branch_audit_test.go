@@ -88,15 +88,15 @@ func TestRoamingNeverGuessesWLANFromNativeSSIDTelemetry(t *testing.T) {
 }
 
 func TestRoamingSlotReleaseCannotReviveFromDisplayOrReusedWLAN(t *testing.T) {
-	m, _, target, _, now := rssiRoamingFixture(t)
+	m, _, target, _, _ := rssiRoamingFixture(t)
 	bssid := [6]byte{2, 10, 1}
 	report := capwap.PrivApStatistics{VAPs: []capwap.APVAPStatistics{{Radio: 2, WLAN: 1, BSSID: bssid}}}
 	m.observeAPStatistics(target.ID, target.ConnectedAt, report)
 	if err := m.stageWLAN(target.ID, "office", 2, 1, false); err != nil {
 		t.Fatal(err)
 	}
-	m.settling[target.ID] = commitSettlement{Version: "delete", Connection: target.ConnectedAt, Ready: now}
-	if err := m.settleWLANs(target.ID, "delete", target.ConnectedAt, now); err != nil {
+	m.settling[target.ID] = commitSettlement{Version: "delete", Connection: target.ConnectedAt, Generation: m.masterPolicyGenerations[target.ID], Revision: m.batchRevision[target.ID]}
+	if err := m.settleWLANs(target.ID, "delete", target.ConnectedAt); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := m.bssidLocations[bssid]; ok {

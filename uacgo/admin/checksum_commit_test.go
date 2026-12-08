@@ -127,7 +127,7 @@ func TestImmediateAPFailureAndStaleContextCannotReleaseReservations(t *testing.T
 	}
 }
 
-func TestChecksumAPStillWaitsForDeferredCommitSettlement(t *testing.T) {
+func TestChecksumAPCompletesLogicalSlotReleaseWithoutFixedDelay(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -140,14 +140,15 @@ func TestChecksumAPStillWaitsForDeferredCommitSettlement(t *testing.T) {
 	cfg.Services[0].Deleting = true
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 1 {
-		t.Fatal("deferred DELETE released before its commit settlement")
+	if m.assigned(ap.ID, "old", 1) != 0 {
+		t.Fatal("acknowledged DELETE retained an artificial reservation timer")
 	}
 	m.mu.Lock()
-	st, waiting := m.settling[ap.ID]
+	_, waiting := m.settling[ap.ID]
+	settled := m.settled[ap.ID]
 	m.mu.Unlock()
-	if !waiting || !st.Ready.After(time.Now()) {
-		t.Fatal("checksum AP lost deferred settlement")
+	if waiting || settled == "" {
+		t.Fatal("acknowledged controller batch did not complete")
 	}
 	markers := 0
 	for _, kind := range sendTimingEvents(f) {

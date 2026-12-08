@@ -261,30 +261,18 @@ func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.reconcileAP(ctx, ap, cfg)
-	if m.assigned(ap.ID, s.ID, 1) != 1 {
-		t.Fatal("reservation moved before commit settlement")
+	if m.assigned(ap.ID, s.ID, 1) != 0 {
+		t.Fatal("acknowledged delete retained its old reservation")
 	}
 	if m.admitStation(ap.ID, 1, 1) {
 		t.Fatal("old reserved slot still accepted association after DB copy")
-	}
-	if _, err := m.allocateRequested(ap.ID, s.ID, 1, 4, 3); err == nil {
-		t.Fatal("old slot overwritten before delete settled")
 	}
 	restored, err := New(e, cweng.NewClientTable(), filepath.Dir(m.path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if requestedWLAN(restored.config.Services[0], ap.ID, 1) != 3 || restored.assigned(ap.ID, s.ID, 1) != 1 {
-		t.Fatal("restart lost desired or physical slot")
-	}
-	m.mu.Lock()
-	st := m.settling[ap.ID]
-	m.mu.Unlock()
-	if st.Version == "" {
-		t.Fatal("no delete commit settlement")
-	}
-	if err = m.settleWLANs(ap.ID, st.Version, ap.ConnectedAt, st.Ready); err != nil {
-		t.Fatal(err)
+	if requestedWLAN(restored.config.Services[0], ap.ID, 1) != 3 || restored.assigned(ap.ID, s.ID, 1) != 0 {
+		t.Fatal("restart lost desired binding or durable slot release")
 	}
 	m.reconcileAP(ctx, ap, cfg)
 	if m.assigned(ap.ID, s.ID, 1) != 3 {

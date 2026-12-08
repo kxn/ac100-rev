@@ -214,17 +214,15 @@ func TestMasterInterleaveRRMRestoreCancelsPreviousSettlement(t *testing.T) {
 	defer cancel()
 	m.reconcileAP(ctx, ap, cfg)
 	m.mu.Lock()
-	if _, ok := m.settling[ap.ID]; !ok {
+	if m.settled[ap.ID] == "" {
 		m.mu.Unlock()
-		t.Fatal("no initial settlement")
+		t.Fatal("no initially acknowledged batch")
 	}
-	st := m.settling[ap.ID]
-	st.Ready = time.Now().Add(-time.Second)
-	m.settling[ap.ID] = st
 	m.invalidateRadioSettingsLocked(ap.ID)
 	_, pending := m.settling[ap.ID]
+	settled := m.settled[ap.ID]
 	m.mu.Unlock()
-	if pending {
+	if pending || settled != "" {
 		t.Fatal("measurement restoration retained an earlier commit's settlement")
 	}
 	m.reconcileAP(ctx, ap, cfg)

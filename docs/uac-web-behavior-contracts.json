@@ -13259,7 +13259,7 @@
         },
         {
           "path": "uacgo/admin/checksum_commit_test.go",
-          "name": "TestChecksumAPStillWaitsForDeferredCommitSettlement"
+          "name": "TestChecksumAPCompletesLogicalSlotReleaseWithoutFixedDelay"
         }
       ]
     },
@@ -13267,7 +13267,7 @@
       "id": "configuration-settlement-durable-retry",
       "feature": "controller-core",
       "origin": "standalone-go",
-      "behavior": "无checksum transport的AP命令确认后直接完成槽位结算，不等待marker；失败生产器/过期master不能释放预留。落盘失败继续持有预留，同批重试成功后恢复acknowledged，不凭空发送不支持的提交。已支持checksum的AP继续保留Go现有12秒本地槽位等待；这不是原厂AP执行定时器的等价实现。",
+      "behavior": "无checksum transport的AP在命令ACK后完成，支持checksum的AP在本批marker ACK后完成逻辑槽位结算；已移除Go额外12秒等待。完成仅代表controller bookkeeping，不证明AP缓存/驱动完成。不再由虚构的等待到期重发c0或停止/开启遥测。落盘失败保留预留和已确认提交身份；超过30秒也只重试持久化，不重发已ACK marker。回写与释放同时核对连接、master generation及batch revision；旧marker ACK不能复活已作废结算。Go持久化/并发适配，不声称原厂DB在ACK前释放的完整工作流等价。",
       "sources": [],
       "implementation": [
         {
@@ -13277,6 +13277,10 @@
         {
           "path": "uacgo/admin/wlan_state.go",
           "symbol": "settleWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "completeAcknowledgedCommitLocked"
         }
       ],
       "tests": [
@@ -13287,6 +13291,18 @@
         {
           "path": "uacgo/admin/checksum_commit_test.go",
           "name": "TestImmediateSettlementPersistenceFailureRetriesWithoutMarker"
+        },
+        {
+          "path": "uacgo/admin/commit_interleave_test.go",
+          "name": "TestCommitLateMarkerACKCannotCompleteNewBatchRevision"
+        },
+        {
+          "path": "uacgo/admin/commit_interleave_test.go",
+          "name": "TestCommitDurabilityRetryDoesNotResendAcknowledgedMarkerAfterBackoff"
+        },
+        {
+          "path": "uacgo/admin/commit_interleave_test.go",
+          "name": "TestCommitSettlementRejectsChangedEpochRevisionAndConnection"
         }
       ]
     },
@@ -13294,7 +13310,7 @@
       "id": "ap-private41-indirect-cache-commit",
       "feature": "radio",
       "origin": "firmware",
-      "behavior": "XAP3007 private41 apply经表指针0x83290、AC capability51门禁和ACTIVE MD5比较，写缓存摘要并安排约330–333ms通知；真实注册的event0x2c Mapd callback按当前AC51直接effectCacheCfg，否则重装10s旧分支定时器。14个原始ARM函数隔离执行33场景，含事件发布重试、重复/不同pending marker和排队后AC能力变化。Go Join实际响应的AC51对照三个正常时钟场景；RF cache callee由原指令执行，model/clock/queue/timer delivery及最终reload/notify为替身，不证明真实驱动、线程或Go12秒槽位等待等价，也未补完整原厂MD5。",
+      "behavior": "XAP3007 private41 apply经表指针0x83290、AC capability51门禁和ACTIVE MD5比较，写缓存摘要并安排约330–333ms通知；真实注册的event0x2c Mapd callback按当前AC51直接effectCacheCfg，否则重装10s旧分支定时器。14个原始ARM函数隔离执行33场景，含事件发布重试、重复/不同pending marker和排队后AC能力变化。Go Join实际响应的AC51对照三个正常时钟场景；RF cache callee由原指令执行，model/clock/queue/timer delivery及最终reload/notify为替身，不证明真实驱动/线程完成，也未补完整原厂MD5。后续已单独执行WLAN cache覆盖/应用和AC逻辑解绑回调，移除Go额外12秒预留等待；该逻辑结算不代表物理完成。",
       "sources": [
         {
           "kind": "ap-binary",
@@ -14297,6 +14313,60 @@
         {
           "path": "uacgo/admin/model_radio_test.go",
           "name": "TestModelRadioDefaultsMatchOriginalCommonWrites"
+        }
+      ]
+    },
+    {
+      "id": "v4-logical-wlan-slots-and-ap-cache-reuse",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "原始AP CWSetCacheWlanServCfgByServId和effectCacheCfg执行96个场景，覆盖slot1/8/16、删建六类序列、冲突结果和分段投递；同slot只保留最新操作，method0删除冲突/原模型后写入和notify0，method2删除notify2。原始AC _wserv_del_rd_hash_cb执行24场景，在返回前清used/service/VLAN，无驱动计时等待；hash/SQLite/模型/分配/最终通知为替身。Go移除额外12秒hold，并用两组loopback保留AP旧物理VAP直到显式缓存事件，证明逻辑释放及复用不会因晚到事件恢复旧SSID。Go仍在本批ACK后释放，并非原厂JCS立即解绑/发送worker的完整等价；物理驱动、fault时序和原生MD5仍未证明。",
+      "sources": [
+        {
+          "name": "CWSetCacheWlanServCfgByServId",
+          "address": "0x696f4",
+          "size": 440,
+          "sha256": "b243cc596aab87ef7ca2206468fa889a3deb674d8ca2b17972214f15500f2eff",
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51"
+        },
+        {
+          "name": "effectCacheCfg",
+          "address": "0x69aec",
+          "size": 1276,
+          "sha256": "490a9145a62b24252325bae59877ec7b02d2a619b5bf899e19f81ea2dbbe93c0",
+          "kind": "ap-binary",
+          "binary_id": "xap3007-dms",
+          "binary_sha256": "18a94b5513a50f71151c6a95b8871125fa2b641000f9b14c0a95690dee75ff51"
+        },
+        {
+          "name": "_wserv_del_rd_hash_cb",
+          "address": "0x5eae14",
+          "size": 548,
+          "sha256": "6e3a3495f501bb43248a01e4b2665fe361b52f85147558a31efb3b0a0e77d3cd",
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/commit.go",
+          "symbol": "commitAP"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "settleWLANsLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/commit_interleave_test.go",
+          "name": "TestCommitSlotReuseBeforeAPCacheDeliveryMatchesOriginalCache"
+        },
+        {
+          "path": "uacgo/admin/checksum_commit_test.go",
+          "name": "TestChecksumAPCompletesLogicalSlotReleaseWithoutFixedDelay"
         }
       ]
     }
