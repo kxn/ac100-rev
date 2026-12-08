@@ -153,7 +153,7 @@ func (m *Manager) apActionHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var ap *cweng.APStatus
 	for _, a := range m.APs() {
-		if a.ID == r.PathValue("id") && a.Online {
+		if a.ID == r.PathValue("id") && (a.Online || body.Action == "telnet" || body.Action == "telnet-off") {
 			v := a
 			ap = &v
 		}
@@ -162,15 +162,19 @@ func (m *Manager) apActionHTTP(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, 409, map[string]string{"error": "AP 未在线"})
 		return
 	}
-	if body.Action == "telnet" {
-		// Field diagnostic: 0x9f is the vendor telnet config element
-		// (u8 enable, BE16 port); the AP applies it to /telnet/telnet/rule.
-		_, err := m.engine.Request(cweng.PinAP(r.Context(), *ap), ap.ID, 7, []capwap.Element{privateSetting(0x9f, []byte{1, 0, 23})})
+	if body.Action == "telnet" || body.Action == "telnet-off" {
+		enabled := body.Action == "telnet"
+		m.mu.Lock()
+		port, deliveries, err := m.setTelnetActionLocked(ap.ID, enabled)
+		m.mu.Unlock()
+		for _, delivery := range deliveries {
+			m.observeRuntimeControl(delivery)
+		}
 		if err != nil {
-			jsonReply(w, 502, map[string]any{"error": err.Error()})
+			jsonReply(w, 502, map[string]string{"error": err.Error()})
 			return
 		}
-		jsonReply(w, 200, map[string]any{"ok": true, "ap_id": ap.ID, "telnet": true, "port": 23})
+		jsonReply(w, 202, map[string]any{"ok": true, "status": "submitted", "ap_id": ap.ID, "telnet": enabled, "port": port})
 		return
 	}
 	job, err := m.apAction(r.Context(), *ap, body.Action, newManagementID("operation"))

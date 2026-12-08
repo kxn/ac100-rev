@@ -11,6 +11,12 @@ type PrivPassthrough struct {
 	Data   []byte
 }
 
+func (p PrivPassthrough) AssembleValue() []byte {
+	b := AppendUint32BE(append([]byte{}, p.Header[:]...), p.Value)
+	b = AppendUint32BE(b, uint32(len(p.Data)))
+	return append(b, p.Data...)
+}
+
 func ParsePrivPassthrough(b []byte) (PrivPassthrough, error) {
 	if len(b) < 12 {
 		return PrivPassthrough{}, fmt.Errorf("0xa5: %d bytes", len(b))

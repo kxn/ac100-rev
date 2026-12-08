@@ -17842,7 +17842,7 @@
       "id": "management-master-submission-and-echo-event",
       "feature": "ap-management",
       "origin": "firmware",
-      "behavior": "原管理master/base sender、公共element producer、timer helper、LAG sender/creator及账号替换编码执行28个隔离场景（含V4/V6 echo事件）；DB/CAP/libc/packet/manager队列及其他管理子入口为替身。已建模base→独立echo事件→LAG→region按提交返回推进，ACK不成为业务继续条件；失败尝试不按30秒重试，同master resync保留已消费部分、新master重放并隔离老回执。LAG提交失败保留原sender返回0、继续；a3传编号字节而非逗号文本。base公共元素05/3c/0c/17，master账号走cap79/a9替换编码，接入3d保持独立。V4/V6本地echo门限5；private05不改AC门限，interval事件只更新间隔、不清计数或重启当前timer；Go独立FIFO不受包ACK阻塞。运行控制诊断不阻止独立checksum。AP-log/telnet/proxy及全部可选元素/region子角色均未声明完成。",
+      "behavior": "原管理master/base sender、公共element producer、timer helper、LAG sender/creator及账号替换编码执行28个隔离场景（含V4/V6 echo事件）；DB/CAP/libc/packet/manager队列及其他管理子入口为替身。已建模base→独立echo事件→LAG→region按提交返回推进，ACK不成为业务继续条件；失败尝试不按30秒重试，同master resync保留已消费部分、新master重放并隔离老回执。LAG提交失败保留原sender返回0、继续；a3传编号字节而非逗号文本。base公共元素05/3c/0c/17，master账号走cap79/a9替换编码，接入3d保持独立。V4/V6本地echo门限5；private05不改AC门限，interval事件只更新间隔、不清计数或重启当前timer；Go独立FIFO不受包ACK阻塞。运行控制诊断不阻止独立checksum。AP-log/telnet/proxy及全部可选元素/region子角色均未声明完成。 后续日志/telnet/proxy生产者见ap-log-db-producer-and-tagged-address、telnet-master-global-and-action-db-paths、proxy-startup-db-and-native-a5-worker；本合同未完成描述是当时边界。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -18011,6 +18011,378 @@
         {
           "path": "uacgo/admin/runtime_control_test.go",
           "name": "TestRuntimeFailureDoesNotBlockNativeConfigurationChecksum"
+        }
+      ]
+    },
+    {
+      "id": "ap-log-db-producer-and-tagged-address",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "AP日志从apmng_set.aplog_setting恢复，cap29/60位于master base/echo之后LAG之前；即时提交失败短路，AP迟到拒绝不截断/重试。关闭AC日志等级置4，关闭远程清地址/等级4/20秒。60编码为4字节选项+带族IP+32位间隔，IPv4/IPv6为13/25字节，非旧Go12字节。原DB setter/getter、sender、地址转换及serializer执行32个隔离场景，primitive writer/DB/CAP/组包为替身。Go对照可接收且提交成功的8种值，另测晚拒绝、独立全局编辑不撤销RF、旧worker读当前全局DB；未执行原JCS全局foreach。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_aplog_config_set",
+          "address": "0x52b6a8",
+          "size": 416,
+          "sha256": "698f1ec0db59b31450f7a8a8e919405936b035ff3e8ea32538a60500dfe8d16d"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_aplog_config_get",
+          "address": "0x52b600",
+          "size": 168,
+          "sha256": "6b941d9ceccfe181a412948b6755099075bddb3e6e919b375df32153ca954096"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_pkt_aplog_config_pkt_send",
+          "address": "0x559dc8",
+          "size": 868,
+          "sha256": "79f296fc7a34a183653ac534e26736c32e32da73edf39e321e4a9efe54b3d44d"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_common_ip_to_protocol_ip",
+          "address": "0x57274c",
+          "size": 148,
+          "sha256": "50c50180e4b7b5b2244dbc3ce43628b0f63565c28e255ecfe9427eaa6ca15832"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_protocol_restore_ip",
+          "address": "0x572214",
+          "size": 284,
+          "sha256": "729480df7049f3dc30ab28c23cde1e56d43ee559a214a8247a6a4a5ca159e01a"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_ap_log_report_para_assemble",
+          "address": "0x5a63b4",
+          "size": 256,
+          "sha256": "65a5bf6d350aa04248e1b865e774dccb93b539ee8a94525e53847ebc3f7fbc50"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "effectiveAPLog"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "submitAPManagementEditsLocked"
+        },
+        {
+          "path": "uacgo/admin/management_dispatch.go",
+          "symbol": "applyAPManagement"
+        },
+        {
+          "path": "uacgo/capwap/elem_batch20.go",
+          "symbol": "AssembleValue"
+        },
+        {
+          "path": "uacgo/capwap/elem_batch20.go",
+          "symbol": "ParsePrivApLogReportPara"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPLogAndTelnetMasterValuesMatchOriginalSenders"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPLogRejectDoesNotTruncateManagementTailOrRepeatOnPoll"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPManagementGlobalEditsAreIndependentAndKeepTelnetPhases"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestManagementMasterReadsLatestGlobalsAfterIndependentEdit"
+        },
+        {
+          "path": "uacgo/capwap/ap_log_wire_test.go",
+          "name": "TestAPLogReportTaggedAddressMatchesOriginalSerializer"
+        }
+      ]
+    },
+    {
+      "id": "telnet-master-global-and-action-db-paths",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "diagnose.settings全局开关/端口和AP配置表telnet_status是独立输入。master cap69/9f在LAG后region前：global-off仍下发0且忽略低层失败，global-on按本地位且检查提交。全局编辑只访问本地位1的AP，先开关/旧端口遍历，再新开关/新端口遍历；阶段顺序直接核对JCS源码，原JCS/foreach未在本批VM执行。动作先写DB206，非在线主控/提交失败仍可能只留内存位；所有sender通过后，24个原动作/DB setter/SQL消费者隔离场景实证SQL更新ApEntryCfg_table，不能把中途DB295写入误认为仅Run表。Go按SQL前后边界保留未持久化位/在线成功后持久化，不再额外触发编辑广播；HDAP开启扩peer、关闭不扩，peer中途失败不持久化此前受理项。配置恢复/DB删除清临时位，CAP重连保留；原default端口0保留。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_pkt_telnet_config_pkt_send",
+          "address": "0x55a480",
+          "size": 964,
+          "sha256": "0506297a8536f0ba697a2d61cfd1706537e55d42b5dd238aaabfac9cf4d6a449"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_telnet_config_send",
+          "address": "0x52b848",
+          "size": 244,
+          "sha256": "4af6a9ad48c9e90b82dccc8293fc8f34f993ef25071698f22e0d99cd0213d0d8"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_pkt_telnet_config_send",
+          "address": "0x558d40",
+          "size": 304,
+          "sha256": "3d1b13ad65de35bae1182966952ed520521b8b015d663c5344fbeb0a16691a79"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_telnet_config_assemble",
+          "address": "0x5c93dc",
+          "size": 116,
+          "sha256": "be65803c0c3b571d93767c38f8f91b1d34ae004060416e54b92c2e3738de68d9"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_telnet_status_update",
+          "address": "0x52c358",
+          "size": 512,
+          "sha256": "94fde7085d2026aa1200f57d534dcae30de6a9fe3f5d3ee916db07286ff88f7e"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_entry_telnet_set",
+          "address": "0x53b198",
+          "size": 388,
+          "sha256": "2e9d0ea3fb39b6b78dcccbf2f0b4d9ae210d32933b4f2f408e636dd787b6320f"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_telnet_status_update",
+          "address": "0x53c8f8",
+          "size": 448,
+          "sha256": "ac2a099ca4c29725afb8bb44953d7832c1e6551f83f04662bbf2f2223f4b6fbb"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_db_telnet_port_get",
+          "address": "0x53cbe8",
+          "size": 152,
+          "sha256": "93fcdbc8c0d3977bdad323b16b55e6468ef032e16acb3d5fce094e4230fc13c5"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_db_sqlite_ap_telnet_update",
+          "address": "0x544738",
+          "size": 244,
+          "sha256": "4fa5c24e5df7e85be3bbc0df19f71472b8818039464ba1d0f0126e62d5916828"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_jcs_diagnose_global_set",
+          "address": "0x552838",
+          "size": 564,
+          "sha256": "ffef6953dadb3db08682438d77d3e2cf537b26f25652ec0bf3f4ee8105ae9b1b"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_telnet_enable_update",
+          "address": "0x52c158",
+          "size": 84,
+          "sha256": "4410e9a1722a738305a3ca108e5a13b14d9f2ef8c1973b777370b9141d85cd18"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_ap_telnet_port_update",
+          "address": "0x52c1ac",
+          "size": 84,
+          "sha256": "1ba6b73a804304ad2488d78b37c76c1c64ddd395c0413502aebc21211fe49840"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_apmngr_send_to_telnet_ap",
+          "address": "0x52b93c",
+          "size": 308,
+          "sha256": "ecf38b9eb6f6ab630a1b1d278996bda5390cddc2a010226f770086c3e04a481d"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "effectiveAPTelnet"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "configuredAPTelnet"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "currentAPTelnetLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "setTelnetActionLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "submitAPManagementEditsLocked"
+        },
+        {
+          "path": "uacgo/admin/operations.go",
+          "symbol": "apActionHTTP"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "wirelessConfigKey"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_policy.go",
+          "symbol": "convertVendorGlobals"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPLogAndTelnetMasterValuesMatchOriginalSenders"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPManagementGlobalEditsAreIndependentAndKeepTelnetPhases"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestVendorManagementGlobalsAndLocalTelnetArePreserved"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPTelnetActionPersistsAcceptedDBBitAndUsesConfiguredPort"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPTelnetActionMemoryAndSQLBranchesMatchOriginal"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPTelnetActionPeerFailureDoesNotPersistEarlierAcceptedTarget"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals_test.go",
+          "name": "TestAPTelnetActionDoesNotTurnNewProfileIntoRFEditDuringRRM"
+        }
+      ]
+    },
+    {
+      "id": "proxy-startup-db-and-native-a5-worker",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "原主控检查APcap76及AC/APcap84例外，proxy从启动DB生成method=do/cloud_status.notify_proxy_url_info（端口字符串）并异步投递AP编号/不可变JSON；原TDCP任务出队后重查当前master/role/cap75，发送a5头00/01/00/00、value0，不占83事务空间。12个隔离场景执行原master/proxy set/get/JSON生产者/入队wrapper/任务体/packet sender/a5 serializer，任务在下一次idle wait停止；队列链表/JSON-C/libc/锁/最终提交及primitive字节writer为替身。Go固定公布的AC profile无84，仅比较对应平台分支；原84平台分支保留为二进制证据。proxy配置只在New恢复，编辑不改运行DB，出队可选择同AP编号的新CAP，迟到拒绝不产生业务重试。未实现并声明所有其他a5任务/响应均等价。 队列保留原数字entry_id，出队按当前编号所有者解析，包含DB删除后槽位复用，不绑定旧MAC。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_multilink_switch_to_master",
+          "address": "0x52d47c",
+          "size": 372,
+          "sha256": "32a60d0d49aea2657165baba2f96dd1f11d0ace45b218b5b4a3d23aa74869153"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_proxy_url_info_pkt_send",
+          "address": "0x52ca08",
+          "size": 720,
+          "sha256": "2328fb9528b833cd174baa6b80af271658c9c295c028130187854400a3ff9ba1"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_suy_proxy_info_set",
+          "address": "0x52b1a0",
+          "size": 296,
+          "sha256": "f4977906bf13e426117d629046f0a4984c7580722620123445a768726b739f27"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "apmngr_suy_proxy_info_get",
+          "address": "0x52b2c8",
+          "size": 204,
+          "sha256": "7703489894c5425eee38b597b34ac4c8c8112fb7ee2e34779fce7697b2c61613"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "tdcp_send_request_to_ap_by_id",
+          "address": "0x511b40",
+          "size": 68,
+          "sha256": "577a45c296da53e40b685132e6a6fa3dde7eb66cff4c10e2cf16bfd252906a9a"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "tdcp_send_to_ap",
+          "address": "0x510acc",
+          "size": 324,
+          "sha256": "c9d5ff16b7656742dedc5ae886373ea4934c3ecd494e484edac5a080721d576c"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "tdcpSendTask",
+          "address": "0x511158",
+          "size": 600,
+          "sha256": "73f559707bd04d6ce8b7301f4d36d8fff8b3cdf3cd921c27382193142d8381e4"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_tdcp_send_pkt_to_ap",
+          "address": "0x510c10",
+          "size": 1352,
+          "sha256": "e3058991b85a35ff01670940bd45ac55f808890f73f6a0157a2cb27b6fcbc17e"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "cw_priv_two_way_passthrough_general_info_request_assemble",
+          "address": "0x5ca268",
+          "size": 264,
+          "sha256": "34bdcdcc0c1e00520ae9103c70b47aa6f58eac9c41502cc98b93449222db055e"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/ap_proxy.go",
+          "symbol": "queueProxyNotificationLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_proxy.go",
+          "symbol": "runProxyNotifications"
+        },
+        {
+          "path": "uacgo/admin/management_dispatch.go",
+          "symbol": "applyAPManagement"
+        },
+        {
+          "path": "uacgo/cweng/capabilities.go",
+          "symbol": "ControllerHasCapability"
+        },
+        {
+          "path": "uacgo/capwap/elem_passthrough.go",
+          "symbol": "AssembleValue"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_policy.go",
+          "symbol": "convertVendorGlobals"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/ap_proxy_test.go",
+          "name": "TestProxyMasterAndDeferredWorkerMatchOriginal"
+        },
+        {
+          "path": "uacgo/admin/ap_proxy_test.go",
+          "name": "TestProxyUsesCurrentDBRecipientAndDoesNotReplayOnRejectedACK"
+        },
+        {
+          "path": "uacgo/admin/ap_proxy_test.go",
+          "name": "TestProxyStartupCacheDoesNotBecomeLiveConfigProducer"
+        },
+        {
+          "path": "uacgo/admin/ap_proxy_test.go",
+          "name": "TestProxyWorkerResolvesReusedNativeEntryID"
         }
       ]
     }

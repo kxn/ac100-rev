@@ -40,6 +40,7 @@ func cloneRadio(r RadioSetting) RadioSetting {
 }
 
 func cloneOptions(o APOptions) APOptions {
+	o.TelnetEnabled = clonePtr(o.TelnetEnabled)
 	o.RFMode, o.USB, o.Mesh = clonePtr(o.RFMode), clonePtr(o.USB), clonePtr(o.Mesh)
 	o.EchoSeconds, o.EchoMisses = clonePtr(o.EchoSeconds), clonePtr(o.EchoMisses)
 	o.ClientKeepAlive, o.ClientIdle = clonePtr(o.ClientKeepAlive), clonePtr(o.ClientIdle)

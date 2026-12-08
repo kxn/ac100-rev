@@ -165,24 +165,44 @@ func ParsePrivApLog(v []byte) (*PrivApLog, error) {
 // (cw_priv_ap_log_report_para_parse @0x5a64b4).
 type PrivApLogReportPara struct {
 	A, B, C, D uint8
+	Family     uint8 // 1 IPv4, 2 IPv6; zero selects IPv4 for existing callers.
 	IP         [4]byte
+	IPv6       [16]byte
 	W          uint32
 }
 
-// AssembleValue writes the 12-byte header.
+// AssembleValue writes the tagged address with no C-struct padding.
 func (p PrivApLogReportPara) AssembleValue() []byte {
-	return append([]byte{p.A, p.B, p.C, p.D}, append(append([]byte(nil), p.IP[:]...),
-		AppendUint32BE(nil, p.W)...)...)
+	family := p.Family
+	if family == 0 {
+		family = 1
+	}
+	b := []byte{p.A, p.B, p.C, p.D, family}
+	switch family {
+	case 1:
+		b = append(b, p.IP[:]...)
+	case 2:
+		b = append(b, p.IPv6[:]...)
+	default:
+		return nil
+	}
+	return AppendUint32BE(b, p.W)
 }
 
-// ParsePrivApLogReportPara decodes the 12-byte header.
+// ParsePrivApLogReportPara consumes exactly 13 or 25 bytes.
 func ParsePrivApLogReportPara(v []byte) (*PrivApLogReportPara, error) {
-	if len(v) < 12 {
+	if len(v) != 13 && len(v) != 25 {
 		return nil, ErrShortPacket
 	}
-	p := &PrivApLogReportPara{A: v[0], B: v[1], C: v[2], D: v[3],
-		W: Uint32BE(v[8:])}
-	copy(p.IP[:], v[4:8])
+	p := &PrivApLogReportPara{A: v[0], B: v[1], C: v[2], D: v[3], Family: v[4]}
+	if p.Family == 1 && len(v) == 13 {
+		copy(p.IP[:], v[5:9])
+	} else if p.Family == 2 && len(v) == 25 {
+		copy(p.IPv6[:], v[5:21])
+	} else {
+		return nil, ErrShortPacket
+	}
+	p.W = Uint32BE(v[len(v)-4:])
 	return p, nil
 }
 

@@ -12,8 +12,8 @@ import (
 // apmngr_multilink_switch_to_master short-circuits on the immediate native
 // sender return, never on an AP response. Keep one immutable receipt owner
 // for the represented base/LAG/region stages, including partially accepted
-// callbacks. Native AP-log, telnet and proxy DB producers remain separate
-// unmodeled stages; they must not be inferred from these APOptions.
+// callbacks. AP-log and telnet read their own global DB inputs. Proxy's
+// independent TDCP worker resolves its recipient when dequeuing.
 func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg Config) error {
 	ctx, generation, current := m.masterPolicyContext(ctx, ap)
 	if !current || ctx.Err() != nil {
@@ -28,7 +28,9 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 	if prepareError == nil && o.RegionCode != nil {
 		prepareError = m.retainNativeRegion(ap, generation, *o.RegionCode)
 	}
-	key, version := ap.ID+"/ap-settings", configurationKey(o, ap.ConnectedAt)
+	signature := o
+	signature.TelnetEnabled = nil // Its live editor has an independent producer.
+	key, version := ap.ID+"/ap-settings", configurationKey(signature, ap.ConnectedAt)
 	m.mu.Lock()
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		m.mu.Unlock()
@@ -91,9 +93,12 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		} else if len(elements) == 0 || submit("config", elements, nil, true) {
 			if len(elements) == 0 || o.EchoSeconds == nil || submit("echo-interval", nil, o.EchoSeconds, true) {
 				if runtimeControlRecipient(live) {
+					if ap.HasCapability(29) {
+						submit("ap-log", []capwap.Element{effectiveAPLog(m.config).element()}, nil, true)
+					}
 					// Native LAG accidentally returns its creator result even
 					// when serv_packet_send failed. Preserve that continuation.
-					if o.LAG != nil && ap.HasCapability(71) {
+					if flight.CallbackError == nil && o.LAG != nil && ap.HasCapability(71) {
 						lag, err := managementElements(APOptions{LAG: o.LAG}, ap)
 						if err != nil {
 							flight.QueueError, flight.CallbackError = err, err
@@ -101,12 +106,21 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 							submit("lag", lag, nil, false)
 						}
 					}
+					if flight.CallbackError == nil && ap.HasCapability(69) {
+						telnet := effectiveAPTelnet(m.config)
+						enabled := telnet.Enabled && m.currentAPTelnetLocked(m.config, ap)
+						// The native global-off wrapper discards send failure.
+						submit("telnet", []capwap.Element{telnetElement(enabled, telnet.Port)}, nil, telnet.Enabled)
+					}
 					if flight.CallbackError == nil && o.RegionCode != nil && ap.HasCapability(65) {
 						submit("region", []capwap.Element{privateSetting(0x98, []byte{*o.RegionCode})}, nil, true)
 					}
 				}
 			}
 		}
+	}
+	if flight.CallbackError == nil && ap.HasCapability(76) && !(m.engine.ControllerHasCapability(84) && ap.HasCapability(84)) {
+		m.queueProxyNotificationLocked(ap.ID)
 	}
 	flight.Submitted = flight.CallbackError == nil
 	state := ApplyStatus{AP: ap.ID, Service: "ap-settings", State: "acknowledged", At: time.Now()}

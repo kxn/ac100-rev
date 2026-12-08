@@ -93,6 +93,11 @@ func (a APStatus) HasCapability(bit int) bool {
 // Capability70 controls the AX radio extension; 66 controls PMK handling.
 func (a APStatus) SupportsTDCP() bool { return a.HasCapability(49) }
 
+// ControllerHasCapability reads the same fixed profile advertised in Join.
+func (e *Engine) ControllerHasCapability(capability int) bool {
+	return capability >= 0 && capability/32 < len(v4ACCapabilityWords) && v4ACCapabilityWords[capability/32]&(1<<uint(capability%32)) != 0
+}
+
 // V4 apmngr_pkt_checksum_pkt_send_by_id@55b500 selects master addresses
 // with capability4, then capability51. Legacy APs apply commands directly.
 func (a APStatus) SupportsConfigurationChecksum() bool {

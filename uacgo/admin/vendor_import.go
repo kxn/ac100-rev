@@ -203,7 +203,7 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		return nil, err
 	}
 	sourceTemplates := map[int]int{}
-	if err := rd.table("apmngr.db", "ApTemplate_table", []string{"bluetooth_enable", "cloud_config_id", "telnet_status", "firmware_id", "ssid_mlo_support"}, func(r vendorRow) error {
+	if err := rd.table("apmngr.db", "ApTemplate_table", []string{"bluetooth_enable", "cloud_config_id", "firmware_id", "ssid_mlo_support"}, func(r vendorRow) error {
 		options, err := vendorAPOptions(r)
 		if err != nil {
 			return err
@@ -216,7 +216,7 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		return nil, err
 	}
 	var inventoryRows []vendorAPInventoryRow
-	if err := rd.table("apmngr.db", "ApEntryCfg_table", []string{"bluetooth_enable", "cloud_config_id", "telnet_status", "firmware_id"}, func(r vendorRow) error {
+	if err := rd.table("apmngr.db", "ApEntryCfg_table", []string{"bluetooth_enable", "cloud_config_id", "firmware_id"}, func(r vendorRow) error {
 		mac, err := vendorMAC(r.s("mac"))
 		if err != nil {
 			return err
@@ -587,7 +587,7 @@ func vendorAPOptions(r vendorRow) (APOptions, error) {
 		n := uint32(r.n("client_idle"))
 		o.ClientIdle = &n
 	}
-	for key, dst := range map[string]**bool{"offline_selfmanage": &o.OfflineSelfManage, "led": &o.LED, "led_wifi_sync": &o.LEDWiFiSync, "ap_trunk": &o.Trunk, "fit_fat_button_status": &o.FitFatButton, "ap_mesh_switch": &o.Mesh} {
+	for key, dst := range map[string]**bool{"telnet_status": &o.TelnetEnabled, "offline_selfmanage": &o.OfflineSelfManage, "led": &o.LED, "led_wifi_sync": &o.LEDWiFiSync, "ap_trunk": &o.Trunk, "fit_fat_button_status": &o.FitFatButton, "ap_mesh_switch": &o.Mesh} {
 		if r.has(key) && r.s(key) != "" && r.data[key] != "null" && r.data[key] != "255" && r.data[key] != "-1" {
 			b := r.on(key)
 			*dst = &b

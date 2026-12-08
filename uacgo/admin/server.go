@@ -66,6 +66,9 @@ func (r RadioList) MarshalJSON() ([]byte, error) {
 }
 
 type Config struct {
+	APLog             *APLogConfig       `json:"ap_log,omitempty"`
+	Telnet            *APTelnetConfig    `json:"ap_telnet,omitempty"`
+	APProxy           *APProxyConfig     `json:"ap_proxy,omitempty"`
 	NativeIPAllocator *NativeIPAllocator `json:"native_ip_allocator,omitempty"`
 
 	dispatchGeneration  uint64
@@ -148,6 +151,10 @@ type Manager struct {
 	runtimeControls         map[string]*runtimeControlSubmission
 	apTraversal             *apTraversal
 	modeBroadcast           *modeBroadcast
+	proxySettings           *APProxyConfig
+	proxyJobs               []proxyNotification
+	proxySending            bool
+	telnetRuntime           map[string]bool // Native DB206 before SQL acceptance (offline/failed actions); not editable config.
 	runtimeMasterResync     map[string]time.Time
 	runtimeMasterSerial     map[string]uint64
 	statisticsDB            *capwap.PrivStatisticsControl
@@ -475,6 +482,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	control := reportingControl(m.config, "")
 	m.statisticsDB = &control // wsta_roam_db_init -> stats_db_ctl_rssi_update, once per startup.
 	m.syncAPTraversalLocked(m.config, true)
+	m.proxySettings = clonePtr(m.config.APProxy) // Native apmngr_init restores this DB once at startup.
 	m.applyControllerResources()
 	return m, nil
 }

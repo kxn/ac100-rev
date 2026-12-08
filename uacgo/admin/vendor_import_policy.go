@@ -291,6 +291,47 @@ func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorIm
 		cfg.Mesh = &MeshConfig{Enabled: uciOn(mesh, "enable", false), AutoAdd: uciOn(mesh, "re_auto_switch", false), SSID: mesh.Value("backhaul_ssid"), Key: mesh.Value("backhaul_key"), Token: mesh.Value("backhaul_token"), BackhaulMode: uint8(uciInt(mesh, "bh_work_mode", 1)), WebPassword: web.Value("password"), Members: []MeshMemberPolicy{}}
 	}
 	settings := vendorSection(a, "apmng_set", "settings")
+	if _, exists := settings.Values["sub_proxy_enable"]; exists {
+		maxLength := uciInt(settings, "sub_proxy_url_max_len", 1025)
+		if maxLength < 1 {
+			maxLength = 1025
+		}
+		protocol := settings.Value("sub_proxy_protocol")
+		if protocol == "" {
+			protocol = "http"
+		}
+		portKey := "https_port"
+		if protocol == "http" {
+			portKey = "http_port"
+		}
+		port := uciInt(vendorSection(a, "ngx_proxy", "main"), portKey, 8118)
+		if port < 1 {
+			port = 8118
+		}
+		cfg.APProxy = &APProxyConfig{Enabled: uciOn(settings, "sub_proxy_enable", false), MaxLength: maxLength, Protocol: protocol, URI: settings.Value("sub_proxy_uri"), Port: uint16(port)}
+		if err := validateAPProxy(cfg.APProxy); err != nil {
+			return err
+		}
+	}
+	log := vendorSection(a, "apmng_set", "aplog_setting")
+	if len(log.Values) > 0 {
+		cfg.APLog = &APLogConfig{Enabled: uciOn(log, "ac_log_switch", true), Level: uint8(uciInt(log, "ac_log_level", 4)), RemoteEnabled: uciOn(log, "remote_server_switch", false), RemoteLevel: uint8(uciInt(log, "remote_log_level", 4)), RemoteServer: log.Value("remote_server"), Interval: uint32(uciInt(log, "remote_report_interval", 20))}
+		if err := validateAPLog(cfg.APLog); err != nil {
+			return err
+		}
+		normalized := effectiveAPLog(*cfg)
+		cfg.APLog = &normalized
+	}
+	diagnose := vendorSection(a, "diagnose", "settings")
+	if len(diagnose.Values) > 0 {
+		port := 23
+		if diagnose.Value("telnet_port") == "default" {
+			port = 0 // The native startup getter retains its zero-initialized DB port.
+		} else {
+			port = uciInt(diagnose, "telnet_port", 23)
+		}
+		cfg.Telnet = &APTelnetConfig{Enabled: uciOn(diagnose, "enable", false), Port: uint16(port)}
+	}
 	if uciOn(settings, "auto_reboot", false) {
 		d, e := vendorDays(settings.Value("reboot_day"))
 		if e != nil {

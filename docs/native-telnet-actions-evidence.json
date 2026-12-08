@@ -1,0 +1,334 @@
+{
+  "scope": "Execute V4 telnet action, AP DB setters and its queued SQL consumer.\n\nThe original action decides send eligibility and whether to enqueue SQL.\nThe original in-memory setters and SQL consumer execute. AP lookup, locks,\ntelnet sender entry, notify queue, libc/formatter and SQL execution are explicit\nsubstitutes. Captured SQL identifies the actual table, not one inferred from\nthe runtime field written. No AP, database server, thread or socket runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "apmngr_ap_telnet_status_update",
+      "address": "0x52c358",
+      "size": 512,
+      "sha256": "94fde7085d2026aa1200f57d534dcae30de6a9fe3f5d3ee916db07286ff88f7e"
+    },
+    {
+      "name": "apmngr_db_entry_telnet_set",
+      "address": "0x53b198",
+      "size": 388,
+      "sha256": "2e9d0ea3fb39b6b78dcccbf2f0b4d9ae210d32933b4f2f408e636dd787b6320f"
+    },
+    {
+      "name": "apmngr_db_telnet_status_update",
+      "address": "0x53c8f8",
+      "size": 448,
+      "sha256": "ac2a099ca4c29725afb8bb44953d7832c1e6551f83f04662bbf2f2223f4b6fbb"
+    },
+    {
+      "name": "apmngr_db_telnet_port_get",
+      "address": "0x53cbe8",
+      "size": 152,
+      "sha256": "93fcdbc8c0d3977bdad323b16b55e6468ef032e16acb3d5fce094e4230fc13c5"
+    },
+    {
+      "name": "_apmngr_db_sqlite_ap_telnet_update",
+      "address": "0x544738",
+      "size": 244,
+      "sha256": "4fa5c24e5df7e85be3bbc0df19f71472b8818039464ba1d0f0126e62d5916828"
+    }
+  ],
+  "rows": [
+    {
+      "enabled": false,
+      "state": 0,
+      "master": false,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 0,
+      "master": false,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 0,
+      "master": true,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 0,
+      "master": true,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 2,
+      "master": false,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 2,
+      "master": false,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 2,
+      "master": true,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [
+        "UPDATE ApEntryCfg_table SET telnet_status = 0 WHERE entry_id = 1;"
+      ],
+      "sends": [
+        [
+          1,
+          0,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": false,
+      "state": 2,
+      "master": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": [
+        [
+          1,
+          0,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": false,
+      "state": 3,
+      "master": false,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 3,
+      "master": false,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": false,
+      "state": 3,
+      "master": true,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 0,
+      "sql": [
+        "UPDATE ApEntryCfg_table SET telnet_status = 0 WHERE entry_id = 1;"
+      ],
+      "sends": [
+        [
+          1,
+          0,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": false,
+      "state": 3,
+      "master": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "volatile_flag": 0,
+      "sql": [],
+      "sends": [
+        [
+          1,
+          0,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": true,
+      "state": 0,
+      "master": false,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 0,
+      "master": false,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 0,
+      "master": true,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 0,
+      "master": true,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 2,
+      "master": false,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 2,
+      "master": false,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 2,
+      "master": true,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [
+        "UPDATE ApEntryCfg_table SET telnet_status = 1 WHERE entry_id = 1;"
+      ],
+      "sends": [
+        [
+          1,
+          1,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": true,
+      "state": 2,
+      "master": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": [
+        [
+          1,
+          1,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": true,
+      "state": 3,
+      "master": false,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 3,
+      "master": false,
+      "submission_failed": true,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": []
+    },
+    {
+      "enabled": true,
+      "state": 3,
+      "master": true,
+      "submission_failed": false,
+      "result": 0,
+      "volatile_flag": 1,
+      "sql": [
+        "UPDATE ApEntryCfg_table SET telnet_status = 1 WHERE entry_id = 1;"
+      ],
+      "sends": [
+        [
+          1,
+          1,
+          2323
+        ]
+      ]
+    },
+    {
+      "enabled": true,
+      "state": 3,
+      "master": true,
+      "submission_failed": true,
+      "result": 4294967295,
+      "volatile_flag": 1,
+      "sql": [],
+      "sends": [
+        [
+          1,
+          1,
+          2323
+        ]
+      ]
+    }
+  ]
+}

@@ -42,7 +42,8 @@ const (
 	managementAPEvent
 	managementRestore
 	managementMesh
-	managementCopy // Event8 inherits RF directly, without the JCS change listener.
+	managementCopy         // Event8 inherits RF directly, without the JCS change listener.
+	managementTelnetAction // AP DB206/SQL update after action submission; no second editor broadcast.
 )
 
 func (m *Manager) saveManagementFrom(next Config, source managementWrite) error {
@@ -97,6 +98,38 @@ func (m *Manager) saveManagementCommitFrom(next Config, source managementWrite, 
 	return nil
 }
 func (m *Manager) managementRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("POST /api/ap-log-settings", func(w http.ResponseWriter, r *http.Request) {
+		var settings APLogConfig
+		if err := decodeManagement(w, r, &settings); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		next := m.config
+		next.APLog = &settings
+		if err := m.saveManagement(next); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		jsonReply(w, 202, map[string]string{"status": "saved"})
+	})
+	mux.HandleFunc("POST /api/ap-telnet-settings", func(w http.ResponseWriter, r *http.Request) {
+		var settings APTelnetConfig
+		if err := decodeManagement(w, r, &settings); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		next := m.config
+		next.Telnet = &settings
+		if err := m.saveManagement(next); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		jsonReply(w, 202, map[string]string{"status": "saved"})
+	})
 	m.apNameRoutes(mux)
 	mux.HandleFunc("GET /api/aps/export", m.exportAPsHTTP)
 	mux.HandleFunc("GET /api/aps/{id}/management-state", m.managementStateHTTP)
@@ -116,7 +149,7 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 			}
 		}
 		cfg = publicManagement(cfg)
-		jsonReply(w, 200, map[string]any{"defaults": cfg.APDefaults, "profiles": cfg.APProfiles, "groups": cfg.Groups, "templates": cfg.Templates, "effective": effective})
+		jsonReply(w, 200, map[string]any{"defaults": cfg.APDefaults, "profiles": cfg.APProfiles, "groups": cfg.Groups, "templates": cfg.Templates, "effective": effective, "ap_log": effectiveAPLog(cfg), "ap_telnet": effectiveAPTelnet(cfg)})
 	})
 	mux.HandleFunc("POST /api/ap-defaults", func(w http.ResponseWriter, r *http.Request) {
 		var o APOptions

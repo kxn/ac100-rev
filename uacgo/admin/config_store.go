@@ -34,6 +34,10 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	if err := validateConfig(next); err != nil {
 		return err
 	}
+	if next.APLog != nil {
+		log := effectiveAPLog(next)
+		next.APLog = &log
+	}
 	next, inventory, err := m.prepareRadioFrequenciesLocked(next, source)
 	if err != nil {
 		return err
@@ -89,6 +93,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		m.resetRoamingRadiosLocked(m.config, next)
 	}
 	previousMode := actualMobilityMode(m.config)
+	previousManagement := m.config
 	v4Transition := usesV4Modes(m.config) || usesV4Modes(next)
 	oldAuto := m.config.Mesh != nil && m.config.Mesh.AutoAdd
 	newAuto := next.Mesh != nil && next.Mesh.AutoAdd
@@ -108,6 +113,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	next.dispatchSnapshot, next.dispatchGeneration = false, 0
 	m.syncAPTraversalLocked(m.config, false)
 	m.config = next
+	if source == managementRestore {
+		m.telnetRuntime = nil
+	}
 	m.syncAPTraversalLocked(next, source == managementRestore)
 	published = true
 	m.highPerformance.Channels = channels
@@ -132,6 +140,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		// A rate DB write wakes its status observer, but cannot revoke an
 		// already accepted RF producer or turn it into another OFF/ON.
 		m.wakeConfiguration()
+	}
+	if source != managementRestore && source != managementTelnetAction {
+		m.submitAPManagementEditsLocked(previousManagement)
 	}
 	if source != managementRestore && previousMode != actualMobilityMode(next) && v4Transition {
 		m.broadcastModeChangeLocked()
@@ -163,6 +174,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 // omitted from wirelessConfigKey's RRM guard. Controller-only labels, budgets,
 // and future RRM schedules must not interrupt an in-flight RF operation.
 func configurationDispatchKey(cfg Config) string {
+	cfg.APLog, cfg.Telnet, cfg.APProxy = nil, nil, nil
+	cfg.APDefaults = cloneOptions(cfg.APDefaults)
+	cfg.APDefaults.TelnetEnabled = nil
 	cfg.Services = wlanPolicyServices(cfg.Services)
 	cfg.Version, cfg.Resources, cfg.RRM = 0, nil, nil
 	cfg.ClientLabels, cfg.ReportedClientNames, cfg.Labels = nil, nil, nil
@@ -186,6 +200,7 @@ func configurationDispatchKey(cfg Config) string {
 	for _, p := range profiles {
 		p.Name, p.Location, p.InitialTemplate = "", "", ""
 		p.Options = cloneOptions(p.Options)
+		p.Options.TelnetEnabled = nil
 		if p.Group != "" || p.Template != "" || !reflect.DeepEqual(p.Options, APOptions{}) {
 			cfg.APProfiles = append(cfg.APProfiles, p)
 		}
@@ -193,10 +208,14 @@ func configurationDispatchKey(cfg Config) string {
 	cfg.Groups = append([]APGroup(nil), cfg.Groups...)
 	for i := range cfg.Groups {
 		cfg.Groups[i].Name = ""
+		cfg.Groups[i].Options = cloneOptions(cfg.Groups[i].Options)
+		cfg.Groups[i].Options.TelnetEnabled = nil
 	}
 	cfg.Templates = append([]APTemplate(nil), cfg.Templates...)
 	for i := range cfg.Templates {
 		cfg.Templates[i].Name = ""
+		cfg.Templates[i].Options = cloneOptions(cfg.Templates[i].Options)
+		cfg.Templates[i].Options.TelnetEnabled = nil
 		cfg.Templates[i].WLANBindings = nil // Creation-only DB rows do not change existing APs.
 	}
 	return configurationKey(cfg, time.Time{})
@@ -236,7 +255,10 @@ func wirelessConfigKey(cfg Config) string {
 	profiles := []profile{}
 	groups, templates := []group{}, []group{}
 	for _, p := range cfg.APProfiles {
-		profiles = append(profiles, profile{p.AP, p.Group, p.Template, rf(p.Options)})
+		options := rf(p.Options)
+		if p.Group != "" || p.Template != "" || !reflect.DeepEqual(options, rfOptions{}) {
+			profiles = append(profiles, profile{p.AP, p.Group, p.Template, options})
+		}
 	}
 	for _, g := range cfg.Groups {
 		groups = append(groups, group{g.ID, rf(g.Options)})

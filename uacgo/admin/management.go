@@ -9,6 +9,7 @@ import (
 
 // Nil means inherit/leave unchanged, including false and zero overrides.
 type APOptions struct {
+	TelnetEnabled     *bool            `json:"telnet_enabled,omitempty"`
 	RFMode            *APRFMode        `json:"rf_mode,omitempty"`
 	USB               *bool            `json:"usb,omitempty"`
 	Mesh              *bool            `json:"mesh,omitempty"`
@@ -97,6 +98,9 @@ func standaloneAPDefaults() APOptions {
 func mergeOptions(base, override APOptions) APOptions {
 	// Only present options override; nested values are atomic replacements.
 	out := base
+	if override.TelnetEnabled != nil {
+		out.TelnetEnabled = override.TelnetEnabled
+	}
 	if override.RFMode != nil {
 		out.RFMode = override.RFMode
 	}

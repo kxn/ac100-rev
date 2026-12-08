@@ -1,0 +1,257 @@
+{
+  "scope": "Execute V4 proxy master gate, startup DB, JSON producer and TDCP worker.\n\nThe master/proxy/set/get/request-wrapper/TDCP enqueue/send-task/packet sender\nand a5 serializer execute original instructions. AP/AC capacity/DB, JSON-C,\nlibc/allocator/locks, intrusive queue plumbing, element append/assembly and\nprimitive byte writers are explicit substitutes. The send task processes one\njob and stops at its next idle wait; no real thread is created. Its current\nrecipient selection occurs after the master callback, with explicit cap75\nreceiver input. No AP, socket, ACK or firmware main executes.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "apmngr_multilink_switch_to_master",
+      "address": "0x52d47c",
+      "size": 372,
+      "sha256": "32a60d0d49aea2657165baba2f96dd1f11d0ace45b218b5b4a3d23aa74869153"
+    },
+    {
+      "name": "apmngr_proxy_url_info_pkt_send",
+      "address": "0x52ca08",
+      "size": 720,
+      "sha256": "2328fb9528b833cd174baa6b80af271658c9c295c028130187854400a3ff9ba1"
+    },
+    {
+      "name": "apmngr_suy_proxy_info_set",
+      "address": "0x52b1a0",
+      "size": 296,
+      "sha256": "f4977906bf13e426117d629046f0a4984c7580722620123445a768726b739f27"
+    },
+    {
+      "name": "apmngr_suy_proxy_info_get",
+      "address": "0x52b2c8",
+      "size": 204,
+      "sha256": "7703489894c5425eee38b597b34ac4c8c8112fb7ee2e34779fce7697b2c61613"
+    },
+    {
+      "name": "tdcp_send_request_to_ap_by_id",
+      "address": "0x511b40",
+      "size": 68,
+      "sha256": "577a45c296da53e40b685132e6a6fa3dde7eb66cff4c10e2cf16bfd252906a9a"
+    },
+    {
+      "name": "tdcp_send_to_ap",
+      "address": "0x510acc",
+      "size": 324,
+      "sha256": "c9d5ff16b7656742dedc5ae886373ea4934c3ecd494e484edac5a080721d576c"
+    },
+    {
+      "name": "tdcpSendTask",
+      "address": "0x511158",
+      "size": 600,
+      "sha256": "73f559707bd04d6ce8b7301f4d36d8fff8b3cdf3cd921c27382193142d8381e4"
+    },
+    {
+      "name": "_tdcp_send_pkt_to_ap",
+      "address": "0x510c10",
+      "size": 1352,
+      "sha256": "e3058991b85a35ff01670940bd45ac55f808890f73f6a0157a2cb27b6fcbc17e"
+    },
+    {
+      "name": "cw_priv_two_way_passthrough_general_info_request_assemble",
+      "address": "0x5ca268",
+      "size": 264,
+      "sha256": "34bdcdcc0c1e00520ae9103c70b47aa6f58eac9c41502cc98b93449222db055e"
+    }
+  ],
+  "rows": [
+    {
+      "cap76": false,
+      "cap84": false,
+      "platform84": false,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [],
+      "wire": []
+    },
+    {
+      "cap76": false,
+      "cap84": false,
+      "platform84": true,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [],
+      "wire": []
+    },
+    {
+      "cap76": false,
+      "cap84": true,
+      "platform84": false,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [],
+      "wire": []
+    },
+    {
+      "cap76": false,
+      "cap84": true,
+      "platform84": true,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [],
+      "wire": []
+    },
+    {
+      "cap76": true,
+      "cap84": false,
+      "platform84": false,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": [
+        "00010000000000000000008a7b226d6574686f64223a22646f222c22636c6f75645f737461747573223a7b226e6f746966795f70726f78795f75726c5f696e666f223a7b2270726f78795f70726f746f636f6c223a2268747470222c2270726f78795f75726c5f706f7274223a223131303830222c2270726f78795f75726c5f757269223a222f70726f78792f6175646974227d7d7d"
+      ]
+    },
+    {
+      "cap76": true,
+      "cap84": false,
+      "platform84": true,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": [
+        "00010000000000000000008a7b226d6574686f64223a22646f222c22636c6f75645f737461747573223a7b226e6f746966795f70726f78795f75726c5f696e666f223a7b2270726f78795f70726f746f636f6c223a2268747470222c2270726f78795f75726c5f706f7274223a223131303830222c2270726f78795f75726c5f757269223a222f70726f78792f6175646974227d7d7d"
+      ]
+    },
+    {
+      "cap76": true,
+      "cap84": true,
+      "platform84": false,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": [
+        "00010000000000000000008a7b226d6574686f64223a22646f222c22636c6f75645f737461747573223a7b226e6f746966795f70726f78795f75726c5f696e666f223a7b2270726f78795f70726f746f636f6c223a2268747470222c2270726f78795f75726c5f706f7274223a223131303830222c2270726f78795f75726c5f757269223a222f70726f78792f6175646974227d7d7d"
+      ]
+    },
+    {
+      "cap76": true,
+      "cap84": true,
+      "platform84": true,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [],
+      "wire": []
+    },
+    {
+      "cap76": true,
+      "cap84": false,
+      "platform84": false,
+      "recipient": false,
+      "submission_failed": false,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": []
+    },
+    {
+      "cap76": true,
+      "cap84": false,
+      "platform84": false,
+      "recipient": false,
+      "submission_failed": true,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": []
+    },
+    {
+      "cap76": true,
+      "cap84": false,
+      "platform84": false,
+      "recipient": true,
+      "submission_failed": false,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": [
+        "00010000000000000000008a7b226d6574686f64223a22646f222c22636c6f75645f737461747573223a7b226e6f746966795f70726f78795f75726c5f696e666f223a7b2270726f78795f70726f746f636f6c223a2268747470222c2270726f78795f75726c5f706f7274223a223131303830222c2270726f78795f75726c5f757269223a222f70726f78792f6175646974227d7d7d"
+      ]
+    },
+    {
+      "cap76": true,
+      "cap84": false,
+      "platform84": false,
+      "recipient": true,
+      "submission_failed": true,
+      "bodies": [
+        {
+          "method": "do",
+          "cloud_status": {
+            "notify_proxy_url_info": {
+              "proxy_protocol": "http",
+              "proxy_url_port": "11080",
+              "proxy_url_uri": "/proxy/audit"
+            }
+          }
+        }
+      ],
+      "wire": [
+        "00010000000000000000008a7b226d6574686f64223a22646f222c22636c6f75645f737461747573223a7b226e6f746966795f70726f78795f75726c5f696e666f223a7b2270726f78795f70726f746f636f6c223a2268747470222c2270726f78795f75726c5f706f7274223a223131303830222c2270726f78795f75726c5f757269223a222f70726f78792f6175646974227d7d7d"
+      ]
+    }
+  ]
+}
