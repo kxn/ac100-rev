@@ -15,7 +15,7 @@ func TestWirelessServiceSelectsLegacy9New63AndEnable94(t *testing.T) {
 		typ    uint16
 		header string
 	}{
-		{0, 9, "010200012710030001"},
+		{0, 9, "010200000064030001"},
 		{1, 0x63, "010200000064030001"},
 		{1 << 31, 0x94, "010200000064030000000101"},
 	} {
@@ -153,24 +153,24 @@ func TestGBKEncodingByteLength(t *testing.T) {
 	}
 }
 
-func TestV4LegacyOpenWLANMatchesFixture(t *testing.T) {
+func TestV4LegacyOpenWLANMatchesNativeWorker(t *testing.T) {
 	s := Service{WLAN: 2, SSID: "00_YXJ_", Security: "open", Enabled: true, Radios: []uint8{1}}
 	ap := cweng.APStatus{}
 	e := advancedWLANElements(s, 1, ap)
 	if len(e) != 2 || e[0].Type != 0x400 {
 		t.Fatalf("elements %+v", e)
 	}
-	if got, want := hex.EncodeToString(e[1].Value[10:]), "010200012710030000"; got != want {
+	if got, want := hex.EncodeToString(e[1].Value[10:]), "010200000064030000"; got != want {
 		t.Fatalf("legacy 0x09 = %s, want %s", got, want)
 	}
 }
 
-func TestV4OpenWLANUsesLegacy09EvenOnNewAP(t *testing.T) {
+func TestV4OpenWLANUsesCapabilitySelectedFormat(t *testing.T) {
 	s := Service{WLAN: 2, SSID: "guest", Security: "open", Enabled: true, Radios: []uint8{1}}
 	ap := cweng.APStatus{GeneralCapabilities: []uint32{0, 1}}
 	e := advancedWLANElements(s, 1, ap)
-	if got := binary.BigEndian.Uint16(e[1].Value[6:]); got != 9 {
-		t.Fatalf("open WLAN private type = %#x, want 9", got)
+	if got := binary.BigEndian.Uint16(e[1].Value[6:]); got != 0x63 {
+		t.Fatalf("open WLAN private type = %#x, want 0x63", got)
 	}
 }
 

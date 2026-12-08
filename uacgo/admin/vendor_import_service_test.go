@@ -54,7 +54,7 @@ func TestVendorServiceFieldsMatchOriginalRestoreInstructions(t *testing.T) {
 		u16 := func(at int) int { return int(binary.BigEndian.Uint16(raw[at : at+2])) }
 		text := func(at, size int) string { return string(bytes.SplitN(raw[at:at+size], []byte{0}, 2)[0]) }
 		o, x := s.Options, s.Options.Multicast
-		if s.ID != importID("service", u32(128)) || s.SSID != text(304, 49) || o.Description != text(132, 150) {
+		if s.ID != importID("service", u32(128)) || s.SSID != text(304, 49) || o.Description != text(132, 150) || o.NASID != text(0, 128) {
 			t.Fatal("native WLAN identity/text differs", tc, s)
 		}
 		for name, pair := range map[string][2]bool{

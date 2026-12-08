@@ -321,7 +321,7 @@ func (m *Manager) deleteUnboundWLANs(ctx context.Context, ap cweng.APStatus) err
 			}
 		}
 		m.mu.Unlock()
-		err := m.requestWLANIntent(wait, ap, generation, Service{ID: sid, WLAN: slot}, Config{}, radio, slot, version)
+		err := m.requestWLANIntent(wait, ap, generation, Service{ID: sid, WLAN: slot}, radio, slot, version, 2)
 		if err == nil {
 			err = m.activateWLANDeleteChecksum(ap, generation)
 		}

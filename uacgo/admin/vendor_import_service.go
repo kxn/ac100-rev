@@ -1,6 +1,9 @@
 package admin
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // convertVendorService follows _wserv_for_each_cb's field-specific parsing.
 // The supported flag retains the product's existing security-type boundary.
@@ -33,7 +36,15 @@ func convertVendorService(r vendorRow) (service Service, supported bool, err err
 		return Service{}, false, nil
 	}
 	s := Service{ID: importID("service", r.n("serv_id")), SSID: r.s("ssid"), Enabled: textOn("enable"), Hidden: !intOn("ssidbrd"), Security: security, Passphrase: r.s("key"), Radios: RadioList{1, 2}}
-	o := WirelessOptions{Description: r.s("desc"), Encoding: "utf-8", Isolate: intOn("isolate"), VLAN: r.n("default_bind_vlan"), Auth: r.n("auth"), Cipher: r.n("cipher"), KeyUpdate: r.n("key_update_intv"), MLO: intOn("mlo_switch")}
+	nasID := r.s("ssid_id")
+	if end := strings.IndexByte(nasID, 0); end >= 0 {
+		nasID = nasID[:end]
+	}
+	// The SQL row callback reserves the last byte for its NUL terminator.
+	if len(nasID) > 127 {
+		nasID = nasID[:127]
+	}
+	o := WirelessOptions{NASID: nasID, Description: r.s("desc"), Encoding: "utf-8", Isolate: intOn("isolate"), VLAN: r.n("default_bind_vlan"), Auth: r.n("auth"), Cipher: r.n("cipher"), KeyUpdate: r.n("key_update_intv"), MLO: intOn("mlo_switch")}
 	if r.n("ssid_code_type") == 0 {
 		o.Encoding = "gbk"
 	}

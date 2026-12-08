@@ -781,7 +781,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		if !target {
 			service.Enabled = false
 		}
-		if !service.Enabled && !m.ownsService(ap.ID, service.ID) {
+		if !service.Enabled && !m.ownsService(ap.ID, service.ID) && !(ap.HasCapability(63) && target && !service.Deleting) {
 			continue
 		}
 		state := ApplyStatus{AP: ap.ID, Service: service.ID, State: "applying", At: time.Now()}
@@ -906,11 +906,12 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 		return errors.New("AP has not reported any radios")
 	}
 	selected := selectedServiceRadios(s, ap)
+	addConfigured := (s.Enabled || ap.HasCapability(63)) && !s.Deleting && serviceTargets(s, ap.ID, cfg)
 	// Validate every selected target before staging any radio. Incompatible
 	// security on a second radio must not leave the first partially configured.
 	for _, capability := range ap.Capabilities {
 		bound, _ := binding(s, ap.ID, capability.RadioID)
-		if s.Enabled && selected[capability.RadioID] && bound && !radioDisabled(cfg, ap.ID, capability.RadioID) {
+		if addConfigured && selected[capability.RadioID] && bound && !radioDisabled(cfg, ap.ID, capability.RadioID) {
 			if err := validateServiceCapability(s, ap, capability.RadioID); err != nil {
 				return err
 			}
@@ -925,22 +926,23 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 	}
 	for radio := uint8(1); radio <= uint8(ap.Radios); radio++ {
 		bound, vlan := binding(s, ap.ID, radio)
-		enabled := s.Enabled && selected[radio] && bound
+		add := addConfigured && selected[radio] && bound
+		enabled := s.Enabled && add
 		m.mu.Lock()
 		slot := m.assignments[ap.ID][s.ID][radio]
 		owned := slot != 0
 		m.mu.Unlock()
 		wanted := requestedWLAN(s, ap.ID, radio)
 		if wanted != 0 && slot != 0 && slot != wanted {
-			enabled = false
+			enabled, add = false, false
 		}
-		if enabled && radioDisabled(cfg, ap.ID, radio) {
+		if add && radioDisabled(cfg, ap.ID, radio) {
 			continue
 		}
-		if !enabled && !owned {
+		if !add && !owned {
 			continue
 		}
-		if enabled {
+		if add {
 			max := 0
 			for _, c := range ap.Capabilities {
 				if c.RadioID == radio {
@@ -965,7 +967,7 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 		command.Enabled = enabled
 		c, cancel := context.WithTimeout(ctx, 4*time.Second)
 		var err error
-		if enabled {
+		if add {
 			err = validateServiceCapability(command, ap, radio)
 		}
 		if err == nil {
@@ -973,7 +975,7 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 				cancel()
 				return fmt.Errorf("AP master callback superseded")
 			}
-			if enabled {
+			if add {
 				if err := m.stageCurrentWLAN(ctx, ap, s.ID, radio, slot, true); err != nil {
 					cancel()
 					return err

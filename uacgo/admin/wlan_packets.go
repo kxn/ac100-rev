@@ -105,7 +105,7 @@ func (m *Manager) collectWLANPacketChangesLocked(previous, next Config) {
 				}
 				bound, _ := binding(service, id, radio)
 				wanted := requestedWLAN(service, id, radio)
-				add := exists && !service.Deleting && service.Enabled && serviceTargets(service, id, after) && bound && selected[radio] && (wanted == 0 || wanted == slot)
+				add := exists && !service.Deleting && (service.Enabled || ap.HasCapability(63)) && serviceTargets(service, id, after) && bound && selected[radio] && (wanted == 0 || wanted == slot)
 				operation := uint8(2)
 				if add {
 					operation = 1
@@ -223,14 +223,15 @@ func (m *Manager) requestWLANPacket(ctx context.Context, ap cweng.APStatus, comm
 	if !ok {
 		policy = command
 	}
-	return m.requestWLANIntent(ctx, ap, generation, command, cfg, radio, slot, serviceVersion(policy, ap, cfg))
-}
-
-func (m *Manager) requestWLANIntent(ctx context.Context, ap cweng.APStatus, generation uint64, command Service, cfg Config, radio, slot uint8, version string) error {
 	operation := uint8(2)
-	if command.Enabled {
+	bound, _ := binding(policy, ap.ID, radio)
+	if command.Enabled || ap.HasCapability(63) && !policy.Deleting && bound && selectedServiceRadios(policy, ap)[radio] && serviceTargets(policy, ap.ID, cfg) {
 		operation = 1
 	}
+	return m.requestWLANIntent(ctx, ap, generation, command, radio, slot, serviceVersion(policy, ap, cfg), operation)
+}
+
+func (m *Manager) requestWLANIntent(ctx context.Context, ap cweng.APStatus, generation uint64, command Service, radio, slot uint8, version string, operation uint8) error {
 	intentQueued := false
 	for {
 		m.mu.Lock()
@@ -327,7 +328,9 @@ func (m *Manager) requestWLANIntent(ctx context.Context, ap cweng.APStatus, gene
 				}
 			}
 			wire.WLAN = slot
-			wire.Enabled = kind == 1
+			if kind != 1 {
+				wire.Enabled = false
+			}
 			flight.Service, flight.Version = p.Service, p.Version
 			if kind != 0 {
 				flight.Kind = kind
@@ -338,9 +341,13 @@ func (m *Manager) requestWLANIntent(ctx context.Context, ap cweng.APStatus, gene
 				m.mu.Unlock()
 				return nil, false, nil
 			}
-			packets := []cweng.CommandRequest{{Type: capwap.MsgIe1, Elements: advancedWLANElements(wire, radio, ap)}}
-			if wire.Enabled {
-				for _, el := range wirelessExtraElements(wire, radio, ap) {
+			elements := advancedWLANElements(Service{WLAN: slot}, radio, ap)
+			if kind == 1 {
+				elements = wlanAddElements(wire, radio, ap)
+			}
+			packets := []cweng.CommandRequest{{Type: capwap.MsgIe1, Elements: elements}}
+			if kind == 1 {
+				for _, el := range wlanAddExtraElements(wire, radio, ap) {
 					packets = append(packets, cweng.CommandRequest{Type: 7, Elements: []capwap.Element{el}})
 				}
 			}
@@ -351,7 +358,7 @@ func (m *Manager) requestWLANIntent(ctx context.Context, ap cweng.APStatus, gene
 			} else {
 				p.Kind = 0x20
 			}
-			if !wire.Enabled {
+			if kind != 1 {
 				if err := m.activateWLANDeleteChecksumLocked(ap, flight.Generation); err != nil {
 					m.mu.Unlock()
 					return nil, false, err

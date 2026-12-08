@@ -10,6 +10,7 @@ import (
 )
 
 type WirelessOptions struct {
+	NASID       string             `json:"nas_id,omitempty"`
 	VLANPool    uint16             `json:"vlan_pool,omitempty"`
 	Schedule    *ServiceSchedule   `json:"schedule,omitempty"`
 	MLO         bool               `json:"mlo"`
@@ -77,6 +78,9 @@ func validateWirelessOptions(s Service) error {
 	}
 	if o.VLANPool > 255 || o.VLANPool != 0 && o.VLAN != 0 {
 		return fmt.Errorf("VLAN 池编号无效，且不能同时指定固定 VLAN")
+	}
+	if len([]byte(o.NASID)) > 128 || strings.ContainsRune(o.NASID, 0) {
+		return fmt.Errorf("NAS-ID 必须为不超过 128 字节且不含空字符的字符串")
 	}
 	if len([]byte(o.Description)) > 150 || o.VLAN < 0 || o.VLAN > 4094 {
 		return fmt.Errorf("描述或 VLAN 无效")
@@ -170,59 +174,77 @@ func serviceSecurity(s Service) (byte, []byte) {
 	return mode, append(tail, []byte(s.Passphrase)...)
 }
 func advancedWLANElements(s Service, radio uint8, ap cweng.APStatus) []capwap.Element {
-	if serviceOptions(s).VLANPool != 0 {
-		o := serviceOptions(s)
+	if !s.Enabled {
+		return wlanElements(s, radio)
+	}
+	return wlanAddElements(s, radio, ap)
+}
+
+// _uac_wserv_packet_send_callback constructs ADD independently of the
+// service enable flag. Capability63 carries that flag inside private94.
+func wlanAddElements(s Service, radio uint8, ap cweng.APStatus) []capwap.Element {
+	enabled := s.Enabled
+	o := serviceOptions(s)
+	if o.VLANPool != 0 {
 		o.VLAN = 5000 + int(o.VLANPool)
-		s.Options = &o
 	}
 	if s.Security == "wpa2-wpa3-psk" {
 		supported := false
-		for _, c := range ap.Capabilities {
-			supported = supported || c.RadioID == radio && c.SupportWPA3
+		for _, capability := range ap.Capabilities {
+			supported = supported || capability.RadioID == radio && capability.SupportWPA3
 		}
 		if !supported {
-			// Original callback@6dbd74 downgrades encryption4 to1 when
-			// apdb_support_wpa3_by_id returns0; auth/cipher/key stay intact.
-			o := serviceOptions(s)
-			s.Options = &o
 			s.Security = "wpa2-psk"
 		}
 	}
+	s.Options = &o
+	s.Enabled = true
 	out := wlanElements(s, radio)
-	if !s.Enabled {
-		return out
+	mode, tail := serviceSecurity(s)
+	typ := uint16(9)
+	if ap.HasCapability(63) {
+		typ = 0x94
+	} else if ap.HasCapability(32) {
+		typ = 0x63
 	}
-	// Newest APs use 0x94 (additional NAS-ID/enable fields); older APs 0x63.
-	if ap.HasCapability(63) && s.Security != "open" {
-		o := serviceOptions(s)
-		mode, tail := serviceSecurity(s)
-		value := []byte{radio, s.WLAN}
-		value = binary.BigEndian.AppendUint16(value, uint16(o.VLAN))
-		value = binary.BigEndian.AppendUint16(value, 100)
-		value = append(value, 3, boolean(o.Isolate), 0, 0, 1, mode)
-		value = append(value, tail...)
-		out[1] = capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x94, []capwap.PrivElementValue{{Type: 0x94, Value: value}})}
-	} else if s.Security == "open" || !ap.HasCapability(32) {
-		// V4 legacy wsrv para is 0x09.  The open-network fixture has
-		// 01 02 0001 2710 03 00 00; D is 10000 in the V4 format, unlike the
-		// V6 0x63 value which uses 100.
-		o := serviceOptions(s)
-		mode, tail := serviceSecurity(s)
-		vlan := uint16(o.VLAN)
-		if vlan == 0 {
-			// The V4 open-network fixture uses VLAN 1 for the untagged LAN.
-			vlan = 1
+	value := []byte{radio, s.WLAN}
+	value = binary.BigEndian.AppendUint16(value, uint16(o.VLAN))
+	value = binary.BigEndian.AppendUint16(value, 100)
+	value = append(value, 3, boolean(o.Isolate))
+	if typ == 0x94 {
+		nas := []byte(o.NASID)
+		if len(nas) > 128 {
+			nas = nas[:128]
 		}
-		value := []byte{radio, s.WLAN}
-		value = binary.BigEndian.AppendUint16(value, vlan)
-		value = binary.BigEndian.AppendUint16(value, 10000)
-		value = append(value, 3, boolean(o.Isolate), mode)
-		value = append(value, tail...)
-		out[1] = capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 9,
-			[]capwap.PrivElementValue{{Type: 9, Value: value}})}
+		value = binary.BigEndian.AppendUint16(value, uint16(len(nas)))
+		value = append(value, nas...)
+		value = append(value, boolean(enabled))
+	}
+	value = append(value, mode)
+	value = append(value, tail...)
+	out[1] = capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, typ, []capwap.PrivElementValue{{Type: typ, Value: value}})}
+	return out
+}
+
+func wlanAddExtraElements(s Service, radio uint8, ap cweng.APStatus) []capwap.Element {
+	enabled := s.Enabled
+	s.Enabled = true
+	out := wirelessExtraElements(s, radio, ap)
+	if !enabled {
+		// Disabled capability63 ADDs still carry the native ADD's rate/MLO
+		// dependencies. Do not turn that into an enabled service's other producers.
+		count := 0
+		if ap.HasCapability(13) {
+			count++
+		}
+		if ap.SubCapabilities[0x5f]&2 != 0 && s.Security != "open" {
+			count++
+		}
+		out = out[:count]
 	}
 	return out
 }
+
 func wirelessExtraElements(s Service, radio uint8, ap cweng.APStatus) []capwap.Element {
 	if !s.Enabled {
 		return nil

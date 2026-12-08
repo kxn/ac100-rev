@@ -16133,6 +16133,162 @@
           "name": "TestWLANDeferredOldDeleteCannotDeleteReplacementOwner"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-add-construction-and-enable",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "执行原WLAN worker与原0400/09/63/94/45/c0序列化和协议字节writer，96个cap63/cap32/安全类型/启停/WPA3/MLO选定组合逐包逐字节比对Go构造。09/63/94均idle100；开放网络也按cap选格式；94携带有长度的NAS-ID和服务enable位，cap63已配置停用服务走ADD+enable0，真实解绑仍DELETE；NAS-ID从SQL恢复保留。原ADD worker直接注入低nibble1，非cap63的停用构造行不代表producer可达。另执行两个原跨槽游标场景，证明radio/slot顺序及较早槽位修改引发删建；Go完整跨槽全AP调度仍待对齐，不能以本payload合格声明其已完成。lookup/模型/能力/分配/容器/发送为替身，未执行真实AP/ACK/驱动或全控制器。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_send_callback",
+          "address": "0x5de2ac",
+          "size": 7412,
+          "sha256": "77fdfca68ced64f81cc180a7c6726b1e6018d11440801a65112986280cf26487"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_next_cur_id_update_by_ap_id",
+          "address": "0x5d917c",
+          "size": 420,
+          "sha256": "ab583fe480cdf1ddd77582362b656997ecde0560b30c4cc2b1e446ab8209266d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_80211_add_wlan_assemble",
+          "address": "0x563590",
+          "size": 1164,
+          "sha256": "33e272b52d6ab91ea2bb2d43fefd600af4e1f934b3f93489a681fd3d2d8894e2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_80211_delete_wlan_assemble",
+          "address": "0x564e94",
+          "size": 264,
+          "sha256": "30e9f9d5af6e4e0e2ea9b338c7faebb30dbb0665f191bc8ef8e769ed0ddab7b1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_priv_wsrv_para_assemble",
+          "address": "0x5ce260",
+          "size": 1176,
+          "sha256": "795d79fca6e589ceea184407c7e771a14aab30038fa696f34967a6ac35681d06"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_priv_wsrv_para_new_assemble",
+          "address": "0x5cf844",
+          "size": 1132,
+          "sha256": "261eaf5a131bc8d571a48f3066a27c1a714526271678ae2e0ea939f525b497a5"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_priv_wsrv_enable_para_assemble",
+          "address": "0x5ccc98",
+          "size": 1212,
+          "sha256": "f358a6381bb7d08dba21b27e028f0518a684676e547596a890586bd902924559"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_priv_bw_ctrl_assemble",
+          "address": "0x5ac3fc",
+          "size": 624,
+          "sha256": "82c0f0ea6ba3da9b09ad2a18a5eebd3b0de45a9cf2702c715156ac3e7d800b76"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_priv_config_extension_assemble",
+          "address": "0x5bf830",
+          "size": 148,
+          "sha256": "982b3d2e7e19f60b7495bc8141bc43c25ee0f771f4d8e109ecb176ccba1fe82c"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_protocol_restore8",
+          "address": "0x571e64",
+          "size": 148,
+          "sha256": "19081c7a7658814a34b3ecc1db48b7c56700c6f9af4b099b16ab69da46cc70af"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_protocol_restore16",
+          "address": "0x571ef8",
+          "size": 176,
+          "sha256": "f0b3b767dbd93a312f807a0a1c94045a116933db0abd806dbab2c4b6c96f9d02"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_protocol_restore32",
+          "address": "0x571fa8",
+          "size": 172,
+          "sha256": "6adcdb2b0f3178b180e5e13acc4faeed9c434024252ed39240318acf7beab224"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_protocol_restore_raw_bytes",
+          "address": "0x572158",
+          "size": 188,
+          "sha256": "093e4fa8b3fffb9f0cd8376cb108edc9e347e9fc00e698ff341ce38f07da2d8e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_protocol_restore_ip",
+          "address": "0x572214",
+          "size": 284,
+          "sha256": "729480df7049f3dc30ab28c23cde1e56d43ee559a214a8247a6a4a5ca159e01a"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/service_advanced.go",
+          "symbol": "wlanAddElements"
+        },
+        {
+          "path": "uacgo/admin/service_advanced.go",
+          "symbol": "wlanAddExtraElements"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_service.go",
+          "symbol": "convertVendorService"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "requestWLANPacket"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "apply"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_add_worker_test.go",
+          "name": "TestWLANADDPayloadsMatchOriginalWorkerAndSerializers"
+        },
+        {
+          "path": "uacgo/admin/wlan_add_worker_test.go",
+          "name": "TestWLANCapability63DisableUsesADDEnableFlagButUnbindUsesDELETE"
+        },
+        {
+          "path": "uacgo/admin/wlan_add_worker_test.go",
+          "name": "TestWLANNASIDImportMatchesOriginalWorkerBoundaries"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

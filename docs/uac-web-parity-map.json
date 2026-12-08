@@ -260,7 +260,8 @@
         "uacgo/admin/checksum_timer_test.go",
         "uacgo/admin/wlan_unbind_test.go",
         "uacgo/admin/checksum_source_test.go",
-        "uacgo/admin/wlan_packets_test.go"
+        "uacgo/admin/wlan_packets_test.go",
+        "uacgo/admin/wlan_add_worker_test.go"
       ],
       "basis": "有效 PSK/Open/MLO、隔离/限速/组播/时间/绑定/池；RADIUS/Portal/PPSK 认证排除。local_wserv_sync 属本机 WLAN。central_forward_switch 在共享 Lua/SQL 保留，活动 JCS/发送路径不消费，不凭日志名造命令。",
       "evidence_contracts": [
@@ -283,7 +284,8 @@
         "v4-native-checksum-runtime-adapter",
         "v4-checksum-timer-lifecycle-and-desired-state",
         "v4-wlan-unbind-before-marker-and-durable-cache-cleanup",
-        "v4-wlan-worker-checksum-source-and-independent-producers"
+        "v4-wlan-worker-checksum-source-and-independent-producers",
+        "v4-wlan-add-construction-and-enable"
       ]
     },
     {
