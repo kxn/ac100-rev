@@ -16914,7 +16914,7 @@
       "id": "v4-native-response-dependent-queue",
       "feature": "transport",
       "origin": "firmware",
-      "behavior": "原ac_msg_handle、serv_mngr_handle/get和真实intrusive list在40个选定响应/故障场景执行：按活动sequence匹配，不附加request-type+1限制；忽略监听器返回值，匹配负响应仍停止重传timer并推进依赖包及type3生产者；有效但不匹配sequence仍发RECV_PKT，未找到manager则不推进。续发节点恢复时在原位置前插入新包。另85个原capwap_parsed_packet_check输入核对响应必需IE及WBID条件。Go测试不声称复现manager分配失败；真实typed IE解码、实际listener/producer/FSM/定时器/发送/驱动均未在oracle执行，不构成完整传输或长期设备等价。",
+      "behavior": "原ac_msg_handle、serv_mngr_handle/get和真实intrusive list在40个选定响应/故障场景执行：按活动sequence匹配，不附加request-type+1限制；忽略监听器返回值，匹配负响应仍停止重传timer并推进依赖包及type3生产者；有效但不匹配sequence仍发RECV_PKT，未找到manager则不推进。续发节点恢复时在原位置前插入新包。另85个原capwap_parsed_packet_check输入核对响应必需IE及WBID条件。Go测试不声称复现manager分配失败；真实typed IE解码、实际listener/producer/FSM/定时器/发送/驱动均未在oracle执行，不构成完整传输或长期设备等价。 追加4个return3场景执行完整初始user-packet入口与ACK恢复，原producer让出时重投manager，已有控制先发，之后重新构造组；Go以empty+again建模，保留负响应诊断跨重投递。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -17027,6 +17027,14 @@
           "address": "0x599a10",
           "size": 376,
           "sha256": "710028369fdef3e21abb6c8583672146cf4fed54e0b93e3daba74d0584708f49"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_ac_data_manager_user_packet_event_process",
+          "address": "0x58b1b4",
+          "size": 2052,
+          "sha256": "337d5a8312c1e88ff91858579f09e07ed07155c19d26927a63876c8c055920a1"
         }
       ],
       "implementation": [
@@ -17071,6 +17079,114 @@
         {
           "path": "uacgo/cweng/native_ack_queue_test.go",
           "name": "TestNativeACKInitialContinuationFollowsPreexistingControl"
+        },
+        {
+          "path": "uacgo/cweng/native_ack_queue_test.go",
+          "name": "TestNativeACKProducerYieldRepostsAfterQueuedControl"
+        }
+      ]
+    },
+    {
+      "id": "v4-radio-wlan-callback-last-send",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "原RD enable/disable/RRM-end协调器及checksum回调执行6个waiting输入；foreach为空替身，不证明其成员遍历。原disable将RD全部槽高nibble置20，checksum回调设置last_send；原worker先返回3并清flag，再在后续空回调发IGMP及安排timer。原JCS静态入口确认RF成功入队后调用on/off callback，位于ACK之前。Go的RF on/off已接入：清除未构造待发ADD、保留逻辑绑定、重新启用重发已绑定ADD、返回3重投递、独立保留负ACK；ACK后不再重复失效已由callback重建的服务。RRM结束的真实RF提交边界、is_rrm位生命周期和整套重连/角色交错仍未集成证明；不能把Go任务进入applying等同原厂RRM结束。原始checksum即时DB写和完整manager事件线程/资源失败也未穷尽。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_rd_enable",
+          "address": "0x5d9b8c",
+          "size": 400,
+          "sha256": "0a46d9435d9343dfb4cb90e46947c5a0f442553d46ecad11d80ccccab66934cf"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_rd_disable",
+          "address": "0x5da950",
+          "size": 680,
+          "sha256": "d5089b32570fd363a060c96842c4e17177180d6e6f7d49b399c475fa958a6562"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_rd_rrm_is_end",
+          "address": "0x5d9a5c",
+          "size": 304,
+          "sha256": "cb35c2cb8411fe14e513c980792d6a14db1ea4da091e1bbb4f0e66ce90c61634"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "FUN_005d9738",
+          "address": "0x5d9738",
+          "size": 804,
+          "sha256": "a0d91f1111314fbb1102dcf3c2d0d2b4379b076529bc068464ea7640e13e9a71"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "_uac_rdmngr_jcs_modify",
+          "address": "0x62978c",
+          "size": 10372,
+          "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rrm_ap_is_rrm_set",
+          "address": "0x4aac44",
+          "size": 468,
+          "sha256": "005f33f52f4e4d571e6fa31c6f79d1e02ee5c6c324cc89a23bacaa3bc2b51dfe",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "kind": "v4-uac",
+          "name": "rrm_set_to_all_ap",
+          "address": "0x4ac130",
+          "size": 1728,
+          "sha256": "0eca1883f664352e8b063f9fb4c1c8715376bd729a86abb9c98cff904595ac8e",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "radioWLANCallback"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "startWLANRadioChecksumLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_packets.go",
+          "symbol": "buildWLANStream"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reconcileRadio"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "requestLocationDisable"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_radio_callback_test.go",
+          "name": "TestWLANRadioCallbackDisableAndEnableDuringPendingACK"
+        },
+        {
+          "path": "uacgo/admin/reconcile_integration_test.go",
+          "name": "TestAdvancedReinitDoesNotCommitTransientDisableOnFailure"
+        },
+        {
+          "path": "uacgo/admin/reconcile_integration_test.go",
+          "name": "TestBasicRadioReenableRecreatesVAP"
+        },
+        {
+          "path": "uacgo/admin/wlan_radio_callback_test.go",
+          "name": "TestWLANRadioCallbackLateEnableReadsCurrentRDState"
         }
       ]
     }

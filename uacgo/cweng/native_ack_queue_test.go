@@ -276,3 +276,92 @@ func TestNativeACKInitialContinuationFollowsPreexistingControl(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestNativeACKProducerYieldRepostsAfterQueuedControl(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/native-ack-queue-evidence.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Rows []struct {
+			Type  uint32 `json:"message_type"`
+			Code  uint32 `json:"result_code"`
+			Trace [][]any
+		} `json:"yield_rows"`
+	}
+	if err = json.Unmarshal(raw, &fixture); err != nil || len(fixture.Rows) != 4 {
+		t.Fatal("missing original yield executions", err)
+	}
+	for i, row := range fixture.Rows {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			e, s, sent := requestTestSession(t)
+			e.reg.Register(row.Type, 100, "failed-listener", func(*Ctx, *capwap.ParsedPacket, *capwap.ParsedPacket) bool { return false })
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			s.mu.Lock()
+			ap := s.statusLocked()
+			s.mu.Unlock()
+			request := func(tag byte) CommandRequest {
+				return CommandRequest{Type: 7, Elements: []capwap.Element{{Type: 0x17, Value: []byte{0, 0, 0, tag}}}}
+			}
+			builds := 0
+			stream, err := e.QueueBuildAP(ctx, ap, func() ([]CommandRequest, bool, error) {
+				builds++
+				switch builds {
+				case 1:
+					return []CommandRequest{request(1), request(2)}, true, nil
+				case 2:
+					return nil, true, nil // native return3 reposts to the manager queue
+				case 3:
+					return []CommandRequest{request(4)}, true, nil
+				default:
+					return nil, false, nil
+				}
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			read := func() *capwap.ParsedPacket {
+				select {
+				case p := <-sent:
+					return p
+				case <-ctx.Done():
+					t.Fatal("yield stalled queue")
+					return nil
+				}
+			}
+			first := read()
+			control, err := e.QueueAP(ctx, ap, 7, request(3).Elements)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := []byte{}
+			for n := 0; n < 4; n++ {
+				p := first
+				if n > 0 {
+					p = read()
+				}
+				got = append(got, p.Elements[0].Value[3])
+				ack, _ := capwap.NewParsedPacket(row.Type)
+				ack.Control.SeqNum = p.Control.SeqNum
+				ack.Elements = []capwap.Element{{Type: 0x21, Value: capwap.AppendUint32BE(nil, row.Code)}}
+				e.handleSessionPacket(s, ack, ack.Assemble())
+			}
+			if _, err = stream.Wait(ctx); (row.Code != 0) != IsCommandRejection(err) {
+				t.Fatal(err)
+			}
+			if _, err = control.Wait(ctx); (row.Code != 0) != IsCommandRejection(err) {
+				t.Fatal(err)
+			}
+			native := []byte{1}
+			for _, ev := range row.Trace {
+				if ev[0] == "send" {
+					native = append(native, byte(ev[2].(float64)))
+				}
+			}
+			if !reflect.DeepEqual(got, native) || builds != 4 {
+				t.Fatal("return3 differs from original", got, native, builds)
+			}
+		})
+	}
+}

@@ -82,6 +82,8 @@ type CommandRequest struct {
 // callback appends a type3 continuation before waiting for ACKs. A resumed
 // continuation retains its position while inserting the next packet group
 // before itself, as ac_msg_handle does.
+// An empty group with again=true models native return3: release the current
+// continuation position and repost the producer after already queued work.
 // Ordinary QueueAP packets retain their immutable submission bytes.
 func (e *Engine) QueueBuildAP(ctx context.Context, ap APStatus, build func() ([]CommandRequest, bool, error)) (*CommandTicket, error) {
 	s := ap.liveSession
@@ -221,6 +223,13 @@ func (e *Engine) runCommandQueue(root *Session, q *commandQueue) {
 			}
 			requests, again, err := job.build()
 			job.ticket.err = err
+			if err == nil && again && len(requests) == 0 {
+				job.continuation = false
+				e.outboundMu.Lock()
+				q.jobs = append(q.jobs, job)
+				e.outboundMu.Unlock()
+				continue
+			}
 			// Reserve the native type3 node before ACK wait. Initial dispatch
 			// appends it; ac_msg_handle resumes it in place, inserting new
 			// packets before the same node rather than moving it to the tail.

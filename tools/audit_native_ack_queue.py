@@ -19,10 +19,10 @@ from audit_native_config_checksum import OBJECTS
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-NAMES=['ac_msg_handle','serv_mngr_handle','serv_msg_mngr_get','cw_user_send_pkt_node_destroy','uac_list_init',
+NAMES=['cw_ac_data_manager_user_packet_event_process','ac_msg_handle','serv_mngr_handle','serv_msg_mngr_get','cw_user_send_pkt_node_destroy','uac_list_init',
        'uac_list_first','uac_list_next','uac_list_insert_last','uac_list_insert_before','uac_list_remove','uac_list_size']
 
-def scenario(elf,code,listener_failure,fault,typ,produce_one=False):
+def scenario(elf,code,listener_failure,fault,typ,produce_one=False,producer_yield=False):
     m=vm(elf,NAMES)
     cs=Cs(CS_ARCH_MIPS,CS_MODE_MIPS32|CS_MODE_BIG_ENDIAN)
     for at,size in [r for r in ROUTINES if r[0]<0x500000]+[(0x407fe0,16),(0x51ad88,8)]:
@@ -80,13 +80,20 @@ def scenario(elf,code,listener_failure,fault,typ,produce_one=False):
     m.handlers[0x524078]=lambda:(m.ret(0),m.u.reg_write(UC_MIPS_REG_V1,100))
     for at in (callback,produce):m.calls.add(at);m.u.mem_write(at,bytes.fromhex('03e0000800000000'))
     m.handlers[callback]=lambda:(trace.append(['listener',m.word(parsed+0x100),listener_failure]),m.ret(-1 if listener_failure else 0))
+    handler('cw_ac_manager_data_create',lambda:(trace.append(['manager_create']),m.ret(0x170000)))
+    handler('cw_ac_manager_data_add',lambda:m.ret(0))
+    handler('ip_to_ac_data',lambda:m.ret(0x171000))
+    handler('cw_ac_manager_event_add',lambda:(trace.append(['manager_enqueue']),m.ret(0)))
     allocations=[]
     def alloc():
         ptr=0x140000+len(allocations)*0x100;allocations.append(ptr);m.ret(ptr)
     m.handlers[0x408450]=alloc
     produced=[]
+    yielded=[]
     def producer_callback():
         trace.append(['producer'])
+        if producer_yield and not yielded:
+            yielded.append(True);m.ret(3);return
         if not produce_one or produced:m.ret(1);return
         produced.append(True)
         root=m.arg(1);node=0x150000;packet=0x150100;buf=0x150200
@@ -103,19 +110,27 @@ def scenario(elf,code,listener_failure,fault,typ,produce_one=False):
         m.u.mem_write(parsed+20,bytes(m.u.mem_read(session+0xa8,1)))
         second=run('ac_msg_handle',basic,session,parsed)
         assert second==0 and ['producer'] in trace,(second,trace)
+        if producer_yield:
+            assert ['manager_enqueue'] in trace and ['send',7,3] in trace and ['destroy_producer'] not in trace,trace
+            m.u.mem_write(parsed+20,bytes(m.u.mem_read(session+0xa8,1)))
+            assert run('ac_msg_handle',basic,session,parsed)==0
+            assert run('uac_list_size',session+0xf8)==0
+            # Dispatch the posted producer only after existing session work.
+            run('cw_ac_data_manager_user_packet_event_process',session,producer)
         if produce_one:
-            assert ['send',7,4] in trace and ['send',7,3] not in trace,trace
+            assert ['send',7,4] in trace and (producer_yield or ['send',7,3] not in trace),trace
             m.u.mem_write(parsed+20,bytes(m.u.mem_read(session+0xa8,1)))
             assert run('ac_msg_handle',basic,session,parsed)==0
         assert trace.index(['producer'])<trace.index(['send',7,3]),trace
-        m.u.mem_write(parsed+20,bytes(m.u.mem_read(session+0xa8,1)))
-        assert run('ac_msg_handle',basic,session,parsed)==0
+        if not producer_yield:
+            m.u.mem_write(parsed+20,bytes(m.u.mem_read(session+0xa8,1)))
+            assert run('ac_msg_handle',basic,session,parsed)==0
         assert run('uac_list_size',session+0xf8)==0
     else:
         assert not any(t[0] in ('send','timer_stop','producer') for t in trace),(fault,trace)
         assert any(t[0]=='fsm' for t in trace)==(fault=='sequence'),(fault,trace)
         assert run('uac_list_size',session+0xf8)==4
-    return dict(result_code=code,listener_failure=listener_failure,fault=fault,message_type=typ,pending_request_type=7,produce_one=produce_one,trace=trace)
+    return dict(result_code=code,listener_failure=listener_failure,fault=fault,message_type=typ,pending_request_type=7,produce_one=produce_one,producer_yield=producer_yield,trace=trace)
 
 def response_elements(elf):
     name='capwap_parsed_packet_check';m=vm(elf,[name]);parsed=0x100000
@@ -147,6 +162,6 @@ def main():
           for code in (0,1,0xffffffff) for failure in (False,True) for fault in ('none','sequence','manager')]
     rows += [scenario(elf,code,True,'none',typ,True) for typ in (8,0x33dd02) for code in (0,1)]
     anchors=[dict(name=n,address=hex(SYM[n][0]),size=SYM[n][1],sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest())for n in NAMES+['capwap_parsed_packet_check','cw_header_parse','serv_msg_mngr_init']]
-    print(json.dumps(dict(scope=__doc__,binary_sha256=digest,anchors=anchors,rows=rows,response_element_rows=response_elements(elf)),indent=2))
+    print(json.dumps(dict(scope=__doc__,binary_sha256=digest,anchors=anchors,rows=rows,response_element_rows=response_elements(elf),yield_rows=[scenario(elf,code,True,'none',typ,True,True) for typ in (8,0x33dd02) for code in (0,1)]),indent=2))
 
 if __name__=='__main__':main()

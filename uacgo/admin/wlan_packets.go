@@ -16,6 +16,7 @@ type wlanPacketState struct {
 	Waiting         bool
 	MulticastDirty  bool // native WLAN md5_type tail, independent of checksum capability
 	MulticastMaster bool
+	LastSend        bool // native checksum callback yields its producer once (return3)
 	Slots           map[[2]uint8]*wlanPacketSlot
 	Stream          *wlanPacketFlight
 }
@@ -53,6 +54,71 @@ func (m *Manager) wlanPacketStateLocked(ap cweng.APStatus) *wlanPacketState {
 		m.wlanPackets[ap.ID] = s
 	}
 	return s
+}
+
+// _uac_wserv_rd_disable/enable run after RF queue acceptance, before its ACK.
+// Disable cancels the RD's unconstructed WLAN work without dropping bindings;
+// enable republishes bound ADDs. Their checksum callback sets last_send, which
+// makes the producer repost itself once before resuming its matrix scan.
+func (m *Manager) radioWLANCallback(ctx context.Context, ap cweng.APStatus, radio uint8, enabled bool) {
+	m.mu.Lock()
+	_, generation, current := m.masterPolicyContextLocked(ctx, ap)
+	if !current || !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
+	state := m.wlanPacketStateLocked(ap)
+	if !enabled {
+		for key, slot := range state.Slots {
+			if key[0] == radio {
+				slot.Kind, slot.Operation = 0x20, 2
+				slot.Intent, slot.Command = false, nil
+				slot.Completed, slot.Failed, slot.Rejection = "", "", ""
+			}
+		}
+	} else {
+		cfg := effectiveRadioConfig(m.config, ap)
+		for _, service := range cfg.Services {
+			slot := m.assignments[ap.ID][service.ID][radio]
+			service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
+			bound, vlan := binding(service, ap.ID, radio)
+			if slot == 0 || radioDisabled(cfg, ap.ID, radio) || service.Deleting || !bound || !selectedServiceRadios(service, ap)[radio] || !serviceTargets(service, ap.ID, cfg) || !service.Enabled && !ap.HasCapability(63) {
+				continue
+			}
+			command := service
+			options := serviceOptions(service)
+			options.VLAN = vlan
+			command.WLAN, command.Options = slot, &options
+			if old := state.Slots[[2]uint8{radio, slot}]; old != nil {
+				old.Intent = false // A fresh RD-enable event is an ADD even at the same version.
+			}
+			m.queueWLANCommandLocked(ap, command, radio, slot, serviceVersion(service, ap, cfg), 1)
+			delete(m.applied, ap.ID+"/"+service.ID)
+		}
+	}
+	flight, ticket := m.startWLANRadioChecksumLocked(ctx, ap)
+	m.mu.Unlock()
+	if ticket != nil {
+		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, flight, err) })
+	}
+}
+
+// _uac_wserv_checksum_cb@5d9738 is shared by RD on/off and RRM-end.
+// mu held; registration of the completion observer belongs outside this lock.
+func (m *Manager) startWLANRadioChecksumLocked(ctx context.Context, ap cweng.APStatus) (*wlanPacketFlight, *cweng.CommandTicket) {
+	state := m.wlanPacketStateLocked(ap)
+	m.replaceActiveChecksumSourceLocked(ap.ID)
+	wasWaiting := state.Waiting
+	state.Waiting = true
+	flight, ticket, err := m.startWLANStreamLocked(ctx, ap)
+	if err != nil {
+		state.Waiting = wasWaiting
+		m.event("wlan.radio_checksum_submission_failed", "ap_id", ap.ID, "error", err.Error())
+		return nil, nil
+	}
+	m.requestWLANChecksumTimerLocked(ap)
+	state.LastSend, state.MulticastDirty = true, true
+	return flight, ticket
 }
 
 func (m *Manager) queueWLANIntentLocked(ap cweng.APStatus, sid, version string, radio, slot, operation uint8) *wlanPacketSlot {
@@ -404,6 +470,11 @@ func (m *Manager) buildWLANStream(ap cweng.APStatus, state *wlanPacketState, fli
 	if m.wlanPackets[ap.ID] != state || state.Stream != flight || !state.Connection.Equal(ap.ConnectedAt) || known && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) {
 		m.mu.Unlock()
 		return nil, false, fmt.Errorf("AP WLAN producer superseded")
+	}
+	if state.LastSend {
+		state.LastSend = false
+		m.mu.Unlock()
+		return nil, true, nil
 	}
 	for {
 		key, p := nextWLANPacketSlot(state)

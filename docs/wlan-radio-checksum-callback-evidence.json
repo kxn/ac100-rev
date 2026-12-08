@@ -1,0 +1,249 @@
+{
+  "scope": "Execute V4 RD enable/disable/RRM-end -> checksum -> last-send -> producer yield.\n\nOriginal callback coordinators, checksum coordinator, pending-state helpers,\nWLAN worker and timer wrappers execute. Bound-service foreach is an empty\nterminal substitute; this does not prove its enumeration or ADD selection.\nThe Worker fixture explicitly substitutes DB/model lookup, checksum digest,\nlocks, packet construction, transport, allocation and timers. No AP or driver\nis involved. Generic return3 dispatch executes separately in ACK queue evidence.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_wserv_rd_enable",
+      "address": "0x5d9b8c",
+      "size": 400,
+      "sha256": "0a46d9435d9343dfb4cb90e46947c5a0f442553d46ecad11d80ccccab66934cf"
+    },
+    {
+      "name": "_uac_wserv_rd_disable",
+      "address": "0x5da950",
+      "size": 680,
+      "sha256": "d5089b32570fd363a060c96842c4e17177180d6e6f7d49b399c475fa958a6562"
+    },
+    {
+      "name": "_uac_wserv_rd_rrm_is_end",
+      "address": "0x5d9a5c",
+      "size": 304,
+      "sha256": "cb35c2cb8411fe14e513c980792d6a14db1ea4da091e1bbb4f0e66ce90c61634"
+    },
+    {
+      "name": "FUN_005d9738",
+      "address": "0x5d9738",
+      "size": 804,
+      "sha256": "a0d91f1111314fbb1102dcf3c2d0d2b4379b076529bc068464ea7640e13e9a71"
+    }
+  ],
+  "rows": [
+    {
+      "callback": "_uac_wserv_rd_enable",
+      "was_waiting": false,
+      "before_yield": "ffff010101",
+      "yield_result": 3,
+      "after_yield": "ffff010100",
+      "drain_result": 1,
+      "after": "ffff000000",
+      "slot_kind": 16,
+      "trace": [
+        [
+          "foreach",
+          1
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "schedule_worker"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "callback": "_uac_wserv_rd_enable",
+      "was_waiting": true,
+      "before_yield": "ffff010101",
+      "yield_result": 3,
+      "after_yield": "ffff010100",
+      "drain_result": 1,
+      "after": "ffff000000",
+      "slot_kind": 16,
+      "trace": [
+        [
+          "foreach",
+          1
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "callback": "_uac_wserv_rd_disable",
+      "was_waiting": false,
+      "before_yield": "ffff010101",
+      "yield_result": 3,
+      "after_yield": "ffff010100",
+      "drain_result": 1,
+      "after": "ffff000000",
+      "slot_kind": 32,
+      "trace": [
+        [
+          "foreach",
+          2
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "schedule_worker"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "callback": "_uac_wserv_rd_disable",
+      "was_waiting": true,
+      "before_yield": "ffff010101",
+      "yield_result": 3,
+      "after_yield": "ffff010100",
+      "drain_result": 1,
+      "after": "ffff000000",
+      "slot_kind": 32,
+      "trace": [
+        [
+          "foreach",
+          2
+        ],
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "callback": "_uac_wserv_rd_rrm_is_end",
+      "was_waiting": false,
+      "before_yield": "ffff010101",
+      "yield_result": 3,
+      "after_yield": "ffff010100",
+      "drain_result": 1,
+      "after": "ffff000000",
+      "slot_kind": 16,
+      "trace": [
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "schedule_worker"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    },
+    {
+      "callback": "_uac_wserv_rd_rrm_is_end",
+      "was_waiting": true,
+      "before_yield": "ffff010101",
+      "yield_result": 3,
+      "after_yield": "ffff010100",
+      "drain_result": 1,
+      "after": "ffff000000",
+      "slot_kind": 16,
+      "trace": [
+        [
+          "calculate",
+          "disabled-bound",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "desired",
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ],
+        [
+          "_uac_wserv_igmp_snooping_switch_to_ap"
+        ],
+        [
+          "_uac_wserv_igmp_query_switch_to_ap"
+        ],
+        [
+          "arm",
+          10,
+          "830e3512354e0d0c1657b51058c7a0a7"
+        ]
+      ]
+    }
+  ]
+}

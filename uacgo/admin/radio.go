@@ -129,12 +129,14 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 		}
 	}
 	recovered := false
+	wlanCallback := false
 	err := validateAdvanced(r, ap, cap)
 	if err == nil {
 		if !m.dirtyConfiguration(ap, generation) {
 			return
 		}
 		if r.Enabled != nil && !*r.Enabled {
+			wlanCallback = true
 			// rdmngr_packet_create@614988 emits only admin-state2 when off.
 			err = m.requestLocationDisable(c, ap, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: r.Enabled}), r.Radio, 0)
 		} else if r.Advanced != nil {
@@ -145,11 +147,14 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 			_, err = m.queueMasterCommand(c, ap, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: &off}))
 			if err == nil {
 				m.observeLocationDisabled(ap, r.Radio, 0, time.Now())
+				m.radioWLANCallback(c, ap, r.Radio, false)
+				wlanCallback = true
 				command := r
 				command.Enabled = &on
 				var ticket *cweng.CommandTicket
 				ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(command, ap, cap, effectiveRatePolicy(cfg, ap)))
 				if err == nil {
+					m.radioWLANCallback(c, ap, r.Radio, true)
 					_, err = ticket.Wait(c)
 				}
 				if err != nil {
@@ -163,7 +168,15 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 				}
 			}
 		} else {
-			_, err = m.requestMasterPolicy(c, ap, advancedRadioElements(r, ap, cap, effectiveRatePolicy(cfg, ap)))
+			var ticket *cweng.CommandTicket
+			ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(r, ap, cap, effectiveRatePolicy(cfg, ap)))
+			if err == nil {
+				if r.Enabled != nil && *r.Enabled {
+					m.radioWLANCallback(c, ap, r.Radio, true)
+					wlanCallback = true
+				}
+				_, err = ticket.Wait(c)
+			}
 		}
 	}
 	state := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "acknowledged", At: time.Now()}
@@ -183,8 +196,10 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 	m.status[key] = state
 	if err == nil || recovered {
 		delete(m.applied, ap.ID+"/rates")
-		for _, s := range m.config.Services {
-			delete(m.applied, ap.ID+"/"+s.ID)
+		if !wlanCallback {
+			for _, s := range m.config.Services {
+				delete(m.applied, ap.ID+"/"+s.ID)
+			}
 		}
 	}
 	m.mu.Unlock()
@@ -395,6 +410,9 @@ func (m *Manager) requestLocationDisable(ctx context.Context, ap cweng.APStatus,
 		return err
 	}
 	m.observeLocationDisabled(ap, radio, wlan, time.Now())
+	if wlan == 0 {
+		m.radioWLANCallback(ctx, ap, radio, false)
+	}
 	_, err = ticket.Wait(ctx)
 	return err
 }
