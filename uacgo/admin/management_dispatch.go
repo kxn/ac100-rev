@@ -1,0 +1,129 @@
+package admin
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+	"uacgo/capwap"
+	"uacgo/cweng"
+)
+
+// apmngr_multilink_switch_to_master short-circuits on the immediate native
+// sender return, never on an AP response. Keep one immutable receipt owner
+// for the represented base/LAG/region stages, including partially accepted
+// callbacks. Native AP-log, telnet and proxy DB producers remain separate
+// unmodeled stages; they must not be inferred from these APOptions.
+func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg Config) error {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current || ctx.Err() != nil {
+		return ctx.Err()
+	}
+	o, prepareError := effectiveAPOptions(cfg, ap)
+	o.Mesh = nil // Mesh21 has its own role-aware producer.
+	if prepareError == nil && o.LEDSchedule != nil && o.LEDSchedule.Enabled {
+		v := o.LEDSchedule.active(time.Now())
+		o.LED = &v
+	}
+	if prepareError == nil && o.RegionCode != nil {
+		prepareError = m.retainNativeRegion(ap, generation, *o.RegionCode)
+	}
+	key, version := ap.ID+"/ap-settings", configurationKey(o, ap.ConnectedAt)
+	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return nil
+	}
+	if m.applied[key] == version {
+		var err error
+		if prior := m.runtimeControls[key]; prior != nil {
+			err = prior.CallbackError
+		}
+		m.mu.Unlock()
+		if err != nil {
+			return err
+		}
+		return m.runAPSchedules(ctx, ap, o)
+	}
+	if m.runtimeControls == nil {
+		m.runtimeControls = map[string]*runtimeControlSubmission{}
+	}
+	flight := &runtimeControlSubmission{AP: ap, Version: version}
+	m.runtimeControls[key], m.applied[key] = flight, version
+	m.dirtyMasterPolicyLocked(ap, generation, "ap-settings", version)
+	var deliveries []*runtimeControlDelivery
+	submit := func(stage string, elements []capwap.Element, echo *uint8, critical bool) bool {
+		var ticket *cweng.CommandTicket
+		var err error
+		if echo != nil {
+			ticket, err = m.engine.QueueEchoInterval(context.WithoutCancel(ctx), ap, *echo)
+		} else {
+			ticket, err = m.engine.QueueAP(m.itemContext(context.WithoutCancel(ctx), "ap-settings:"+stage), ap, 7, elements)
+		}
+		if err != nil {
+			err = fmt.Errorf("%s: %w", stage, err)
+			flight.QueueError = errors.Join(flight.QueueError, err)
+			if critical {
+				flight.CallbackError = err
+			}
+			return !critical
+		}
+		flight.Pending++
+		deliveries = append(deliveries, &runtimeControlDelivery{Flight: flight, Kind: "ap-settings", Ticket: ticket})
+		return true
+	}
+	if prepareError != nil {
+		flight.QueueError, flight.CallbackError = prepareError, prepareError
+	} else {
+		live := ap
+		if db, ok := m.known[ap.ID]; ok {
+			live = db
+		}
+		base := o
+		base.LAG, base.RegionCode = nil, nil
+		var elements []capwap.Element
+		var err error
+		if roamingRole(live) != 5 {
+			elements, err = managementElements(base, ap)
+		}
+		if err != nil {
+			flight.QueueError, flight.CallbackError = err, err
+		} else if len(elements) == 0 || submit("config", elements, nil, true) {
+			if len(elements) == 0 || o.EchoSeconds == nil || submit("echo-interval", nil, o.EchoSeconds, true) {
+				if runtimeControlRecipient(live) {
+					// Native LAG accidentally returns its creator result even
+					// when serv_packet_send failed. Preserve that continuation.
+					if o.LAG != nil && ap.HasCapability(71) {
+						lag, err := managementElements(APOptions{LAG: o.LAG}, ap)
+						if err != nil {
+							flight.QueueError, flight.CallbackError = err, err
+						} else {
+							submit("lag", lag, nil, false)
+						}
+					}
+					if flight.CallbackError == nil && o.RegionCode != nil && ap.HasCapability(65) {
+						submit("region", []capwap.Element{privateSetting(0x98, []byte{*o.RegionCode})}, nil, true)
+					}
+				}
+			}
+		}
+	}
+	flight.Submitted = flight.CallbackError == nil
+	state := ApplyStatus{AP: ap.ID, Service: "ap-settings", State: "acknowledged", At: time.Now()}
+	if flight.Pending > 0 {
+		state.State = "applying"
+	}
+	if flight.QueueError != nil {
+		state.State, state.Error = "blocked", flight.QueueError.Error()
+	}
+	m.status[key] = state
+	err := flight.CallbackError
+	m.mu.Unlock()
+	for _, delivery := range deliveries {
+		m.observeRuntimeControl(delivery)
+	}
+	if err != nil {
+		return err
+	}
+	return m.runAPSchedules(ctx, ap, o)
+}

@@ -152,9 +152,10 @@ func (e *Engine) RegisterAttachHandlers(id IdentityProvider) {
 		}
 		c := id.CfgStatusFixed()
 		if e.APConfigTimers != nil {
-			echo, misses := e.APConfigTimers(ctx.Session.statusLocked())
+			echo, _ := e.APConfigTimers(ctx.Session.statusLocked())
 			c.EchoTimer = echo
-			ctx.Session.EchoMaxMisses = int(misses)
+			// Private05's miss count configures the AP's peer watchdog.
+			// AC setup keeps its independent native limit of five misses.
 		}
 		rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0xc, Value: []byte{c.DiscoveryTimer, c.EchoTimer}})
 		// _apmngr_pkt_set_arg_timer updates the AC's watchdog immediately.

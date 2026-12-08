@@ -1,11 +1,8 @@
 package admin
 
 import (
-	"context"
 	"encoding/binary"
 	"fmt"
-	"reflect"
-	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -49,9 +46,6 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 	// V6 apmngr_pkt_config_update_request_pkt_send @0x6119c4:
 	// CW Timers = discovery20/echo. Private05 is client keepalive/miss count,
 	// not two independent heartbeat periods as the early prototype named it.
-	if o.EchoSeconds != nil {
-		out = append(out, capwap.Element{Type: 0xc, Value: []byte{20, *o.EchoSeconds}})
-	}
 	if o.ClientKeepAlive != nil || o.EchoMisses != nil {
 		keep, miss := uint32(30), uint32(5)
 		if o.ClientKeepAlive != nil {
@@ -64,12 +58,15 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 		value = binary.BigEndian.AppendUint32(value, miss)
 		out = append(out, privateSetting(5, value))
 	}
-	if o.ClientIdle != nil {
-		out = append(out, capwap.Element{Type: 0x17, Value: binary.BigEndian.AppendUint32(nil, *o.ClientIdle)})
-	}
 	if o.OfflineSelfManage != nil {
 		words := capwap.PrivApOfflineMngr{Words: [6]uint32{uint32(boolean(*o.OfflineSelfManage)), 300, 0, 0, 0, 0}}
 		out = append(out, privateSetting(0x3c, words.AssembleValue()))
+	}
+	if o.EchoSeconds != nil {
+		out = append(out, capwap.Element{Type: 0xc, Value: []byte{20, *o.EchoSeconds}})
+	}
+	if o.ClientIdle != nil {
+		out = append(out, capwap.Element{Type: 0x17, Value: binary.BigEndian.AppendUint32(nil, *o.ClientIdle)})
 	}
 	if o.LEDWiFiSync != nil {
 		if !ap.HasCapability(42) {
@@ -103,10 +100,10 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 		if o.Account.Password == "" {
 			return nil, fmt.Errorf("AP 账号密码不能为空")
 		}
-		var user capwap.PrivApUser
-		copy(user.Username[:], o.Account.Username)
-		copy(user.Password[:], o.Account.Password)
-		out = append(out, privateSetting(0x3d, user.AssembleValue()))
+		if ap.HasCapability(79) {
+			user := capwap.PrivApWebAccount{Algorithm: 1, Username: []byte(o.Account.Username), Password: capwap.APWebPasswordV2(o.Account.Password)}
+			out = append(out, privateSetting(0xa9, user.AssembleValue()))
+		}
 	}
 	if len(o.Ports) > 0 {
 		for _, p := range o.Ports {
@@ -179,19 +176,12 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 				}
 			}
 		}
-		// Original list is an ASCII physical-port string, not uint16 port IDs.
+		// apmngr_lag_config_edit parses the stored comma-separated text into
+		// byte port IDs before the sender serializes count bytes. Only an
+		// empty list uses the sender's literal "0" fallback.
 		ports := []byte("0")
 		if len(o.LAG.Ports) > 0 {
-			ports = nil
-			for _, p := range o.LAG.Ports {
-				if len(ports) > 0 {
-					ports = append(ports, ',')
-				}
-				ports = append(ports, fmt.Sprint(p)...)
-			}
-		}
-		if len(ports) > 20 {
-			return nil, fmt.Errorf("聚合端口列表过长")
+			ports = append([]byte{}, o.LAG.Ports...)
 		}
 		value := []byte{boolean(o.LAG.Enabled), o.LAG.Mode, byte(len(ports))}
 		value = append(value, ports...)
@@ -205,71 +195,4 @@ func apExtraSetting(kind uint16, value []byte) capwap.Element {
 	b = binary.BigEndian.AppendUint16(b, uint16(len(value)))
 	b = append(b, value...)
 	return privateSetting(0xc8, b)
-}
-func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg Config) error {
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
-		return nil
-	}
-	o, err := effectiveAPOptions(cfg, ap)
-	// Mesh21 belongs to its own global/role-aware producer. The native
-	// apmngr_ap_edit_mesh_switch returns without sending while global Mesh
-	// is off; generic AP settings must not reopen it from a local true bit.
-	o.Mesh = nil
-	if err == nil && o.LEDSchedule != nil && o.LEDSchedule.Enabled {
-		v := o.LEDSchedule.active(time.Now())
-		o.LED = &v
-	}
-	key := ap.ID + "/ap-settings"
-	version := configurationKey(o, ap.ConnectedAt)
-	m.mu.Lock()
-	previous := m.status[key]
-	done := m.applied[key] == version && (previous.State != "failed" || time.Since(previous.At) < 30*time.Second)
-	m.mu.Unlock()
-	if done {
-		if previous.State == "failed" {
-			return fmt.Errorf("%s", previous.Error)
-		}
-		return m.runAPSchedules(ctx, ap, o)
-	}
-	state := ApplyStatus{AP: ap.ID, Service: "ap-settings", State: "acknowledged", At: time.Now()}
-	if err == nil && !reflect.DeepEqual(o, APOptions{}) {
-		var els []capwap.Element
-		els, err = managementElements(o, ap)
-		if err == nil {
-			if !m.dirtyMasterPolicy(ap, generation, "ap-settings", version) {
-				return nil
-			}
-			if o.RegionCode != nil {
-				err = m.retainNativeRegion(ap, generation, *o.RegionCode)
-			}
-			for _, batch := range radioBatches(els) {
-				if err != nil {
-					break
-				}
-				if _, err = m.requestMasterPolicy(ctx, ap, batch); err != nil {
-					break
-				}
-			}
-			if err == nil && (o.EchoSeconds != nil || o.EchoMisses != nil) {
-				err = m.engine.SetLiveness(ctx, ap.ID, o.EchoSeconds, o.EchoMisses)
-			}
-		}
-	}
-	if err != nil {
-		state.State = "failed"
-		state.Error = err.Error()
-	}
-	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return nil
-	}
-	m.status[key] = state
-	m.applied[key] = version
-	m.mu.Unlock()
-	if err != nil {
-		return err
-	}
-	return m.runAPSchedules(ctx, ap, o)
 }

@@ -85,7 +85,8 @@
         "uacgo/cweng/ap_delete_test.go",
         "uacgo/cweng/hdap_test.go",
         "uacgo/admin/checksum_commit_test.go",
-        "uacgo/cweng/native_ack_queue_test.go"
+        "uacgo/cweng/native_ack_queue_test.go",
+        "uacgo/cweng/liveness_test.go"
       ],
       "basis": "CAPWAP/FSM 与型号能力；FIFO 提交和 ACK 分开，会话 epoch 防止旧事件覆盖。设备固定容量/主机告警不移植。",
       "evidence_contracts": [
@@ -138,7 +139,8 @@
         "uacgo/cweng/radio_modes.go",
         "uacgo/cweng/standby.go",
         "uacgo/admin/hdap_radio.go",
-        "uacgo/admin/model_radio.go"
+        "uacgo/admin/model_radio.go",
+        "uacgo/admin/management_dispatch.go"
       ],
       "regressions": [
         "uacgo/admin/ap_export_test.go",
@@ -159,7 +161,8 @@
         "uacgo/cweng/observed_test.go",
         "uacgo/cweng/standby_test.go",
         "uacgo/admin/hdap_radio_test.go",
-        "uacgo/admin/model_radio_test.go"
+        "uacgo/admin/model_radio_test.go",
+        "uacgo/admin/management_dispatch_test.go"
       ],
       "basis": "5da88c/5da518 Join、5f70f0 分组编辑；有序快照、包含端点、禁用范围仍占用、Mesh 父子分支和升级跳过。calibrate_load 是批量命名，不是 RF 算法。",
       "evidence_contracts": [
@@ -173,7 +176,8 @@
         "v4-ap-inventory",
         "v4-standby-fallback",
         "v4-template-role-and-active-radio-gates",
-        "v4-ap-copy-selection-and-rf-gates"
+        "v4-ap-copy-selection-and-rf-gates",
+        "management-master-submission-and-echo-event"
       ]
     },
     {

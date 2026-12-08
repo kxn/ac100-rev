@@ -72,6 +72,9 @@ type Session struct {
 	rrmReports       map[uint8]RRMReport
 	rpc              map[uint32]chan []byte
 	mu               sync.Mutex
+	echoUpdatesMu    sync.Mutex
+	echoUpdates      []echoIntervalUpdate
+	echoUpdating     bool
 	incomingMu       sync.Mutex // serializes preparation and dispatch without nesting CAP/child locks
 
 	acData *AcDataCounters

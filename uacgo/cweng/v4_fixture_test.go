@@ -150,8 +150,8 @@ func TestConfigStatusAddsConfiguredAPAccount(t *testing.T) {
 	req, _ := capwap.NewParsedPacket(MsgConfigStatus)
 	rsp, _ := capwap.NewParsedPacket(6)
 	e.reg.handleMsg(&Ctx{Session: s}, MsgConfigStatus, req, rsp)
-	if s.EchoInterval != 37 || s.EchoMaxMisses != 9 {
-		t.Fatal("configured watchdog not installed during Config Status", s.EchoInterval, s.EchoMaxMisses)
+	if s.EchoInterval != 37 || s.EchoMaxMisses != 5 {
+		t.Fatal("AP timeout changed AC miss limit or lost Echo interval", s.EchoInterval, s.EchoMaxMisses)
 	}
 	timerFound := false
 	for _, el := range rsp.Elements {

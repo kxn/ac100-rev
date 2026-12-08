@@ -5,28 +5,59 @@ import (
 	"fmt"
 )
 
-// SetLiveness is used only after the AP acknowledged its CW Timers/private05
-// configuration; the AC watchdog must track the newly advertised cadence.
-func (e *Engine) SetLiveness(ctx context.Context, id string, seconds *uint8, misses *uint32) error {
-	s := e.findAP(id)
-	if s == nil {
-		return fmt.Errorf("AP offline")
+type echoIntervalUpdate struct {
+	seconds uint8
+	ticket  *CommandTicket
+}
+
+// QueueEchoInterval mirrors serv_timer_set's independent manager event. It
+// must not sit behind the packet ACK FIFO or take the session mutex while a
+// caller owns the management DB lock. The original event changes only d0:
+// it neither clears missed echoes nor restarts the currently armed timer.
+func (e *Engine) QueueEchoInterval(ctx context.Context, ap APStatus, seconds uint8) (*CommandTicket, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.dead {
-		return fmt.Errorf("AP session closed")
+	s := ap.liveSession
+	if s == nil || !s.Created.Equal(ap.ConnectedAt) {
+		return nil, fmt.Errorf("AP snapshot has no matching live session")
 	}
-	if ref, ok := ctx.Value(sessionContextKey{}).(sessionReference); ok && !s.Created.Equal(ref.connected) {
-		return fmt.Errorf("AP session changed")
+	s.echoUpdatesMu.Lock()
+	defer s.echoUpdatesMu.Unlock()
+	select {
+	case <-s.closed:
+		return nil, fmt.Errorf("AP session closed")
+	default:
 	}
-	if seconds != nil {
-		s.EchoInterval = int(*seconds)
+	ticket := &CommandTicket{ID: e.commandID.Add(1), done: make(chan struct{})}
+	s.echoUpdates = append(s.echoUpdates, echoIntervalUpdate{seconds: seconds, ticket: ticket})
+	if !s.echoUpdating {
+		s.echoUpdating = true
+		go s.runEchoIntervalUpdates()
 	}
-	if misses != nil {
-		s.EchoMaxMisses = int(*misses)
+	return ticket, nil
+}
+
+func (s *Session) runEchoIntervalUpdates() {
+	for {
+		s.echoUpdatesMu.Lock()
+		if len(s.echoUpdates) == 0 {
+			s.echoUpdating = false
+			s.echoUpdatesMu.Unlock()
+			return
+		}
+		update := s.echoUpdates[0]
+		s.echoUpdates[0] = echoIntervalUpdate{}
+		s.echoUpdates = s.echoUpdates[1:]
+		s.echoUpdatesMu.Unlock()
+		s.mu.Lock()
+		if s.dead {
+			update.ticket.err = fmt.Errorf("AP session closed")
+		} else {
+			s.EchoInterval = int(update.seconds)
+			update.ticket.result.Status = "applied"
+		}
+		s.mu.Unlock()
+		update.ticket.finish()
 	}
-	s.EchoWatchdog = 0
-	s.setTimer(TimerEchoInterval)
-	return nil
 }

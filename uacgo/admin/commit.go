@@ -33,10 +33,17 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	awaitingDurability = awaitingDurability && settlement.Version == version && settlement.Generation == generation && settlement.Revision == revision && settlement.Connection.Equal(ap.ConnectedAt)
 	done := m.applied[key] == version && (awaitingDurability || previous.State != "failed" || time.Since(previous.At) < 30*time.Second)
 	bandKey := ap.ID + "/band-navigation"
-	failed := cfg.BandNavigation != nil && ap.HasCapability(3) && m.applied[bandKey] == configurationKey(cfg.BandNavigation, ap.ConnectedAt) && m.status[bandKey].State == "failed"
-	failed = failed || m.status[ap.ID+"/ap-settings"].State == "failed"
+	// Accepted master runtime requests have independent receipts. The
+	// native multi-link listener ignores the aggregate master return before
+	// scheduling its checksum; their late diagnostics do not own this flag.
+	failedDiagnostic := func(kind string) bool {
+		key := ap.ID + "/" + kind
+		return m.runtimeControls[key] == nil && m.status[key].State == "failed"
+	}
+	failed := cfg.BandNavigation != nil && ap.HasCapability(3) && m.applied[bandKey] == configurationKey(cfg.BandNavigation, ap.ConnectedAt) && failedDiagnostic("band-navigation")
+	failed = failed || failedDiagnostic("ap-settings")
 	failed = failed || m.status[ap.ID+"/rates"].State == "failed" || m.status[ap.ID+"/protection"].State == "failed" || m.status[ap.ID+"/storm"].State == "failed"
-	failed = failed || m.status[ap.ID+"/balance"].State == "failed"
+	failed = failed || failedDiagnostic("balance")
 	// Runtime9d/57 receipts do not own the native RF/WLAN checksum flag.
 	// A failed runtime result cannot prevent an independent DB producer's
 	// flag from reaching its timer or keep its real receipt from settling.

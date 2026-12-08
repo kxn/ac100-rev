@@ -368,7 +368,7 @@ func TestRuntimeFailedGlobalModeAttemptDoesNotRetainRetryPriority(t *testing.T) 
 }
 
 func TestRuntimeFailureDoesNotBlockNativeConfigurationChecksum(t *testing.T) {
-	for _, kind := range []string{"roaming", "roaming-mode"} {
+	for _, kind := range []string{"roaming", "roaming-mode", "ap-settings", "balance", "band-navigation"} {
 		t.Run(kind, func(t *testing.T) {
 			m, f, ap, cfg := checksumReceiptFixture(t)
 			ctx, generation, _ := m.masterPolicyContext(context.Background(), ap)
@@ -376,6 +376,10 @@ func TestRuntimeFailureDoesNotBlockNativeConfigurationChecksum(t *testing.T) {
 				t.Fatal("missing native checksum flag")
 			}
 			m.mu.Lock()
+			if m.runtimeControls == nil {
+				m.runtimeControls = map[string]*runtimeControlSubmission{}
+			}
+			m.runtimeControls[ap.ID+"/"+kind] = &runtimeControlSubmission{AP: ap, Submitted: true}
 			m.status[ap.ID+"/"+kind] = ApplyStatus{AP: ap.ID, Service: kind, State: "failed", Error: "late transport result"}
 			m.mu.Unlock()
 			m.commitAP(ctx, ap, cfg)

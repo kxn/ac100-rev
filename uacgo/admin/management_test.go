@@ -67,12 +67,12 @@ func TestAPManagementWireMatchesIndependentVendorFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(els[0].Value, []byte{20, 17}) || !bytes.Equal(els[1].Value[10:], []byte{0, 0, 0, 45, 0, 0, 0, 4}) || !bytes.Equal(els[2].Value, []byte{0, 0, 2, 88}) {
+	if !bytes.Equal(els[2].Value, []byte{20, 17}) || !bytes.Equal(els[0].Value[10:], []byte{0, 0, 0, 45, 0, 0, 0, 4}) || !bytes.Equal(els[3].Value, []byte{0, 0, 2, 88}) {
 		t.Fatal("timers/keepalive/idle layout differs", els)
 	}
 	want := []byte{0, 0, 0, 1, 0, 0, 1, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-	if !bytes.Equal(els[3].Value[10:], want) {
-		t.Fatalf("offline configuration %x", els[3].Value)
+	if !bytes.Equal(els[1].Value[10:], want) {
+		t.Fatalf("offline configuration %x", els[1].Value)
 	}
 }
 
@@ -175,7 +175,7 @@ func TestScheduledRebootIsDurableAndNotRepeatedAfterRestart(t *testing.T) {
 	}
 }
 
-func TestAPSettingsAreSentThroughRealUDPAndRejectedChangesRetry(t *testing.T) {
+func TestAPSettingsRejectDoesNotRestartNativeCallback(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
 	echo := uint8(19)
@@ -187,22 +187,28 @@ func TestAPSettingsAreSentThroughRealUDPAndRejectedChangesRetry(t *testing.T) {
 	f.rejectPrivate = 0x3c
 	f.rejectCount = 1
 	f.mu.Unlock()
-	if err := m.applyAPManagement(ctx, ap, cfg); err == nil {
-		t.Fatal("AP rejection reported successful")
+	if err := m.applyAPManagement(ctx, ap, cfg); err != nil {
+		t.Fatal("late AP rejection changed callback return", err)
 	}
+	checksumReceiptBarrier(t, m, ap)
 	key := ap.ID + "/ap-settings"
 	m.mu.Lock()
 	st := m.status[key]
+	if st.State != "rejected" {
+		m.mu.Unlock()
+		t.Fatal("AP rejection lost", st)
+	}
 	st.At = st.At.Add(-31 * time.Second)
 	m.status[key] = st
 	m.mu.Unlock()
 	if err := m.applyAPManagement(ctx, ap, cfg); err != nil {
-		t.Fatal("failed AP settings not retried", err)
+		t.Fatal("consumed callback returned late AP failure", err)
 	}
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if len(f.packets) < 2 {
-		t.Fatal("no UDP settings commands")
+	if len(f.packets) != 3 {
+		t.Fatal("negative ACK generated a new settings packet", len(f.packets))
 	}
 }
 

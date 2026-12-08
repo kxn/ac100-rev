@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
@@ -11,10 +12,14 @@ import (
 // later AP ACK observes the request; it cannot restart the business callback
 // or prevent the next callback from submitting its own request.
 type runtimeControlSubmission struct {
-	AP           cweng.APStatus
-	Version      string
-	Submitted    bool
-	NativeGlobal bool
+	AP            cweng.APStatus
+	Version       string
+	Submitted     bool
+	NativeGlobal  bool
+	Pending       int
+	QueueError    error
+	ReceiptError  error
+	CallbackError error // Native producer return, distinct from an ignored sub-command failure.
 }
 
 func runtimeControlRecipient(ap cweng.APStatus) bool {
@@ -72,6 +77,7 @@ func (m *Manager) queueRuntimeControlLocked(ctx context.Context, ap cweng.APStat
 		state.State, state.Error = "blocked", err.Error()
 	} else {
 		flight.Submitted = true
+		flight.Pending = 1
 	}
 	m.status[key] = state
 	if err != nil {
@@ -98,13 +104,21 @@ func (m *Manager) observeRuntimeControl(delivery *runtimeControlDelivery) {
 		if current, ok := m.known[ap.ID]; ok && (!current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive()) {
 			return
 		}
+		flight.Pending--
+		flight.ReceiptError = errors.Join(flight.ReceiptError, err)
 		state := m.status[key] // Preserve producer metadata such as EffectiveEnabled.
 		state.State, state.Error, state.At = "acknowledged", "", time.Now()
-		if err != nil {
-			state.State, state.Error = "failed", err.Error()
-			if cweng.IsCommandRejection(err) {
+		if flight.Pending > 0 {
+			state.State = "applying"
+		}
+		if flight.ReceiptError != nil {
+			state.State, state.Error = "failed", flight.ReceiptError.Error()
+			if cweng.IsCommandRejection(flight.ReceiptError) {
 				state.State = "rejected"
 			}
+		}
+		if flight.QueueError != nil {
+			state.State, state.Error = "blocked", flight.QueueError.Error()
 		}
 		m.status[key] = state
 		m.wakeConfiguration()

@@ -1,0 +1,631 @@
+{
+  "scope": "Execute original management master/base and echo event bodies offline.\n\nV4 master coordinator, base sender/element producer, timer helper, LAG sender\nand creator execute original instructions. DB/CAP/address/list/libc helpers,\nallocation, append/assembly, final packet submission, AP-log/LAG-edit/telnet/\nregion/proxy coordinator entries and timer enqueue are explicit substitutes.\nLAG sender is also executed independently, including its ignored send failure.\nV4/V6 setup, timer manager event and echo setter execute with memcpy/log stubs.\nCaptured values are inputs to element serialization, not on-AP execution. No\nthreads, real queues, sockets, ACKs or firmware main run. Unknown callees trap.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "cw_fsm_ac_setup",
+      "address": "0x59ce08",
+      "size": 208,
+      "sha256": "6647f7eb836eb6f8104af4518ef941e02b6d0c06e849f8df912a95654d70e2a4"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "cw_ac_data_manager_timer_event_process",
+      "address": "0x589640",
+      "size": 204,
+      "sha256": "7de9c265b779ec1655439cd530610d373318224aa4f14f282ffc59dc7b648ab3"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "cw_fsm_ac_echo_interval_set",
+      "address": "0x59d378",
+      "size": 112,
+      "sha256": "c0e2c49771076908cdd9bbfc9f63289413306ad4e22fd67fe1c9ff2e05d2e7ab"
+    },
+    {
+      "version": "v6",
+      "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+      "name": "cw_fsm_ac_setup",
+      "address": "0x671b24",
+      "size": 188,
+      "sha256": "aaaf907fcda385c5db8ca3da2d7244890ce23f5e3633ffc6ebbf2c88a30fa98d"
+    },
+    {
+      "version": "v6",
+      "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+      "name": "cw_ac_data_manager_timer_event_process",
+      "address": "0x664f2c",
+      "size": 200,
+      "sha256": "37cba1e78ce29b08729ac76fa19b39f4a9d1e4c58a76342bfd802b38c6577b27"
+    },
+    {
+      "version": "v6",
+      "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+      "name": "cw_fsm_ac_echo_interval_set",
+      "address": "0x672058",
+      "size": 112,
+      "sha256": "b6ca5d5a7260a7b0ed3df6fb5244493f4d4500552365c8c658c491ac30f2d607"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "apmngr_multilink_switch_to_master",
+      "address": "0x52d47c",
+      "size": 372,
+      "sha256": "32a60d0d49aea2657165baba2f96dd1f11d0ace45b218b5b4a3d23aa74869153"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "apmngr_pkt_config_update_request_pkt_send",
+      "address": "0x5590c0",
+      "size": 2104,
+      "sha256": "b6bbe4f4c2f5c588adc6184218ff911b4e13c398791a76100b8e2385d0e5051c"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "_apmngr_pkt_element_encap",
+      "address": "0x555818",
+      "size": 1024,
+      "sha256": "2217476189c96bf9d96145c6b63cb1e8ddf87c42422fa7fab90132ceb715196c"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "_apmngr_pkt_set_arg_timer",
+      "address": "0x5550bc",
+      "size": 176,
+      "sha256": "78f7efa65bfd85f31ff55bf54edaf6db3ed41436963e65fa59385c819c880b26"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "apmngr_pkt_lag_config_update_pkt_send",
+      "address": "0x559a9c",
+      "size": 812,
+      "sha256": "2746ac371d9bafe38159bae84132a970c8bf4576055d64aa32954a562ee8d87c"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "_apmngr_pkt_lag_config_update_pkt_create",
+      "address": "0x5598f8",
+      "size": 420,
+      "sha256": "3d68e50b83633e1d9308c2aa72ef97f9b406e7e5931cc368ce2827bd7f7dc505"
+    },
+    {
+      "version": "v4",
+      "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+      "name": "apmngr_encrypt_alg_md5_v2",
+      "address": "0x558e70",
+      "size": 360,
+      "sha256": "611730c0d44e4d3a44fc8f13bf8c91697ef7e64cccd878c64dfffd619aeec401"
+    }
+  ],
+  "rows": [
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "config",
+      "result": 4294967295,
+      "trace": [
+        "config"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "echo_interval",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "log",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "lag",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "telnet",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "region",
+      "result": 4294967295,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet",
+        "region"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "config",
+      "result": 0,
+      "trace": [
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "echo_interval",
+      "result": 0,
+      "trace": [
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "log",
+      "result": 4294967295,
+      "trace": [
+        "log"
+      ],
+      "elements": [],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "lag",
+      "result": 4294967295,
+      "trace": [
+        "log",
+        "lag"
+      ],
+      "elements": [],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "telnet",
+      "result": 4294967295,
+      "trace": [
+        "log",
+        "lag",
+        "telnet"
+      ],
+      "elements": [],
+      "account_capability": false
+    },
+    {
+      "role": 5,
+      "fault": "region",
+      "result": 4294967295,
+      "trace": [
+        "log",
+        "lag",
+        "telnet",
+        "region"
+      ],
+      "elements": [],
+      "account_capability": false
+    }
+  ],
+  "timers": [
+    {
+      "version": "v4",
+      "interval": 0,
+      "miss_limit": 5,
+      "missed_before": 4,
+      "missed_after": 4,
+      "only_session_interval_changed": true
+    },
+    {
+      "version": "v4",
+      "interval": 19,
+      "miss_limit": 5,
+      "missed_before": 4,
+      "missed_after": 4,
+      "only_session_interval_changed": true
+    },
+    {
+      "version": "v4",
+      "interval": 37,
+      "miss_limit": 5,
+      "missed_before": 4,
+      "missed_after": 4,
+      "only_session_interval_changed": true
+    },
+    {
+      "version": "v6",
+      "interval": 0,
+      "miss_limit": 5,
+      "missed_before": 4,
+      "missed_after": 4,
+      "only_session_interval_changed": true
+    },
+    {
+      "version": "v6",
+      "interval": 19,
+      "miss_limit": 5,
+      "missed_before": 4,
+      "missed_after": 4,
+      "only_session_interval_changed": true
+    },
+    {
+      "version": "v6",
+      "interval": 37,
+      "miss_limit": 5,
+      "missed_before": 4,
+      "missed_after": 4,
+      "only_session_interval_changed": true
+    }
+  ],
+  "account": [
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 169,
+          "value": "00010a0f61756469742d7573657257694d376f585769796432764d674b"
+        }
+      ],
+      "account_capability": true
+    }
+  ],
+  "lag": [
+    {
+      "send_failure": false,
+      "ports": [],
+      "result": 0,
+      "values": [
+        "00010130"
+      ]
+    },
+    {
+      "send_failure": false,
+      "ports": [
+        1,
+        2
+      ],
+      "result": 0,
+      "values": [
+        "0101020102"
+      ]
+    },
+    {
+      "send_failure": false,
+      "ports": [
+        103,
+        104
+      ],
+      "result": 0,
+      "values": [
+        "0101026768"
+      ]
+    },
+    {
+      "send_failure": true,
+      "ports": [],
+      "result": 0,
+      "values": [
+        "00010130"
+      ]
+    },
+    {
+      "send_failure": true,
+      "ports": [
+        1,
+        2
+      ],
+      "result": 0,
+      "values": [
+        "0101020102"
+      ]
+    },
+    {
+      "send_failure": true,
+      "ports": [
+        103,
+        104
+      ],
+      "result": 0,
+      "values": [
+        "0101026768"
+      ]
+    }
+  ]
+}
