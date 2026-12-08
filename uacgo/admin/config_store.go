@@ -69,6 +69,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		return err
 	}
 	dispatchChanged := configurationDispatchKey(next) != configurationDispatchKey(m.config)
+	rateDatabaseChanged := !reflect.DeepEqual(next.Rates, m.config.Rates)
 	if source != managementRRM && source != managementAPEvent && wirelessChanged {
 		for _, job := range m.rrmJobs {
 			switch job.State {
@@ -137,6 +138,11 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		}
 		m.wakeConfiguration()
 	}
+	if rateDatabaseChanged && !dispatchChanged {
+		// A rate DB write wakes its status observer, but cannot revoke an
+		// already accepted RF producer or turn it into another OFF/ON.
+		m.wakeConfiguration()
+	}
 	// Logical DB unbinds do not wait for a recipient, packet ACK or marker.
 	// Config is already durable; a failed ledger write is retried by workers
 	// and startup using that config, retaining the old transport ownership.
@@ -160,6 +166,7 @@ func configurationDispatchKey(cfg Config) string {
 	cfg.Services = wlanPolicyServices(cfg.Services)
 	cfg.Version, cfg.Resources, cfg.RRM = 0, nil, nil
 	cfg.ClientLabels, cfg.ReportedClientNames, cfg.Labels = nil, nil, nil
+	cfg.Rates = nil // ac_rate SET has no AP dispatch/callback of its own.
 	if cfg.Mobility != nil {
 		p := *cfg.Mobility
 		// Explicit modes ignore the stored automatic-state byte; writers

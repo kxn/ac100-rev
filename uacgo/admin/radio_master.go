@@ -233,18 +233,3 @@ func (m *Manager) updateMasterRateStateLocked(event *radioMasterEvent) {
 	m.applied[event.AP.ID+"/rates"] = event.RateVersion
 	m.status[event.AP.ID+"/rates"] = state
 }
-
-// A failed RF receipt cannot turn into an independent 30-second rate retry.
-// Actual rate DB edits change this version and retain their own producer.
-func (m *Manager) masterRateCurrentLocked(ap cweng.APStatus, version string) bool {
-	event := m.radioMasters[ap.ID]
-	if event == nil || !event.Ready || !event.RateTracked || event.RateVersion != version || !event.AP.ConnectedAt.Equal(ap.ConnectedAt) {
-		return false
-	}
-	for _, work := range event.Work {
-		if !work.Consumed || work.Superseded {
-			return false
-		}
-	}
-	return true
-}

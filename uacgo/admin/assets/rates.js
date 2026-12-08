@@ -64,6 +64,7 @@ function renderRates() {
         <div class="full">${toggle("enabled", "启用自定义速率表", p.enabled)}</div>
         ${targetPicker(p.aps || [], p.groups || [])}
       </div>
+      <p class="help">保存后，速率表会随后续射频配置下发到 AP。</p>
       ${legacy}${mcs}
       ${formEnd()}
     </form>
@@ -78,7 +79,7 @@ function renderRates() {
         st
           .map(
             (s) =>
-              `<tr><td>${esc(apName(s.ap_id))}</td><td>${statePill(s.state)}</td><td>${esc(s.error || "—")}</td></tr>`,
+              `<tr><td>${esc(apName(s.ap_id))}</td><td>${statePill(s.state)}</td><td>${esc(s.error || s.reason || "—")}</td></tr>`,
           )
           .join(""),
       ),

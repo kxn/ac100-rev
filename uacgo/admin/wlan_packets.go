@@ -610,10 +610,6 @@ func (m *Manager) initializeConfigurationMaster(ap cweng.APStatus, changed bool)
 		}
 	}
 	cfg := effectiveRadioConfig(m.config, ap)
-	if cfg.Rates != nil && serviceTargets(Service{APs: cfg.Rates.APs, Groups: cfg.Rates.Groups}, ap.ID, cfg) || m.policyOwners[ap.ID]["rates"] {
-		m.applied[ap.ID+"/rates"] = configurationKey(effectiveRatePolicy(cfg, ap), ap.ConnectedAt)
-		m.status[ap.ID+"/rates"] = ApplyStatus{AP: ap.ID, Service: "rates", State: "acknowledged", At: time.Now()}
-	}
 	for _, service := range cfg.Services {
 		service.Enabled = service.Enabled && serviceOptions(service).Schedule.active(time.Now())
 		if service.Deleting || !serviceTargets(service, ap.ID, cfg) {

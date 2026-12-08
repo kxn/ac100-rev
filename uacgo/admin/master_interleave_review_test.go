@@ -141,7 +141,7 @@ func TestMasterInterleaveLateWLANACKCannotConsumeChangedMaster(t *testing.T) {
 }
 
 func TestMasterInterleaveLateAuxiliaryACKCannotConsumeInvalidation(t *testing.T) {
-	for _, kind := range []string{"rates", "vlan-pool:1"} {
+	for _, kind := range []string{"vlan-pool:1"} {
 		for _, invalidate := range []string{"changed-master", "standby", "reconnect", "rrm-restore"} {
 			t.Run(kind+"/"+invalidate, func(t *testing.T) {
 				m, _, f, ap, cfg := sendTimingFixture(t)
@@ -160,11 +160,7 @@ func TestMasterInterleaveLateAuxiliaryACKCannotConsumeInvalidation(t *testing.T)
 				done := make(chan struct{})
 				go func() {
 					defer close(done)
-					if kind == "rates" {
-						m.applyRates(ctx, ap, cfg)
-					} else {
-						m.applyPools(ctx, ap, cfg)
-					}
+					m.applyPools(ctx, ap, cfg)
 				}()
 				var packet *capwap.ParsedPacket
 				select {

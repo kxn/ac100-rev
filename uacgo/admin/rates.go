@@ -208,62 +208,41 @@ func radioRateElements(p RatePolicy, ap cweng.APStatus, c cweng.RadioCapability)
 	}
 	return out
 }
-func rateElements(p RatePolicy, ap cweng.APStatus) []capwap.Element {
-	var out []capwap.Element
-	for _, c := range ap.Capabilities {
-		out = append(out, radioRateElements(p, ap, c)...)
-	}
-	return out
-}
-func (m *Manager) applyRates(ctx context.Context, ap cweng.APStatus, cfg Config) {
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+
+// apmng_rate.do_rate -> ac_rate SET -> jcs_callback_rate_set only writes
+// rate_cfg and rate_cfg_md5. It does not enumerate APs, submit packets, dirty
+// their desired checksums, or register a retry. RF ON reads this DB later.
+// This observer describes that local state without inventing a rate sender.
+func (m *Manager) observeRateDatabase(ctx context.Context, ap cweng.APStatus) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	_, _, current := m.masterPolicyContextLocked(ctx, ap)
 	if !current {
 		return
 	}
+	cfg := m.config
 	configured := cfg.Rates != nil && serviceTargets(Service{APs: cfg.Rates.APs, Groups: cfg.Rates.Groups}, ap.ID, cfg)
-	if !configured && !m.policyOwned(ap.ID, "rates") {
+	if !configured && !m.policyOwners[ap.ID]["rates"] {
 		return
 	}
 	p := effectiveRatePolicy(cfg, ap)
 	key := ap.ID + "/rates"
 	version := configurationKey(p, ap.ConnectedAt)
-	m.mu.Lock()
-	st := m.status[key]
-	done := m.applied[key] == version && (m.masterRateCurrentLocked(ap, version) || st.State != "failed" || time.Since(st.At) < 30*time.Second)
-	m.mu.Unlock()
-	if done {
+	if m.applied[key] == version {
 		return
 	}
 	err := validateRates(p)
-	if err == nil && len(ap.Capabilities) == 0 {
-		err = fmt.Errorf("AP 尚未上报射频能力")
-	}
 	if err == nil {
-		err = m.touchPolicy(ap.ID, "rates")
+		err = m.touchPolicyLocked(ap.ID, "rates")
 	}
-	if err == nil {
-		if !m.dirtyConfiguration(ap, generation) {
-			return
-		}
-		for _, el := range rateElements(p, ap) {
-			if _, err = m.requestMasterPolicy(ctx, ap, []capwap.Element{el}); err != nil {
-				break
-			}
-		}
-	}
-	st = ApplyStatus{AP: ap.ID, Service: "rates", State: "acknowledged", At: time.Now()}
+	st := ApplyStatus{AP: ap.ID, Service: "rates", State: "saved", Reason: "速率表已保存，后续射频配置下发时携带", At: time.Now()}
 	if err != nil {
 		st.State = "failed"
 		st.Error = err.Error()
+	} else {
+		m.applied[key] = version
 	}
-	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
-	}
-	m.applied[key] = version
 	m.status[key] = st
-	m.mu.Unlock()
 }
 func (m *Manager) rateRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/rates", func(w http.ResponseWriter, r *http.Request) {

@@ -742,7 +742,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		}
 	}
 	m.syncWorkingChannels(ctx)
-	m.applyRates(ctx, ap, cfg)
+	m.observeRateDatabase(ctx, ap)
 	m.applyProtectionStage(ctx, ap, cfg, false)
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
 		return

@@ -222,6 +222,7 @@ function statePill(state) {
     waiting_reconnect: ["pending", "等待重连"],
     cancelled: ["offline", "已取消"],
     verified: ["online", "已校验"],
+    saved: ["offline", "已保存"],
     acknowledged: ["online", "已下发"],
     sent: ["online", "已发送"],
     applying: ["pending", "下发中"],

@@ -101,7 +101,7 @@ func TestChangedMasterSubmitsOneRFWithoutJCSCallbacksOrDuplicateRate(t *testing.
 	m.submitMasterRadios(context.Background(), ap, cfg)
 	firstPacket := waitMasterRFPacket(t, entered)
 	m.reconcileRadio(context.Background(), ap, cfg.Radios[0], cfg)
-	m.applyRates(context.Background(), ap, cfg)
+	m.observeRateDatabase(context.Background(), ap)
 	m.mu.Lock()
 	state := m.wlanPackets[ap.ID]
 	callback := state.LastSend || state.Waiting || m.hasChecksumRequestLocked(ap)

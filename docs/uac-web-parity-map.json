@@ -330,7 +330,9 @@
         "uacgo/cweng/radio_frequency.go",
         "uacgo/admin/template_frequency.go",
         "uacgo/admin/radio_ax_state.go",
-        "uacgo/admin/native_rf_record.go"
+        "uacgo/admin/native_rf_record.go",
+        "uacgo/admin/radio_master.go",
+        "uacgo/admin/radio_operation.go"
       ],
       "regressions": [
         "uacgo/admin/band_navigation_test.go",
@@ -356,7 +358,8 @@
         "uacgo/cweng/checksum_commit_test.go",
         "uacgo/admin/radio_ax_state_test.go",
         "uacgo/cweng/radio_ax_state_test.go",
-        "uacgo/admin/native_rf_record_test.go"
+        "uacgo/admin/native_rf_record_test.go",
+        "uacgo/admin/radio_master_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
@@ -411,9 +414,10 @@
       "regressions": [
         "uacgo/admin/rates_test.go",
         "uacgo/admin/rate_projection_test.go",
-        "uacgo/admin/multicast_rate_cache_test.go"
+        "uacgo/admin/multicast_rate_cache_test.go",
+        "uacgo/admin/rate_edit_test.go"
       ],
-      "basis": "AP 下发和每制式速率集合；不是漫游估算速率表。",
+      "basis": "速率配置入口仅更新DB；后续完整RF读取当前速率集合，独立补发和重试无原厂依据。AP/group作用域是Go扩展。不是漫游估算速率表。",
       "evidence_contracts": [
         "rate-bitmap-capability",
         "v4-rate-database-projection-and-rf-packet-getters",

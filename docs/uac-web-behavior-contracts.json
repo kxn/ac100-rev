@@ -910,7 +910,7 @@
       "id": "rate-bitmap-capability",
       "feature": "rates",
       "origin": "firmware",
-      "behavior": "a/b/g/n/ac/ax 速率表编码及能力边界，下发失败可重试。 AX速率表在独立速率设置与高级射频批次都按main70下发，不用不同的逐射频AX附加门禁。 两条发送路径共用编码器；AC为5GHz且支持AC，补齐高级射频批次的AC表。",
+      "behavior": "ac_rate SET 只更新速率数据库与72字节投影，不独立发包、不触发AP摘要定时器或30秒重试；后续完整RF ON读取当前速率表。AC为5GHz且支持AC，AX按main70；AP/group范围为Go扩展。速率编辑不撤销已受理RF。",
       "sources": [
         {
           "kind": "lua",
@@ -932,16 +932,44 @@
           "address": "0x0073ea84",
           "size": 9272,
           "sha256": "5e16b47f9cbbe11862c03c11f722e288597605bb2c39d101107e2743c563009a"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "jcs_callback_rate_set",
+          "address": "0x55ba80",
+          "size": 4000,
+          "sha256": "fcc2d90e3692743b4d78d26f662d137abf91a718666ddbcedb8948c18e5886aa"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rrc_rate_set_set",
+          "address": "0x55e6d4",
+          "size": 180,
+          "sha256": "75a7c307173bbbee76e219db46496e1197d574130a7b338ecef876e288ef882f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "transfer_rcc_db_to_rcc_md5",
+          "address": "0x55e4e0",
+          "size": 184,
+          "sha256": "8560722276b4202d223ce6b118a8166a3e0d7e937422bd8621ab901c54a6f7a2"
         }
       ],
       "implementation": [
         {
           "path": "uacgo/admin/rates.go",
-          "symbol": "rateElements"
+          "symbol": "radioRateElements"
         },
         {
           "path": "uacgo/admin/rates.go",
-          "symbol": "radioRateElements"
+          "symbol": "observeRateDatabase"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "configurationDispatchKey"
         }
       ],
       "tests": [
@@ -951,11 +979,23 @@
         },
         {
           "path": "uacgo/admin/rates_test.go",
-          "name": "TestRateCapabilitiesRetryAndRestore"
+          "name": "TestRateEncodersShareOriginalAXCapabilityGate"
         },
         {
-          "path": "uacgo/admin/rates_test.go",
-          "name": "TestRateEncodersShareOriginalAXCapabilityGate"
+          "path": "uacgo/admin/rate_edit_test.go",
+          "name": "TestRateEditProjectionMatchesOriginalJCSAndSetters"
+        },
+        {
+          "path": "uacgo/admin/rate_edit_test.go",
+          "name": "TestRateDatabaseChangesNeverSendOrArmChecksumRetry"
+        },
+        {
+          "path": "uacgo/admin/rate_edit_test.go",
+          "name": "TestRateEditWhileRFPendingKeepsProducerAndFutureRFUsesNewDB"
+        },
+        {
+          "path": "uacgo/admin/rate_edit_test.go",
+          "name": "TestRateDatabaseObserverCannotPublishForRevokedMaster"
         }
       ]
     },
@@ -9369,7 +9409,7 @@
       "id": "master-policy-generation-and-wakeup",
       "feature": "transport",
       "origin": "standalone-go",
-      "behavior": "主链路、changed-checksum重同步、离线/备用/换连接及RRM恢复均作废旧批次；射频/WLAN/速率/VLAN池与运行控制在FIFO提交和ACK后回写时检查连接及generation，旧WLAN不得新增staging或释放槽位，旧Mesh任务不得声称已发送凭据。重同步也作废被前置OnMaster唤醒的批次；RRM恢复清除上一提交的settlement并唤醒新批次。已接受的FIFO报文保留，旧worker完成立即唤醒新代次。Go并发调度合同，非原线程结构复制，也不证明任意时间交错等价。 配置写入中的实际AP控制输入变化（包含自动模式、共同信道、漫游阈值及统计周期）也作废旧批次；配置快照绑定独立dispatch generation，旧快照不能取得新master epoch。名称/备注/程序容量/未来RRM计划不作此失效，防止有效RF被无关编辑反复打断。",
+      "behavior": "主链路、changed-checksum重同步、离线/备用/换连接及RRM恢复均作废旧批次；射频/WLAN/VLAN池与运行控制在FIFO提交和ACK后回写时检查连接及generation；速率仅观察本地DB，同样拒绝失效主控上下文，旧WLAN不得新增staging或释放槽位，旧Mesh任务不得声称已发送凭据。重同步也作废被前置OnMaster唤醒的批次；RRM恢复清除上一提交的settlement并唤醒新批次。已接受的FIFO报文保留，旧worker完成立即唤醒新代次。Go并发调度合同，非原线程结构复制，也不证明任意时间交错等价。 配置写入中的实际AP控制输入变化（包含自动模式、共同信道、漫游阈值及统计周期）也作废旧批次；配置快照绑定独立dispatch generation，旧快照不能取得新master epoch。名称/备注/程序容量/未来RRM计划不作此失效，防止有效RF被无关编辑反复打断。 纯ac_rate数据库编辑不撤销已受理RF，不发起独立速率请求。",
       "sources": [],
       "implementation": [
         {
@@ -9422,7 +9462,7 @@
         },
         {
           "path": "uacgo/admin/rates.go",
-          "symbol": "applyRates"
+          "symbol": "observeRateDatabase"
         },
         {
           "path": "uacgo/admin/vlan_pool.go",
@@ -13712,7 +13752,7 @@
       "id": "v4-rate-database-projection-and-rf-packet-getters",
       "feature": "rates",
       "origin": "firmware",
-      "behavior": "V4完整rdmngr_packet_create读取当前rate DB的legacy/N/AC/AX getter，不临时拼入默认表。原指令执行完整构包函数、实际到达的DB/RRC getter、byte copy、rate_position与MD5投影，52场景对照13组有效策略及四种频段/AC/AX组合。Go nativeRateChecksum逐字节对照72字节原投影；完整RF编码中的a/2b/a0逐项对照原构包callee输入。RUN RF producer传同批Config选择策略，disabled/未命中Go AP范围回默认；旧adapter亦读同一策略。AP/型号、clock/locks、power、packet容器/组装与admin-state callee为替身；只比较速率字段，不证明整个RF帧、所有型号组播覆盖或全量摘要已对齐。整体checkpoint仍为JSON marker。",
+      "behavior": "V4完整rdmngr_packet_create读取当前rate DB的legacy/N/AC/AX getter，不临时拼入默认表。原指令执行完整构包函数、实际到达的DB/RRC getter、byte copy、rate_position与MD5投影，52场景对照13组有效策略及四种频段/AC/AX组合。Go nativeRateChecksum逐字节对照72字节原投影；完整RF编码中的a/2b/a0逐项对照原构包callee输入。RUN RF producer传同批Config选择策略，disabled/未命中Go AP范围回默认；旧adapter亦读同一策略。AP/型号、clock/locks、power、packet容器/组装与admin-state callee为替身；只比较速率字段，不证明整个RF帧、所有型号组播覆盖或全量摘要已对齐。整体checkpoint在原生DB来源完整时使用原厂组合摘要，来源不完整时仍有显式legacy JSON fallback；本合同只证明速率投影。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -14054,7 +14094,7 @@
         },
         {
           "path": "uacgo/admin/rates.go",
-          "symbol": "applyRates"
+          "symbol": "observeRateDatabase"
         },
         {
           "path": "uacgo/admin/radio_advanced.go",

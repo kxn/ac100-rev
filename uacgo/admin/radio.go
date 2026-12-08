@@ -231,7 +231,6 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 	}
 	if len(tickets) > 0 {
 		// These DB side effects belong to submission, never a late ACK.
-		delete(m.applied, ap.ID+"/rates")
 		if !wlanCallback {
 			for _, service := range m.config.Services {
 				delete(m.applied, ap.ID+"/"+service.ID)

@@ -2,11 +2,9 @@ package admin
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"os"
 	"testing"
-	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -33,55 +31,6 @@ func TestRateEncodingMatchesVendorCapture(t *testing.T) {
 		t.Fatal("invalid AX index accepted")
 	}
 }
-func TestRateCapabilitiesRetryAndRestore(t *testing.T) {
-	m, e := testController(t)
-	f, ap := newDeferredAP(t, e)
-	ap.Capabilities = []cweng.RadioCapability{{RadioID: 1, Band: "2.4 GHz", SupportAX: true}, {RadioID: 2, Band: "5 GHz", SupportAC: true, SupportAX: true}}
-	ap.GeneralCapabilities = []uint32{0, 0, 1 << 6}
-	p := defaultRatePolicy()
-	p.G.Basic = []float64{12}
-	p.G.Supported = []float64{24, 54}
-	cfg := Config{Rates: &p}
-	f.mu.Lock()
-	f.rejectPrivate = 0xa
-	f.rejectCount = 1
-	f.mu.Unlock()
-	ctx := context.Background()
-	m.applyRates(ctx, ap, cfg)
-	if m.status[ap.ID+"/rates"].State != "failed" {
-		t.Fatal("AP rejection hidden")
-	}
-	m.mu.Lock()
-	st := m.status[ap.ID+"/rates"]
-	st.At = time.Now().Add(-time.Minute)
-	m.status[ap.ID+"/rates"] = st
-	m.mu.Unlock()
-	m.applyRates(ctx, ap, cfg)
-	if m.status[ap.ID+"/rates"].State != "acknowledged" {
-		t.Fatal(m.status)
-	}
-	f.mu.Lock()
-	before := len(f.packets)
-	f.mu.Unlock()
-	m.applyRates(ctx, ap, Config{})
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if len(f.packets) <= before {
-		t.Fatal("removing policy did not restore AP defaults")
-	}
-	found := false
-	for _, pkt := range f.packets[before:] {
-		for _, el := range pkt.Elements {
-			if el.Type == 0x25 && len(el.Value) >= 65 && bytes.Equal(el.Value[len(el.Value)-55:], legacyRateValue(defaultRatePolicy(), 1)) {
-				found = true
-			}
-		}
-	}
-	if !found {
-		t.Fatal("default rate table not restored")
-	}
-}
-
 func TestRateEncodersShareOriginalAXCapabilityGate(t *testing.T) {
 	for _, band := range []string{"2.4 GHz", "5 GHz", "6 GHz"} {
 		for _, radioAX := range []bool{false, true} {
@@ -92,7 +41,7 @@ func TestRateEncodersShareOriginalAXCapabilityGate(t *testing.T) {
 					ap.GeneralCapabilities = []uint32{0, 0, 1 << 6}
 				}
 				a := defaultRadioAdvanced(c)
-				for _, els := range [][]capwap.Element{rateElements(defaultRatePolicy(), ap), advancedRadioElements(RadioSetting{Radio: 1, Advanced: &a}, ap, c, defaultRatePolicy())} {
+				for _, els := range [][]capwap.Element{radioRateElements(defaultRatePolicy(), ap, c), advancedRadioElements(RadioSetting{Radio: 1, Advanced: &a}, ap, c, defaultRatePolicy())} {
 					ac, ax := false, false
 					for _, el := range els {
 						if el.Type != 0x25 || len(el.Value) < 10 {
