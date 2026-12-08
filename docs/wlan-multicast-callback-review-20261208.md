@@ -36,7 +36,8 @@
 扣住 switch ACK 的 timer、独立 UCI 来源/DB 传播/旧编辑入口、在线 query
 回调不等 ACK。最终结果见本地 `wlan-multicast-final-race.jsonl`。
 
-这不是完整对齐结论。白名单 `74` 的整个 master 队列时序、
-`rdmngr_set_multi_rate` 的完整 RF/速率数据库副作用、完整原生 sender 的
-ACK/重传/资源失败执行器、未恢复的 checksum 源字节和长时间硬件交错仍待
-续核。本批没有部署、重启或访问现网 AC/AP。
+这不是完整对齐结论。白名单 `74` 的 master 队列时序和
+`rdmngr_set_multi_rate` 的 RF 报文缓存路径已经在
+[续批核验](multicast-master-rate-review-20261208.md) 中补齐；完整事件调度、
+原生 sender 的 ACK/重传/资源失败执行器、未恢复的 checksum 源字节和长
+时间硬件交错仍待续核。本批没有部署、重启或访问现网 AC/AP。

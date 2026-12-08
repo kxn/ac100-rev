@@ -189,13 +189,29 @@ func (m *Manager) queueMulticastParametersLocked(ctx context.Context, ap cweng.A
 	return deliveries
 }
 
-func (m *Manager) queueWLANMasterMulticastLocked(ctx context.Context, ap cweng.APStatus) []*checksumDelivery {
-	deliveries := m.queueMulticastParametersLocked(ctx, ap)
+type wlanMulticastDelivery struct {
+	Checksums []*checksumDelivery
+	Groups    *multicastGroupDelivery
+}
+
+func (m *Manager) observeWLANMulticastDelivery(d *wlanMulticastDelivery) {
+	if d == nil {
+		return
+	}
+	for _, checksum := range d.Checksums {
+		m.observeChecksumDelivery(checksum)
+	}
+	m.observeMulticastGroupDelivery(d.Groups)
+}
+
+func (m *Manager) queueWLANMasterMulticastLocked(ctx context.Context, ap cweng.APStatus) *wlanMulticastDelivery {
+	d := &wlanMulticastDelivery{Checksums: m.queueMulticastParametersLocked(ctx, ap)}
 	if state := m.wlanPacketStateLocked(ap); state.MulticastMaster {
 		m.queueWLANMulticastSwitchesLocked(ap)
+		d.Groups = m.queueMulticastGroupsLocked(ctx, ap, m.config, true)
 		state.MulticastMaster = false
 	}
-	return deliveries
+	return d
 }
 
 func (m *Manager) applyPendingMulticastParameters(ctx context.Context, ap cweng.APStatus) {

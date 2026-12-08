@@ -38,7 +38,6 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	failed = failed || m.status[ap.ID+"/balance"].State == "failed" || m.status[ap.ID+"/roaming"].State == "failed"
 	failed = failed || m.status[ap.ID+"/roaming-mode"].State == "failed"
 	failed = failed || m.status[ap.ID+"/mesh-network"].State == "failed"
-	failed = failed || m.status[ap.ID+"/multicast-groups"].State == "failed"
 	failed = failed || m.status[ap.ID+"/wlan-deletions"].State == "failed"
 	for _, s := range cfg.Services {
 		st, exists := m.status[ap.ID+"/"+s.ID]

@@ -15094,7 +15094,7 @@
       "id": "v4-multicast-initial-versus-live-change-dispatch",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "原enter-RUN协调器、单AP白名单helper、运行变更producer/foreach参数、per-AP callback及packet sender共228个原指令分支组合。初始collector启用数为0时不发送，运行变更即使为0也发送private74；recipient使用master/role0x15f0000/cap43。原发送成功后才checksum_update并启动MD5 timer，原helper不自行更新摘要。Go本批修正空名单/全disabled门禁、历史ownership跨重连导致的多发，以及角色5/7/未知与standby过滤；持久化成功后绑定当时接收AP的会话保存变更事件，ACK失败保留重试，其他配置epoch变化不丢事件，旧ACK不能消费新变更或新master epoch。Go仅9个正常初始/变更向量直接比较74发送次数/条数；其余原fault分支只证明原控制流，未声称全部实现。Go单独使用QueueAP，初始helper不dirty，live变更仅提交成功后dirty且不等ACK；取消/提交失败不dirty。仍等待ACK发布管理状态并以批末commit发送marker，尚非原MD5 timer驱动提交，失败后的业务层重试也未证明等价；总marker仍JSON。启动不复活事件，在线恢复配置按Go原有原地应用语义产生变更，不等于原厂整机恢复/重启。网络验证仅loopback模型，无真实驱动或现网。",
+      "behavior": "原enter-RUN协调器、单AP白名单helper、运行变更producer/foreach、per-AP callback及packet sender共228个原指令分支组合固定初始/在线差异：初始collector为0不发送，在线变更为0照发74，master/role0x15f0000/cap43过滤。Go在接受WLAN worker后按原顺序排入70/72/71/73/74，后续WLAN continuation让出FIFO；matching master重放而不制造ADD。在线事件仅在成功提交后消费并启动checksum timer，不等ACK；真实ACK只更新显示状态，观察超时不完成transport，负ACK不复活业务事件、不阻断另一个producer或取消timer。提交拒绝不消费事件；旧会话/旧master/旧delivery不能覆盖新状态，状态回调不在管理锁内注册。原有失败ACK后30秒业务层重试已移除；提交失败后的轮询重试仍是Go管理框架行为，不宣称原sender的全部异常等价。timer有完整原生来源时使用native摘要，其余来源仍显式回退；pending地图对尚未提交的连续编辑仍可能合并，完整回调事件调度/所有驱动交错未证明等价。网络验证仅loopback模型。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -15161,6 +15161,26 @@
         {
           "path": "uacgo/admin/server.go",
           "symbol": "clearAPSessionLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "queueMulticastGroupsLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "observeMulticastGroupDelivery"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "dispatchMulticastGroups"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "applyPendingMulticastGroups"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "queueWLANMasterMulticastLocked"
         }
       ],
       "tests": [
@@ -15178,7 +15198,7 @@
         },
         {
           "path": "uacgo/admin/multicast_dispatch_test.go",
-          "name": "TestMulticastFailedClearSurvivesUnrelatedEditAndRetries"
+          "name": "TestMulticastAcceptedNegativeACKDoesNotRetryOrCancelTimer"
         },
         {
           "path": "uacgo/admin/multicast_dispatch_test.go",
@@ -15195,6 +15215,14 @@
         {
           "path": "uacgo/admin/multicast_dispatch_test.go",
           "name": "TestMulticastDirtyBoundaryFollowsSubmissionAndOnlyLiveCallback"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastMasterWhitelistPrecedesWLANContinuationsAndReplaysWithoutADD"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastObserverTimeoutDoesNotFinishAcceptedDelivery"
         }
       ]
     },
@@ -16434,7 +16462,7 @@
       "id": "v4-wlan-multicast-independent-producers",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "直接反查 V4 WLAN 空分支、enter-RUN 和 IGMP collector/global JCS：71/73按启用RD与逻辑WLAN槽位汇总，cap63保留停用服务，零项照发；独立入队且负ACK不阻断另一个包或延后MD5定时器。70/72及保留的V6 c9从逐WLAN ADD拆到独立全局生产者，UCI igmp_settings与SQL行分开恢复；在线全局写入传播DB字段而不重建WLAN，query变更在ACK前启动timer。固件函数哈希只固定源码身份，本批为直接反汇编核验与loopback/race场景验证，并非完整IGMP原生执行或全部驱动/资源失败的等价证明；白名单master时序、rdmngr_set_multi_rate的全链副作用以及其他既有校验和来源缺口仍待续核。",
+      "behavior": "直接反查 V4 WLAN 空分支、enter-RUN 和 IGMP collector/global JCS：71/73按启用RD与逻辑WLAN槽位汇总，cap63保留停用服务，零项照发；独立入队且负ACK不阻断另一个包或延后MD5定时器。70/72及保留的V6 c9从逐WLAN ADD拆到独立全局生产者，UCI igmp_settings与SQL行分开恢复；在线全局写入传播DB字段而不重建WLAN，query变更在ACK前启动timer。固件函数哈希只固定源码身份，本批为直接反汇编核验与loopback/race场景验证，并非完整IGMP原生执行或全部驱动/资源失败的等价证明；白名单master时序与rdmngr缓存已由后续合约覆盖；完整事件调度、资源异常与其他既有校验和来源缺口仍待续核。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -16627,6 +16655,94 @@
         {
           "path": "uacgo/admin/wlan_multicast_test.go",
           "name": "TestWLANMulticastLiveGlobalCallbackArmsWithoutACKOrWLANRebuild"
+        }
+      ]
+    },
+    {
+      "id": "v4-multicast-rate-cache-packet-projection",
+      "feature": "rates",
+      "origin": "firmware",
+      "behavior": "执行原V4缓存setter、完整RF包构造器及实际触达rate getter共64个输入：4份基础/支持速率布局（含满基础表）×4组缓存（含大于255与高位）×cap43开关×2频段。原setter仅写g_multi_rate/g_multi_rate_5g，不写rate_cfg；cap43时RF包0a对a使用5G缓存、b/g使用2G缓存，按(byte & 0x7f)<<1覆盖组播值；仅缺少基础速率时追加并从支持表移除，保留边界写入次序。所有原运行均检查rate_cfg原始字节不变。Go生产effectiveRatePolicy携带不持久化的packet缓存，radioRateElements同时供完整RF与速率策略使用；64条逐字节对照0a/2b，并校验native MD5记录及速率策略身份不因缓存变化而改变，因此全局组播编辑不会额外触发RF重建或改rate DB摘要。AP/model/capability、packet容器/assemble为显式替代，未执行transport、ACK、timer或驱动，不是全系统长期等价证明。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_set_multi_rate",
+          "address": "0x613ae8",
+          "size": 24,
+          "sha256": "d8821cf24738a970f9a0a8ff22fd3699ec14f572446ffa3e772ed1675f420081"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_packet_create",
+          "address": "0x614988",
+          "size": 7232,
+          "sha256": "b192356b51f92ac55ae1761abb624798a13ce666b95ed7fc7f24d4a57fd0364a"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "transfer_rate_db_to_rate_md5",
+          "address": "0x55cb78",
+          "size": 600,
+          "sha256": "ce5b92dbc12d865a96a21f27341447f728424b3b1977eafbc2469f74ffae91f9"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_rdmngr_db_priv_ap_rate_set",
+          "address": "0x409638",
+          "size": 44,
+          "sha256": "604618027562efec760283453ba4518e7bf1364181ced0e123ed0b4f82c3a76a"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rate_db_11a_mandatory_rate_get",
+          "address": "0x55d5dc",
+          "size": 120,
+          "sha256": "2c9f375d002f5a1536da91096a01db8b8097eb37b4d89da0bf66b82307894ad4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rate_db_11b_mandatory_rate_get",
+          "address": "0x55d79c",
+          "size": 120,
+          "sha256": "3cb2c31714c50df418ed1e77828c5952fad74ef6f09c90dc38e7ef906f63aca2"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rate_db_11g_mandatory_rate_get",
+          "address": "0x55d95c",
+          "size": 120,
+          "sha256": "ab2ad951c644af169d063d399143d8df509df9b91dd07ddbe866836eb7e4620d"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/rates.go",
+          "symbol": "effectiveRatePolicy"
+        },
+        {
+          "path": "uacgo/admin/rates.go",
+          "symbol": "legacyRadioRateValue"
+        },
+        {
+          "path": "uacgo/admin/rates.go",
+          "symbol": "radioRateElements"
+        },
+        {
+          "path": "uacgo/admin/rates.go",
+          "symbol": "nativeRateChecksum"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/multicast_rate_cache_test.go",
+          "name": "TestMulticastRateCacheMatchesOriginalRadioBuilder"
         }
       ]
     }

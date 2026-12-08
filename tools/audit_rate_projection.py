@@ -66,8 +66,8 @@ def raw_database(p):
     return bytes(b)
 
 
-def run(elf,names,policy,band,ac,ax):
-    m=vm(elf,names)
+def run(elf,names,policy,band,ac,ax,multicast=None,cap43=False):
+    m=vm(elf,names + (['rdmngr_set_multi_rate'] if multicast is not None else []))
     # Original data used by the rate position table and packet builder.
     for kind,offset,va,_,size,_,_,_ in elf.segments:
         if kind==1:
@@ -78,11 +78,12 @@ def run(elf,names,policy,band,ac,ax):
             def unexpected(at=at):raise AssertionError(('unreviewed rate callee',hex(at)))
             m.handlers[at]=unexpected
     m.word(OBJECTS['rate_cfg'],0x110000);m.u.mem_write(0x110000,raw_database(policy))
+    if multicast is not None:execute(m,'rdmngr_set_multi_rate',*multicast)
     execute(m,'transfer_rate_db_to_rate_md5',0x110000,0x111000) # void function
     digest_record=bytes(m.u.mem_read(0x111000,72))
     core,operation=0x100000,0x101000
     m.u.mem_write(core,bytes(72));m.word(core,0x11);m.u.mem_write(core+4,bytes([band]));m.u.mem_write(core+5,bytes([6 if band==0 else 7]));m.u.mem_write(operation+2,b'\x01')
-    def lookup():m.u.mem_write(m.arg(1),bytes(728));m.word(m.arg(1)+0xc,1);m.ret(0)
+    def lookup():m.u.mem_write(m.arg(1),bytes(728));m.word(m.arg(1)+0xc,1);m.word(m.arg(1)+0x254,(1<<11) if cap43 else 0);m.ret(0)
     m.handlers[SYM['apmngr_db_entry_get_by_id'][0]]=lookup
     m.handlers[SYM['rdmngr_db_generate_ap_id'][0]]=lambda:m.ret(1)
     def model():m.u.mem_write(arg(m,3),bytes(0x114));m.word(arg(m,3)+4,int(ac));m.ret(0)
@@ -110,7 +111,11 @@ def run(elf,names,policy,band,ac,ax):
     m.handlers[SYM['cw_service_msg_add'][0]]=add
     result=execute(m,'rdmngr_packet_create',core,operation,0x121000)
     assert result==0 and len(rows)==1+int(band==1 and ac)+int(ax),(result,rows)
-    return dict(policy=policy,band=band,ac=ac,ax=ax,native_rate_record=digest_record.hex(),wire=rows)
+    out=dict(policy=policy,band=band,ac=ac,ax=ax,native_rate_record=digest_record.hex(),wire=rows)
+    if multicast is not None:
+        out.update(multicast=list(multicast),cap43=cap43)
+        assert bytes(m.u.mem_read(0x110000,0x1b4))==raw_database(policy), 'packet cache mutated rate_cfg'
+    return out
 
 
 def main():

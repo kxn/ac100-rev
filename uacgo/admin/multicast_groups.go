@@ -118,68 +118,125 @@ func (m *Manager) noteMulticastChangeLocked(previous, next Config) {
 	}
 }
 
-func (m *Manager) applyMulticastGroups(ctx context.Context, ap cweng.APStatus, cfg Config) {
+type multicastGroupDelivery struct {
+	AP         cweng.APStatus
+	Generation uint64
+	Version    string
+	Ticket     *cweng.CommandTicket
+	Checksum   *checksumDelivery
+	Error      error
+}
+
+// inventoryMu and mu held. The master helper and live foreach callback are
+// distinct native producers: only the latter sends an empty list and arms MD5.
+// Both return at submission; a later ACK never rolls back that DB operation.
+func (m *Manager) queueMulticastGroupsLocked(ctx context.Context, ap cweng.APStatus, cfg Config, master bool) *multicastGroupDelivery {
 	if !multicastRecipient(ap) {
-		return
+		return nil
 	}
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	_, generation, current := m.masterPolicyContextLocked(ctx, ap)
 	if !current {
-		return
+		return nil
 	}
-	version := multicastConfigurationVersion(cfg.MulticastGroups)
-	m.mu.Lock()
 	change, pending := m.multicastChanges[ap.ID]
-	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == version
-	m.mu.Unlock()
+	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == multicastConfigurationVersion(cfg.MulticastGroups)
+	live := pending && !master
 	value := multicastGroupValue(cfg.MulticastGroups)
-	if binary.BigEndian.Uint32(value) == 0 && !pending {
-		return
+	if binary.BigEndian.Uint32(value) == 0 && !live {
+		return nil
 	}
 	key := ap.ID + "/multicast-groups"
-	policyVersion := configurationKey(cfg.MulticastGroups, ap.ConnectedAt)
-	m.mu.Lock()
-	st := m.status[key]
-	done := m.applied[key] == policyVersion && (st.State != "failed" || time.Since(st.At) < 30*time.Second)
-	if done || !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
+	version := configurationKey(cfg.MulticastGroups, ap.ConnectedAt)
+	if !master && !live && m.applied[key] == version {
+		return nil
 	}
-	// serv_packet_send returns on submission, before the ACK. Only the
-	// live-change callback updates the checksum and starts its send timer,
-	// and only after submission succeeds. The enter-RUN helper does neither.
-	ticket, err := m.engine.QueueAP(m.itemContext(ctx, "multicast-groups"), ap, 7, []capwap.Element{privateSetting(0x74, value)})
-	if err == nil && pending {
-		m.dirtyMasterPolicyLocked(ap, generation, "multicast-groups", policyVersion)
+	d := &multicastGroupDelivery{AP: ap, Generation: generation, Version: version}
+	d.Ticket, d.Error = m.engine.QueueAP(m.itemContext(ctx, "multicast-groups"), ap, 7, []capwap.Element{privateSetting(0x74, value)})
+	if d.Error != nil {
+		delete(m.multicastGroupFlights, ap.ID)
+		m.status[key] = ApplyStatus{AP: ap.ID, Service: "multicast-groups", State: "failed", Error: d.Error.Error(), At: time.Now()}
+		return d
 	}
-	revision := m.batchRevision[ap.ID]
-	m.mu.Unlock()
-	if err == nil && pending {
-		view := effectiveRadioConfig(cfg, ap)
-		view.Services = wlanPolicyServices(view.Services)
-		commitVersion := configurationKey(configurationCommitSnapshot{view, ap.ConnectedAt, revision}, ap.ConnectedAt)
-		if delivery, valid := m.submitChecksumCommit(ctx, ap, view, cfg, generation, revision, commitVersion, true, time.Time{}); valid && delivery != nil {
-			if delivery.preparationFailed {
-				err = delivery.err
-			} else {
-				go m.finishChecksumDelivery(ctx, delivery)
-			}
+	if m.multicastGroupFlights == nil {
+		m.multicastGroupFlights = map[string]*multicastGroupDelivery{}
+	}
+	m.multicastGroupFlights[ap.ID] = d
+	m.applied[key] = version
+	m.status[key] = ApplyStatus{AP: ap.ID, Service: "multicast-groups", State: "queued", At: time.Now()}
+	if live {
+		delete(m.multicastChanges, ap.ID)
+		m.dirtyMasterPolicyLocked(ap, generation, "multicast-groups", version)
+		if ap.SupportsConfigurationChecksum() {
+			view := effectiveRadioConfig(cfg, ap)
+			view.Services = wlanPolicyServices(view.Services)
+			revision := m.batchRevision[ap.ID]
+			commitVersion := configurationKey(configurationCommitSnapshot{view, ap.ConnectedAt, revision}, ap.ConnectedAt)
+			d.Checksum, _ = m.submitChecksumCommitLocked(ctx, ap, view, cfg, generation, revision, commitVersion, true, time.Time{})
 		}
 	}
-	if err == nil {
-		_, err = ticket.Wait(ctx)
-	}
-	st = ApplyStatus{AP: ap.ID, Service: "multicast-groups", State: "acknowledged", At: time.Now()}
-	if err != nil {
-		st.State, st.Error = "failed", err.Error()
-	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
+	return d
+}
+
+// Register only after releasing manager locks: an already-completed ticket
+// calls OnComplete synchronously. Observer cancellation cannot finish delivery.
+func (m *Manager) observeMulticastGroupDelivery(d *multicastGroupDelivery) {
+	if d == nil {
 		return
 	}
-	m.applied[key], m.status[key] = policyVersion, st
-	if pending && m.multicastChanges[ap.ID] == change && err == nil {
-		delete(m.multicastChanges, ap.ID)
+	m.observeChecksumDelivery(d.Checksum)
+	if d.Ticket == nil {
+		return
+	}
+	d.Ticket.OnComplete(func(_ cweng.CommandResult, err error) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if m.multicastGroupFlights[d.AP.ID] != d {
+			return
+		}
+		delete(m.multicastGroupFlights, d.AP.ID)
+		if !m.masterPolicyCurrentLocked(d.AP, d.Generation) {
+			return
+		}
+		st := ApplyStatus{AP: d.AP.ID, Service: "multicast-groups", State: "acknowledged", At: time.Now()}
+		if err != nil {
+			st.State, st.Error = "failed", err.Error()
+		}
+		m.status[d.AP.ID+"/multicast-groups"] = st
+	})
+}
+
+func (m *Manager) dispatchMulticastGroups(ctx context.Context, ap cweng.APStatus, cfg Config, pendingOnly bool) *multicastGroupDelivery {
+	ctx, _, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return nil
+	}
+	m.inventoryMu.Lock()
+	m.mu.Lock()
+	var d *multicastGroupDelivery
+	if pendingOnly {
+		cfg = m.config
+	}
+	change, pending := m.multicastChanges[ap.ID]
+	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == multicastConfigurationVersion(cfg.MulticastGroups)
+	if !pendingOnly || pending {
+		d = m.queueMulticastGroupsLocked(ctx, ap, cfg, false)
+	}
+	m.mu.Unlock()
+	m.inventoryMu.Unlock()
+	m.observeMulticastGroupDelivery(d)
+	return d
+}
+
+// Reconcile's early independent callback never waits for the AP. The later
+// optional observer returns immediately once that producer accepted the list.
+func (m *Manager) applyPendingMulticastGroups(ctx context.Context, ap cweng.APStatus) {
+	m.dispatchMulticastGroups(ctx, ap, Config{}, true)
+}
+
+func (m *Manager) applyMulticastGroups(ctx context.Context, ap cweng.APStatus, cfg Config) {
+	d := m.dispatchMulticastGroups(ctx, ap, cfg, false)
+	if d != nil && d.Ticket != nil {
+		_, _ = d.Ticket.Wait(ctx)
 	}
 }
 func (m *Manager) multicastRoutes(mux *http.ServeMux) {

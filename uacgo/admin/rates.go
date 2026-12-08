@@ -21,15 +21,16 @@ type MCSRateSet struct {
 	Multicast int `json:"multicast"`
 }
 type RatePolicy struct {
-	Enabled bool          `json:"enabled"`
-	APs     []string      `json:"aps"`
-	Groups  []string      `json:"groups"`
-	A       LegacyRateSet `json:"11a"`
-	B       LegacyRateSet `json:"11b"`
-	G       LegacyRateSet `json:"11g"`
-	N       MCSRateSet    `json:"11n"`
-	AC      MCSRateSet    `json:"11ac"`
-	AX      MCSRateSet    `json:"11ax"`
+	packetMulticast *[2]byte      // rdmngr g_multi_rate cache; not the native rate DB/checksum
+	Enabled         bool          `json:"enabled"`
+	APs             []string      `json:"aps"`
+	Groups          []string      `json:"groups"`
+	A               LegacyRateSet `json:"11a"`
+	B               LegacyRateSet `json:"11b"`
+	G               LegacyRateSet `json:"11g"`
+	N               MCSRateSet    `json:"11n"`
+	AC              MCSRateSet    `json:"11ac"`
+	AX              MCSRateSet    `json:"11ax"`
 }
 
 func defaultRatePolicy() RatePolicy {
@@ -39,10 +40,14 @@ func defaultRatePolicy() RatePolicy {
 // Both packet creation and checksum projection read the same selected DB
 // policy. The AP/group scope is a standalone extension around that native DB.
 func effectiveRatePolicy(cfg Config, ap cweng.APStatus) RatePolicy {
+	p := defaultRatePolicy()
 	if cfg.Rates != nil && cfg.Rates.Enabled && serviceTargets(Service{APs: cfg.Rates.APs, Groups: cfg.Rates.Groups}, ap.ID, cfg) {
-		return *cfg.Rates
+		p = *cfg.Rates
 	}
-	return defaultRatePolicy()
+	if x, err := multicastGlobalOptions(cfg); err == nil {
+		p.packetMulticast = &[2]byte{byte(x.Rate2G), byte(x.Rate5G)}
+	}
+	return p
 }
 
 // transfer_rate_db_to_rate_md5@55cb78 projects the native rate database into
@@ -141,6 +146,48 @@ func legacyRateValue(p RatePolicy, radio uint8) []byte {
 	b[52], b[53], b[54] = byte(p.N.Basic), byte(p.N.Supported), byte(p.N.Multicast)
 	return b
 }
+
+// rdmngr_packet_create@614988 reads g_multi_rate only when capability43 is
+// present. This changes the packet, not rate_cfg or its MD5 contribution.
+// The native code removes a supported entry only when it appends a new
+// mandatory entry. Preserve that order, including writes at the array edge.
+func legacyRadioRateValue(p RatePolicy, ap cweng.APStatus, radio uint8) []byte {
+	b := legacyRateValue(p, radio)
+	if !ap.HasCapability(43) || p.packetMulticast == nil {
+		return b
+	}
+	for _, row := range []struct {
+		basic, supported, capacity, multicast, count int
+		rate                                         byte
+	}{
+		{1, 9, 8, 17, len(p.A.Basic), p.packetMulticast[1]},
+		{18, 22, 4, 26, len(p.B.Basic), p.packetMulticast[0]},
+		{27, 39, 12, 51, len(p.G.Basic), p.packetMulticast[0]},
+	} {
+		rate := (row.rate & 0x7f) << 1
+		b[row.multicast] = rate
+		found := false
+		for i := 0; i < row.count; i++ {
+			if b[row.basic+i] == rate {
+				found = true
+				break
+			}
+		}
+		if found {
+			continue
+		}
+		b[row.basic+row.count] = rate
+		for i := 0; i < row.capacity; i++ {
+			if b[row.supported+i] != rate {
+				continue
+			}
+			copy(b[row.supported+i:row.supported+row.capacity-1], b[row.supported+i+1:row.supported+row.capacity])
+			b[row.supported+row.capacity-1] = 0
+			break
+		}
+	}
+	return b
+}
 func mcsRateValue(r MCSRateSet, radio uint8) []byte {
 	basic := r.Basic
 	if basic < 0 {
@@ -152,7 +199,7 @@ func mcsRateValue(r MCSRateSet, radio uint8) []byte {
 // Both a full radio update and an edited rate policy use the original
 // rdmngr_wtp_pkt_send predicates: AC on 5GHz with AC support; AX on main70.
 func radioRateElements(p RatePolicy, ap cweng.APStatus, c cweng.RadioCapability) []capwap.Element {
-	out := []capwap.Element{privateSetting(0xa, legacyRateValue(p, c.RadioID))}
+	out := []capwap.Element{privateSetting(0xa, legacyRadioRateValue(p, ap, c.RadioID))}
 	if c.Band == "5 GHz" && c.SupportAC {
 		out = append(out, privateSetting(0x2b, mcsRateValue(p.AC, c.RadioID)))
 	}

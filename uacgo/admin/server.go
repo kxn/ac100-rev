@@ -158,6 +158,7 @@ type Manager struct {
 	clientRefresh           map[string]time.Time
 	policyOwners            map[string]map[string]bool
 	multicastChanges        map[string]multicastChange
+	multicastGroupFlights   map[string]*multicastGroupDelivery
 	multicastParamChanges   map[string]multicastChange
 	operations              map[string]APOperation
 	pendingDeletes          map[string]map[uint8]map[uint8]bool
@@ -685,15 +686,9 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		return
 	}
 	m.applyPendingMulticastParameters(ctx, ap)
+	m.applyPendingMulticastGroups(ctx, ap)
 	if m.rrmStep(ctx, ap) {
-		// A live IGMP-list change is an independent native foreach producer,
-		// not an item in RRM's paused ordinary configuration batch.
-		m.mu.Lock()
-		_, pending := m.multicastChanges[ap.ID]
-		m.mu.Unlock()
-		if pending {
-			m.applyMulticastGroups(ctx, ap, cfg)
-		}
+		// Independent live IGMP producers have already submitted their work.
 		return
 	}
 	if changed, err := m.ensureEDCARules(); err != nil {
@@ -1352,6 +1347,9 @@ func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
 	}
 	if change, ok := m.multicastChanges[ap]; ok && change.Connection.Equal(connection) {
 		delete(m.multicastChanges, ap)
+	}
+	if flight := m.multicastGroupFlights[ap]; flight != nil && flight.AP.ConnectedAt.Equal(connection) {
+		delete(m.multicastGroupFlights, ap)
 	}
 	if change, ok := m.multicastParamChanges[ap]; ok && change.Connection.Equal(connection) {
 		delete(m.multicastParamChanges, ap)

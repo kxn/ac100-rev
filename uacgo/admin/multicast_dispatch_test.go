@@ -6,11 +6,94 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
+
+func TestMulticastMasterWhitelistPrecedesWLANContinuationsAndReplaysWithoutADD(t *testing.T) {
+	m, f, ap, cfg := wlanStreamFixture(t)
+	ap.GeneralCapabilities = []uint32{1 << 4, 1 << 11}
+	cfg.MulticastGroups = []MulticastGroup{{IP: "239.1.1.1", Enabled: true, Relay: true}}
+	m.mu.Lock()
+	m.known[ap.ID], m.config = ap, cfg
+	m.mu.Unlock()
+	f.mu.Lock()
+	f.rejectPrivate, f.rejectCount = 0x74, 1
+	f.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	ctx = m.prepareWLANBatch(ctx, ap, cfg)
+	if err := m.apply(ctx, ap, cfg.Services[0], cfg); err != nil {
+		t.Fatal("independent whitelist rejection aborted WLAN", err)
+	}
+	m.applyMulticastGroups(ctx, ap, cfg)
+	if _, err := m.engine.Request(ctx, ap.ID, 7, nil); err != nil {
+		t.Fatal(err)
+	}
+	want := []uint16{0x400, 0x70, 0x72, 0x71, 0x73, 0x74, 0x400, 0x400, 0x71, 0x73}
+	if got := multicastPacketTypes(f); !reflect.DeepEqual(got, want) {
+		t.Fatal("native enter-RUN/continuation order differs", got, want)
+	}
+	m.masterTimeSyncNeeded(ap)
+	m.initializeConfigurationMaster(ap, false)
+	m.prepareWLANBatch(context.Background(), ap, cfg)
+	if _, err := m.engine.Request(ctx, ap.ID, 7, nil); err != nil {
+		t.Fatal(err)
+	}
+	want = append(want, 0x70, 0x72, 0x71, 0x73, 0x74)
+	if got := multicastPacketTypes(f); !reflect.DeepEqual(got, want) {
+		t.Fatal("matching master omitted whitelist or fabricated WLAN ADD", got, want)
+	}
+	m.mu.Lock()
+	st := m.status[ap.ID+"/multicast-groups"]
+	timer := m.checksumTimers[ap.ID]
+	m.mu.Unlock()
+	if st.State != "acknowledged" || timer != nil && timer.Pending != nil {
+		t.Fatal("master-only whitelist incorrectly armed a timer or lost its real ACK", st)
+	}
+}
+
+func TestMulticastObserverTimeoutDoesNotFinishAcceptedDelivery(t *testing.T) {
+	m, f, ap := multicastDispatchFixture(t)
+	cfg := saveMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1", Enabled: true}})
+	entered, release := holdInterleaveACK(t, f)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	m.applyMulticastGroups(ctx, ap, cfg)
+	var held *capwap.ParsedPacket
+	select {
+	case held = <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("accepted whitelist was not sent")
+	}
+	m.mu.Lock()
+	st := m.status[ap.ID+"/multicast-groups"]
+	_, pending := m.multicastChanges[ap.ID]
+	flight := m.multicastGroupFlights[ap.ID]
+	m.mu.Unlock()
+	if st.State != "queued" || pending || flight == nil {
+		t.Fatal("observer deadline replaced transport completion", st, pending, flight)
+	}
+	f.mu.Lock()
+	f.dropACK = false
+	f.mu.Unlock()
+	release(held)
+	fence, stop := context.WithTimeout(context.Background(), time.Second)
+	defer stop()
+	if _, err := m.engine.Request(fence, ap.ID, 7, nil); err != nil {
+		t.Fatal(err)
+	}
+	m.mu.Lock()
+	st = m.status[ap.ID+"/multicast-groups"]
+	flight = m.multicastGroupFlights[ap.ID]
+	m.mu.Unlock()
+	if st.State != "acknowledged" || flight != nil {
+		t.Fatal("late real ACK was not retained", st, flight)
+	}
+}
 
 func multicastDispatchFixture(t *testing.T) (*Manager, *deferredAP, cweng.APStatus) {
 	t.Helper()
@@ -166,7 +249,7 @@ func TestMulticastLiveDisabledEditsClearOnceAndCommitAfterPolicy(t *testing.T) {
 	}
 }
 
-func TestMulticastFailedClearSurvivesUnrelatedEditAndRetries(t *testing.T) {
+func TestMulticastAcceptedNegativeACKDoesNotRetryOrCancelTimer(t *testing.T) {
 	m, f, ap := multicastDispatchFixture(t)
 	ctx := context.Background()
 	// Begin with a disabled DB row; no historical policy owner is needed.
@@ -181,9 +264,9 @@ func TestMulticastFailedClearSurvivesUnrelatedEditAndRetries(t *testing.T) {
 		t.Fatal("failed clear incorrectly committed", got)
 	}
 	m.mu.Lock()
-	if _, ok := m.multicastChanges[ap.ID]; !ok || m.status[ap.ID+"/multicast-groups"].State != "failed" {
+	if _, ok := m.multicastChanges[ap.ID]; ok || m.status[ap.ID+"/multicast-groups"].State != "failed" {
 		m.mu.Unlock()
-		t.Fatal("clear retry intent lost")
+		t.Fatal("ACK result rolled back an accepted native foreach callback")
 	}
 	next := m.config
 	off := false
@@ -200,8 +283,8 @@ func TestMulticastFailedClearSurvivesUnrelatedEditAndRetries(t *testing.T) {
 	m.applyMulticastGroups(ctx, ap, cfg)
 	m.commitAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
-	if got := sendTimingEvents(f); fmt.Sprint(got) != "[116 116 65]" {
-		t.Fatal("retry order differs", got)
+	if got := sendTimingEvents(f); fmt.Sprint(got) != "[116 65]" {
+		t.Fatal("negative ACK retried the business callback or cancelled its timer", got)
 	}
 }
 
