@@ -179,6 +179,9 @@ func mergeOptions(base, override APOptions) APOptions {
 }
 func effectiveAPOptions(cfg Config, ap cweng.APStatus) (APOptions, error) {
 	o, err := desiredAPOptions(cfg, ap)
+	if row, ok := cfg.APRegionDB[ap.ID]; ok && row.EntryID == ap.EntryID {
+		o.RegionCode = clonePtr(&row.Region)
+	}
 	if row, ok := cfg.APManagementDB[ap.ID]; ok && row.EntryID == ap.EntryID {
 		o = replaceAPManagementBlock(o, supportedInheritedOptions(row.Options, ap))
 	}
@@ -386,6 +389,7 @@ func redactAPOptions(o APOptions) APOptions {
 	return o
 }
 func publicManagement(cfg Config) Config {
+	cfg.APRegionDB, cfg.RegionRadios = nil, nil
 	cfg.APManagementDB = nil // Internal DB snapshots can contain AP credentials.
 	cfg.EDCAState = nil
 	cfg.Mesh = publicMesh(cfg.Mesh)

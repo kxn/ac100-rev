@@ -379,6 +379,10 @@ func (e *Engine) UseAPDB(db *APDB) { e.apdb = db }
 // exact model ID and hardware revision in the firmware DB; never borrow a
 // different hardware revision's capabilities.
 func (db *APDB) ResolveCapabilities(ap *APEntry) {
+	defer func() {
+		view := db.applyRegionRFModel(APStatus{ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, FirmwareID: ap.FirmwareID, Capabilities: ap.Capabilities})
+		ap.Capabilities = view.Capabilities
+	}()
 	if db.resolveReported(ap) {
 		return
 	}

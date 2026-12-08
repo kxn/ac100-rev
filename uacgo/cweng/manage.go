@@ -129,6 +129,7 @@ func (e *Engine) APs() []APStatus {
 		v := s.statusLocked()
 		s.mu.Unlock()
 		v = e.meshRadioObservation(v)
+		v = e.RegionRFModelView(v)
 		if s.databaseDeleted.Load() {
 			continue
 		}

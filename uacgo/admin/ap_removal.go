@@ -59,6 +59,11 @@ func (m *Manager) recoverAPRemovals() (map[string]bool, error) {
 }
 
 func pruneRemovedAPConfig(cfg Config, removed map[string]bool) Config {
+	cfg.APRegionDB = cloneMap(cfg.APRegionDB)
+	for id := range removed {
+		delete(cfg.APRegionDB, id)
+	}
+	cfg.RegionRadios = slices.DeleteFunc(slices.Clone(cfg.RegionRadios), func(r RegionRadioState) bool { return removed[r.AP] })
 	cfg.APManagementDB = cloneMap(cfg.APManagementDB)
 	for id := range removed {
 		delete(cfg.APManagementDB, id)

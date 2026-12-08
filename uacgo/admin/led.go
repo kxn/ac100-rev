@@ -322,34 +322,43 @@ func (m *Manager) submitLEDConfigurationAtLocked(previous Config, now time.Time)
 		for _, id := range m.apTraversal.Members[group] {
 			ap := m.known[id]
 			ap.ID = id
-			before, e1 := effectiveAPOptions(previous, ap)
-			requestedBefore, _ := desiredAPOptions(previous, ap)
-			after, e2 := desiredAPOptions(m.config, ap)
-			if e1 != nil || e2 != nil {
-				continue
-			}
-			if reflect.DeepEqual(apManagementBlock(requestedBefore), apManagementBlock(after)) {
-				continue
-			}
-			ledChanged := configuredLEDValue(before) != configuredLEDValue(after)
-			planChanged := !sameLEDPlan(before, after)
-			modeChanged := ledSyncEnabled(ap, before) != ledSyncEnabled(ap, after)
-			baseChanged := ledBaseVersion(before, ap) != ledBaseVersion(after, ap)
-			if !ledChanged && !planChanged && !modeChanged && !baseChanged {
-				continue
-			}
-			s := m.ledStateLocked(ap, before)
-			edit := &apLEDConfigEdit{Profile: ledProfile(after), Block: apManagementBlock(after), Configured: configuredLEDValue(after), PlanChanged: !sameLEDPlan(s.Profile, after), ModeEvent: !ledSyncEnabled(ap, s.Profile) && ledSyncEnabled(ap, after) && s.Sent && s.Status == 2}
-			if baseChanged && ledMasterLink(ap) && s.Run != 0 {
-				m.setAPManagementBlockLocked(ap, before)
-				s.Edit = edit
-				continue // Keep the old LED DB until base submission succeeds.
-			}
-			d, ns := m.applyLEDConfigEditLocked(ap, s, edit, now)
-			deliveries = append(deliveries, d)
+			d, ns := m.submitLEDConfigurationForAPLocked(previous, ap, now)
+			deliveries = append(deliveries, d...)
 			notifications = append(notifications, ns...)
 		}
 	}
+	return deliveries, notifications
+}
+
+func (m *Manager) submitLEDConfigurationForAPLocked(previous Config, ap cweng.APStatus, now time.Time) ([]*runtimeControlDelivery, []func()) {
+	var deliveries []*runtimeControlDelivery
+	var notifications []func()
+	before, e1 := effectiveAPOptions(previous, ap)
+	requestedBefore, _ := desiredAPOptions(previous, ap)
+	after, e2 := desiredAPOptions(m.config, ap)
+	if e1 != nil || e2 != nil {
+		return nil, nil
+	}
+	if reflect.DeepEqual(apManagementBlock(requestedBefore), apManagementBlock(after)) {
+		return nil, nil
+	}
+	ledChanged := configuredLEDValue(before) != configuredLEDValue(after)
+	planChanged := !sameLEDPlan(before, after)
+	modeChanged := ledSyncEnabled(ap, before) != ledSyncEnabled(ap, after)
+	baseChanged := ledBaseVersion(before, ap) != ledBaseVersion(after, ap)
+	if !ledChanged && !planChanged && !modeChanged && !baseChanged {
+		return nil, nil
+	}
+	s := m.ledStateLocked(ap, before)
+	edit := &apLEDConfigEdit{Profile: ledProfile(after), Block: apManagementBlock(after), Configured: configuredLEDValue(after), PlanChanged: !sameLEDPlan(s.Profile, after), ModeEvent: !ledSyncEnabled(ap, s.Profile) && ledSyncEnabled(ap, after) && s.Sent && s.Status == 2}
+	if baseChanged && ledMasterLink(ap) && s.Run != 0 {
+		m.setAPManagementBlockLocked(ap, before)
+		s.Edit = edit
+		return nil, nil // Keep the old LED DB until base submission succeeds.
+	}
+	d, ns := m.applyLEDConfigEditLocked(ap, s, edit, now)
+	deliveries = append(deliveries, d)
+	notifications = append(notifications, ns...)
 	return deliveries, notifications
 }
 

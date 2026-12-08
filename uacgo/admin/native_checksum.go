@@ -22,7 +22,7 @@ func (m *Manager) nativeConfigurationDatabaseLocked(ap cweng.APStatus, cfg Confi
 		Capability63: ap.HasCapability(63), Capability65: ap.HasCapability(65),
 		Rates: nativeRateChecksum(effectiveRatePolicy(cfg, ap)),
 	}
-	state := m.identities[ap.ID].NativeChecksum
+	state := m.regionForConfigLocked(ap, cfg)
 	if db.Role != 5 {
 		if state == nil {
 			return db, fmt.Errorf("AP lacks retained region/SSID MLO database state")
@@ -31,7 +31,31 @@ func (m *Manager) nativeConfigurationDatabaseLocked(ap cweng.APStatus, cfg Confi
 	}
 	byRadio := map[uint8]RadioSetting{}
 	for _, r := range inheritedRadioSettings(cfg, ap.ID) {
-		byRadio[r.Radio] = retainedMeshRadio(meshRadioStates(cfg), r, ap)
+		r = retainedMeshRadio(meshRadioStates(cfg), r, ap)
+		// Only these two bytes/words are changed by region linkage;
+		// preserve the rest of the unfiltered native checksum profile.
+		for _, row := range cfg.RegionRadios {
+			if row.AP == ap.ID && row.EntryID == ap.EntryID && row.Radio == r.Radio && row.Baseline == regionRadioBaseline(cfg, ap, r.Radio) {
+				r = cloneRadio(r)
+				if row.Enabled != nil {
+					r.Enabled = clonePtr(row.Enabled)
+				}
+				if !row.Common {
+					continue
+				}
+				ch := max(0, row.Channel)
+				r.Channel = &ch
+				setNativeRFChannel(&r, row.Channel)
+				r.NativeRF.put(10, byte(row.Bandwidth))
+				if r.Advanced != nil {
+					r.Advanced.Bandwidth = row.Bandwidth
+				}
+				if r.Bandwidth != nil {
+					*r.Bandwidth = row.Bandwidth
+				}
+			}
+		}
+		byRadio[r.Radio] = r
 	}
 	if len(ap.Capabilities) == 0 {
 		return db, fmt.Errorf("AP lacks its native model radio list")
@@ -140,7 +164,11 @@ func (m *Manager) retainNativeRegion(ap cweng.APStatus, generation uint64, regio
 // the editor separately updates the checksum source and arms its timer.
 func (m *Manager) retainNativeRegionLocked(ap cweng.APStatus, region uint8, checksum bool) error {
 	row, exists := m.identities[ap.ID]
-	if !exists || row.NativeChecksum == nil || row.NativeChecksum.Region == region {
+	if !exists || row.NativeChecksum == nil {
+		return nil
+	}
+	if row.NativeChecksum.Region == region {
+		m.persistRegionDBMirrorLocked(ap, region)
 		return nil
 	}
 	if err := m.checkConfigurationRestore(); err != nil {
@@ -156,12 +184,14 @@ func (m *Manager) retainNativeRegionLocked(ap cweng.APStatus, region uint8, chec
 			// region_code_send ignores its return. A failed persistence
 			// enqueue must not undo the DB byte or suppress this send.
 			m.identities = next
+			m.persistRegionDBMirrorLocked(ap, region)
 			m.event("ap.region_persist_failed", "ap_id", ap.ID, "region", region, "error", err.Error())
 			return nil
 		}
 		return err
 	}
 	m.identities = next
+	m.persistRegionDBMirrorLocked(ap, region)
 	if checksum {
 		m.replaceActiveChecksumSourceLocked(ap.ID)
 		m.requestChecksumTimerLocked(ap)

@@ -66,6 +66,9 @@ func (r RadioList) MarshalJSON() ([]byte, error) {
 }
 
 type Config struct {
+	APRegionDB        map[string]APRegionRecord `json:"native_ap_regions,omitempty"`
+	RegionRadios      []RegionRadioState        `json:"-"` // Region RF common writes are RAM-only, unlike AP region SQL.
+	regionRFSkipAP    string
 	APManagementDB    map[string]APManagementRecord `json:"native_ap_management,omitempty"`
 	APLog             *APLogConfig                  `json:"ap_log,omitempty"`
 	Telnet            *APTelnetConfig               `json:"ap_telnet,omitempty"`
@@ -203,6 +206,7 @@ type Manager struct {
 	apStateRevisions        map[string]uint64
 	masterPolicyGenerations map[string]uint64
 	meshLocalEdits          map[string]uint64
+	regionMeshOrder         *regionMeshOrder
 	configurationGeneration uint64
 	masterReplayVersions    map[string]string
 	applied                 map[string]string
@@ -486,8 +490,16 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		}
 	}
 	control := reportingControl(m.config, "")
+	regionsBefore := len(m.config.APRegionDB)
+	m.seedRegionDBLocked(&m.config)
+	if len(m.config.APRegionDB) != regionsBefore {
+		if err := atomicJSON(m.path, m.config); err != nil {
+			return nil, err
+		}
+	}
 	m.statisticsDB = &control // wsta_roam_db_init -> stats_db_ctl_rssi_update, once per startup.
 	m.syncAPTraversalLocked(m.config, true)
+	m.syncRegionMeshOrderLocked()
 	m.proxySettings = clonePtr(m.config.APProxy) // Native apmngr_init restores this DB once at startup.
 	m.applyControllerResources()
 	return m, nil
@@ -563,6 +575,9 @@ func (m *Manager) snapshot() Config {
 	b, _ := json.Marshal(m.config)
 	var cfg Config
 	_ = json.Unmarshal(b, &cfg)
+	// Runtime RF DB writes are absent from Web/storage JSON, but workers
+	// must still consume their own immutable snapshot of those bytes.
+	cfg.RegionRadios = cloneRegionRadios(m.config.RegionRadios)
 	cfg.dispatchGeneration, cfg.dispatchSnapshot = m.configurationGeneration, true
 	cfg.meshInventory = make(map[string]cweng.APStatus, len(m.known))
 	for id, ap := range m.known {

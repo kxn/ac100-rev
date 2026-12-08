@@ -54,6 +54,7 @@ type APDB struct {
 	reportMu       sync.RWMutex
 	reportedModels []reportedModel
 	reportPath     string
+	region160      map[string]bool   // Volatile model DB writes by region/RF callbacks.
 	Version        string            `json:"version"`
 	Vendor         int               `json:"vendor"`
 	APList         []APDBModel       `json:"ap_list"`

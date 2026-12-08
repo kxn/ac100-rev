@@ -49,6 +49,9 @@ func (m *Manager) applyAPManagementBatch(ctx context.Context, ap cweng.APStatus,
 	if row, ok := m.config.APManagementDB[ap.ID]; ok && row.EntryID == ap.EntryID {
 		o = replaceAPManagementBlock(o, supportedInheritedOptions(row.Options, ap))
 	}
+	if row, ok := m.config.APRegionDB[ap.ID]; ok && row.EntryID == ap.EntryID {
+		o.RegionCode = clonePtr(&row.Region)
+	}
 	signature := managementOptionsSignature(o)
 	key, version := ap.ID+"/ap-settings", configurationKey(signature, ap.ConnectedAt)
 	if m.applied[key] == version {
@@ -166,6 +169,7 @@ func (m *Manager) applyAPManagementBatch(ctx context.Context, ap cweng.APStatus,
 }
 
 func managementOptionsSignature(o APOptions) APOptions {
+	o.RegionCode = nil
 	o.Mesh, o.TelnetEnabled, o.USB = nil, nil, nil
 	o.LED, o.LEDSchedule, o.LEDTimer = nil, nil, nil
 	o.NativeLEDValue = nil

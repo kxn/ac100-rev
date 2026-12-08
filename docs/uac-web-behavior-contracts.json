@@ -18876,6 +18876,266 @@
           "name": "TestLEDBaseFailureKeepsOldDBProfileAndAcceptedBaseReleasesBeforeACK"
         }
       ]
+    },
+    {
+      "id": "ap-region-live-edit-recursion-and-failure-boundaries",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "逐AP base编辑接受后进入独立region编辑；先写实际区域DB，RF联动，再发private98，CAP按Mesh列表先序递归。不支持的子型号回退0，子失败继续兄弟，当前98立即失败停当前尾部；校验成功才申请定时器。有效旧工作快照的新的校验写读取当前区域/RF DB，已挂定时器及DELETE来源保留原快照。地址/分配/SQL服务没有执行，不表示整个原厂服务等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_set_ap_cur_using_region_code",
+          "address": "0x5325e0",
+          "size": 1072,
+          "sha256": "e353a9227287525169c868c75cf3cf365c66bffa3b226d06d933c7e38d2f9496"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_ap_edit_region_code",
+          "address": "0x532a10",
+          "size": 412,
+          "sha256": "1b45bf4d089b1b953d5c24a5dac3012e1c1f16923c3c1ea6beade93c2fbce184"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_set_cur_using_region_code",
+          "address": "0x541924",
+          "size": 276,
+          "sha256": "5b6422d885e9281bc080a5816cab8f351905b9682d6f9f2c02b84c807ba6e3e6"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_mesh_db_foreach_add_child",
+          "address": "0x4b6a84",
+          "size": 436,
+          "sha256": "74954805e6f6c37045c28d4a03c22dae7ad8fabf46640d027d4121bf84fe3af1"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "submitRegionEditLocked"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "setRegionLocked"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "regionDescendantsLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "submitChecksumCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_source.go",
+          "symbol": "captureWLANDeleteChecksumLocked"
+        },
+        {
+          "path": "uacgo/admin/management_dispatch.go",
+          "symbol": "applyAPManagementBatch"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionEditSubmitsRFThenRegionAndPreservesStationsAndNewDB"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionImmediateSendFailureKeepsDBButDoesNotArmFinalChecksum"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionMeshRecursionUsesPreorderAndModelFallbackAcrossOfflineNodes"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionChecksumProjectionUsesSnapshotRegionDBInsteadOfInventoryMirror"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionLateChecksumProducerReadsLiveDBAndDeletionCapturesRAM"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionPendingMasterReadsCurrentRegionBeforeSubmittingOldSnapshot"
+        }
+      ]
+    },
+    {
+      "id": "v4-region-rf-common-and-enable-callback",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "区域RF改变设置reinit并尝试两次操作；仅两次接受后通知RD1，不发RD0、不释放客户端。common信道/BW在回调之后写RAM，发送失败也写，普通保存不把它提升为持久RF配置。Mesh RD1可开启OFF子radio；先改RAM/校验，接受后回调及仅状态SQL；失败不持久化enable。最终WLAN ADD保留当前RD状态检查。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_rf_region_code_linkage",
+          "address": "0x617978",
+          "size": 1268,
+          "sha256": "e38a6e8fe7d868ec1dd1b520e6bf8763867264317ba9a00564af558265b0cc62"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rd_entry_region_code_linkage",
+          "address": "0x620090",
+          "size": 364,
+          "sha256": "31dbf1c8512697766d0ca7d9327775a2e9436df33677ddddb5c38ad8221002d8"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_rf_state_set",
+          "address": "0x616fd8",
+          "size": 592,
+          "sha256": "65c5ffc450a30c8d62f13dfa7f6bd14e226ab6cb875c21c53629c9b0acee5cbf"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rd_status_update",
+          "address": "0x6206a8",
+          "size": 396,
+          "sha256": "6bbaccdd2413d1038dd409cd9b2f3f062c8b04c2dfd8b061d875db3bd8a57526"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_sqlite_rd_status_update",
+          "address": "0x619708",
+          "size": 408,
+          "sha256": "ffd8f8b852eab95d48a290d4d571287d4482a6b722fd4bf67dd35a80ee6b252f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "mesh_cb_for_rd_op",
+          "address": "0x4bc630",
+          "size": 388,
+          "sha256": "bf8e6c220d7473a2290a35c9905641d20b4cd0e03b902fde260ed31713a78fb0"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_mesh_cb_child_rd_op",
+          "address": "0x4bca58",
+          "size": 572,
+          "sha256": "6088b4b6d4c04ea4d810f160adc05113c3df469d533c1f07ec15cb9b4eac27ff"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_add_cb",
+          "address": "0x5d8b64",
+          "size": 1288,
+          "sha256": "76f1478c43db29058d9aaae376bbf1864f4b5e83865d5978d34d47222d2efe2e"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "regionRFLinkageLocked"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "retainRegionRadioLocked"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "regionMeshEnableLocked"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "persistRegionEnabledLocked"
+        },
+        {
+          "path": "uacgo/admin/radio_inheritance.go",
+          "symbol": "effectiveRadioConfig"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionEditSubmitsRFThenRegionAndPreservesStationsAndNewDB"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionDisabledCAPEnableCallbackUpdatesREWithoutOpeningCAPWLAN"
+        },
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionMeshEnablePersistsOnlyStatusAfterSubmissionAcceptance"
+        }
+      ]
+    },
+    {
+      "id": "v4-region-rrst-leaves-and-shared-model160",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "固定V4区域叶子只查table0，不读feature/status/currentBW/defaults；匹配信道按BW bit0选择2或0，不匹配channel=-1/BW2；保留固定51词零填充和255特殊分支。160MHz写radio3的5GHz共享型号/备用频段，硬件版本隔离，运行期不持久化。原始指令叶子与明确输入向量互证，不代表所有型号库分支均已执行。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_get_linkage_chnl_bwMode",
+          "address": "0x532bac",
+          "size": 1160,
+          "sha256": "1fde9e75da57d539676bf8e9efc4285e00ba46af8d8bce9bc9a4ed134e5d0e9f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_get_linkage_support_160m",
+          "address": "0x533034",
+          "size": 796,
+          "sha256": "fb5c1dba5dada7369130286020186c2e91b158ac20a57f09f0af523db8ca0039"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apdb_set_supprt_160m_to_radio",
+          "address": "0x60778c",
+          "size": 532,
+          "sha256": "22f783a4e6a5641f85a85a0a72a7922e2e2186f41ad6ee206433b1b24b8e4fe1"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "regionRadioTarget"
+        },
+        {
+          "path": "uacgo/admin/region_edit.go",
+          "symbol": "regionSupports160"
+        },
+        {
+          "path": "uacgo/cweng/model_region_rf.go",
+          "symbol": "SetModelRegion160"
+        },
+        {
+          "path": "uacgo/cweng/model_region_rf.go",
+          "symbol": "applyRegionRFModel"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/region_edit_test.go",
+          "name": "TestRegionRadioLeavesMatchOriginalV4Instructions"
+        },
+        {
+          "path": "uacgo/cweng/model_region_rf_test.go",
+          "name": "TestRegion160UpdatesSharedResolvedModelAndAlternateWithoutMutatingReport"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

@@ -164,6 +164,12 @@ func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APSta
 	// A valid policy snapshot may predate a provenance-only DB refresh. Keep
 	// its evaluated schedules, but read retained native bytes from today's DB.
 	if raw.dispatchSnapshot {
+		// Live region callbacks do not revoke this producer's generation.
+		// A new checksum write reads their current AP/RF DB, whereas an
+		// already armed timer or captured DELETE source keeps its old sum.
+		raw.APRegionDB = m.config.APRegionDB
+		raw.RegionRadios = m.config.RegionRadios
+		raw.Radios = m.config.Radios
 		raw.Services = append([]Service(nil), raw.Services...)
 		for i := range raw.Services {
 			for _, current := range m.config.Services {

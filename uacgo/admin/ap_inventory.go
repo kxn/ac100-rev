@@ -138,8 +138,8 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 	if err := atomicJSON(m.inventoryPath(), next); err != nil {
 		return err
 	}
-	m.identities = next
 	m.mu.Lock()
+	m.identities = next
 	// Original Join recomputes from the current DB after connect/firm. A
 	// previous JCS deletion's intermediate source is not inherited by Join.
 	delete(m.checksumSources, id)
@@ -151,6 +151,8 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 	if _, known := m.known[id]; !known {
 		m.known[id] = cweng.APStatus{ID: id, MAC: ap.MAC, Serial: ap.Serial, EntryID: ap.EntryID, ModelID: ap.ModelID, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, GeneralCapabilities: ap.GeneralCapabilities, MeshParent: ap.MeshParent, ConnectedAt: row.Connection, State: "OFFLINE"}
 	}
+	m.config.APRegionDB = cloneMap(m.config.APRegionDB)
+	m.seedRegionDBLocked(&m.config)
 	knownErr := atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known)
 	// 556c24: after Join's connect/firm updates, native checksum_update(...,0)
 	// refreshes the expected DB before later master/checksum reports arrive.

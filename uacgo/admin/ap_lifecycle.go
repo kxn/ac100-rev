@@ -14,7 +14,7 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 		m.mu.Unlock()
 		return
 	}
-	ap = m.observedRadioFrequencyLocked(ap)
+	ap = m.observedRadioFrequencyLocked(m.engine.RegionRFModelView(ap))
 	old, exists := m.known[ap.ID]
 	meshRoleChanged := exists && (roamingRole(old) != roamingRole(ap) || old.MeshParent != ap.MeshParent)
 	if !exists || old.ConfigurationActive() != ap.ConfigurationActive() || old.State != ap.State || !old.ConnectedAt.Equal(ap.ConnectedAt) {
@@ -39,6 +39,7 @@ func (m *Manager) observeAPState(ap cweng.APStatus) {
 	m.noteMeshRFLossLocked(old, ap)
 	m.updateLEDLifecycleLocked(old, ap)
 	m.known[ap.ID] = ap
+	m.syncRegionMeshOrderLocked()
 	if !exists || old.EntryID != ap.EntryID {
 		m.syncAPTraversalLocked(m.config, false)
 	}
@@ -204,7 +205,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		if m.apStateRevisions[ap.ID] != revisions[ap.ID] {
 			continue
 		}
-		ap = m.observedRadioFrequencyLocked(ap)
+		ap = m.observedRadioFrequencyLocked(m.engine.RegionRFModelView(ap))
 		if old, ok := m.known[ap.ID]; ok {
 			if old.ConnectedAt.After(ap.ConnectedAt) && (!old.InventoryOnly || ap.InventoryOnly) {
 				continue
@@ -227,6 +228,7 @@ func (m *Manager) mergeAPSnapshotLocked(live []cweng.APStatus, revisions map[str
 		revision := m.nextAPStateRevisionLocked(ap.ID)
 		m.noteMeshRFLossLocked(prior, ap)
 		m.known[ap.ID] = ap
+		m.syncRegionMeshOrderLocked()
 		m.noteWLANCAPChangeLocked(prior, ap)
 		if !exists && ap.Online || exists && (prior.ConfigurationActive() != ap.ConfigurationActive() || !prior.ConnectedAt.Equal(ap.ConnectedAt)) {
 			notifications = append(notifications, apStateNotification{ap, revision})

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/netip"
+	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -173,11 +174,27 @@ func (m *Manager) submitAPManagementEditsLocked(previous Config) {
 	}
 	m.syncAPTraversalLocked(cfg, false)
 	var deliveries []*runtimeControlDelivery
-	ledDeliveries, ledNotifications := m.submitLEDConfigurationLocked(previous)
-	deliveries = append(deliveries, ledDeliveries...)
-	baseDeliveries, baseNotifications := m.submitAPConfigurationEditsLocked()
-	deliveries = append(deliveries, baseDeliveries...)
-	ledNotifications = append(ledNotifications, baseNotifications...)
+	var ledNotifications []func()
+	var regionObservers []regionWLANObserver
+	// Each AP's native cfg_edit is followed by its independent region
+	// editor before advancing to the next AP in a bulk/inheritance edit.
+	for _, group := range m.apTraversal.Groups {
+		for _, id := range m.apTraversal.Members[group] {
+			ap := m.known[id]
+			ap.ID = id
+			d, n := m.submitLEDConfigurationForAPLocked(previous, ap, time.Now())
+			deliveries = append(deliveries, d...)
+			ledNotifications = append(ledNotifications, n...)
+			d, n, accepted := m.submitAPConfigurationEditsLocked(ap)
+			deliveries = append(deliveries, d...)
+			ledNotifications = append(ledNotifications, n...)
+			if accepted {
+				d, o := m.submitRegionEditLocked(previous, ap)
+				deliveries = append(deliveries, d...)
+				regionObservers = append(regionObservers, o...)
+			}
+		}
+	}
 	submit := func(ap cweng.APStatus, kind string, value any, el capwap.Element) {
 		delivery, _ := m.queueRuntimeControlLocked(context.Background(), ap, kind, value, []capwap.Element{el}, true)
 		if delivery != nil {
@@ -246,9 +263,12 @@ func (m *Manager) submitAPManagementEditsLocked(previous Config) {
 			}{after, newTelnet.Port}, telnetElement(after, newTelnet.Port))
 		}
 	}
-	if len(deliveries) > 0 || len(ledNotifications) > 0 {
+	if len(deliveries) > 0 || len(ledNotifications) > 0 || len(regionObservers) > 0 {
 		go func() {
 			finishLEDNotifications(m, deliveries, ledNotifications)
+			for _, o := range regionObservers {
+				o.ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(o.ap, o.flight, err) })
+			}
 		}()
 	}
 }

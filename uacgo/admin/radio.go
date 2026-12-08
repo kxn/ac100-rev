@@ -125,6 +125,19 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 		return
 	}
 	ctx = m.itemContext(context.WithoutCancel(ctx), fmt.Sprintf("radio:%d", r.Radio))
+	// A region edit keeps unrelated producer epochs. Resolve its current
+	// RF row so an older snapshot cannot undo the channel/BW DB write.
+	for _, row := range m.config.RegionRadios {
+		if row.AP == ap.ID && row.EntryID == ap.EntryID && row.Radio == r.Radio {
+			for _, live := range effectiveRadioConfig(m.config, ap).Radios {
+				if live.AP == ap.ID && live.Radio == r.Radio {
+					r = live
+					break
+				}
+			}
+			break
+		}
+	}
 	key := ap.ID + "/radio:" + strconv.Itoa(int(r.Radio))
 	wire := r
 	wire.Frequency = nil

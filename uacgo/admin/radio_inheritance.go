@@ -115,7 +115,15 @@ func effectiveRadioConfig(cfg Config, ap cweng.APStatus) Config {
 			base.Radios[i] = retainedMeshRadio(meshRadioStates(base), r, ap)
 		}
 	}
-	return meshRadioConfig(base, ap)
+	base = meshRadioConfig(base, ap)
+	if cfg.regionRFSkipAP != ap.ID {
+		for i, r := range base.Radios {
+			if r.AP == ap.ID {
+				base.Radios[i] = retainedRegionRadio(cfg, ap, r)
+			}
+		}
+	}
+	return base
 }
 
 func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {

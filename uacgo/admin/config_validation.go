@@ -8,6 +8,9 @@ import (
 // Intrinsic configuration constraints apply equally on startup, restore and
 // every write. They do not depend on a potentially stale AP capability cache.
 func validateConfig(cfg Config) error {
+	if err := validateRegionDB(cfg); err != nil {
+		return err
+	}
 	if err := validateAPLog(cfg.APLog); err != nil {
 		return err
 	}

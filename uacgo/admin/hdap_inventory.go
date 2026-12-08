@@ -158,8 +158,8 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 	if err := atomicJSON(m.inventoryPath(), next); err != nil {
 		return err
 	}
-	m.identities = next
 	m.mu.Lock()
+	m.identities = next
 	for _, snapshot := range snapshots {
 		m.known[snapshot.ID] = snapshot
 	}

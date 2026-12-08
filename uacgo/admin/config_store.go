@@ -26,6 +26,8 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	priorVersion := m.config.Version
 	if source != managementRestore {
 		next.APManagementDB = cloneMap(m.config.APManagementDB)
+		next.APRegionDB = cloneMap(m.config.APRegionDB)
+		next.RegionRadios = append([]RegionRadioState(nil), m.config.RegionRadios...)
 	}
 	defer func() {
 		m.event("configuration.persist", "source", source, "previous_version", priorVersion, "requested_version", next.Version, "stored_version", m.config.Version, "interface", next.Interface, "services", len(next.Services), "radios", len(next.Radios), "policy", mobilityPolicyVersion(next), "configured_mode", configuredMobilityMode(next), "actual_mode", actualMobilityMode(next), "error", eventError(err))
@@ -90,6 +92,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	if source != managementRestore && source != managementTelnetAction {
 		m.prepareAPManagementDBLocked(&next)
+		m.seedRegionDBLocked(&next)
 	}
 	if err := commit(next); err != nil {
 		return err
@@ -151,13 +154,14 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	if source != managementRestore && source != managementTelnetAction {
 		m.submitAPManagementEditsLocked(previousManagement)
-		if !reflect.DeepEqual(previousManagement.APManagementDB, m.config.APManagementDB) {
+		if !reflect.DeepEqual(previousManagement.APManagementDB, m.config.APManagementDB) || !reflect.DeepEqual(previousManagement.APRegionDB, m.config.APRegionDB) || !reflect.DeepEqual(previousManagement.RegionRadios, m.config.RegionRadios) || !reflect.DeepEqual(previousManagement.Radios, m.config.Radios) {
 			// Native cfg_set commits memory before its asynchronous SQL writer.
 			// A storage failure cannot revoke an accepted packet or DB callback.
 			if err := atomicJSON(m.path, m.config); err != nil {
 				m.event("ap.configuration_db_persist_failed", "error", err.Error())
 			}
 		}
+		next = m.config // Native region callbacks may have written RF DB rows.
 	}
 	if source != managementRestore && previousMode != actualMobilityMode(next) && v4Transition {
 		m.broadcastModeChangeLocked()
@@ -190,6 +194,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 // and future RRM schedules must not interrupt an in-flight RF operation.
 func configurationDispatchKey(cfg Config) string {
 	cfg.APManagementDB = nil
+	cfg.APRegionDB, cfg.RegionRadios = nil, nil
 	cfg.APLog, cfg.Telnet, cfg.APProxy = nil, nil, nil
 	cfg.APDefaults = cloneOptions(cfg.APDefaults)
 	cfg.APDefaults.TelnetEnabled = nil

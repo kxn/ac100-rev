@@ -10,7 +10,7 @@ import (
 // Earlier base/log/telnet submission failures never reach this DB write.
 // inventoryMu and mu held; recipient/master/cap65 selection already passed.
 func (m *Manager) masterRegionLocked(ap cweng.APStatus, o APOptions) (uint8, error) {
-	state := m.identities[ap.ID].NativeChecksum
+	state := m.nativeRegionLocked(ap)
 	var region uint8
 	if state != nil {
 		region = state.Region
@@ -30,7 +30,7 @@ func (m *Manager) masterRegionLocked(ap cweng.APStatus, o APOptions) (uint8, err
 			return 0, fmt.Errorf("AP %s region callback lacks CAP %s", ap.ID, ap.MeshParent)
 		}
 		if parent.HasCapability(65) {
-			parentState := m.identities[parent.ID].NativeChecksum
+			parentState := m.nativeRegionLocked(parent)
 			if parentState == nil {
 				return 0, fmt.Errorf("CAP %s lacks retained region database state", parent.ID)
 			}

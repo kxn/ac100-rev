@@ -1,0 +1,1406 @@
+{
+  "scope": "Execute original V4 region editor, RF coordinator and RRST region leaves.\n\nThe editor owns write/linkage/address/send/child/checksum order. Its RF linkage\nis separately executed with DB, model leaves, RF sender and callback substitutes.\nRRST leaves execute on explicit raw model rows. No whole service, SQL daemon,\ndriver, AP or network runs. Cross-module callback dispatch is not proved here.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "apmngr_set_ap_cur_using_region_code",
+      "address": "0x5325e0",
+      "size": 1072,
+      "sha256": "e353a9227287525169c868c75cf3cf365c66bffa3b226d06d933c7e38d2f9496"
+    },
+    {
+      "name": "rdmngr_rf_region_code_linkage",
+      "address": "0x617978",
+      "size": 1268,
+      "sha256": "e38a6e8fe7d868ec1dd1b520e6bf8763867264317ba9a00564af558265b0cc62"
+    },
+    {
+      "name": "apmngr_get_linkage_chnl_bwMode",
+      "address": "0x532bac",
+      "size": 1160,
+      "sha256": "1fde9e75da57d539676bf8e9efc4285e00ba46af8d8bce9bc9a4ed134e5d0e9f"
+    },
+    {
+      "name": "apmngr_get_linkage_support_160m",
+      "address": "0x533034",
+      "size": 796,
+      "sha256": "fb5c1dba5dada7369130286020186c2e91b158ac20a57f09f0af523db8ca0039"
+    },
+    {
+      "name": "rdmngr_db_rd_entry_region_code_linkage",
+      "address": "0x620090",
+      "size": 364,
+      "sha256": "31dbf1c8512697766d0ca7d9327775a2e9436df33677ddddb5c38ad8221002d8"
+    },
+    {
+      "name": "_mesh_db_foreach_add_child",
+      "address": "0x4b6a84",
+      "size": 436,
+      "sha256": "74954805e6f6c37045c28d4a03c22dae7ad8fabf46640d027d4121bf84fe3af1"
+    },
+    {
+      "name": "apdb_set_supprt_160m_to_radio",
+      "address": "0x60778c",
+      "size": 532,
+      "sha256": "22f783a4e6a5641f85a85a0a72a7922e2e2186f41ad6ee206433b1b24b8e4fe1"
+    },
+    {
+      "name": "apmngr_ap_edit_region_code",
+      "address": "0x532a10",
+      "size": 412,
+      "sha256": "1b45bf4d089b1b953d5c24a5dac3012e1c1f16923c3c1ea6beade93c2fbce184"
+    },
+    {
+      "name": "apmngr_db_set_cur_using_region_code",
+      "address": "0x541924",
+      "size": 276,
+      "sha256": "5b6422d885e9281bc080a5816cab8f351905b9682d6f9f2c02b84c807ba6e3e6"
+    },
+    {
+      "name": "rdmngr_rf_state_set",
+      "address": "0x616fd8",
+      "size": 592,
+      "sha256": "65c5ffc450a30c8d62f13dfa7f6bd14e226ab6cb875c21c53629c9b0acee5cbf"
+    },
+    {
+      "name": "rdmngr_db_rd_status_update",
+      "address": "0x6206a8",
+      "size": 396,
+      "sha256": "6bbaccdd2413d1038dd409cd9b2f3f062c8b04c2dfd8b061d875db3bd8a57526"
+    },
+    {
+      "name": "rdmngr_db_sqlite_rd_status_update",
+      "address": "0x619708",
+      "size": 408,
+      "sha256": "ffd8f8b852eab95d48a290d4d571287d4482a6b722fd4bf67dd35a80ee6b252f"
+    },
+    {
+      "name": "mesh_cb_for_rd_op",
+      "address": "0x4bc630",
+      "size": 388,
+      "sha256": "bf8e6c220d7473a2290a35c9905641d20b4cd0e03b902fde260ed31713a78fb0"
+    },
+    {
+      "name": "_mesh_cb_child_rd_op",
+      "address": "0x4bca58",
+      "size": 572,
+      "sha256": "6088b4b6d4c04ea4d810f160adc05113c3df469d533c1f07ec15cb9b4eac27ff"
+    },
+    {
+      "name": "mesh_db_init",
+      "address": "0x4bacb4",
+      "size": 524,
+      "sha256": "a13cec3726cab0be1ec2de7dd992b33e2449594a109269cba261df78d6703d42"
+    },
+    {
+      "name": "_uac_wserv_add_cb",
+      "address": "0x5d8b64",
+      "size": 1288,
+      "sha256": "76f1478c43db29058d9aaae376bbf1864f4b5e83865d5978d34d47222d2efe2e"
+    }
+  ],
+  "leaves": [
+    {
+      "region": 0,
+      "channel": 0,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": 0,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": 36,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": 36,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": 149,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": 149,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": -1,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 0,
+      "channel": -1,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": 0,
+      "radio": 1,
+      "result": 0,
+      "next_channel": 0,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": 0,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": 36,
+      "radio": 1,
+      "result": 0,
+      "next_channel": 36,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": 36,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": 149,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": 149,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": -1,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 7,
+      "channel": -1,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 8,
+      "channel": 0,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": 0,
+      "radio": 3,
+      "result": 0,
+      "next_channel": 0,
+      "next_bandwidth": 0,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": 36,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": 36,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": 149,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": 149,
+      "radio": 3,
+      "result": 0,
+      "next_channel": 149,
+      "next_bandwidth": 0,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": -1,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": true
+    },
+    {
+      "region": 8,
+      "channel": -1,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": true
+    },
+    {
+      "region": 255,
+      "channel": 0,
+      "radio": 1,
+      "result": 0,
+      "next_channel": 0,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": 0,
+      "radio": 3,
+      "result": 0,
+      "next_channel": 0,
+      "next_bandwidth": 0,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": 36,
+      "radio": 1,
+      "result": 0,
+      "next_channel": 36,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": 36,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": 149,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": 149,
+      "radio": 3,
+      "result": 0,
+      "next_channel": 149,
+      "next_bandwidth": 0,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": -1,
+      "radio": 1,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    },
+    {
+      "region": 255,
+      "channel": -1,
+      "radio": 3,
+      "result": 0,
+      "next_channel": -1,
+      "next_bandwidth": 2,
+      "support160": false
+    }
+  ],
+  "rf": [
+    {
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        [
+          "get",
+          17
+        ],
+        [
+          "get",
+          17
+        ],
+        [
+          "reinit",
+          17
+        ],
+        [
+          "send",
+          17,
+          1
+        ],
+        [
+          "send",
+          17,
+          2
+        ],
+        [
+          "event",
+          1,
+          17
+        ],
+        [
+          "rf_db",
+          17,
+          36,
+          2
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "reinit",
+          18
+        ],
+        [
+          "send",
+          18,
+          3
+        ],
+        [
+          "send",
+          18,
+          4
+        ],
+        [
+          "event",
+          1,
+          18
+        ],
+        [
+          "rf_db",
+          18,
+          149,
+          2
+        ],
+        [
+          "support160",
+          3,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "fault": "reinit",
+      "result": 0,
+      "trace": [
+        [
+          "get",
+          17
+        ],
+        [
+          "get",
+          17
+        ],
+        [
+          "reinit",
+          17
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "reinit",
+          18
+        ],
+        [
+          "support160",
+          3,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "fault": "send1",
+      "result": 0,
+      "trace": [
+        [
+          "get",
+          17
+        ],
+        [
+          "get",
+          17
+        ],
+        [
+          "reinit",
+          17
+        ],
+        [
+          "send",
+          17,
+          1
+        ],
+        [
+          "rf_db",
+          17,
+          36,
+          2
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "reinit",
+          18
+        ],
+        [
+          "send",
+          18,
+          2
+        ],
+        [
+          "send",
+          18,
+          3
+        ],
+        [
+          "event",
+          1,
+          18
+        ],
+        [
+          "rf_db",
+          18,
+          149,
+          2
+        ],
+        [
+          "support160",
+          3,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "fault": "send2",
+      "result": 0,
+      "trace": [
+        [
+          "get",
+          17
+        ],
+        [
+          "get",
+          17
+        ],
+        [
+          "reinit",
+          17
+        ],
+        [
+          "send",
+          17,
+          1
+        ],
+        [
+          "send",
+          17,
+          2
+        ],
+        [
+          "rf_db",
+          17,
+          36,
+          2
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "get",
+          18
+        ],
+        [
+          "reinit",
+          18
+        ],
+        [
+          "send",
+          18,
+          3
+        ],
+        [
+          "send",
+          18,
+          4
+        ],
+        [
+          "event",
+          1,
+          18
+        ],
+        [
+          "rf_db",
+          18,
+          149,
+          2
+        ],
+        [
+          "support160",
+          3,
+          1,
+          1
+        ]
+      ]
+    }
+  ],
+  "editor": [
+    {
+      "fault": "none",
+      "role": 1,
+      "result": 0,
+      "regions": {
+        "1": 7,
+        "2": 7,
+        "3": 0,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "region_db",
+          2,
+          7
+        ],
+        [
+          "linkage",
+          2,
+          7
+        ],
+        [
+          "addresses",
+          2
+        ],
+        [
+          "region_send",
+          2,
+          7
+        ],
+        [
+          "checksum",
+          2
+        ],
+        [
+          "timer",
+          2,
+          1,
+          5
+        ],
+        [
+          "region_db",
+          3,
+          0
+        ],
+        [
+          "linkage",
+          3,
+          0
+        ],
+        [
+          "addresses",
+          3
+        ],
+        [
+          "region_send",
+          3,
+          0
+        ],
+        [
+          "checksum",
+          3
+        ],
+        [
+          "timer",
+          3,
+          1,
+          5
+        ],
+        [
+          "checksum",
+          1
+        ],
+        [
+          "timer",
+          1,
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "fault": "unchanged",
+      "role": 1,
+      "result": 0,
+      "regions": {
+        "1": 3,
+        "2": 3,
+        "3": 3,
+        "4": 3
+      },
+      "trace": []
+    },
+    {
+      "fault": "sql",
+      "role": 1,
+      "result": 0,
+      "regions": {
+        "1": 7,
+        "2": 7,
+        "3": 0,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "region_db",
+          2,
+          7
+        ],
+        [
+          "linkage",
+          2,
+          7
+        ],
+        [
+          "addresses",
+          2
+        ],
+        [
+          "region_send",
+          2,
+          7
+        ],
+        [
+          "checksum",
+          2
+        ],
+        [
+          "timer",
+          2,
+          1,
+          5
+        ],
+        [
+          "region_db",
+          3,
+          0
+        ],
+        [
+          "linkage",
+          3,
+          0
+        ],
+        [
+          "addresses",
+          3
+        ],
+        [
+          "region_send",
+          3,
+          0
+        ],
+        [
+          "checksum",
+          3
+        ],
+        [
+          "timer",
+          3,
+          1,
+          5
+        ],
+        [
+          "checksum",
+          1
+        ],
+        [
+          "timer",
+          1,
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "fault": "linkage",
+      "role": 1,
+      "result": 0,
+      "regions": {
+        "1": 7,
+        "2": 7,
+        "3": 0,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "region_db",
+          2,
+          7
+        ],
+        [
+          "linkage",
+          2,
+          7
+        ],
+        [
+          "addresses",
+          2
+        ],
+        [
+          "region_send",
+          2,
+          7
+        ],
+        [
+          "checksum",
+          2
+        ],
+        [
+          "timer",
+          2,
+          1,
+          5
+        ],
+        [
+          "region_db",
+          3,
+          0
+        ],
+        [
+          "linkage",
+          3,
+          0
+        ],
+        [
+          "addresses",
+          3
+        ],
+        [
+          "region_send",
+          3,
+          0
+        ],
+        [
+          "checksum",
+          3
+        ],
+        [
+          "timer",
+          3,
+          1,
+          5
+        ],
+        [
+          "checksum",
+          1
+        ],
+        [
+          "timer",
+          1,
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "fault": "address",
+      "role": 1,
+      "result": 0,
+      "regions": {
+        "1": 7,
+        "2": 3,
+        "3": 3,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ]
+      ]
+    },
+    {
+      "fault": "send1",
+      "role": 1,
+      "result": 4294967295,
+      "regions": {
+        "1": 7,
+        "2": 3,
+        "3": 3,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ]
+      ]
+    },
+    {
+      "fault": "send2",
+      "role": 1,
+      "result": 0,
+      "regions": {
+        "1": 7,
+        "2": 7,
+        "3": 0,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "region_db",
+          2,
+          7
+        ],
+        [
+          "linkage",
+          2,
+          7
+        ],
+        [
+          "addresses",
+          2
+        ],
+        [
+          "region_send",
+          2,
+          7
+        ],
+        [
+          "region_db",
+          3,
+          0
+        ],
+        [
+          "linkage",
+          3,
+          0
+        ],
+        [
+          "addresses",
+          3
+        ],
+        [
+          "region_send",
+          3,
+          0
+        ],
+        [
+          "checksum",
+          3
+        ],
+        [
+          "timer",
+          3,
+          1,
+          5
+        ],
+        [
+          "checksum",
+          1
+        ],
+        [
+          "timer",
+          1,
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "fault": "checksum",
+      "role": 1,
+      "result": 4294967295,
+      "regions": {
+        "1": 7,
+        "2": 7,
+        "3": 0,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "region_db",
+          2,
+          7
+        ],
+        [
+          "linkage",
+          2,
+          7
+        ],
+        [
+          "addresses",
+          2
+        ],
+        [
+          "region_send",
+          2,
+          7
+        ],
+        [
+          "checksum",
+          2
+        ],
+        [
+          "region_db",
+          3,
+          0
+        ],
+        [
+          "linkage",
+          3,
+          0
+        ],
+        [
+          "addresses",
+          3
+        ],
+        [
+          "region_send",
+          3,
+          0
+        ],
+        [
+          "checksum",
+          3
+        ],
+        [
+          "checksum",
+          1
+        ]
+      ]
+    },
+    {
+      "fault": "timer",
+      "role": 1,
+      "result": 4294967295,
+      "regions": {
+        "1": 7,
+        "2": 7,
+        "3": 0,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "region_db",
+          2,
+          7
+        ],
+        [
+          "linkage",
+          2,
+          7
+        ],
+        [
+          "addresses",
+          2
+        ],
+        [
+          "region_send",
+          2,
+          7
+        ],
+        [
+          "checksum",
+          2
+        ],
+        [
+          "timer",
+          2,
+          1,
+          5
+        ],
+        [
+          "region_db",
+          3,
+          0
+        ],
+        [
+          "linkage",
+          3,
+          0
+        ],
+        [
+          "addresses",
+          3
+        ],
+        [
+          "region_send",
+          3,
+          0
+        ],
+        [
+          "checksum",
+          3
+        ],
+        [
+          "timer",
+          3,
+          1,
+          5
+        ],
+        [
+          "checksum",
+          1
+        ],
+        [
+          "timer",
+          1,
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "fault": "none",
+      "role": 4,
+      "result": 0,
+      "regions": {
+        "1": 7,
+        "2": 3,
+        "3": 3,
+        "4": 3
+      },
+      "trace": [
+        [
+          "region_db",
+          1,
+          7
+        ],
+        [
+          "linkage",
+          1,
+          7
+        ],
+        [
+          "addresses",
+          1
+        ],
+        [
+          "region_send",
+          1,
+          7
+        ],
+        [
+          "checksum",
+          1
+        ],
+        [
+          "timer",
+          1,
+          1,
+          5
+        ]
+      ]
+    }
+  ],
+  "model160": [
+    {
+      "kind": "direct",
+      "enabled": false,
+      "result": 0,
+      "value": 0
+    },
+    {
+      "kind": "direct",
+      "enabled": true,
+      "result": 0,
+      "value": 1
+    },
+    {
+      "kind": "alternate",
+      "enabled": true,
+      "result": 0,
+      "value": 1
+    },
+    {
+      "kind": "missing",
+      "enabled": true,
+      "result": 4294967295,
+      "value": 0
+    },
+    {
+      "kind": "short",
+      "enabled": true,
+      "result": 4294967295,
+      "value": 0
+    }
+  ],
+  "common_write": [
+    {
+      "kind": "auto",
+      "result": 0,
+      "changed_offsets": [
+        10,
+        12,
+        13
+      ],
+      "after": "00010203040506070809020bffff0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f50515253",
+      "sql_notifications": 0
+    },
+    {
+      "kind": "fixed",
+      "result": 0,
+      "changed_offsets": [
+        10,
+        12,
+        13
+      ],
+      "after": "00010203040506070809020b00950e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f50515253",
+      "sql_notifications": 0
+    },
+    {
+      "kind": "missing",
+      "result": 4294967295,
+      "changed_offsets": [],
+      "after": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f50515253",
+      "sql_notifications": 0
+    },
+    {
+      "kind": "invalid",
+      "result": 4294967295,
+      "changed_offsets": [],
+      "after": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f50515253",
+      "sql_notifications": 0
+    }
+  ]
+}

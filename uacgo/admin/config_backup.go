@@ -77,7 +77,7 @@ func (m *Manager) apBackupLocked() ([]APInventoryEntry, error) {
 		if observed, ok := m.known[mac]; ok {
 			ap = observed
 		}
-		out = append(out, APInventoryEntry{NativeChecksum: clonePtr(row.NativeChecksum), MAC: mac, EntryID: row.ID, PeerMAC: peerMAC, ModelID: row.Model, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, MeshParent: ap.MeshParent, Encapsulated: ap.Encapsulated})
+		out = append(out, APInventoryEntry{NativeChecksum: m.regionForConfigLocked(cweng.APStatus{ID: mac, EntryID: row.ID}, m.config), MAC: mac, EntryID: row.ID, PeerMAC: peerMAC, ModelID: row.Model, Model: ap.Model, HardwareVersion: ap.HardwareVersion, ProductType: ap.ProductType, MeshDevice: ap.MeshDevice, MeshParent: ap.MeshParent, Encapsulated: ap.Encapsulated})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].MAC < out[j].MAC })
 	return out, validateAPInventory(out)

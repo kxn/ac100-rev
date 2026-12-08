@@ -35,6 +35,7 @@ func (m *Manager) captureWLANDeleteChecksumLocked(ap cweng.APStatus, cfg Config)
 	b, _ := json.Marshal(cfg)
 	var after Config
 	_ = json.Unmarshal(b, &after)
+	after.RegionRadios = cloneRegionRadios(cfg.RegionRadios)
 	after.meshInventory = cloneMap(cfg.meshInventory)
 	before := after
 	before.Services = append([]Service(nil), after.Services...)

@@ -12,6 +12,14 @@ func clonePtr[T any](p *T) *T {
 	return &v
 }
 
+func cloneRegionRadios(rows []RegionRadioState) []RegionRadioState {
+	rows = slices.Clone(rows)
+	for i := range rows {
+		rows[i].Enabled = clonePtr(rows[i].Enabled)
+	}
+	return rows
+}
+
 func cloneSchedule(p *ServiceSchedule) *ServiceSchedule {
 	out := clonePtr(p)
 	if out != nil {
