@@ -43,6 +43,10 @@ func (e *Engine) noteConfigChecksum(id string, sum [16]byte) error {
 		next[id] = v
 	}
 	next[id] = sum
+	return e.writeConfigChecksumsLocked(next)
+}
+
+func (e *Engine) writeConfigChecksumsLocked(next map[string][16]byte) error {
 	if e.checksumPath != "" {
 		b, err := json.MarshalIndent(next, "", "  ")
 		if err != nil {
@@ -67,6 +71,37 @@ func (e *Engine) noteConfigChecksum(id string, sum [16]byte) error {
 	}
 	e.configChecksums = next
 	return nil
+}
+
+// Updating the controller DB and sending a saved timer payload are distinct
+// native operations. An old timer must not overwrite a newer desired sum.
+func (e *Engine) SetDesiredConfigChecksum(id string, sum [16]byte) error {
+	return e.noteConfigChecksum(id, sum)
+}
+
+// An ordinary disconnect retains the DB entry. A real entry deletion must
+// not let a later AP with the same MAC inherit its predecessor's checksum.
+func (e *Engine) ForgetDesiredConfigChecksum(id string) error {
+	e.multiMu.Lock()
+	defer e.multiMu.Unlock()
+	if _, exists := e.configChecksums[id]; !exists {
+		return nil
+	}
+	next := make(map[string][16]byte, len(e.configChecksums)-1)
+	for key, sum := range e.configChecksums {
+		if key != id {
+			next[key] = sum
+		}
+	}
+	err := e.writeConfigChecksumsLocked(next)
+	// AP removal has its own durable journal. Clear the live DB even if
+	// fan-out failed; recovery retries the persisted deletion at startup.
+	e.configChecksums = next
+	return err
+}
+
+func (e *Engine) QueueChecksumSnapshot(ctx context.Context, ap APStatus, sum [16]byte) (*CommandTicket, error) {
+	return e.QueueAP(ctx, ap, 7, []capwap.Element{vendorElement(0x41, sum[:])})
 }
 
 func (e *Engine) registerMultiLink() {

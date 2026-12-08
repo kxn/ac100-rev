@@ -47,6 +47,7 @@ func TestSendTimingWLANAndStatisticsPrecedeRoamingOnMaster(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	events := sendTimingEvents(f)
 	find := func(typ uint16, after int) int {
 		for i := after + 1; i < len(events); i++ {
@@ -64,6 +65,7 @@ func TestSendTimingWLANAndStatisticsPrecedeRoamingOnMaster(t *testing.T) {
 	find(0x41, roaming)
 	before := len(events)
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if got := sendTimingEvents(f); len(got) != before {
 		t.Fatal("unchanged poll repeated master initialization", events, got)
 	}
@@ -282,6 +284,7 @@ func TestSendTimingCapability51MatchingReportsDoNotCreateCommitLoop(t *testing.T
 	m.known[ap.ID], m.config = ap, cfg
 	m.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	var checksum []byte
 	f.mu.Lock()
 	for _, packet := range f.packets {
@@ -305,6 +308,7 @@ func TestSendTimingCapability51MatchingReportsDoNotCreateCommitLoop(t *testing.T
 		m.known[ap.ID] = fresh
 		m.mu.Unlock()
 		m.reconcileAP(ctx, fresh, cfg)
+		expireChecksumTimers(t, m)
 	}
 	counts := map[uint16]int{}
 	for _, typ := range sendTimingEvents(f) {

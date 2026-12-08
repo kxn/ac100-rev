@@ -135,11 +135,13 @@ func TestChecksumAPCompletesLogicalSlotReleaseWithoutFixedDelay(t *testing.T) {
 	cfg := Config{Version: 1, Services: []Service{{ID: "old", SSID: "Old", Security: "open", Enabled: true, Radios: RadioList{1}}}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	cfg.Version = 2
 	cfg.Services[0].Enabled = false
 	cfg.Services[0].Deleting = true
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if m.assigned(ap.ID, "old", 1) != 0 {
 		t.Fatal("acknowledged DELETE retained an artificial reservation timer")
 	}

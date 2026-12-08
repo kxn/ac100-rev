@@ -213,6 +213,7 @@ func TestMasterInterleaveRRMRestoreCancelsPreviousSettlement(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	m.mu.Lock()
 	if m.settled[ap.ID] == "" {
 		m.mu.Unlock()
@@ -226,6 +227,7 @@ func TestMasterInterleaveRRMRestoreCancelsPreviousSettlement(t *testing.T) {
 		t.Fatal("measurement restoration retained an earlier commit's settlement")
 	}
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	count := 0
 	for _, typ := range sendTimingEvents(f) {
 		if typ == 0x41 {

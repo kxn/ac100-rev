@@ -6684,7 +6684,7 @@
       "id": "v4-master-and-checksum",
       "feature": "ap-management",
       "origin": "firmware",
-      "behavior": "AP报告与控制器配置校验值分开；能力4要求主链路声明，能力51由报告触发主链路处理；changed标记保留到回调尾；控制器marker跨重连/重启保存，standby会话不作为活跃配置对象。",
+      "behavior": "AP报告与控制器配置校验值分开；能力4要求主链路声明，能力51由报告触发主链路处理；changed标记保留到回调尾；期望摘要由DB更新显式保存并跨重连/重启保留，普通packet enqueue不再隐式覆盖它，standby会话不作为活跃配置对象。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -6748,7 +6748,7 @@
       "tests": [
         {
           "path": "uacgo/cweng/multi_link_test.go",
-          "name": "TestControllerChecksumTracksAcceptedMarkerAcrossRestart"
+          "name": "TestControllerChecksumPersistsDesiredBeforeMarkerAcrossRestart"
         },
         {
           "path": "uacgo/cweng/multi_link_test.go",
@@ -15202,7 +15202,7 @@
       "id": "v4-native-checksum-runtime-adapter",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "完整保留来源时由unfiltered Config、RF/rates/WLAN/本地绑定/IP/AP地区和SSIDMLO状态构造总快照并实际发送native private41；48个选定原注册/迭代/回调/MD5组合与Go总摘要直接比较。会话时间/批次号/标签/其他AP配置不参与native摘要。cap63关闭绑定独立于Go wire ownership，slot move未staged目标不提前散列以免后续ADD重复marker。地区/MLO原字节保留SQL低8位，Join仅置MLO1并保留cap83缺b5或cap59缺90的提前返回门禁，已有身份恢复也更新来源并取消旧epoch；地区显式写入持久化，override撤销不复活备份字节。来源缺失时明确legacy-json事件并保持旧路径，是待移除的过渡，不证明完整替换。原32个timer分支证明10/13秒重装、首更新>60秒立即发送和摘要快照/到期清理，Go本批尚未接入该调度；也未执行完整Join/SQLwriter或证明所有全局注册器穷尽。正常/race验证只选相关链路，无实机。",
+      "behavior": "完整保留来源时由unfiltered Config、RF/rates/WLAN/本地绑定/IP/AP地区和SSIDMLO状态构造总快照并实际发送native private41；48个选定原注册/迭代/回调/MD5组合与Go总摘要直接比较。会话时间/批次号/标签/其他AP配置不参与native摘要。cap63关闭绑定独立于Go wire ownership，slot move未staged目标不提前散列以免后续ADD重复marker。地区/MLO原字节保留SQL低8位，Join仅置MLO1并保留cap83缺b5或cap59缺90的提前返回门禁，已有身份恢复也更新来源并取消旧epoch；地区显式写入持久化，override撤销不复活备份字节。来源缺失时明确legacy-json事件并保持旧路径，是待移除的过渡，不证明完整替换。原32个timer分支证明10/13秒重装、首更新>60秒立即发送和摘要快照/到期清理，后续调度接入见v4-checksum-timer-lifecycle-and-desired-state；也未执行完整Join/SQLwriter或证明所有全局注册器穷尽。正常/race验证只选相关链路，无实机。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -15387,6 +15387,206 @@
         {
           "path": "uacgo/cweng/apelem_test.go",
           "name": "TestSSIDMLOJoinUpdateRespectsNativeEarlyReturnBlocks"
+        }
+      ]
+    },
+    {
+      "id": "v4-checksum-timer-lifecycle-and-desired-state",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "配置摘要提交接入首次10秒、再次13秒、距首次严格>60秒立即发送和uint32差值；Linux按原uac_time_secs使用CLOCK_MONOTONIC及time(NULL)失败回退。timer保存arm时摘要，到期重新查当前master，旧epoch ACK不结算新批次；普通断开保留AP条目timer，真实删除清timer及期望摘要并经删除日志恢复。期望DB更新与packet发送分开，旧payload不覆盖新DB；到期或最大值发送失败仍消费timer。普通WLAN drain受RRM排除，独立组播变更提交后在ACK前重装。32个原指令timer向量和6个clock向量服务均有显式替身，Go相关回归仅loopback；尚未证明500ms轮相位、所有producer门禁、底层timer-add故障及WLAN逻辑槽位释放时序等价，来源不全仍有legacy-json过渡。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_entry_timer_start",
+          "address": "0x5305fc",
+          "size": 952,
+          "sha256": "3b0e4d72dc5bb95e299d619bdb4083ce3c51b2150194f06475a9008f75343291"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_apmngr_ap_entry_timer_send_md5_handler",
+          "address": "0x52a3e8",
+          "size": 244,
+          "sha256": "b92bc4072fb25150e06d0617bee1ac15b9e3ba287cdb49d60fe090a0a259fc44"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_entry_timer_start",
+          "address": "0x53d670",
+          "size": 1020,
+          "sha256": "1475279c10a716604dd8bdc9346e00b386b30157ea63b1f157d89e1e41fc7984"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_ap_entry_timer_time_set",
+          "address": "0x53dcd0",
+          "size": 384,
+          "sha256": "44313702a00bcab23e23f49dfc1cbf3913e1e83f3b86eae3c7b2e0e445084503"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_default_get",
+          "address": "0x53906c",
+          "size": 12,
+          "sha256": "167ae16c0b9bdc0503686cd58004720de43a642d1c87d480452ceb9893fdbf4e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_gap_get",
+          "address": "0x539078",
+          "size": 12,
+          "sha256": "1b3f7dd54cb17250fbc50aa4d51e4ec18fc01c4c8dad04b08966103cfc9a54b1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_timer_md5_send_interval_max_get",
+          "address": "0x539084",
+          "size": 12,
+          "sha256": "7debb17a90d08a1b5245568cb482b96898e927d727742e5fd57276c3ca8975d7"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_time_secs",
+          "address": "0x5242cc",
+          "size": 88,
+          "sha256": "663890dca01123258892d4a5144ed7aaa68dc1672a1966bda76d0b66299715a8"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_entry_init",
+          "address": "0x53a310",
+          "size": 412,
+          "sha256": "34c4e263de4d2269d4bcf889171f9592dc9d1dbf84eafd985f4c1da3d73e70ff"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "checksumTimerDeadline"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "submitChecksumCommit"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "dispatchChecksumLocked"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "finishChecksumDelivery"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "fireChecksumTimers"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer.go",
+          "symbol": "runChecksumTimers"
+        },
+        {
+          "path": "uacgo/admin/checksum_clock_linux.go",
+          "symbol": "checksumTimerNow"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "recoverAPRemovals"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "dropRemovedRuntimeLocked"
+        },
+        {
+          "path": "uacgo/admin/ap_removal.go",
+          "symbol": "forgetMeshAPLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "applyMulticastGroups"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "SetDesiredConfigChecksum"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "ForgetDesiredConfigChecksum"
+        },
+        {
+          "path": "uacgo/cweng/multi_link.go",
+          "symbol": "QueueChecksumSnapshot"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerDeadlinesMatchOriginalInstructions"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerRearmsUntilStrictMaximumThenStartsNewWindow"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerPreservesSnapshotAcrossMasterAndDoesNotRollBackDesiredDB"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerOldACKDoesNotConsumeRearm"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerRunLoopDeliversAndStopsWithoutWaitingTenSeconds"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerNativeAggregateCopiedToWire"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerReconnectResolvesNewTransportWithoutSettlingOldBatch"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerEntryDeletionCancelsButStandbyExpiryOnlyDropsDelivery"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerRRMExcludesWLANDrainButNotMulticastChange"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerFailureConsumesExpiryAndDoesNotRetryAtBatchTail"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumCheckpointOldEpochCannotUpdateDesiredDB"
+        },
+        {
+          "path": "uacgo/admin/checksum_timer_test.go",
+          "name": "TestChecksumTimerWallClockJumpDoesNotChangeMonotonicMaximum"
+        },
+        {
+          "path": "uacgo/cweng/multi_link_test.go",
+          "name": "TestChecksumSnapshotDoesNotReplaceNewerDesiredDB"
+        },
+        {
+          "path": "uacgo/cweng/multi_link_test.go",
+          "name": "TestChecksumDesiredEntryDeletionPersistsWithoutAffectingPeers"
+        },
+        {
+          "path": "uacgo/admin/multicast_dispatch_test.go",
+          "name": "TestMulticastDirtyBoundaryFollowsSubmissionAndOnlyLiveCallback"
         }
       ]
     }

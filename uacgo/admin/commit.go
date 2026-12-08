@@ -23,11 +23,7 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	m.mu.Lock()
 	revision := m.batchRevision[ap.ID]
 	m.mu.Unlock()
-	snapshot := struct {
-		Config     Config
-		Connection time.Time
-		Revision   uint64
-	}{cfg, ap.ConnectedAt, revision}
+	snapshot := configurationCommitSnapshot{cfg, ap.ConnectedAt, revision}
 	version := configurationKey(snapshot, ap.ConnectedAt)
 	key := ap.ID + "/configuration-commit"
 	m.mu.Lock()
@@ -63,6 +59,12 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	if failed {
 		return
 	}
+	m.mu.Lock()
+	queued := m.checksumCommitQueuedLocked(ap, version, generation, revision)
+	m.mu.Unlock()
+	if queued && !done {
+		return
+	}
 	if done {
 		m.mu.Lock()
 		if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
@@ -75,42 +77,14 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 		m.mu.Unlock()
 		return
 	}
-	var err error
-	checksum := ap.SupportsConfigurationChecksum()
-	if checksum {
-		var marker any = snapshot
-		sum, projectionErr := m.nativeConfigurationChecksum(ap, checksumConfig)
-		if projectionErr == nil {
-			marker = sum
-			m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "native-v4")
-		} else {
-			// Legacy Go stores and live PSK edits can lack original DB
-			// bytes. Retain the old transport behavior explicitly until
-			// those sources are reconstructed; never label it native MD5.
-			m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "legacy-json", "unresolved_source", projectionErr.Error())
+	if ap.SupportsConfigurationChecksum() {
+		delivery, current := m.submitChecksumCommit(ctx, ap, cfg, checksumConfig, generation, revision, version, false, time.Time{})
+		if current && delivery != nil {
+			m.finishChecksumDelivery(ctx, delivery)
 		}
-		err = m.checkpoint(m.itemContext(ctx, "configuration-commit"), ap.ID, marker, ap)
-	}
-	state := ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
-	if err != nil {
-		state.State = "failed"
-		state.Error = err.Error()
-	}
-	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
-		m.mu.Unlock()
 		return
 	}
-	m.applied[key] = version
-	m.status[key] = state
-	if err == nil {
-		m.settling[ap.ID] = commitSettlement{Version: version, Connection: ap.ConnectedAt, Generation: generation, Revision: revision}
-		if err := m.completeAcknowledgedCommitLocked(ap, cfg, version, generation, revision); err != nil {
-			state.State, state.Error = "failed", err.Error()
-			m.status[key] = state
-		}
-	}
-	m.mu.Unlock()
+	m.finishChecksumDelivery(ctx, &checksumDelivery{commit: &checksumCommit{AP: ap, Config: cfg, Version: version, Generation: generation, Revision: revision}})
 }
 
 // Completion describes the acknowledged controller batch, not physical AP

@@ -225,6 +225,12 @@ func newModeledAP(t *testing.T, e *cweng.Engine, deferred bool, joinOptions ...f
 			}
 		}
 	}()
+	// Keep the manager's recipient lookup consistent with this synthetic
+	// model view too. Timer expiry resolves current capabilities there;
+	// full wire/master negotiation is covered by Engine integration tests.
+	if e.OnAPState != nil {
+		e.OnAPState(ap)
+	}
 	return f, ap
 }
 
@@ -248,6 +254,7 @@ func TestCapacityBlockedCreateDoesNotPreventPendingDeleteCommit(t *testing.T) {
 	cfg := Config{Services: []Service{old}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	old.Enabled = false
 	old.Deleting = true
 	next := Service{ID: "new", SSID: "New", Security: "open", Enabled: true, Radios: []uint8{1, 2}}
@@ -255,6 +262,7 @@ func TestCapacityBlockedCreateDoesNotPreventPendingDeleteCommit(t *testing.T) {
 	cfg.Version++
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if st := m.status[ap.ID+"/new"]; st.State != "blocked" {
 		t.Fatal("capacity failure not classified before any write", st)
 	}
@@ -280,6 +288,7 @@ func TestLostACKRetriesWithoutReapplyingBatch(t *testing.T) {
 	cfg := Config{Services: []Service{s}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.active[[2]byte{1, 1}] != "Office" || f.commits != 1 {
@@ -364,6 +373,7 @@ func TestAdvancedReinitDoesNotCommitTransientDisableOnFailure(t *testing.T) {
 	cfg := Config{Services: []Service{s}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	advanced := defaultRadioAdvanced(ap.Capabilities[0])
 	cfg.Radios = []RadioSetting{{AP: ap.ID, Radio: 1, Advanced: &advanced}}
 	cfg.Version++
@@ -373,6 +383,7 @@ func TestAdvancedReinitDoesNotCommitTransientDisableOnFailure(t *testing.T) {
 	f.rejectCount = 1
 	f.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if st := m.status[ap.ID+"/radio:1"]; st.State != "failed_recovered" {
 		t.Fatal("radio negative ACK not recorded", st)
 	}
@@ -440,6 +451,7 @@ func TestDeferredDeleteHoldsSlotThroughFailedCommitAndRestart(t *testing.T) {
 	cfg := Config{Services: []Service{s}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	ssid := f.active[[2]byte{1, 1}]
 	f.dropCommit = true
@@ -453,6 +465,7 @@ func TestDeferredDeleteHoldsSlotThroughFailedCommitAndRestart(t *testing.T) {
 	cfg.Version++
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if m.assigned(ap.ID, s.ID, 1) != 1 {
 		t.Fatal("slot freed by delete ACK before commit")
 	}
@@ -499,11 +512,13 @@ func TestBasicRadioReenableRecreatesVAP(t *testing.T) {
 	cfg := Config{Services: []Service{s}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	off, on := false, true
 	cfg.Radios = []RadioSetting{{AP: ap.ID, Radio: 2, Enabled: &off}}
 	cfg.Version++
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	_, exists := f.active[[2]byte{2, 1}]
 	f.mu.Unlock()
@@ -514,6 +529,7 @@ func TestBasicRadioReenableRecreatesVAP(t *testing.T) {
 	cfg.Version++
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.active[[2]byte{2, 1}] != "Office" {
@@ -536,6 +552,7 @@ func TestUnsupportedIGMPDoesNotBlockWirelessService(t *testing.T) {
 	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 5*time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	st := m.status[ap.ID+"/office"]
 	if st.State != "acknowledged" || st.Reason == "" {
 		t.Fatal("optional IGMP blocked WLAN or was hidden", st)

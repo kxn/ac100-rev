@@ -70,6 +70,7 @@ func TestMasterClaimGatesRuntimeConfigurationAndActiveAPCount(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	commands := f.commands
 	f.mu.Unlock()
@@ -97,6 +98,7 @@ func TestMasterClaimGatesRuntimeConfigurationAndActiveAPCount(t *testing.T) {
 		t.Fatal("master callback did not activate AP")
 	}
 	m.reconcileAP(ctx, fresh, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	ssid := f.active[[2]byte{1, 1}]
 	f.mu.Unlock()

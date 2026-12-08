@@ -43,6 +43,9 @@ func (m *Manager) recoverAPRemovals() (map[string]bool, error) {
 			continue
 		}
 		removed[id] = true
+		if err := m.engine.ForgetDesiredConfigChecksum(id); err != nil {
+			return nil, err
+		}
 		delete(m.identities, id)
 		delete(m.known, id)
 	}
@@ -111,6 +114,9 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 		delete(m.assignments, id)
 		delete(m.owned, id)
 		delete(m.pendingDeletes, id)
+		delete(m.checksumTimers, id)
+		delete(m.checksumRequests, id)
+		m.wakeChecksumTimerLocked()
 		delete(m.policyOwners, id)
 		delete(m.meshMasterSnapshots, id)
 		delete(m.meshWANDispatched, id)
@@ -188,7 +194,7 @@ func (m *Manager) forgetMeshAPLocked(ap cweng.APStatus) error {
 	m.config.Version++
 	m.configurationGeneration++
 	m.dropRemovedRuntimeLocked(removed)
-	err := errors.Join(atomicJSON(m.path, m.config), atomicJSON(m.inventoryPath(), m.identities), atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known), m.saveWLANState(), atomicJSON(m.policyOwnerPath(), m.policyOwners), atomicJSON(m.meshJobsPath(), m.meshJobs))
+	err := errors.Join(m.engine.ForgetDesiredConfigChecksum(ap.ID), atomicJSON(m.path, m.config), atomicJSON(m.inventoryPath(), m.identities), atomicJSON(filepath.Join(filepath.Dir(m.path), "known-aps.json"), m.known), m.saveWLANState(), atomicJSON(m.policyOwnerPath(), m.policyOwners), atomicJSON(m.meshJobsPath(), m.meshJobs))
 	m.event("mesh.ap_database_deleted", "ap_id", ap.ID, "session", ap.ConnectedAt, "entry_id", ap.EntryID, "error", eventError(err))
 	return err
 }

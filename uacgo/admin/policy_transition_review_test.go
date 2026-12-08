@@ -58,6 +58,7 @@ func TestPolicyTransitionModeChangeStopsOldACKBatch(t *testing.T) {
 		}
 	}
 	m.reconcileAP(ctx, ap, m.snapshot())
+	expireChecksumTimers(t, m)
 	events := sendTimingEvents(f)
 	mode, radio, roam, marker := -1, -1, -1, -1
 	for i, typ := range events {

@@ -145,6 +145,7 @@ func TestMulticastLiveDisabledEditsClearOnceAndCommitAfterPolicy(t *testing.T) {
 		cfg := saveMulticastList(t, m, rows)
 		m.applyMulticastGroups(ctx, ap, cfg)
 		m.commitAP(ctx, ap, cfg)
+		expireChecksumTimers(t, m)
 		m.applyMulticastGroups(ctx, ap, cfg)
 	}
 	// Saving the same empty list is not a native add/del/set event.
@@ -198,6 +199,7 @@ func TestMulticastFailedClearSurvivesUnrelatedEditAndRetries(t *testing.T) {
 	cfg = m.snapshot()
 	m.applyMulticastGroups(ctx, ap, cfg)
 	m.commitAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if got := sendTimingEvents(f); fmt.Sprint(got) != "[116 116 65]" {
 		t.Fatal("retry order differs", got)
 	}
@@ -214,6 +216,7 @@ func TestMulticastLateACKCannotConsumeNewChangeOrMasterEpoch(t *testing.T) {
 			entered, release := holdInterleaveACK(t, f)
 			done := make(chan struct{})
 			go func() { defer close(done); m.applyMulticastGroups(ctx, ap, cfg) }()
+			defer func() { cancel(); <-done }()
 			var packet *capwap.ParsedPacket
 			select {
 			case packet = <-entered:
@@ -302,14 +305,26 @@ func TestMulticastDirtyBoundaryFollowsSubmissionAndOnlyLiveCallback(t *testing.T
 			defer doneCancel()
 			done := make(chan struct{})
 			go func() { defer close(done); m.applyMulticastGroups(ctx, ap, cfg) }()
+			defer func() { doneCancel(); <-done }()
 			var packet *capwap.ParsedPacket
 			select {
 			case packet = <-entered:
 			case <-ctx.Done():
 				t.Fatal("policy not queued")
 			}
+			if live {
+				// Receipt can race the controller's checksum calculation.
+				// Wait for its arm notification while the AP ACK stays held.
+				select {
+				case <-m.checksumWake:
+				case <-ctx.Done():
+					t.Fatal("live callback did not arm before its ACK")
+				}
+			}
 			m.mu.Lock()
 			revision := m.batchRevision[ap.ID]
+			timer := m.checksumTimers[ap.ID]
+			armed := timer != nil && timer.Pending != nil
 			m.mu.Unlock()
 			want := uint64(0)
 			if live {
@@ -317,6 +332,9 @@ func TestMulticastDirtyBoundaryFollowsSubmissionAndOnlyLiveCallback(t *testing.T
 			}
 			if revision != want {
 				t.Fatal("initial/live submission boundary differs before ACK", revision, want)
+			}
+			if armed != live {
+				t.Fatal("native timer arm incorrectly waited for ACK or ran on enter-RUN", armed, live)
 			}
 			release(packet)
 			select {

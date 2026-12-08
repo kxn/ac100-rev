@@ -57,6 +57,7 @@ func (m *Manager) dirtyConfiguration(ap cweng.APStatus, generation uint64) bool 
 		return false
 	}
 	m.dirtyAPLocked(ap.ID)
+	m.requestChecksumTimerLocked(ap)
 	return true
 }
 

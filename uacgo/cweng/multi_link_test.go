@@ -9,6 +9,70 @@ import (
 	"uacgo/capwap"
 )
 
+func TestChecksumSnapshotDoesNotReplaceNewerDesiredDB(t *testing.T) {
+	e, s, sent := requestTestSession(t)
+	path := filepath.Join(t.TempDir(), "config-checksums.json")
+	if err := e.UseConfigChecksumStore(path); err != nil {
+		t.Fatal(err)
+	}
+	old, desired := [16]byte{1}, [16]byte{2}
+	if err := e.SetDesiredConfigChecksum(sessionID(s), desired); err != nil {
+		t.Fatal(err)
+	}
+	ticket, err := e.QueueChecksumSnapshot(context.Background(), s.statusLocked(), old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := <-sent
+	if !bytes.Equal(p.Elements[0].Value[10:], old[:]) {
+		t.Fatal("saved timer payload replaced by current DB sum")
+	}
+	ackQueued(t, e, s, p)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if _, err := ticket.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// The generic packet queue is neutral too; it cannot implicitly learn
+	// a controller DB value from an outgoing16-byte payload.
+	ticket, err = e.QueueAP(ctx, s.statusLocked(), 7, []capwap.Element{vendorElement(0x41, old[:])})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p = <-sent
+	ackQueued(t, e, s, p)
+	if _, err := ticket.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
+	other := &Engine{}
+	if err := other.UseConfigChecksumStore(path); err != nil || other.configChecksum(sessionID(s)) != desired {
+		t.Fatal("timer delivery rolled back desired state", err)
+	}
+}
+
+func TestChecksumDesiredEntryDeletionPersistsWithoutAffectingPeers(t *testing.T) {
+	e := &Engine{}
+	path := filepath.Join(t.TempDir(), "config-checksums.json")
+	if err := e.UseConfigChecksumStore(path); err != nil {
+		t.Fatal(err)
+	}
+	for key, sum := range map[string][16]byte{"removed": {1}, "kept": {2}} {
+		if err := e.SetDesiredConfigChecksum(key, sum); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := e.ForgetDesiredConfigChecksum("removed"); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.ForgetDesiredConfigChecksum("removed"); err != nil {
+		t.Fatal("entry deletion was not idempotent", err)
+	}
+	other := &Engine{}
+	if err := other.UseConfigChecksumStore(path); err != nil || other.configChecksum("removed") != [16]byte{} || other.configChecksum("kept") != [16]byte{2} {
+		t.Fatal("deleted checksum survived or peer checksum changed", err)
+	}
+}
+
 func TestMasterAddressesPrecedeCallbacksAndUseCapability34(t *testing.T) {
 	e, s, sent := requestTestSession(t)
 	e.ControlIP = [4]byte{192, 0, 2, 254}
@@ -84,13 +148,16 @@ func TestMasterAddressesPrecedeCallbacksAndUseCapability34(t *testing.T) {
 	ackQueued(t, e, s, p)
 }
 
-func TestControllerChecksumTracksAcceptedMarkerAcrossRestart(t *testing.T) {
+func TestControllerChecksumPersistsDesiredBeforeMarkerAcrossRestart(t *testing.T) {
 	e, s, sent := requestTestSession(t)
 	path := filepath.Join(t.TempDir(), "config-checksums.json")
 	if err := e.UseConfigChecksumStore(path); err != nil {
 		t.Fatal(err)
 	}
 	sum := [16]byte{1, 2, 3}
+	if err := e.SetDesiredConfigChecksum(sessionID(s), sum); err != nil {
+		t.Fatal(err)
+	}
 	ticket, err := e.QueueAP(context.Background(), s.statusLocked(), 7, []capwap.Element{vendorElement(0x41, sum[:])})
 	if err != nil {
 		t.Fatal(err)

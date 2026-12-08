@@ -161,5 +161,6 @@ func (m *Manager) retainNativeRegion(ap cweng.APStatus, generation uint64, regio
 		return err
 	}
 	m.identities = next
+	m.requestChecksumTimerLocked(ap)
 	return nil
 }

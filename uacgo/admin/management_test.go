@@ -84,6 +84,7 @@ func TestChangingAPGroupCleansOldServiceBinding(t *testing.T) {
 	cfg := Config{Groups: []APGroup{{ID: "a", Name: "A"}, {ID: "b", Name: "B"}}, APProfiles: []APProfile{{AP: ap.ID, Group: "a"}}, Services: []Service{{ID: "office", SSID: "Office", Security: "open", Enabled: true, Groups: []string{"a"}, Radios: []uint8{1}}}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	ssid := f.active[[2]byte{1, 1}]
 	f.mu.Unlock()
@@ -94,6 +95,7 @@ func TestChangingAPGroupCleansOldServiceBinding(t *testing.T) {
 	cfg.Version++
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	f.mu.Lock()
 	_, present := f.active[[2]byte{1, 1}]
 	f.mu.Unlock()

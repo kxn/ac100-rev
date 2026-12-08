@@ -1,0 +1,262 @@
+package admin
+
+import (
+	"context"
+	"crypto/md5"
+	"encoding/json"
+	"sync"
+	"time"
+	"uacgo/cweng"
+)
+
+type configurationCommitSnapshot struct {
+	Config     Config
+	Connection time.Time
+	Revision   uint64
+}
+
+type checksumCommit struct {
+	AP                   cweng.APStatus
+	Config               Config
+	Sum                  [16]byte
+	Version              string
+	Generation, Revision uint64
+}
+
+// The timer belongs to the AP DB entry, not a CAP session or config epoch.
+// Pending.Sum is the copied timer payload; only the settlement metadata can
+// follow a newer acknowledged batch with the very same digest.
+type configurationChecksumTimer struct {
+	EntryID uint32
+	First   uint32
+	Due     time.Time
+	Pending *checksumCommit
+	Last    *checksumCommit
+}
+
+type checksumDelivery struct {
+	commit            *checksumCommit
+	ticket            *cweng.CommandTicket
+	err               error
+	preparationFailed bool
+}
+
+func (m *Manager) wakeChecksumTimerLocked() {
+	select {
+	case m.checksumWake <- struct{}{}:
+	default:
+	}
+}
+
+func (m *Manager) rrmChecksumSuppressedLocked(ap cweng.APStatus) bool {
+	for _, job := range m.rrmJobs {
+		connection, target := job.Targets[ap.ID]
+		if target && connection.Equal(ap.ConnectedAt) && (job.State == "preparing" || job.State == "collecting" || job.State == "applying") {
+			return true
+		}
+	}
+	return false
+}
+
+func (m *Manager) requestChecksumTimerLocked(ap cweng.APStatus) {
+	if !ap.SupportsConfigurationChecksum() || m.rrmChecksumSuppressedLocked(ap) {
+		return
+	}
+	if m.checksumRequests == nil {
+		m.checksumRequests = map[string]time.Time{}
+	}
+	m.checksumRequests[ap.ID] = ap.ConnectedAt
+}
+
+func sameChecksumCommit(p *checksumCommit, ap cweng.APStatus, version string, generation, revision uint64) bool {
+	return p != nil && p.AP.ConnectedAt.Equal(ap.ConnectedAt) && p.Version == version && p.Generation == generation && p.Revision == revision
+}
+
+func (m *Manager) checksumCommitQueuedLocked(ap cweng.APStatus, version string, generation, revision uint64) bool {
+	timer := m.checksumTimers[ap.ID]
+	return timer != nil && (sameChecksumCommit(timer.Pending, ap, version, generation, revision) || sameChecksumCommit(timer.Last, ap, version, generation, revision))
+}
+
+// Native seconds are uint32 and the maximum test is strictly greater than60.
+// Repeated requests retain First, and always use10+3, not a cumulative gap.
+func checksumTimerDeadline(first, seconds uint32, now time.Time) (uint32, time.Time, bool) {
+	if first != 0 && seconds-first > 60 {
+		return 0, now, true
+	}
+	delay := 10 * time.Second
+	if first == 0 {
+		first = seconds
+	} else {
+		delay += 3 * time.Second
+	}
+	return first, now.Add(delay), false
+}
+
+// inventoryMu and mu held. Update the desired DB sum before arming. Sending
+// an older timer snapshot later must not roll this value back in the Engine.
+func (m *Manager) checksumMarkerLocked(ap cweng.APStatus, cfg, raw Config, revision uint64) ([16]byte, error) {
+	db, projectionErr := m.nativeConfigurationDatabaseLocked(ap, raw)
+	var sum [16]byte
+	if projectionErr == nil {
+		sum = db.Checksum()
+		m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "native-v4")
+	} else {
+		b, err := json.Marshal(configurationCommitSnapshot{cfg, ap.ConnectedAt, revision})
+		if err != nil {
+			return sum, err
+		}
+		sum = md5.Sum(b)
+		m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "legacy-json", "unresolved_source", projectionErr.Error())
+	}
+	return sum, m.engine.SetDesiredConfigChecksum(ap.ID, sum)
+}
+
+// Returns nil when a timer owns delivery. forceTimer is the synchronous
+// multicast-change producer, which arms after submission, before its ACK.
+func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, cfg, raw Config, generation, revision uint64, version string, forceTimer bool, now time.Time) (*checksumDelivery, bool) {
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
+		return nil, false
+	}
+	sum, err := m.checksumMarkerLocked(ap, cfg, raw, revision)
+	p := &checksumCommit{AP: ap, Config: cfg, Sum: sum, Version: version, Generation: generation, Revision: revision}
+	if err != nil {
+		return &checksumDelivery{commit: p, err: err, preparationFailed: true}, true
+	}
+	seconds := uint32(now.Unix())
+	if now.IsZero() {
+		now, seconds = checksumTimerNow() // Read the native clock after checksum update.
+	}
+	if m.checksumTimers == nil {
+		m.checksumTimers = map[string]*configurationChecksumTimer{}
+	}
+	timer := m.checksumTimers[ap.ID]
+	if timer == nil || timer.EntryID != ap.EntryID {
+		timer = &configurationChecksumTimer{EntryID: ap.EntryID}
+		m.checksumTimers[ap.ID] = timer
+	}
+	requested := forceTimer || m.checksumRequests[ap.ID].Equal(ap.ConnectedAt) && !ap.ConnectedAt.IsZero()
+	if requested && (forceTimer || !m.rrmChecksumSuppressedLocked(ap)) {
+		delete(m.checksumRequests, ap.ID)
+		var immediate bool
+		timer.First, timer.Due, immediate = checksumTimerDeadline(timer.First, seconds, now)
+		timer.Pending, timer.Last = p, nil
+		m.status[ap.ID+"/configuration-commit"] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "queued", At: now}
+		m.wakeChecksumTimerLocked()
+		if !immediate {
+			return nil, true
+		}
+		// The native maximum branch sends now, then stops/clears the timer
+		// even if sender submission fails.
+		timer.Pending, timer.Last, timer.Due = nil, p, time.Time{}
+		return m.dispatchChecksumLocked(ctx, p), true
+	}
+	if timer.Pending != nil {
+		if timer.Pending.Sum == sum {
+			timer.Pending = p // Preserve payload/deadline, advance settlement only.
+		}
+		return nil, true
+	}
+	if sameChecksumCommit(timer.Last, ap, version, generation, revision) {
+		return nil, true
+	}
+	return m.dispatchChecksumLocked(ctx, p), true
+}
+
+// mu held. Resolve the current master at expiry, as the native sender does.
+// The origin epoch remains attached only to acknowledgement/slot settlement.
+func (m *Manager) dispatchChecksumLocked(ctx context.Context, p *checksumCommit) *checksumDelivery {
+	delivery := &checksumDelivery{commit: p}
+	ap, known := m.known[p.AP.ID]
+	if !known {
+		ap = p.AP
+	}
+	if ap.EntryID != p.AP.EntryID || !ap.ConfigurationActive() || !ap.SupportsConfigurationChecksum() {
+		return delivery
+	}
+	delivery.ticket, delivery.err = m.engine.QueueChecksumSnapshot(m.itemContext(ctx, "configuration-commit"), ap, p.Sum)
+	return delivery
+}
+
+func (m *Manager) finishChecksumDelivery(ctx context.Context, delivery *checksumDelivery) {
+	p, err := delivery.commit, delivery.err
+	if delivery.ticket != nil {
+		wait, cancel := context.WithTimeout(ctx, 4*time.Second)
+		_, err = delivery.ticket.Wait(wait)
+		cancel()
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.masterPolicyCurrentLocked(p.AP, p.Generation) || m.batchRevision[p.AP.ID] != p.Revision {
+		return
+	}
+	state := ApplyStatus{AP: p.AP.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
+	if err != nil {
+		state.State, state.Error = "failed", err.Error()
+	}
+	m.applied[p.AP.ID+"/configuration-commit"], m.status[p.AP.ID+"/configuration-commit"] = p.Version, state
+	if err == nil {
+		m.settling[p.AP.ID] = commitSettlement{Version: p.Version, Connection: p.AP.ConnectedAt, Generation: p.Generation, Revision: p.Revision}
+		if err := m.completeAcknowledgedCommitLocked(p.AP, p.Config, p.Version, p.Generation, p.Revision); err != nil {
+			state.State, state.Error = "failed", err.Error()
+			m.status[p.AP.ID+"/configuration-commit"] = state
+		}
+	}
+}
+
+func (m *Manager) fireChecksumTimers(ctx context.Context, now time.Time) []*checksumDelivery {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var deliveries []*checksumDelivery
+	for _, timer := range m.checksumTimers {
+		if timer.Pending == nil || now.Before(timer.Due) {
+			continue
+		}
+		p := timer.Pending
+		timer.Pending, timer.Last, timer.First, timer.Due = nil, p, 0, time.Time{}
+		deliveries = append(deliveries, m.dispatchChecksumLocked(ctx, p))
+	}
+	return deliveries
+}
+
+func (m *Manager) runChecksumTimers(ctx context.Context) {
+	timer := time.NewTimer(time.Hour)
+	timer.Stop()
+	defer timer.Stop()
+	var waits sync.WaitGroup
+	defer waits.Wait()
+	for {
+		m.mu.Lock()
+		var due time.Time
+		for _, entry := range m.checksumTimers {
+			if entry.Pending != nil && (due.IsZero() || entry.Due.Before(due)) {
+				due = entry.Due
+			}
+		}
+		m.mu.Unlock()
+		if !timer.Stop() {
+			select {
+			case <-timer.C:
+			default:
+			}
+		}
+		var expiry <-chan time.Time
+		if !due.IsZero() {
+			timer.Reset(max(0, time.Until(due)))
+			expiry = timer.C
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-m.checksumWake:
+		case now := <-expiry:
+			for _, delivery := range m.fireChecksumTimers(ctx, now) {
+				waits.Add(1)
+				go func() { defer waits.Done(); m.finishChecksumDelivery(ctx, delivery) }()
+			}
+		}
+	}
+}

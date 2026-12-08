@@ -175,6 +175,7 @@ func TestCommitSlotReuseBeforeAPCacheDeliveryMatchesOriginalCache(t *testing.T) 
 		cfg := Config{Version: 1, Services: []Service{old}}
 		m.config = cfg
 		m.reconcileAP(ctx, ap, cfg)
+		expireChecksumTimers(t, m)
 		f.mu.Lock()
 		f.holdCache = true
 		f.mu.Unlock()
@@ -182,6 +183,7 @@ func TestCommitSlotReuseBeforeAPCacheDeliveryMatchesOriginalCache(t *testing.T) 
 		cfg = Config{Version: 2, Services: []Service{old}}
 		m.config = cfg
 		m.reconcileAP(ctx, ap, cfg)
+		expireChecksumTimers(t, m)
 		if m.assigned(ap.ID, "old", 1) != 0 {
 			cancel()
 			t.Fatal("logical slot waited for AP application")
@@ -199,6 +201,7 @@ func TestCommitSlotReuseBeforeAPCacheDeliveryMatchesOriginalCache(t *testing.T) 
 		cfg = Config{Version: 3, Services: []Service{old, {ID: "new", SSID: "New", Enabled: true, Security: "open", Radios: RadioList{1}}}}
 		m.config = cfg
 		m.reconcileAP(ctx, ap, cfg)
+		expireChecksumTimers(t, m)
 		if m.assigned(ap.ID, "new", 1) != 1 {
 			cancel()
 			t.Fatal("ACKed slot could not be reused")

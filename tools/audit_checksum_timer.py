@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Execute the V4 MD5 timer arm/rearm and expiry paths.
 
-Original wrapper, DB timer-start/time-set and default getters execute. Lookup,
+Original wrapper, DB timer-start/time-set and default getters execute. The
+original uac_time_secs also selects CLOCK_MONOTONIC or the time(NULL) fallback
+with explicit syscall substitutes. Lookup,
 clock, allocator, OS timer add/remove, checksum packet submission and timer-stop
 are explicit substitutes. Captures the queued digest snapshot, strict maximum
 boundary and the DB wrapper's treatment of lower-level timer-add failure.
@@ -12,7 +14,7 @@ import itertools
 import json
 from pathlib import Path
 
-from unicorn.mips_const import UC_MIPS_REG_V1
+from unicorn.mips_const import UC_MIPS_REG_V1, UC_MIPS_REG_T9
 from audit_four_round_paths import IMAGES
 from audit_hdap_paths import SYM, vm, execute
 from audit_mesh_paths import arg
@@ -24,6 +26,35 @@ START = 'apmngr_entry_timer_start'
 EXPIRE = '_apmngr_ap_entry_timer_send_md5_handler'
 NAMES = [START, EXPIRE, 'apmngr_db_ap_entry_timer_start', 'apmngr_db_ap_entry_timer_time_set',
          'apmngr_db_timer_md5_send_interval_default_get', 'apmngr_db_timer_md5_send_interval_gap_get', 'apmngr_db_timer_md5_send_interval_max_get']
+
+
+def clock_rows(elf):
+    rows = []
+    for seconds, failure in itertools.product((0, 100, 0xffffffff), (False, True)):
+        m = vm(elf, ['uac_time_secs'])
+        trace = []
+        # Reviewed PIC GOT imports: clock_gettime and time. The original
+        # routine selects CLOCK_MONOTONIC(1) and its failure fallback.
+        m.word(0x7598a0, 0x180000)
+        m.word(0x759698, 0x180010)
+        def clock():
+            assert m.arg(0) == 1
+            trace.append(['clock_gettime', 1])
+            m.word(m.arg(1), seconds)
+            m.word(m.arg(1) + 4, 123456)
+            m.ret(-1 if failure else 0)
+        def wall():
+            assert m.arg(0) == 0
+            trace.append(['time_null'])
+            m.ret(1700000000)
+        m.handlers[0x180000], m.handlers[0x180010] = clock, wall
+        m.u.reg_write(UC_MIPS_REG_T9, SYM['uac_time_secs'][0])
+        execute(m, 'uac_time_secs')
+        result = m.u.reg_read(UC_MIPS_REG_V1)
+        assert result == (1700000000 if failure else seconds)
+        assert trace == [['clock_gettime', 1]] + ([['time_null']] if failure else [])
+        rows.append(dict(monotonic_seconds=seconds, clock_error=failure, result=result, trace=trace))
+    return rows
 
 
 def vector(elf, previous, now, fault, expiry=False):
@@ -93,8 +124,8 @@ def main():
     assert defaults == [10, 3, 60]
     rows = [vector(elf, first, now, fault) for (first, now), fault in itertools.product([(0, 100), (100, 105), (100, 160), (100, 161), (0xfffffff0, 32), (0xfffffff0, 80)], ['none', 'lookup', 'allocate', 'timer_add', 'send'])]
     rows += [vector(elf, 100, 113, fault, True) for fault in ('none', 'send')]
-    anchors = [dict(name=n, address=hex(SYM[n][0]), size=SYM[n][1], sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in NAMES]
-    print(json.dumps(dict(scope=__doc__, binary_sha256=digest, defaults=defaults, anchors=anchors, rows=rows), indent=2))
+    anchors = [dict(name=n, address=hex(SYM[n][0]), size=SYM[n][1], sha256=hashlib.sha256(elf.read(*SYM[n])).hexdigest()) for n in NAMES + ['uac_time_secs']]
+    print(json.dumps(dict(scope=__doc__, binary_sha256=digest, defaults=defaults, anchors=anchors, rows=rows, clock_rows=clock_rows(elf)), indent=2))
 
 
 if __name__ == '__main__':

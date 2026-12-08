@@ -137,6 +137,9 @@ type Manager struct {
 	rrmWake                 chan struct{}
 	workingChannelWake      chan struct{}
 	configurationWake       chan struct{}
+	checksumWake            chan struct{}
+	checksumTimers          map[string]*configurationChecksumTimer
+	checksumRequests        map[string]time.Time
 	rrmRuns                 map[string]*rrmRun
 	rrmJobs                 map[string]RRMJob
 	roamJobs                map[string][]*roamJob
@@ -344,6 +347,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	m.rrmWake = make(chan struct{}, 1)
 	m.workingChannelWake = make(chan struct{}, 1)
 	m.configurationWake = make(chan struct{}, 1)
+	m.checksumWake = make(chan struct{}, 1)
 	m.balance.Start(time.Now())
 	if m.eventsEnabled() {
 		m.balance.Observe = func(mac mobility.MAC, decision mobility.BalanceDecision) {
@@ -530,6 +534,9 @@ func (m *Manager) snapshot() Config {
 }
 
 func (m *Manager) Run(ctx context.Context) {
+	checksumDone := make(chan struct{})
+	go func() { defer close(checksumDone); m.runChecksumTimers(ctx) }()
+	defer func() { <-checksumDone }()
 	defer func() {
 		m.mu.Lock()
 		defer m.mu.Unlock()
@@ -774,7 +781,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		m.mu.Unlock()
 
 	}
-	m.applyMulticastGroups(ctx, ap, cfg)
+	m.applyMulticastGroups(ctx, ap, checksumConfig)
 	m.syncWorkingChannels(ctx)
 	m.applyReporting(ctx, ap, cfg)
 	m.applyProtectionStage(ctx, ap, cfg, true)
@@ -1380,6 +1387,9 @@ func hasString(xs []string, v string) bool {
 // mu held. Session-specific failures cannot block a new session, but WLAN
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
+	if request, ok := m.checksumRequests[ap]; ok && request.Equal(connection) {
+		delete(m.checksumRequests, ap)
+	}
 	if change, ok := m.multicastChanges[ap]; ok && change.Connection.Equal(connection) {
 		delete(m.multicastChanges, ap)
 	}

@@ -251,6 +251,7 @@ func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
 	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 5*time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if m.assigned(ap.ID, s.ID, 1) != 1 {
 		t.Fatal("initial binding missing")
 	}
@@ -263,6 +264,7 @@ func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if m.assigned(ap.ID, s.ID, 1) != 0 {
 		t.Fatal("acknowledged delete retained its old reservation")
 	}
@@ -277,6 +279,7 @@ func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
 		t.Fatal("restart lost desired binding or durable slot release")
 	}
 	m.reconcileAP(ctx, ap, cfg)
+	expireChecksumTimers(t, m)
 	if m.assigned(ap.ID, s.ID, 1) != 3 {
 		t.Fatal("temporary disable stayed cached after settlement")
 	}

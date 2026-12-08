@@ -1,5 +1,5 @@
 {
-  "scope": "Execute the V4 MD5 timer arm/rearm and expiry paths.\n\nOriginal wrapper, DB timer-start/time-set and default getters execute. Lookup,\nclock, allocator, OS timer add/remove, checksum packet submission and timer-stop\nare explicit substitutes. Captures the queued digest snapshot, strict maximum\nboundary and the DB wrapper's treatment of lower-level timer-add failure.\nNo worker clock, actual timer service, network or AP executes.\n",
+  "scope": "Execute the V4 MD5 timer arm/rearm and expiry paths.\n\nOriginal wrapper, DB timer-start/time-set and default getters execute. The\noriginal uac_time_secs also selects CLOCK_MONOTONIC or the time(NULL) fallback\nwith explicit syscall substitutes. Lookup,\nclock, allocator, OS timer add/remove, checksum packet submission and timer-stop\nare explicit substitutes. Captures the queued digest snapshot, strict maximum\nboundary and the DB wrapper's treatment of lower-level timer-add failure.\nNo worker clock, actual timer service, network or AP executes.\n",
   "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
   "defaults": [
     10,
@@ -48,6 +48,12 @@
       "address": "0x539084",
       "size": 12,
       "sha256": "7debb17a90d08a1b5245568cb482b96898e927d727742e5fd57276c3ca8975d7"
+    },
+    {
+      "name": "uac_time_secs",
+      "address": "0x5242cc",
+      "size": 88,
+      "sha256": "663890dca01123258892d4a5144ed7aaa68dc1672a1966bda76d0b66299715a8"
     }
   ],
   "rows": [
@@ -590,6 +596,83 @@
       ],
       "first_update": 0,
       "timer_id": 4294967295
+    }
+  ],
+  "clock_rows": [
+    {
+      "monotonic_seconds": 0,
+      "clock_error": false,
+      "result": 0,
+      "trace": [
+        [
+          "clock_gettime",
+          1
+        ]
+      ]
+    },
+    {
+      "monotonic_seconds": 0,
+      "clock_error": true,
+      "result": 1700000000,
+      "trace": [
+        [
+          "clock_gettime",
+          1
+        ],
+        [
+          "time_null"
+        ]
+      ]
+    },
+    {
+      "monotonic_seconds": 100,
+      "clock_error": false,
+      "result": 100,
+      "trace": [
+        [
+          "clock_gettime",
+          1
+        ]
+      ]
+    },
+    {
+      "monotonic_seconds": 100,
+      "clock_error": true,
+      "result": 1700000000,
+      "trace": [
+        [
+          "clock_gettime",
+          1
+        ],
+        [
+          "time_null"
+        ]
+      ]
+    },
+    {
+      "monotonic_seconds": 4294967295,
+      "clock_error": false,
+      "result": 4294967295,
+      "trace": [
+        [
+          "clock_gettime",
+          1
+        ]
+      ]
+    },
+    {
+      "monotonic_seconds": 4294967295,
+      "clock_error": true,
+      "result": 1700000000,
+      "trace": [
+        [
+          "clock_gettime",
+          1
+        ],
+        [
+          "time_null"
+        ]
+      ]
     }
   ]
 }

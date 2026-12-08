@@ -150,8 +150,22 @@ func (m *Manager) applyMulticastGroups(ctx context.Context, ap cweng.APStatus, c
 	ticket, err := m.engine.QueueAP(m.itemContext(ctx, "multicast-groups"), ap, 7, []capwap.Element{privateSetting(0x74, value)})
 	if err == nil && pending {
 		m.dirtyMasterPolicyLocked(ap, generation, "multicast-groups", policyVersion)
+		m.requestChecksumTimerLocked(ap)
 	}
+	revision := m.batchRevision[ap.ID]
 	m.mu.Unlock()
+	if err == nil && pending {
+		view := effectiveRadioConfig(cfg, ap)
+		view.Services = wlanPolicyServices(view.Services)
+		commitVersion := configurationKey(configurationCommitSnapshot{view, ap.ConnectedAt, revision}, ap.ConnectedAt)
+		if delivery, valid := m.submitChecksumCommit(ctx, ap, view, cfg, generation, revision, commitVersion, true, time.Time{}); valid && delivery != nil {
+			if delivery.preparationFailed {
+				err = delivery.err
+			} else {
+				go m.finishChecksumDelivery(ctx, delivery)
+			}
+		}
+	}
 	if err == nil {
 		_, err = ticket.Wait(ctx)
 	}

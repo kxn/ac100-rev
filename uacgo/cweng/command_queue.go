@@ -114,16 +114,6 @@ func (e *Engine) queuePacket(ctx context.Context, s *Session, p *capwap.ParsedPa
 	}
 	// An accepted serv_packet_send belongs to the CAP session. A caller
 	// timing out stops waiting, not the ACK/retry lifecycle or FIFO item.
-	if p.Control.MsgType == 7 {
-		if b, ok := firstPrivateElement(p, 0x41); ok && len(b) == 16 {
-			var sum [16]byte
-			copy(sum[:], b)
-			if err := e.noteConfigChecksum(sessionID(s), sum); err != nil {
-				e.outboundMu.Unlock()
-				return nil, err
-			}
-		}
-	}
 	q.jobs = append(q.jobs, queuedCommand{s, context.WithoutCancel(ctx), p, ticket, reply})
 	select {
 	case q.wake <- struct{}{}:

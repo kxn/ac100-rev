@@ -86,9 +86,28 @@ func (m *Manager) checkpoint(ctx context.Context, id string, v any, ap ...cweng.
 	defer cancel()
 	elements := []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x41, []capwap.PrivElementValue{{Type: 0x41, Value: sum[:]}})}}
 	if len(ap) > 0 {
-		_, err = m.requestMasterPolicy(c, ap[0], elements)
+		c, generation, current := m.masterPolicyContext(c, ap[0])
+		if !current {
+			return fmt.Errorf("AP master callback superseded")
+		}
+		m.mu.Lock()
+		if !m.masterPolicyCurrentLocked(ap[0], generation) {
+			m.mu.Unlock()
+			return fmt.Errorf("AP master callback superseded")
+		}
+		err = m.engine.SetDesiredConfigChecksum(ap[0].ID, sum)
+		var ticket *cweng.CommandTicket
+		if err == nil {
+			ticket, err = m.engine.QueueChecksumSnapshot(c, ap[0], sum)
+		}
+		m.mu.Unlock()
+		if err == nil {
+			_, err = ticket.Wait(c)
+		}
 	} else {
-		_, err = m.engine.Request(c, id, 7, elements)
+		if err = m.engine.SetDesiredConfigChecksum(id, sum); err == nil {
+			_, err = m.engine.Request(c, id, 7, elements)
+		}
 	}
 	return err
 }
