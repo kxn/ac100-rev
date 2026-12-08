@@ -283,11 +283,36 @@ func (m *Manager) applyBalance(ctx context.Context, ap cweng.APStatus, cfg Confi
 	m.applyPolicy(ctx, ap, "balance", r, els)
 }
 func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Config) bool {
+	if ctx.Err() != nil {
+		return false
+	}
 	ctx, generation, current := m.masterPolicyContext(ctx, ap)
 	if !current {
 		return false
 	}
+	if !runtimeControlRecipient(ap) {
+		return true
+	}
 	m.applyBalance(ctx, ap, cfg)
+	if ctx.Err() != nil {
+		return false
+	}
+	m.mu.Lock()
+	epoch, globalMode := m.highPerformance.ModeTargets[ap.ID]
+	globalMode = globalMode && epoch.Equal(ap.ConnectedAt)
+	m.mu.Unlock()
+	if globalMode {
+		// The global mode producer is a consumed9d/57 attempt, including
+		// queue failure. A later master is a new callback at its normal
+		// priority, rather than a retry of this old global transition.
+		defer func() {
+			m.mu.Lock()
+			defer m.mu.Unlock()
+			if m.masterPolicyCurrentLocked(ap, generation) {
+				delete(m.highPerformance.ModeTargets, ap.ID)
+			}
+		}()
+	}
 	mode := m.effectiveMobilityMode(cfg)
 	applyMode := func() bool {
 		if !ap.HasCapability(72) {
@@ -300,14 +325,10 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 			return true
 		}
 		silence := effectiveRoamSilence(cfg.Mobility)
-		m.applyPolicy(ctx, ap, "roaming-mode", struct {
+		return m.submitRuntimeControl(ctx, ap, "roaming-mode", struct {
 			Mode    int
 			Silence RoamSilence
 		}{mode, silence}, []capwap.Element{privateSetting(0x9d, capwap.PrivSilenceParams{A: silence.Count, B: silence.Seconds}.AssembleValue())})
-		m.mu.Lock()
-		failed := m.status[ap.ID+"/roaming-mode"].State == "failed"
-		m.mu.Unlock()
-		return !failed
 	}
 	// The original _wsta_intelligent_roam_ctl_pkt_send_cb @0x4e90e8
 	// sends the working-channel bitmap (0x66), then the capability72
@@ -315,17 +336,15 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	// _wstat_roam_update_wireless_network_mode_to_ap and
 	// _wsta_intelligent_roam_set_wireless_network_mode_send build the
 	// 0x9d element; both V4 and V6 go through this order.
-	m.queueRoamingWorkingChannels(ctx, ap)
+	if !globalMode && !m.queueRoamingWorkingChannels(ctx, ap) {
+		return false
+	}
 	if !applyMode() {
 		return false
 	}
 	if ap.HasCapability(25) {
 		parameters := roamingParametersFor(ap.ID, cfg)
-		m.applyPolicy(ctx, ap, "roaming", parameters, []capwap.Element{privateSetting(0x57, parameters.wire())})
-		m.mu.Lock()
-		failed := m.status[ap.ID+"/roaming"].State == "failed"
-		m.mu.Unlock()
-		if failed {
+		if !m.submitRuntimeControl(ctx, ap, "roaming", parameters, []capwap.Element{privateSetting(0x57, parameters.wire())}) {
 			return false
 		}
 	}
@@ -333,12 +352,6 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	defer m.mu.Unlock()
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		return false
-	}
-	// ModeTargets is the one-shot global mode-change producer, not a
-	// permanent change to this AP's later master callback priority. Once
-	//9d/57 succeed, ordinary masters return to WLAN ->55 ->66/[9d]/57.
-	if epoch, ok := m.highPerformance.ModeTargets[ap.ID]; ok && epoch.Equal(ap.ConnectedAt) {
-		delete(m.highPerformance.ModeTargets, ap.ID)
 	}
 	return true
 }

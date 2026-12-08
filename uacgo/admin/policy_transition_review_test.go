@@ -52,12 +52,15 @@ func TestPolicyTransitionModeChangeStopsOldACKBatch(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("old batch never finished")
 	}
+	// RF/WLAN packets already accepted before the edit remain in the FIFO.
+	// They must not permit this revoked batch to start later runtime callbacks.
 	for _, typ := range sendTimingEvents(f)[start:] {
-		if typ == 0x55 || typ == 0x57 || typ == 0x400 || typ == 0x41 {
+		if typ == 0x55 || typ == 0x57 || typ == 0x41 {
 			t.Fatal("old mode continued after committed mode switch", sendTimingEvents(f))
 		}
 	}
 	m.reconcileAP(ctx, ap, m.snapshot())
+	checksumReceiptBarrier(t, m, ap)
 	expireChecksumTimers(t, m)
 	events := sendTimingEvents(f)
 	mode, radio, roam, marker := -1, -1, -1, -1
@@ -98,6 +101,7 @@ func TestPolicyTransitionStaleSnapshotCannotAcquireFreshEpoch(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, old)
+	checksumReceiptBarrier(t, m, ap)
 	if _, err := e.Request(ctx, ap.ID, 7, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -105,6 +109,7 @@ func TestPolicyTransitionStaleSnapshotCannotAcquireFreshEpoch(t *testing.T) {
 		t.Fatal("stale snapshot acquired the latest epoch", got)
 	}
 	m.reconcileAP(ctx, ap, m.snapshot())
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	found := false
@@ -145,10 +150,12 @@ func TestPolicyTransitionCompletedModeChangeDoesNotReorderLaterMaster(t *testing
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	m.reconcileAP(ctx, ap, m.snapshot())
+	checksumReceiptBarrier(t, m, ap)
 	for cycle := 0; cycle < 64; cycle++ {
 		start := len(sendTimingEvents(f))
 		m.masterTimeSyncNeeded(ap)
 		m.reconcileAP(ctx, ap, m.snapshot())
+		checksumReceiptBarrier(t, m, ap)
 		events := sendTimingEvents(f)[start:]
 		stats, roam := -1, -1
 		for i, typ := range events {
@@ -219,6 +226,7 @@ func TestPolicyTransitionMetadataDoesNotInterruptRadio(t *testing.T) {
 				t.Fatal("metadata update discarded a valid RF completion", kind)
 			}
 			m.reconcileAP(ctx, ap, cfg)
+			checksumReceiptBarrier(t, m, ap)
 			if _, err := e.Request(ctx, ap.ID, 7, nil); err != nil {
 				t.Fatal(err)
 			}
@@ -236,19 +244,14 @@ func TestPolicyTransitionMetadataDoesNotInterruptRadio(t *testing.T) {
 }
 
 func TestPolicyTransitionRuntimeEditsSupersedeOldRoaming(t *testing.T) {
-	for _, kind := range []string{"roam-parameters", "reporting-period"} {
+	for _, kind := range []string{"roam-parameters"} {
 		t.Run(kind, func(t *testing.T) {
 			m, e, f, ap, cfg := sendTimingFixture(t)
 			ctx, _, _ := m.masterPolicyContext(context.Background(), ap)
 			m.mu.Lock()
 			next := m.config
 			p := *next.Mobility
-			if kind == "roam-parameters" {
-				p.Default.Difference++
-			} else {
-				p.Default.Statistics = true
-				p.Default.StatisticsInterval = 17
-			}
+			p.Default.Difference++
 			next.Mobility = &p
 			next.Version++
 			err := m.persistConfigLocked(next, managementAPEvent)
@@ -268,6 +271,7 @@ func TestPolicyTransitionRuntimeEditsSupersedeOldRoaming(t *testing.T) {
 				t.Fatal("runtime edit allowed stale55/57/41", kind, got)
 			}
 			m.reconcileAP(c, ap, m.snapshot())
+			checksumReceiptBarrier(t, m, ap)
 			f.mu.Lock()
 			defer f.mu.Unlock()
 			found := false
@@ -283,12 +287,7 @@ func TestPolicyTransitionRuntimeEditsSupersedeOldRoaming(t *testing.T) {
 							t.Fatal("fresh batch sent stale roam settings")
 						}
 					}
-					if typ == 0x55 && kind == "reporting-period" {
-						found = true
-						if string(el.Value[10:]) != string(reportingControl(next, ap.ID).AssembleValue()) {
-							t.Fatal("fresh batch sent stale reporting periods")
-						}
-					}
+
 				}
 			}
 			if !found {
@@ -298,7 +297,7 @@ func TestPolicyTransitionRuntimeEditsSupersedeOldRoaming(t *testing.T) {
 	}
 }
 
-func TestPolicyTransitionFailedModeWriteRetainsPendingTarget(t *testing.T) {
+func TestPolicyTransitionAcceptedModeWriteDoesNotRetryOnNegativeACK(t *testing.T) {
 	for _, typ := range []uint16{0x9d, 0x57} {
 		t.Run(fmt.Sprintf("private-%x", typ), func(t *testing.T) {
 			m, _, f, ap, cfg := sendTimingFixture(t)
@@ -307,16 +306,21 @@ func TestPolicyTransitionFailedModeWriteRetainsPendingTarget(t *testing.T) {
 			m.known[ap.ID] = ap
 			m.highPerformance.ModeTargets = map[string]time.Time{ap.ID: ap.ConnectedAt}
 			m.mu.Unlock()
+			// The earlier native master callback has already sent66 before
+			// this independent global9d/57 transition is invoked.
+			m.queueRoamingWorkingChannels(context.Background(), ap)
+			checksumReceiptBarrier(t, m, ap)
 			f.mu.Lock()
 			f.rejectPrivate, f.rejectCount = typ, 1
 			f.mu.Unlock()
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
-			if m.applyMobility(ctx, ap, cfg) {
-				t.Fatal("mode rejection reported success")
+			if !m.applyMobility(ctx, ap, cfg) {
+				t.Fatal("accepted mode sender waited for an AP ACK")
 			}
-			if !m.modeBeforeRadio(ap) {
-				t.Fatal("failed transition lost its retry priority")
+			checksumReceiptBarrier(t, m, ap)
+			if m.modeBeforeRadio(ap) {
+				t.Fatal("negative ACK restored a consumed mode transition")
 			}
 			m.mu.Lock()
 			for _, kind := range []string{"roaming-mode", "roaming"} {
@@ -326,11 +330,16 @@ func TestPolicyTransitionFailedModeWriteRetainsPendingTarget(t *testing.T) {
 				m.status[key] = st
 			}
 			m.mu.Unlock()
+			before := len(sendTimingEvents(f))
 			if !m.applyMobility(ctx, ap, cfg) {
-				t.Fatal("mode retry failed")
+				t.Fatal("accepted event lost its submission result")
+			}
+			checksumReceiptBarrier(t, m, ap)
+			if len(sendTimingEvents(f)) != before {
+				t.Fatal("negative ACK created a business retry")
 			}
 			if m.modeBeforeRadio(ap) {
-				t.Fatal("successful retry retained transition priority")
+				t.Fatal("consumed transition retained its former priority")
 			}
 		})
 	}

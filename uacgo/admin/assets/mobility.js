@@ -202,7 +202,7 @@ function roamSettingsFields(s) {
     ${field("high_performance_rssi", "高性能模式信号门限", s.high_performance_rssi, "number", 'min="-70" max="-50" required', "dBm")}
     ${check("statistics", "上报漫游统计", s.statistics)}
     ${field("statistics_interval", "统计间隔", s.statistics_interval, "number", 'min="1" max="65535" required', "秒")}
-    </div></details>`,
+    </div><p class="help">统计开关和统计间隔保存后，于下次启动控制器时生效。</p></details>`,
     )
   );
 }

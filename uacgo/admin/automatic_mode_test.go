@@ -177,6 +177,7 @@ func TestV4AutomaticCompatibleJoinAndTransitionUseDifferentModeBlocks(t *testing
 	m.config = automaticTestConfig(2)
 	m.known[ap.ID] = ap
 	m.applyMobility(context.Background(), ap, m.config)
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	first := len(f.packets)
 	modeBlocks := 0
@@ -194,6 +195,7 @@ func TestV4AutomaticCompatibleJoinAndTransitionUseDifferentModeBlocks(t *testing
 	m.highPerformance.ModeTargets = map[string]time.Time{ap.ID: ap.ConnectedAt}
 	delete(m.applied, ap.ID+"/roaming")
 	m.applyMobility(context.Background(), ap, m.config)
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	order := []uint16{}

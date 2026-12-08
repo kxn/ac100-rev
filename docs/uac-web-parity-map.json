@@ -332,7 +332,8 @@
         "uacgo/admin/radio_ax_state.go",
         "uacgo/admin/native_rf_record.go",
         "uacgo/admin/radio_master.go",
-        "uacgo/admin/radio_operation.go"
+        "uacgo/admin/radio_operation.go",
+        "uacgo/admin/runtime_control.go"
       ],
       "regressions": [
         "uacgo/admin/band_navigation_test.go",
@@ -359,7 +360,8 @@
         "uacgo/admin/radio_ax_state_test.go",
         "uacgo/cweng/radio_ax_state_test.go",
         "uacgo/admin/native_rf_record_test.go",
-        "uacgo/admin/radio_master_test.go"
+        "uacgo/admin/radio_master_test.go",
+        "uacgo/admin/runtime_control_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [

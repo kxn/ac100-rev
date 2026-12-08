@@ -327,8 +327,8 @@ func (m *Manager) calculateRoamingLocked(ap cweng.APStatus, report capwap.PrivRo
 				}
 			}
 		} else {
-			m.event("roaming.candidate_path", "ap_id", ap.ID, "client", eventMAC(sta.MAC), "path", "cached_station_rssi", "maximum_age", mobility.NeighborAge(int(reportingControl(m.config, ap.ID).E)).String())
-			for _, r := range m.stationStatistics.Neighbors(mobility.MAC(sta.MAC), now, mobility.NeighborAge(int(reportingControl(m.config, ap.ID).E))) {
+			m.event("roaming.candidate_path", "ap_id", ap.ID, "client", eventMAC(sta.MAC), "path", "cached_station_rssi", "maximum_age", mobility.NeighborAge(int(m.reportingDatabaseLocked().E)).String())
+			for _, r := range m.stationStatistics.Neighbors(mobility.MAC(sta.MAC), now, mobility.NeighborAge(int(m.reportingDatabaseLocked().E))) {
 				target, ok := m.known[r.AP]
 				if !ok || (r.AP == ap.ID && r.Radio == report.Radio) {
 					continue

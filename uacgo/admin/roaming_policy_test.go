@@ -30,6 +30,7 @@ func TestV4BalanceStrategyCallbackChangesAndResendsRoamingParameters(t *testing.
 		}
 		p.Balance = []BalanceRule{{ID: "b", Name: "b", Enabled: tc.on, Clients: 1, Difference: 1, MaxFailures: 1, RSSI: -75}}
 		m.applyMobility(context.Background(), ap, m.config)
+		checksumReceiptBarrier(t, m, ap)
 		f.mu.Lock()
 		strategies := []byte{}
 		for _, packet := range f.packets[last:] {

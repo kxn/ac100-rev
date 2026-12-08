@@ -100,6 +100,8 @@ func (m *Manager) resyncConfiguration(ap cweng.APStatus) {
 	// that intervening batch as well as any batch from the previous master.
 	m.invalidateMasterPolicyLocked(ap.ID)
 	master := m.meshMasterSnapshots[ap.ID]
+	keepRuntime := m.runtimeMasterResync[ap.ID].Equal(ap.ConnectedAt) && !ap.ConnectedAt.IsZero()
+	delete(m.runtimeMasterResync, ap.ID)
 	keepMesh := master.Connection.Equal(ap.ConnectedAt) && master.AwaitingResync
 	if keepMesh {
 		master.AwaitingResync = false
@@ -108,8 +110,20 @@ func (m *Manager) resyncConfiguration(ap cweng.APStatus) {
 		delete(m.meshMasterSnapshots, ap.ID)
 	}
 	for key := range m.applied {
+		if keepRuntime {
+			if flight := m.runtimeControls[key]; flight != nil && flight.AP.ID == ap.ID && flight.AP.ConnectedAt.Equal(ap.ConnectedAt) && m.applied[key] == flight.Version {
+				continue // Same master callback already submitted this request before the resync tail.
+			}
+			if key == ap.ID+"/master-working-channels" {
+				continue
+			}
+			if key == ap.ID+"/working-channels" || key == ap.ID+"/working-channels-by-ssid" {
+				continue
+			}
+		}
 		if strings.HasPrefix(key, ap.ID+"/") && !(keepMesh && key == ap.ID+"/mesh-network") {
 			delete(m.applied, key)
+			delete(m.runtimeControls, key)
 		}
 	}
 	if state := m.wlanPackets[ap.ID]; state != nil && state.Connection.Equal(ap.ConnectedAt) {

@@ -88,6 +88,7 @@ func TestV4HighPerformanceModeWireOrderingAndIndependentCapabilities(t *testing.
 	m.config = cfg
 	m.known[ap.ID] = ap
 	m.applyMobility(context.Background(), ap, cfg)
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	order := []uint16{}
 	wire := map[uint16][]byte{}
@@ -121,6 +122,7 @@ func TestV4HighPerformanceModeWireOrderingAndIndependentCapabilities(t *testing.
 	m.known[ap.ID] = ap
 	delete(m.applied, ap.ID+"/roaming")
 	m.applyMobility(context.Background(), ap, cfg)
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, p := range f.packets[firstCount:] {

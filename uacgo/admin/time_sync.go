@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"fmt"
+	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -18,6 +19,14 @@ func (m *Manager) masterTimeSyncNeeded(ap cweng.APStatus) {
 			m.masterReplayVersions = map[string]string{}
 		}
 		m.invalidateMasterPolicyLocked(ap.ID)
+		if m.runtimeMasterResync == nil {
+			m.runtimeMasterResync = map[string]time.Time{}
+		}
+		m.runtimeMasterResync[ap.ID] = ap.ConnectedAt
+		if m.runtimeMasterSerial == nil {
+			m.runtimeMasterSerial = map[string]uint64{}
+		}
+		m.runtimeMasterSerial[ap.ID]++
 		m.wlanPacketStateLocked(ap).MulticastMaster = true
 		delete(m.meshMasterSnapshots, ap.ID)
 		// These original master callbacks ignore the checksum-changed argument.
@@ -28,6 +37,7 @@ func (m *Manager) masterTimeSyncNeeded(ap cweng.APStatus) {
 				m.masterReplayVersions[key] = version
 			}
 			delete(m.applied, key)
+			delete(m.runtimeControls, key)
 		}
 		m.queueMeshMasterLocked(ap)
 		next := m.config

@@ -416,12 +416,12 @@ func (m *Manager) tickHighPerformance(now time.Time) {
 }
 
 // Mode transition sends the silence block and roam parameters before the
-// ACS entry. Reconciliation owns retries; a failed mode write aborts this
-// transition's ACS instead of measuring with partially applied parameters.
+// ACS entry. Queue failures abort the transition; a later AP result cannot
+// rewind that accepted send or defer the native collection timer.
 func (m *Manager) highPerformanceModeReadyLocked() (bool, error) {
 	ready := true
 	for _, ap := range m.known {
-		if !ap.ConfigurationActive() {
+		if !ap.ConfigurationActive() || !runtimeControlRecipient(ap) {
 			continue
 		}
 		for _, kind := range []string{"roaming-mode", "roaming"} {
@@ -442,7 +442,9 @@ func (m *Manager) highPerformanceModeReadyLocked() (bool, error) {
 				ready = false
 				continue
 			}
-			if s := m.status[key]; s.State == "failed" {
+			s := m.status[key]
+			flight := m.runtimeControls[key]
+			if s.State == "blocked" || s.State == "failed" && (flight == nil || !flight.Submitted) {
 				return false, fmt.Errorf("AP %s 模式参数下发失败：%s", ap.ID, s.Error)
 			}
 		}

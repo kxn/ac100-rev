@@ -21,7 +21,10 @@ func roamingParametersFor(ap string, cfg Config) roamingParameters {
 			strategy = 1
 		}
 	}
-	return roamingParameters{roamingFor(cfg.Mobility, ap, cfg), actualMobilityMode(cfg), strategy}
+	settings := roamingFor(cfg.Mobility, ap, cfg)
+	// Statistics use the separate startup cache, not the private57 record.
+	settings.Statistics, settings.StatisticsInterval = false, 0
+	return roamingParameters{settings, actualMobilityMode(cfg), strategy}
 }
 
 func (p roamingParameters) wire() []byte {

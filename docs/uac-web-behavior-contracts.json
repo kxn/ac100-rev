@@ -1954,7 +1954,7 @@
       "id": "v6-mode-and-reporting",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "V6 Web 不允许修改网络模式、升级迁移固定模式 2；统计使能和长间隔按原上限。 Go显式V4模式扩展另列合同；未标记的旧原型值仍按V6迁移规则处理。",
+      "behavior": "V6 Web 不允许修改网络模式、升级迁移固定模式 2；统计使能和长间隔按原上限。 Go显式V4模式扩展另列合同；未标记的旧原型值仍按V6迁移规则处理。 原厂RSSI注册缓存只在初始化计算，ac_roam编辑和新master不重算；上报包和邻居老化读取同一缓存，保留120秒上限及正值门禁。55仅提交不等ACK、不做30秒业务重试；选主链路、角色0..4/6/8且cap24。",
       "sources": [
         {
           "kind": "uac",
@@ -2004,6 +2004,78 @@
           "address": "0x007b5c58",
           "size": 276,
           "sha256": "0e9e6c8e704f301acda7b78772cf404b7ed0aba16d759353c65948a1897c41d7"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "stats_db_ctl_rssi_register",
+          "address": "0x66bfd0",
+          "size": 156,
+          "sha256": "b941a84103b2f55a5093ca090a9dce0bc3fb123e87edb446f8ed4173882c4d64"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "stats_db_ctl_rssi_update",
+          "address": "0x66c06c",
+          "size": 268,
+          "sha256": "fb401dd5f24ed6ed1f00b9fd0e5600ff451d0d0b46df23ee810b906e89847e00"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wsta_roam_rssi_switch",
+          "address": "0x480b80",
+          "size": 16,
+          "sha256": "58a8424aeb00a8ff22ef7dbd07d2b378e127004feb295985bf113228294b69bb"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wsta_roam_rssi_interval",
+          "address": "0x480b90",
+          "size": 12,
+          "sha256": "6489d37b867e64a5b4befdc61adb69010a0bf7b14856d880873f68924e039321"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wsta_roam_db_cfg_set",
+          "address": "0x482af0",
+          "size": 144,
+          "sha256": "7e95b5c80976379ceb768bb6bfde24af236ba2cd1cb57c86921c7ec6f01ad0cf"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "stats_db_ctl_get",
+          "address": "0x66bee8",
+          "size": 96,
+          "sha256": "87a5841f3c7456b1930260c26d59cdf996063638bf6e8c54966c1ff73b0b93bd"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_stats_ctl_pkt_send_cb",
+          "address": "0x6744dc",
+          "size": 380,
+          "sha256": "419cec0ebd7ec1dcd3dc3d1b5ab62728182344d4d22fd1f021fcce06d4f1247b"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_stats_ctl_packet_send",
+          "address": "0x674400",
+          "size": 220,
+          "sha256": "5018659d3a21524098f5367589c94825bda51deb4e2f5781ff94d25af4af2d42"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_stats_ctl_packet_create",
+          "address": "0x674244",
+          "size": 444,
+          "sha256": "a57f34cc37dbcbe24f14fb5ad68d083f14fa6a074aaa7a7bbd6018542da86eb8"
         }
       ],
       "implementation": [
@@ -2014,6 +2086,14 @@
         {
           "path": "uacgo/admin/radio.go",
           "symbol": "applyReporting"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "reportingDatabaseLocked"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "submitRuntimeControl"
         }
       ],
       "tests": [
@@ -2032,6 +2112,18 @@
         {
           "path": "uacgo/admin/mobility_mode_test.go",
           "name": "TestStatisticsControlRecipientsRequireCapability24"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestStatisticsCacheAndNeighborAgeMatchOriginalConsumers"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestStatisticsCacheChangesAtControllerStartupNotLiveRoamEdits"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeStatisticsAndRoamingUseOriginalRoleFilter"
         }
       ]
     },
@@ -3440,7 +3532,7 @@
       "id": "roaming-capability-controls",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "能力25对应57、72独立对应9d。模式2取default_roam_cnt/default_silence_time，不依赖能力25；Go的缺省3/30明确归为独立程序初值，API/Web可设置，配置身份随参数变化。规则绑定检查按原AP/分组冲突分支。",
+      "behavior": "能力25对应57、72独立对应9d。模式2取default_roam_cnt/default_silence_time，不依赖能力25；Go的缺省3/30明确归为独立程序初值，API/Web可设置，配置身份随参数变化。规则绑定检查按原AP/分组冲突分支。 9d/57按sender提交推进而非AP ACK；迟到拒绝不截断后继或生成业务重试，队列失败只消费本次回调。",
       "sources": [
         {
           "kind": "uac",
@@ -3529,6 +3621,10 @@
         {
           "path": "uacgo/admin/mobility.go",
           "symbol": "validate"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "submitRuntimeControl"
         }
       ],
       "tests": [
@@ -3543,6 +3639,18 @@
         {
           "path": "uacgo/admin/mobility_test.go",
           "name": "TestRoamControlWireAndPolicyReferenceValidation"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeReportingACKDoesNotDelayRoamingSubmission"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeNegativeACKsDoNotRestartCallbacksOrSuppressFollowingControls"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeWorkingChannelQueueFailureConsumesCallbackAndStopsRoamTail"
         }
       ]
     },
@@ -3811,7 +3919,7 @@
       "id": "v4-fixed-high-performance-coordinator",
       "feature": "roaming",
       "origin": "firmware",
-      "behavior": "显式来源标记的V4固定高性能模式1：加入/手工/上报传播与ACS完成分开；ACS双频AP用overall-best5，加入用low5优先；报表求和、拒绝分支、6秒缺省容器等待、cap72/cap25独立。V4来源的候选/估速/PMK分支另见跨版本合同；未标记的V6基线策略不改写；自动模式的进入/回退另列合同；不声称是1.4.4完整控制器。 全局mode切换的9d/57生产者仅作用于主链路与角色mask0x15f0000；过渡优先级仅保留至本轮9d/57成功，失败保留重试，之后master回调恢复统计55之后的漫游阶段，兼容模式不沿用一次性的9d。",
+      "behavior": "显式来源标记的V4固定高性能模式1：加入/手工/上报传播与ACS完成分开；ACS双频AP用overall-best5，加入用low5优先；报表求和、拒绝分支、6秒缺省容器等待、cap72/cap25独立。V4来源的候选/估速/PMK分支另见跨版本合同；未标记的V6基线策略不改写；自动模式的进入/回退另列合同；不声称是1.4.4完整控制器。 全局mode切换的9d/57生产者仅作用于主链路与角色mask0x15f0000；过渡优先级仅保留至本轮9d/57完成队列提交，队列失败保留诊断；AP迟到拒绝不恢复业务重试，之后master回调恢复统计55之后的漫游阶段，兼容模式不沿用一次性的9d。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -4211,11 +4319,15 @@
         },
         {
           "path": "uacgo/admin/policy_transition_review_test.go",
-          "name": "TestPolicyTransitionFailedModeWriteRetainsPendingTarget"
+          "name": "TestPolicyTransitionAcceptedModeWriteDoesNotRetryOnNegativeACK"
         },
         {
           "path": "uacgo/admin/policy_transition_review_test.go",
           "name": "TestPolicyTransitionGlobalModeTargetsMatchNativeAddressFilter"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeACSDeadlineStartsAfterModeSubmissionWithoutWaitingForAPACK"
         }
       ]
     },
@@ -9153,7 +9265,7 @@
       "id": "master-send-phase-order",
       "feature": "transport",
       "origin": "firmware",
-      "behavior": "主链路回调按signed8降序，Mesh125、管理121、频段/均衡100、RD/ARP90、WLAN80、统计/DHCP/漫游10，130校时为-126。普通初始化先WLAN/组播再55，再显式66/c0及57；全局模式切换保留9d先于RF的独立路径。单个管理回调失败不截断后续回调，Go失败批次不提交。",
+      "behavior": "主链路回调按signed8降序，Mesh125、管理121、频段/均衡100、RD/ARP90、WLAN80、统计/DHCP/漫游10，130校时为-126。普通初始化先WLAN/组播再55，再显式66/c0及57；全局模式切换保留9d先于RF的独立路径。单个管理回调失败不截断后续回调，Go失败批次不提交。 统计55、66/c0与9d/57不等待AP ACK；同一master的resync收尾保留已受理控制，真正的新master才重放。普通漫游参数编辑不借配置generation重放55/66。 66/c0提交失败终止该次漫游回调，工作信道通知失败不产生30秒业务重试；全局模式生产者不额外调用66。跨AP的两次全局广播遍历仍未由本合同证明。 9d/57运行控制诊断不阻止独立RF/WLAN摘要标志与回执完成。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -9280,6 +9392,14 @@
         {
           "path": "uacgo/admin/protection.go",
           "symbol": "applyProtectionStage"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "submitRuntimeControl"
+        },
+        {
+          "path": "uacgo/admin/working_channel.go",
+          "symbol": "queueWorkingChannelsFor"
         }
       ],
       "tests": [
@@ -9294,6 +9414,30 @@
         {
           "path": "uacgo/admin/send_timing_review_test.go",
           "name": "TestSendTimingDefenseStagesFollowRDWLANAndStatistics"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeAcceptedControlsSurviveSameMasterResyncTail"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeOldReceiptCannotOverwriteIdenticalNewMasterControl"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeRoamEditDoesNotReinvokeMasterReportingOrWorkingChannelCallbacks"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeWorkingChannelQueueFailureConsumesCallbackAndStopsRoamTail"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeFailedGlobalModeAttemptDoesNotRetainRetryPriority"
+        },
+        {
+          "path": "uacgo/admin/runtime_control_test.go",
+          "name": "TestRuntimeFailureDoesNotBlockNativeConfigurationChecksum"
         }
       ]
     },
@@ -9560,7 +9704,7 @@
         },
         {
           "path": "uacgo/admin/policy_transition_review_test.go",
-          "name": "TestPolicyTransitionFailedModeWriteRetainsPendingTarget"
+          "name": "TestPolicyTransitionAcceptedModeWriteDoesNotRetryOnNegativeACK"
         },
         {
           "path": "uacgo/admin/policy_transition_review_test.go",

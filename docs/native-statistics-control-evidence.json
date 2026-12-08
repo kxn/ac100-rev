@@ -1,0 +1,434 @@
+{
+  "scope": "Execute original RSSI registration/cache and statistics master sender.\n\nOriginal registration, consumer getters, cache update, roam DB set, stats DB\nget, stats master callback, packet producer/sender and roam master coordinator\nexecute. Locks/libc, AP/recipient queries, packet containers/assembly and final\nserv_packet_send are explicit substitutes. The roam coordinator's66, RF-info,\n9d and terminal57 helpers are explicit substitutes recording invocation and\nsubmission failure. Unreviewed external calls trap. No ACK is offered to the\noriginal callbacks; no firmware thread, controller or driver runs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "stats_db_ctl_rssi_register",
+      "address": "0x66bfd0",
+      "size": 156,
+      "sha256": "b941a84103b2f55a5093ca090a9dce0bc3fb123e87edb446f8ed4173882c4d64"
+    },
+    {
+      "name": "stats_db_ctl_rssi_update",
+      "address": "0x66c06c",
+      "size": 268,
+      "sha256": "fb401dd5f24ed6ed1f00b9fd0e5600ff451d0d0b46df23ee810b906e89847e00"
+    },
+    {
+      "name": "_wsta_roam_rssi_switch",
+      "address": "0x480b80",
+      "size": 16,
+      "sha256": "58a8424aeb00a8ff22ef7dbd07d2b378e127004feb295985bf113228294b69bb"
+    },
+    {
+      "name": "_wsta_roam_rssi_interval",
+      "address": "0x480b90",
+      "size": 12,
+      "sha256": "6489d37b867e64a5b4befdc61adb69010a0bf7b14856d880873f68924e039321"
+    },
+    {
+      "name": "wsta_roam_db_cfg_set",
+      "address": "0x482af0",
+      "size": 144,
+      "sha256": "7e95b5c80976379ceb768bb6bfde24af236ba2cd1cb57c86921c7ec6f01ad0cf"
+    },
+    {
+      "name": "stats_db_ctl_get",
+      "address": "0x66bee8",
+      "size": 96,
+      "sha256": "87a5841f3c7456b1930260c26d59cdf996063638bf6e8c54966c1ff73b0b93bd"
+    },
+    {
+      "name": "_stats_ctl_pkt_send_cb",
+      "address": "0x6744dc",
+      "size": 380,
+      "sha256": "419cec0ebd7ec1dcd3dc3d1b5ab62728182344d4d22fd1f021fcce06d4f1247b"
+    },
+    {
+      "name": "_stats_ctl_packet_send",
+      "address": "0x674400",
+      "size": 220,
+      "sha256": "5018659d3a21524098f5367589c94825bda51deb4e2f5781ff94d25af4af2d42"
+    },
+    {
+      "name": "_stats_ctl_packet_create",
+      "address": "0x674244",
+      "size": 444,
+      "sha256": "a57f34cc37dbcbe24f14fb5ad68d083f14fa6a074aaa7a7bbd6018542da86eb8"
+    },
+    {
+      "name": "_wsta_intelligent_roam_ctl_pkt_send_cb",
+      "address": "0x489930",
+      "size": 436,
+      "sha256": "b4322c2ea1367e77d957607d031bc0c791411b8ab80db93e0cd7dc5e07a68940"
+    }
+  ],
+  "rows": [
+    {
+      "enabled": false,
+      "interval": 0,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 1,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 17,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 30,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 120,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 121,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 3600,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": false,
+      "interval": 65535,
+      "wire": "010001007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 0,
+      "wire": "010101007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 1,
+      "wire": "010101007800010078",
+      "neighbor_age": 2,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 17,
+      "wire": "010101007800110078",
+      "neighbor_age": 26,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 30,
+      "wire": "0101010078001e0078",
+      "neighbor_age": 45,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 120,
+      "wire": "010101007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 121,
+      "wire": "010101007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 3600,
+      "wire": "010101007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    },
+    {
+      "enabled": true,
+      "interval": 65535,
+      "wire": "010101007800780078",
+      "neighbor_age": 180,
+      "cache_unchanged_after_roam_db_set": true
+    }
+  ],
+  "sends": [
+    {
+      "recipient": false,
+      "failure": "none",
+      "result": 0,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": false,
+      "failure": "lookup",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "recipient": false,
+      "failure": "address_init",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "recipient": false,
+      "failure": "buffer",
+      "result": 0,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": false,
+      "failure": "packet",
+      "result": 0,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": false,
+      "failure": "assemble",
+      "result": 0,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": false,
+      "failure": "send",
+      "result": 0,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": true,
+      "failure": "none",
+      "result": 0,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ],
+        [
+          "control",
+          "010001007800780078"
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "recipient": true,
+      "failure": "lookup",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "recipient": true,
+      "failure": "address_init",
+      "result": 4294967295,
+      "trace": []
+    },
+    {
+      "recipient": true,
+      "failure": "buffer",
+      "result": 4294967295,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": true,
+      "failure": "packet",
+      "result": 4294967295,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ]
+      ]
+    },
+    {
+      "recipient": true,
+      "failure": "assemble",
+      "result": 4294967295,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ],
+        [
+          "control",
+          "010001007800780078"
+        ]
+      ]
+    },
+    {
+      "recipient": true,
+      "failure": "send",
+      "result": 4294967295,
+      "trace": [
+        [
+          "recipient",
+          [
+            1,
+            1,
+            23003136,
+            1,
+            24
+          ]
+        ],
+        [
+          "control",
+          "010001007800780078"
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    }
+  ],
+  "roaming_callbacks": [
+    {
+      "failure": "none",
+      "result": 0,
+      "trace": [
+        "66",
+        "rf_info",
+        "9d",
+        "57"
+      ]
+    },
+    {
+      "failure": "66",
+      "result": 4294967295,
+      "trace": [
+        "66"
+      ]
+    },
+    {
+      "failure": "9d",
+      "result": 4294967295,
+      "trace": [
+        "66",
+        "rf_info",
+        "9d"
+      ]
+    },
+    {
+      "failure": "57",
+      "result": 4294967295,
+      "trace": [
+        "66",
+        "rf_info",
+        "9d",
+        "57"
+      ]
+    }
+  ]
+}

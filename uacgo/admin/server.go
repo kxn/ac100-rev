@@ -145,6 +145,10 @@ type Manager struct {
 	radioFlights            map[radioSlot]*radioSubmission
 	radioMasters            map[string]*radioMasterEvent
 	radioOperations         map[radioSlot]*radioOperation
+	runtimeControls         map[string]*runtimeControlSubmission
+	runtimeMasterResync     map[string]time.Time
+	runtimeMasterSerial     map[string]uint64
+	statisticsDB            *capwap.PrivStatisticsControl
 	checksumRequests        map[string]time.Time
 	checksumDirect          map[string]time.Time
 	checksumSources         map[string]*nativeChecksumDatabaseSnapshot
@@ -466,6 +470,8 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
+	control := reportingControl(m.config, "")
+	m.statisticsDB = &control // wsta_roam_db_init -> stats_db_ctl_rssi_update, once per startup.
 	m.applyControllerResources()
 	return m, nil
 }
@@ -1368,6 +1374,14 @@ func hasString(xs []string, v string) bool {
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
 	m.clearMulticastSessionEventsLocked(ap, connection)
+	if m.runtimeMasterResync[ap].Equal(connection) {
+		delete(m.runtimeMasterResync, ap)
+	}
+	for key, flight := range m.runtimeControls {
+		if flight.AP.ID == ap && flight.AP.ConnectedAt.Equal(connection) {
+			delete(m.runtimeControls, key)
+		}
+	}
 	if event := m.radioMasters[ap]; event != nil && event.AP.ConnectedAt.Equal(connection) {
 		delete(m.radioMasters, ap)
 	}

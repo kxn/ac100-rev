@@ -55,7 +55,9 @@ func reportingControl(cfg Config, ap string) capwap.PrivStatisticsControl {
 	}
 	if cfg.Mobility != nil && s.Statistics {
 		p.B = 1
-		p.E = uint16(min(120, s.StatisticsInterval))
+		if s.StatisticsInterval > 0 {
+			p.E = uint16(min(120, s.StatisticsInterval))
+		}
 	}
 	return p
 }
@@ -63,46 +65,28 @@ func reportingControl(cfg Config, ap string) capwap.PrivStatisticsControl {
 func (m *Manager) statisticsControl() capwap.PrivStatisticsControl {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return reportingControl(m.config, "")
+	return m.reportingDatabaseLocked()
+}
+
+// The RSSI consumer registration is evaluated at process initialization.
+// ac_roam SET and new master callbacks do not recalculate stats_ctl.
+func (m *Manager) reportingDatabaseLocked() capwap.PrivStatisticsControl {
+	if m.statisticsDB == nil {
+		control := reportingControl(m.config, "")
+		m.statisticsDB = &control
+	}
+	return *m.statisticsDB
 }
 
 func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Config) {
-	// V4/V6 _stats_ctl_pkt_send_cb selects general capability24.
-	if !ap.HasCapability(24) {
+	// _stats_ctl_pkt_send_cb selects role0..4/6/8 and general capability24.
+	if !ap.HasCapability(24) || !runtimeControlRecipient(ap) {
 		return
-	}
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
-		return
-	}
-	key := ap.ID + "/reporting"
-	value := reportingControl(cfg, ap.ID).AssembleValue()
-	version := configurationKey(value, ap.ConnectedAt)
-	m.mu.Lock()
-	previous := m.status[key]
-	done := m.applied[key] == version && ((previous.State != "failed" && previous.State != "failed_recovered") || time.Since(previous.At) < 30*time.Second)
-	m.mu.Unlock()
-	if done {
-		return
-	}
-	c, cancel := context.WithTimeout(ctx, 4*time.Second)
-	defer cancel()
-	// V6 baseline frame 84: statistics enable and three 120-second periods.
-	_, err := m.requestMasterPolicy(c, ap, []capwap.Element{{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x55, []capwap.PrivElementValue{{Type: 0x55, Value: value}})}})
-	state := ApplyStatus{AP: ap.ID, Service: "reporting", State: "acknowledged", At: time.Now()}
-	if err != nil {
-		state.State = "failed"
-		state.Error = err.Error()
 	}
 	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
-	}
-	m.applied[key] = version
-	m.status[key] = state
-
+	value := m.reportingDatabaseLocked().AssembleValue()
 	m.mu.Unlock()
+	m.submitRuntimeControl(ctx, ap, "reporting", value, []capwap.Element{privateSetting(0x55, value)})
 }
 
 // A native RF submission is consumed at queue acceptance. ACKs diagnose the

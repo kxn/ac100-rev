@@ -186,13 +186,16 @@ func (m *Manager) queueWorkingChannels(ctx context.Context, ap cweng.APStatus) {
 	m.queueWorkingChannelsFor(ctx, ap, false)
 }
 
-func (m *Manager) queueRoamingWorkingChannels(ctx context.Context, ap cweng.APStatus) {
-	m.queueWorkingChannelsFor(ctx, ap, true)
+func (m *Manager) queueRoamingWorkingChannels(ctx context.Context, ap cweng.APStatus) bool {
+	return m.queueWorkingChannelsFor(ctx, ap, true)
 }
 
-func (m *Manager) queueWorkingChannelsFor(ctx context.Context, ap cweng.APStatus, roamingCallback bool) {
-	if !ap.ConfigurationActive() || !ap.HasCapability(25) {
-		return
+func (m *Manager) queueWorkingChannelsFor(ctx context.Context, ap cweng.APStatus, roamingCallback bool) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+	if !ap.ConfigurationActive() || !ap.HasCapability(25) || !runtimeControlRecipient(ap) {
+		return true // Native address selection has no recipient.
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -217,24 +220,34 @@ func (m *Manager) queueWorkingChannelsFor(ctx context.Context, ap cweng.APStatus
 	if item != "" && len(els) > 0 {
 		marker := ap.ID + "/master-working-channels"
 		generation := m.masterPolicyGenerations[ap.ID]
-		version := configurationKey(generation, ap.ConnectedAt)
+		version := configurationKey(m.runtimeMasterSerial[ap.ID], ap.ConnectedAt)
 		if roamingCallback {
 			if pinned, ok := ctx.Value(masterPolicyGenerationKey{}).(uint64); ok && pinned != generation {
-				return
+				return false
 			}
 			if !m.masterPolicyCurrentLocked(ap, generation) {
-				return
+				return false
 			}
-			if m.applied[marker] != version {
-				// The original roam master callback sends66/c0 again after55,
-				// independently of earlier RD/background notifications.
-				delete(m.applied, ap.ID+"/"+item)
+			if m.applied[marker] == version {
+				flight := m.runtimeControls[marker]
+				return flight == nil || flight.Submitted
 			}
+			// The original master callback sends66/c0 once, independently
+			// of background notifications. Ordinary config epochs are not
+			// new master events and cannot repeat this callback.
+			delete(m.applied, ap.ID+"/"+item)
 		}
-		if m.queueWorkingChannelPolicyLocked(ctx, ap, item, els) && roamingCallback {
+		submitted := m.queueWorkingChannelPolicyLocked(ctx, ap, item, els)
+		if roamingCallback {
 			m.applied[marker] = version
+			if m.runtimeControls == nil {
+				m.runtimeControls = map[string]*runtimeControlSubmission{}
+			}
+			m.runtimeControls[marker] = &runtimeControlSubmission{AP: ap, Version: version, Submitted: submitted}
 		}
+		return submitted
 	}
+	return true
 }
 
 // The original uses serv_packet_send(...,0) for 66 and c0. These are
@@ -243,17 +256,21 @@ func (m *Manager) queueWorkingChannelsFor(ctx context.Context, ap cweng.APStatus
 // Otherwise an older RD snapshot can enqueue after a newer channel callback,
 // restoring a stale channel set until the next reconciliation tick.
 func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.APStatus, item string, els []capwap.Element) bool {
-	ctx = m.itemContext(ctx, item)
+	ctx = m.itemContext(context.WithoutCancel(ctx), item)
 	key := ap.ID + "/" + item
 	version := configurationKey(els, ap.ConnectedAt)
-	st := m.status[key]
 	current, exists := m.known[ap.ID]
-	if !exists || !current.ConfigurationActive() || !current.ConnectedAt.Equal(ap.ConnectedAt) || m.applied[key] == version && (st.State != "failed" || time.Since(st.At) < 30*time.Second) {
+	if !exists || !current.ConfigurationActive() || !current.ConnectedAt.Equal(ap.ConnectedAt) || m.applied[key] == version {
 		return false
 	}
 	// Reserve the signature before queuing: concurrent lifecycle/reconcile
 	// callbacks must not enqueue the same notification repeatedly.
 	m.applied[key] = version
+	if m.runtimeControls == nil {
+		m.runtimeControls = map[string]*runtimeControlSubmission{}
+	}
+	flight := &runtimeControlSubmission{AP: ap, Version: version}
+	m.runtimeControls[key] = flight
 	m.status[key] = ApplyStatus{AP: ap.ID, Service: item, State: "queued", At: time.Now()}
 	var tickets []*cweng.CommandTicket
 	var submitErr error
@@ -265,6 +282,7 @@ func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.
 		}
 		tickets = append(tickets, ticket)
 	}
+	flight.Submitted = submitErr == nil
 	go func() {
 		err := submitErr
 		for _, ticket := range tickets {
@@ -279,7 +297,7 @@ func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.
 		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
-		if current, ok := m.known[ap.ID]; ok && current.ConfigurationActive() && current.ConnectedAt.Equal(ap.ConnectedAt) && m.applied[key] == version {
+		if current, ok := m.known[ap.ID]; ok && current.ConfigurationActive() && current.ConnectedAt.Equal(ap.ConnectedAt) && m.applied[key] == version && m.runtimeControls[key] == flight {
 			m.status[key] = st
 		}
 	}()
@@ -287,7 +305,7 @@ func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.
 }
 
 // Recompute on channel, WTP, service-binding and local-slot changes. Per-AP
-// payload signatures suppress unchanged sends and preserve retry on failure.
+// payload signatures suppress unchanged sends, including a consumed failure.
 func (m *Manager) syncWorkingChannels(ctx context.Context) {
 	m.mu.Lock()
 	targets := make([]cweng.APStatus, 0, len(m.known))

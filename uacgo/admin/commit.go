@@ -36,8 +36,10 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	failed := cfg.BandNavigation != nil && ap.HasCapability(3) && m.applied[bandKey] == configurationKey(cfg.BandNavigation, ap.ConnectedAt) && m.status[bandKey].State == "failed"
 	failed = failed || m.status[ap.ID+"/ap-settings"].State == "failed"
 	failed = failed || m.status[ap.ID+"/rates"].State == "failed" || m.status[ap.ID+"/protection"].State == "failed" || m.status[ap.ID+"/storm"].State == "failed"
-	failed = failed || m.status[ap.ID+"/balance"].State == "failed" || m.status[ap.ID+"/roaming"].State == "failed"
-	failed = failed || m.status[ap.ID+"/roaming-mode"].State == "failed"
+	failed = failed || m.status[ap.ID+"/balance"].State == "failed"
+	// Runtime9d/57 receipts do not own the native RF/WLAN checksum flag.
+	// A failed runtime result cannot prevent an independent DB producer's
+	// flag from reaching its timer or keep its real receipt from settling.
 	failed = failed || m.status[ap.ID+"/mesh-network"].State == "failed"
 	failed = failed || m.status[ap.ID+"/wlan-deletions"].State == "failed"
 	for _, s := range cfg.Services {

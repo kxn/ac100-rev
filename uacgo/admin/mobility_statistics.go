@@ -209,7 +209,7 @@ func (m *Manager) observeRSSIStatistics(ap string, connection time.Time, stats c
 		if service == nil || !service.Enabled || service.Deleting {
 			continue
 		}
-		age := mobility.NeighborAge(int(reportingControl(m.config, c.APID).E))
+		age := mobility.NeighborAge(int(m.reportingDatabaseLocked().E))
 		for i, rssi := range r.RSSI {
 			radio := uint8(i + 1)
 			if rssi == 0 || int(radio) > known.Radios || (c.APID == ap && c.RadioID == radio) {

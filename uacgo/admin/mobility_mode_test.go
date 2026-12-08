@@ -28,8 +28,13 @@ func TestMobilityModeAndRSSIStatisticsActuallyReachAP(t *testing.T) {
 	p.Default.Statistics = true
 	p.Default.StatisticsInterval = 17
 	cfg := Config{Mobility: &p}
+	// Seed the cache as wsta_roam_db_init would after reading this UCI.
+	control := reportingControl(cfg, "")
+	m.statisticsDB = &control
 	m.applyMobility(context.Background(), ap, cfg)
+	checksumReceiptBarrier(t, m, ap)
 	m.applyReporting(context.Background(), ap, cfg)
+	checksumReceiptBarrier(t, m, ap)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	got := map[byte][]byte{}
@@ -73,12 +78,13 @@ func TestStatisticsControlRecipientsRequireCapability24(t *testing.T) {
 			ap.GeneralCapabilities[0] |= 1 << 24
 		}
 		m.applyReporting(context.Background(), ap, Config{})
+		checksumReceiptBarrier(t, m, ap)
 		f.mu.Lock()
 		commands := f.commands
 		f.mu.Unlock()
-		want := 0
+		want := 1
 		if supported {
-			want = 1
+			want = 2
 		}
 		if commands != want {
 			t.Fatal("roaming capability cannot stand in for statistics", supported, commands)

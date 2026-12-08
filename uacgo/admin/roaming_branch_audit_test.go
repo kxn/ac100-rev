@@ -24,6 +24,8 @@ func rssiRoamingFixture(t *testing.T) (*Manager, cweng.APStatus, cweng.APStatus,
 	p.Default.Statistics = true
 	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1, 2}}
 	m.config = Config{Mobility: &p, Services: []Service{s}}
+	control := reportingControl(m.config, "")
+	m.statisticsDB = &control
 	for _, ap := range []string{source.ID, target.ID} {
 		for _, radio := range []uint8{1, 2} {
 			if _, err := m.allocate(ap, s.ID, radio, 8); err != nil {
@@ -261,6 +263,7 @@ func TestRoamingCapabilities25And72AreIndependent(t *testing.T) {
 			ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), time.Second)
 			defer cancel()
 			m.applyMobility(ctx, ap, m.config)
+			checksumReceiptBarrier(t, m, ap)
 			seen := map[uint16]bool{}
 			fake.mu.Lock()
 			for _, packet := range fake.packets {
@@ -288,8 +291,10 @@ func TestRoamingSilenceUsesConfiguredUCIEquivalentValues(t *testing.T) {
 	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), time.Second)
 	defer cancel()
 	m.applyMobility(ctx, ap, m.config)
+	checksumReceiptBarrier(t, m, ap)
 	p.Silence = &RoamSilence{Count: 7, Seconds: 61}
 	m.applyMobility(ctx, ap, m.config)
+	checksumReceiptBarrier(t, m, ap)
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	var values [][]byte

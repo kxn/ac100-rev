@@ -172,6 +172,13 @@ func configurationDispatchKey(cfg Config) string {
 		// Explicit modes ignore the stored automatic-state byte; writers
 		// normalize it even on label edits without changing AP behavior.
 		p.CurrentMode = actualMobilityMode(cfg)
+		// These fields feed startup-only stats_db_ctl_rssi_update. The
+		// live ac_roam JCS callback does not update that statistics cache.
+		p.Default.Statistics, p.Default.StatisticsInterval = false, 0
+		p.Roaming = append([]RoamRule(nil), p.Roaming...)
+		for i := range p.Roaming {
+			p.Roaming[i].Settings.Statistics, p.Roaming[i].Settings.StatisticsInterval = false, 0
+		}
 		cfg.Mobility = &p
 	}
 	profiles := cfg.APProfiles
