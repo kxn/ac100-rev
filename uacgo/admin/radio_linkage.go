@@ -71,18 +71,26 @@ func putLinkedRadio(cfg *Config, r RadioSetting) {
 // not candidates in a minimum-change optimization. Radio enable state is never
 // changed by the peer-radio strategy.
 func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
+	return planRadioLinkageWithPolicy(cfg, ap, edited, usesV4Modes(*cfg))
+}
+
+func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4 bool) error {
 	p := ap.RadioLinkage
 	if p == nil || len(p.Rows) == 0 {
 		return nil
 	}
 	source, sourceCap := linkageRadioState(*cfg, ap, edited)
+	memberFits := linkageMemberFits
+	if v4 {
+		memberFits = v4LinkageMemberFits
+	}
 	var candidates []cweng.RadioLinkageRow
 	for _, row := range p.Rows {
 		if !linkageRowActive(row, p, linkageRegion(*cfg, ap)) {
 			continue
 		}
 		for _, member := range row.Radios {
-			if member.Radio == edited && linkageMemberFits(source, sourceCap, ap, member) {
+			if member.Radio == edited && memberFits(source, sourceCap, ap, member) {
 				candidates = append(candidates, row)
 				break
 			}
@@ -94,6 +102,14 @@ func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
 		return nil
 	}
 	peers := append([]cweng.RadioCapability{}, ap.Capabilities...)
+	if v4 {
+		peers = peers[:0]
+		for _, capability := range ap.Capabilities {
+			if capability.Band == sourceCap.Band {
+				peers = append(peers, capability)
+			}
+		}
+	}
 	sort.SliceStable(peers, func(i, j int) bool { return peers[i].RadioID < peers[j].RadioID })
 	// pre_match @73aa14 retains its failed flag between rows. Only the first
 	// candidate can make the full no-change test succeed; singleton rows can
@@ -109,7 +125,8 @@ func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
 			}
 			peer, _ := linkageRadioState(*cfg, ap, cap.RadioID)
 			for _, member := range row.Radios {
-				if member.Radio == cap.RadioID && (!linkageMemberFits(peer, cap, ap, member) || member.EqualChannel) {
+				modeDiffers := v4 && source.Advanced != nil && peer.Advanced != nil && source.Advanced.Mode != peer.Advanced.Mode
+				if member.Radio == cap.RadioID && (!memberFits(peer, cap, ap, member) || member.EqualChannel || modeDiffers) {
 					noChange = false
 					break
 				}
@@ -156,6 +173,9 @@ func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
 		}
 	}
 	used := []int{linkageChannel(source, ap)}
+	if v4 {
+		used[0] = nativeRFChannel(source)
+	}
 	next := *cfg
 	next.Radios = append([]RadioSetting{}, cfg.Radios...)
 	for _, cap := range peers {
@@ -167,6 +187,24 @@ func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
 				continue
 			}
 			peer, _ := linkageRadioState(next, ap, cap.RadioID)
+			if v4 {
+				linked, changed := v4RRSTPeer(source, peer, cap, member, equal, &used)
+				if changed {
+					putLinkedRadio(&next, linked)
+					if next.linkedRFEdits == nil {
+						next.linkedRFEdits = map[radioSlot]bool{}
+					} else {
+						next.linkedRFEdits = cloneMap(next.linkedRFEdits)
+					}
+					next.linkedRFEdits[radioSlot{ap.ID, cap.RadioID}] = true
+					next.regionRFEdits = cloneMap(next.regionRFEdits)
+					if next.regionRFEdits == nil {
+						next.regionRFEdits = map[radioSlot]regionRFEdit{}
+					}
+					next.regionRFEdits[radioSlot{ap.ID, cap.RadioID}] = regionRFEdit{Common: true}
+				}
+				continue
+			}
 			a := defaultRadioAdvanced(cap)
 			if peer.Advanced != nil {
 				a = *peer.Advanced

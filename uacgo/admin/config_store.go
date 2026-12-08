@@ -80,7 +80,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	next, runtimeRFChanged := m.prepareRegionRFEditsLocked(next)
 	dispatchChanged := configurationDispatchKey(next) != configurationDispatchKey(m.config)
 	rateDatabaseChanged := !reflect.DeepEqual(next.Rates, m.config.Rates)
-	if source != managementRRM && source != managementAPEvent && (wirelessChanged || runtimeRFChanged) {
+	if source != managementRRM && source != managementAPEvent && (wirelessChanged || runtimeRFChanged || len(next.linkedRFEdits) != 0) {
 		for _, job := range m.rrmJobs {
 			switch job.State {
 			case "preparing", "collecting", "planning", "applying":
@@ -88,6 +88,8 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 			}
 		}
 	}
+	linkedRFEdits := next.linkedRFEdits
+	next.linkedRFEdits = nil
 	if commit == nil {
 		commit = func(cfg Config) error { return atomicJSON(m.path, cfg) }
 	}
@@ -158,6 +160,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		// result. Wake its producer without replaying unrelated master work.
 		m.wakeConfiguration()
 	}
+	m.publishLinkedRFEditsLocked(linkedRFEdits)
 	if source != managementRestore && source != managementTelnetAction {
 		m.submitAPManagementEditsLocked(previousManagement)
 		if !reflect.DeepEqual(previousManagement.APManagementDB, m.config.APManagementDB) || !reflect.DeepEqual(previousManagement.APRegionDB, m.config.APRegionDB) || !reflect.DeepEqual(previousManagement.RegionRadios, m.config.RegionRadios) || !reflect.DeepEqual(previousManagement.Radios, m.config.Radios) {

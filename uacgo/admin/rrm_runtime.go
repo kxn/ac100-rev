@@ -482,7 +482,7 @@ func (r *rrmRun) changes(rule RRMRule, cfg Config) ([]RRMChange, error) {
 			setting.PowerLevel = &level
 		}
 		putLinkedRadio(&next, setting)
-		if err := planRadioLinkage(&next, n.AP, n.Cap.RadioID); err != nil {
+		if err := planRadioLinkageWithPolicy(&next, n.AP, n.Cap.RadioID, r.v4 != nil); err != nil {
 			return nil, err
 		}
 	}
@@ -512,7 +512,7 @@ func (r *rrmRun) changes(rule RRMRule, cfg Config) ([]RRMChange, error) {
 			}
 			setting, _ := linkageRadioState(next, ap, c.RadioID)
 			before, _ := linkageRadioState(cfg, ap, c.RadioID)
-			if !selected[ap.ID][c.RadioID] && configurationKey(before, time.Time{}) == configurationKey(setting, time.Time{}) {
+			if !selected[ap.ID][c.RadioID] && !next.linkedRFEdits[radioSlot{ap.ID, c.RadioID}] && configurationKey(before, time.Time{}) == configurationKey(setting, time.Time{}) {
 				continue
 			}
 			if err := validateAdvanced(setting, ap, c); err != nil {

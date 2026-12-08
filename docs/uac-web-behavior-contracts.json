@@ -19450,6 +19450,178 @@
           "name": "TestV4RRMPlannerKeepsValidWidthAndPowerAfterChannelFallback"
         }
       ]
+    },
+    {
+      "id": "v4-rrst-peer-mutation-and-one-shot-submission",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "V4 RRST带宽mask与RF枚举分开映射；同伴mode/equal-channel关系检测差异但不复制源值。互斥信道耗尽保留旧信道继续BW compliance；即使旧信道合法也处理BW，最高mask位转RF枚举。一次性native修改意图保留值未变的发送，关闭同伴只更新DB，限制同频段；RRM按自身版本选择并保留同伴意图。49个原始局部场景中22个执行RRST策略构造/单行匹配，其余使用策略单元替身，全部执行linked入口、mutator和84字节setter。仅对比已表示字段/意图；完整own/peer DB与checksum提交时序、多行/non-RRST及真实驱动长期运行仍未穷尽。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_bounded_v4_linked_modify",
+          "address": "0x6270b4",
+          "size": 1944,
+          "sha256": "dc8ff24c9092c5b91e919adeac3363023701c2562184bd765c6bfae16cee4382"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_check_and_do_peer_radio_linked_modify",
+          "address": "0x61a558",
+          "size": 2044,
+          "sha256": "03bfb24b2c7e2b6b8fd3f389b70f47a8002032ef08d0b104308815f2a5712c4e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_get_chnl_from_compliance_chnls",
+          "address": "0x61a468",
+          "size": 240,
+          "sha256": "9d4fd01f920fab185492f6e400d097953567630e1b88d9ed5f897ff913c9a247"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rd_entry_set",
+          "address": "0x61fad4",
+          "size": 416,
+          "sha256": "ebc3474ba4d2100433043838aea83b500a31ca543c26e84f87d21d6830907315"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_get_radio_cfg_linked_strategy",
+          "address": "0x623aa4",
+          "size": 1448,
+          "sha256": "c1041b70951f870c34d0a2fdded549e7e04d04208b4fcb74dcd8de0144eac086"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_get_related_radio_num",
+          "address": "0x623448",
+          "size": 1036,
+          "sha256": "e00795dd3a76bc9369627bfe7306e016026411c4327f1d3cc7854672f510630e"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rrst_matched_row_search_strategy",
+          "address": "0x623064",
+          "size": 996,
+          "sha256": "50db2e25ac47fd5075bba66f9d605a937cc87cacc0e4a6a4828ea79561530032"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rrst_matched_row_find",
+          "address": "0x622c18",
+          "size": 668,
+          "sha256": "58d26dadb38e96df957e65a9df14b2ead32cde53eeb70db0a1caca1b64802481"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rrst_matched_row_pre_match",
+          "address": "0x622eb4",
+          "size": 432,
+          "sha256": "f24e9e0a09552fe16bf2fc967af06e91523a7eae5bc03cb0de7afea5620ea253"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_check_fit_row_rrst_bandwidth",
+          "address": "0x622808",
+          "size": 184,
+          "sha256": "020d0aeea07d6f0d2bdeec3f256f376a3fd91fad055572539af513a70e4e9acf"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_check_fit_row_rrst_channel",
+          "address": "0x622920",
+          "size": 68,
+          "sha256": "bd2c5c6ffa4dfb3e994e3bf325e1c0d5f6f4b832d5b9ef4ac004c9cbefd94de4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_check_fit_row_rrst_feature_involved",
+          "address": "0x6228c0",
+          "size": 48,
+          "sha256": "0bec7caedf920256e889cb124b936d0b2cbc596a9dd60e1e0414d5bd5139fa40"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_check_fit_row_rrst_radio_abstract_status",
+          "address": "0x6228f0",
+          "size": 48,
+          "sha256": "0bec7caedf920256e889cb124b936d0b2cbc596a9dd60e1e0414d5bd5139fa40"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_get_radio_attribute_relation_unit_by_rrst",
+          "address": "0x622b00",
+          "size": 280,
+          "sha256": "e27fcbbbf31378979fc3d315c2e263afdf6fa7d5b93c61571ee6f21f731dfb24"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_get_same_freq_type_peer_radio",
+          "address": "0x61f818",
+          "size": 456,
+          "sha256": "ba39a2caf107f5b79f7e63a9cc83c923e1fd734d542e5f98126f9a3f3f7b7317"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio_linkage.go",
+          "symbol": "planRadioLinkageWithPolicy"
+        },
+        {
+          "path": "uacgo/admin/radio_linkage_v4.go",
+          "symbol": "v4LinkageBandwidthAllowed"
+        },
+        {
+          "path": "uacgo/admin/radio_linkage_v4.go",
+          "symbol": "v4LinkageMemberFits"
+        },
+        {
+          "path": "uacgo/admin/radio_linkage_v4.go",
+          "symbol": "v4RRSTPeer"
+        },
+        {
+          "path": "uacgo/admin/radio_linkage_v4.go",
+          "symbol": "publishLinkedRFEditsLocked"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/rrm_runtime.go",
+          "symbol": "changes"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/radio_linkage_v4_test.go",
+          "name": "TestV4RRSTPeerValuesAndWriteIntentMatchOriginalCoordinator"
+        },
+        {
+          "path": "uacgo/admin/radio_linkage_v4_test.go",
+          "name": "TestV4RRSTRepeatedPeerWriteIsConsumedOnceAndDisabledPeerDoesNotSend"
+        },
+        {
+          "path": "uacgo/admin/radio_linkage_v4_test.go",
+          "name": "TestV4RRSTDoesNotModifyAnOppositeBandPeer"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [
