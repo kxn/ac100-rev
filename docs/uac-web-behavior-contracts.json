@@ -14609,6 +14609,46 @@
           "name": "TestRRSTNormalizationUsesTableZeroAndControlDefaults"
         }
       ]
+    },
+    {
+      "id": "v4-wlan-sql-restore-field-parsing",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "原始_wserv_for_each_cb执行101例；Go直接比较65个正常/文本开关/整数开关/ushort低8位恢复场景与34个SQL NULL失败场景。enable/auto_bind/IGMP snooping与query必须严格等于on；isolate/ssidbrd/bw_ctrl_enable/mlo_switch为整数解析后的0/1。原SQL恢复对igmp_2g_rate/5g_rate/query_interval显式截低8位，Go只在恢复做同样转换；正常在线配置仍保留16位query interval。任意SQL NULL（包括ignored priv_key）在发布配置前使转换失败。比较原517记录中的产品支持字段，并用完整加密备份和wire构造器验证恢复值传播；不是517字节完整投影或总摘要接入。原DBload失败和unknown列各1例仅原指令记录，Go存储/跨版本unknown报告策略不同；enterprise和任意非canonical整数状态不因此证明等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wserv_for_each_cb",
+          "address": "0x5f70f0",
+          "size": 2004,
+          "sha256": "51595c05ca57fe078c500255b3528559d50d4e91cd9bbd0cc0c1763960a44269"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/vendor_import_service.go",
+          "symbol": "convertVendorService"
+        },
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "ConvertVendorBackup"
+        },
+        {
+          "path": "uacgo/admin/service_advanced.go",
+          "symbol": "wirelessExtraElements"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/vendor_import_service_test.go",
+          "name": "TestVendorServiceFieldsMatchOriginalRestoreInstructions"
+        },
+        {
+          "path": "uacgo/admin/vendor_import_service_test.go",
+          "name": "TestVendorWLANRestoreTruncationReachesWireAndNULLRejectsBackup"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

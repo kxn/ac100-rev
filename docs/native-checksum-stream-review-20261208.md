@@ -4,6 +4,8 @@
 
 后续 [RF 来源投影复查](rf-record-projection-review-20261208.md)已补未过滤配置到50字节 RF 记录的转换、SQL 来源与 Known mask，并修复型号重置保留 RSSI、native0/-1 的 HDAP 分支及 Mesh 冻结来源。WLAN/IP 与总运行提交仍未接入，不能将 RF 子链路的摘要对照扩大为整个摘要完成。
 
+再续 [WLAN 恢复回调核验](wserv-restore-projection-review-20261208.md)执行原 callback101场景，修复导入时文本/整数开关、部分 ushort 低8位恢复和 SQL NULL。该批尚未生成完整 WLAN checksum 记录。
+
 ## 实际执行的原厂路径
 
 [隔离脚本](../tools/audit_native_config_checksum.py)执行原厂 `rdmngr_init@617ee8`、`uac_wservice_init@5e01a0`，捕获其真实 `apmngr_callback_register` 输入，两个 callback 的优先级都是110，指针分别是 `613130` 和 `5ddcc8`。注册比较、原始链表插入和遍历均执行原指令；按这两个模块的初始化顺序，RF 在 WLAN 之前。原厂 main 中射频初始化早于 WLAN；本工具没有运行完整 main，也没有执行其余所有模块的初始化或证明全局注册表穷尽。

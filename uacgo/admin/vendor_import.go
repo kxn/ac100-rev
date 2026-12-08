@@ -266,45 +266,16 @@ func ConvertVendorBackup(input []byte, iface string, targetMode int) (*VendorCon
 		return nil, err
 	}
 	services := map[int]int{}
-	if err := rd.table("wserv.db", "wserv_tbl", []string{"radius_ip", "radius_port", "radius_acct_port", "radius_pwd", "ssid_id"}, func(r vendorRow) error {
-		id, encryption := r.n("serv_id"), r.n("encryption")
-		security := "open"
-		switch encryption {
-		case 0:
-		case 1:
-			switch r.n("auth") {
-			case 1:
-				security = "wpa-psk"
-			case 2:
-				security = "wpa2-psk"
-			case 3:
-				security = "wpa-wpa2-psk"
-			default:
-				return fmt.Errorf("unsupported PSK auth")
-			}
-		case 4:
-			security = "wpa2-wpa3-psk"
-		default:
-			out.Report.Warnings = append(out.Report.Warnings, fmt.Sprintf("无线服务%d使用不在产品范围内的认证类型%d，未转换，也未降级成开放网络", id, encryption))
+	if err := rd.table("wserv.db", "wserv_tbl", []string{"radius_ip", "radius_port", "radius_acct_port", "radius_pwd", "ssid_id", "priv_key"}, func(r vendorRow) error {
+		s, supported, err := convertVendorService(r)
+		if err != nil {
+			return err
+		}
+		if !supported {
+			out.Report.Warnings = append(out.Report.Warnings, fmt.Sprintf("无线服务%d使用不在产品范围内的认证类型%d，未转换，也未降级成开放网络", r.n("serv_id"), r.n("encryption")))
 			return nil
 		}
-		s := Service{ID: importID("service", id), SSID: r.s("ssid"), Enabled: r.on("enable"), Hidden: !r.on("ssidbrd"), Security: security, Passphrase: r.s("key"), Radios: RadioList{1, 2}}
-		o := WirelessOptions{Description: r.s("desc"), Encoding: "utf-8", Isolate: r.on("isolate"), VLAN: r.n("default_bind_vlan"), Auth: r.n("auth"), Cipher: r.n("cipher"), KeyUpdate: r.n("key_update_intv"), MLO: r.on("mlo_switch")}
-		if r.n("ssid_code_type") == 0 {
-			o.Encoding = "gbk"
-		}
-		mode := "client"
-		if r.n("bw_ctrl_mode") == 0 {
-			mode = "ssid"
-		}
-		o.RateLimit = &WirelessRateLimit{Enabled: r.on("bw_ctrl_enable"), Mode: mode, Upload: r.n("up_limit") * 8, Download: r.n("down_limit") * 8}
-		o.Multicast = &MulticastOptions{ConfigureGlobal: true, GlobalSnooping: r.on("igmp_snooping_enable"), Snooping: r.on("igmp_snooping_switch"), Query: r.on("igmp_query_switch"), DropUnknown: r.on("igmp_drop_unknown"), Rate2G: r.n("igmp_2g_rate"), Rate5G: r.n("igmp_5g_rate"), RateType2G: r.n("igmp_2g_rate_type"), RateType5G: r.n("igmp_5g_rate_type"), QueryInterval: r.n("igmp_query_interval"), MaxResponse: r.n("igmp_max_resp_time")}
-		mask := uint16(r.n("default_bind_freq"))
-		if r.on("auto_bind") {
-			s.AutoBindFrequencies = &mask
-		}
-		s.Options = &o
-		services[id] = len(cfg.Services)
+		services[r.n("serv_id")] = len(cfg.Services)
 		cfg.Services = append(cfg.Services, s)
 		return nil
 	}); err != nil {
