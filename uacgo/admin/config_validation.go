@@ -60,6 +60,9 @@ func validateConfig(cfg Config) error {
 	ids := map[string]bool{}
 	slots := map[string]string{}
 	for _, s := range cfg.Services {
+		if s.MulticastOperation != "" {
+			return fmt.Errorf("组播操作意图不能保存在配置中")
+		}
 		if s.ID == "" || ids[s.ID] {
 			return fmt.Errorf("无线服务编号为空或重复")
 		}

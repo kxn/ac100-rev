@@ -81,6 +81,7 @@ func multicastGroupValue(rows []MulticastGroup) []byte {
 type multicastChange struct {
 	Connection time.Time
 	Version    string
+	Event      uint64
 }
 
 func multicastRecipient(ap cweng.APStatus) bool {
@@ -106,12 +107,10 @@ func (m *Manager) noteMulticastChangeLocked(previous, next Config) {
 	if m.multicastChanges == nil {
 		m.multicastChanges = map[string]multicastChange{}
 	}
-	for id, ap := range m.known {
-		if !multicastRecipient(ap) {
-			delete(m.multicastChanges, id)
-			continue
-		}
-		m.multicastChanges[id] = multicastChange{ap.ConnectedAt, version}
+	for _, ap := range m.multicastRecipientsLocked() {
+		id := ap.ID
+		event := m.appendMulticastEventLocked(ap, "multicast-groups", configurationKey(next.MulticastGroups, ap.ConnectedAt), []capwap.Element{privateSetting(0x74, multicastGroupValue(next.MulticastGroups))})
+		m.multicastChanges[id] = multicastChange{Connection: ap.ConnectedAt, Version: version, Event: event.ID}
 		key := id + "/multicast-groups"
 		delete(m.applied, key)
 		delete(m.masterReplayVersions, key)
@@ -127,29 +126,33 @@ type multicastGroupDelivery struct {
 	Error      error
 }
 
-// inventoryMu and mu held. The master helper and live foreach callback are
-// distinct native producers: only the latter sends an empty list and arms MD5.
-// Both return at submission; a later ACK never rolls back that DB operation.
+// inventoryMu and mu held. Initial/master helpers read the current DB and skip
+// an empty list. Live callbacks have separate captured payloads and arm MD5.
 func (m *Manager) queueMulticastGroupsLocked(ctx context.Context, ap cweng.APStatus, cfg Config, master bool) *multicastGroupDelivery {
 	if !multicastRecipient(ap) {
 		return nil
 	}
-	_, generation, current := m.masterPolicyContextLocked(ctx, ap)
+	_, _, current := m.masterPolicyContextLocked(ctx, ap)
 	if !current {
 		return nil
 	}
-	change, pending := m.multicastChanges[ap.ID]
-	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == multicastConfigurationVersion(cfg.MulticastGroups)
-	live := pending && !master
 	value := multicastGroupValue(cfg.MulticastGroups)
-	if binary.BigEndian.Uint32(value) == 0 && !live {
+	if binary.BigEndian.Uint32(value) == 0 {
 		return nil
 	}
 	key := ap.ID + "/multicast-groups"
 	version := configurationKey(cfg.MulticastGroups, ap.ConnectedAt)
-	if !master && !live && m.applied[key] == version {
+	if !master && m.applied[key] == version {
 		return nil
 	}
+	return m.queueMulticastGroupPayloadLocked(ctx, ap, value, version)
+}
+
+// Payload and recipient were captured by the callback's collector. A later
+// master epoch must not turn that immutable live command into an initial send.
+func (m *Manager) queueMulticastGroupPayloadLocked(ctx context.Context, ap cweng.APStatus, value []byte, version string) *multicastGroupDelivery {
+	generation := m.masterPolicyGenerations[ap.ID]
+	key := ap.ID + "/multicast-groups"
 	d := &multicastGroupDelivery{AP: ap, Generation: generation, Version: version}
 	d.Ticket, d.Error = m.engine.QueueAP(m.itemContext(ctx, "multicast-groups"), ap, 7, []capwap.Element{privateSetting(0x74, value)})
 	if d.Error != nil {
@@ -163,17 +166,7 @@ func (m *Manager) queueMulticastGroupsLocked(ctx context.Context, ap cweng.APSta
 	m.multicastGroupFlights[ap.ID] = d
 	m.applied[key] = version
 	m.status[key] = ApplyStatus{AP: ap.ID, Service: "multicast-groups", State: "queued", At: time.Now()}
-	if live {
-		delete(m.multicastChanges, ap.ID)
-		m.dirtyMasterPolicyLocked(ap, generation, "multicast-groups", version)
-		if ap.SupportsConfigurationChecksum() {
-			view := effectiveRadioConfig(cfg, ap)
-			view.Services = wlanPolicyServices(view.Services)
-			revision := m.batchRevision[ap.ID]
-			commitVersion := configurationKey(configurationCommitSnapshot{view, ap.ConnectedAt, revision}, ap.ConnectedAt)
-			d.Checksum, _ = m.submitChecksumCommitLocked(ctx, ap, view, cfg, generation, revision, commitVersion, true, time.Time{})
-		}
-	}
+
 	return d
 }
 
@@ -206,21 +199,36 @@ func (m *Manager) observeMulticastGroupDelivery(d *multicastGroupDelivery) {
 }
 
 func (m *Manager) dispatchMulticastGroups(ctx context.Context, ap cweng.APStatus, cfg Config, pendingOnly bool) *multicastGroupDelivery {
+	if err := ctx.Err(); err != nil {
+		return nil
+	}
+	deliveries := m.dispatchMulticastEvents(ctx)
+	if pendingOnly {
+		return nil
+	}
+	var last *multicastGroupDelivery
+	for _, d := range deliveries {
+		if d.AP.ID == ap.ID {
+			last = d
+		}
+	}
+	if last != nil {
+		return last
+	}
 	ctx, _, current := m.masterPolicyContext(ctx, ap)
 	if !current {
 		return nil
 	}
 	m.inventoryMu.Lock()
 	m.mu.Lock()
-	var d *multicastGroupDelivery
-	if pendingOnly {
-		cfg = m.config
+	for _, event := range m.multicastEvents {
+		if event.AP.ID == ap.ID && event.AP.ConnectedAt.Equal(ap.ConnectedAt) {
+			m.mu.Unlock()
+			m.inventoryMu.Unlock()
+			return nil // An unsent live event must not become a newer initial send.
+		}
 	}
-	change, pending := m.multicastChanges[ap.ID]
-	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == multicastConfigurationVersion(cfg.MulticastGroups)
-	if !pendingOnly || pending {
-		d = m.queueMulticastGroupsLocked(ctx, ap, cfg, false)
-	}
+	d := m.queueMulticastGroupsLocked(ctx, ap, cfg, false)
 	m.mu.Unlock()
 	m.inventoryMu.Unlock()
 	m.observeMulticastGroupDelivery(d)

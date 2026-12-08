@@ -70,7 +70,7 @@ func multicastGlobalOptions(cfg Config) (MulticastOptions, error) {
 // The global JCS callback copies its fields into every service DB record.
 // Restore does not: existing SQL records and the global UCI source can differ.
 func prepareMulticastGlobalUpdate(previous, next Config) Config {
-	if next.Multicast == nil || reflect.DeepEqual(previous.Multicast, next.Multicast) {
+	if next.Multicast == nil || next.multicastOperation == "" && reflect.DeepEqual(previous.Multicast, next.Multicast) {
 		return next
 	}
 	next.Services = slices.Clone(next.Services)
@@ -82,6 +82,18 @@ func prepareMulticastGlobalUpdate(previous, next Config) Config {
 		}
 		o.Multicast = &x
 		next.Services[i].Options = &o
+		if s.NativeWLAN != nil {
+			// This is an explicit native DB write, not a read-only bool
+			// projection: even a retained non-1 false byte becomes exactly0.
+			state := *s.NativeWLAN
+			state.put(506, boolean(x.GlobalSnooping))
+			state.put(507, boolean(x.DropUnknown))
+			state.put16(508, x.Rate2G)
+			state.put16(510, x.Rate5G)
+			state.put16(512, x.QueryInterval)
+			state.put(514, byte(x.MaxResponse))
+			next.Services[i].NativeWLAN = &state
+		}
 	}
 	return next
 }
@@ -129,107 +141,86 @@ func multicastParameterElements(x MulticastOptions, ap cweng.APStatus) []capwap.
 func (m *Manager) noteMulticastParameterChangeLocked(previous, next Config) {
 	old, oldErr := multicastGlobalOptions(previous)
 	x, err := multicastGlobalOptions(next)
-	if err != nil || oldErr == nil && old == x {
+	if err != nil || next.multicastOperation == "" && oldErr == nil && old == x {
 		return
 	}
 	if m.multicastParamChanges == nil {
 		m.multicastParamChanges = map[string]multicastChange{}
 	}
-	for id, ap := range m.known {
-		if multicastRecipient(ap) {
-			m.multicastParamChanges[id] = multicastChange{ap.ConnectedAt, configurationKey(x, time.Time{})}
+	snoopChanged := oldErr != nil || old.GlobalSnooping != x.GlobalSnooping || old.DropUnknown != x.DropUnknown || old.ToUnicast != x.ToUnicast || old.Rate2G != x.Rate2G || old.Rate5G != x.Rate5G || old.RateType2G != x.RateType2G || old.RateType5G != x.RateType5G
+	queryChanged := oldErr != nil || old.QueryInterval != x.QueryInterval || old.MaxResponse != x.MaxResponse
+	if next.multicastOperation != "" {
+		snoopChanged, queryChanged = next.multicastOperation == "snoop", next.multicastOperation == "query"
+	}
+	for _, ap := range m.multicastRecipientsLocked() {
+		var last *multicastEvent
+		for _, snoop := range []bool{true, false} {
+			if snoop && !snoopChanged || !snoop && !queryChanged {
+				continue
+			}
+			var elements []capwap.Element
+			for _, element := range multicastParameterElements(x, ap) {
+				typ := binary.BigEndian.Uint16(element.Value[6:])
+				if (typ != 0x72) == snoop {
+					elements = append(elements, element)
+				}
+			}
+			last = m.appendMulticastEventLocked(ap, "multicast-parameters", configurationKey(x, time.Time{}), elements)
+		}
+		if last != nil {
+			m.multicastParamChanges[ap.ID] = multicastChange{Connection: ap.ConnectedAt, Version: configurationKey(x, time.Time{}), Event: last.ID}
 		}
 	}
 }
 
-// inventoryMu and mu held. Original send returns at submission; a negative
-// ACK later does not undo another helper or defer its checksum timer.
-func (m *Manager) queueMulticastParametersLocked(ctx context.Context, ap cweng.APStatus) []*checksumDelivery {
+// Initial/master helpers use the current global source; live callbacks use
+// their immutable event packets instead. A matching master still replays all.
+func (m *Manager) queueMulticastParametersLocked(ctx context.Context, ap cweng.APStatus) {
 	if !multicastRecipient(ap) {
-		return nil
+		return
 	}
 	x, err := multicastGlobalOptions(m.config)
 	if err != nil {
 		m.event("wlan.multicast_global_source_unresolved", "ap_id", ap.ID, "error", err.Error())
-		return nil
+		return
 	}
-	change, pending := m.multicastParamChanges[ap.ID]
-	pending = pending && change.Connection.Equal(ap.ConnectedAt) && change.Version == configurationKey(x, time.Time{})
-	var deliveries []*checksumDelivery
-	allQueued := true
 	for _, element := range multicastParameterElements(x, ap) {
 		typ := binary.BigEndian.Uint16(element.Value[6:])
-		kind := fmt.Sprintf("multicast-parameters:%d", typ)
-		key, version := ap.ID+"/"+kind, configurationKey(element, ap.ConnectedAt)
-		if m.applied[key] == version {
-			continue
-		}
+		key, version := ap.ID+"/"+fmt.Sprintf("multicast-parameters:%d", typ), configurationKey(element, ap.ConnectedAt)
 		if _, err := m.engine.QueueAP(ctx, ap, 7, []capwap.Element{element}); err != nil {
-			allQueued = false
 			m.event("wlan.multicast_parameter_queue_failed", "ap_id", ap.ID, "private_type", typ, "error", err.Error())
 			continue
 		}
 		m.applied[key] = version
-		if pending && typ != 0xc9 && ap.SupportsConfigurationChecksum() {
-			generation := m.masterPolicyGenerations[ap.ID]
-			m.dirtyMasterPolicyLocked(ap, generation, kind, version)
-			cfg := effectiveRadioConfig(m.config, ap)
-			cfg.Services = wlanPolicyServices(cfg.Services)
-			revision := m.batchRevision[ap.ID]
-			commitVersion := configurationKey(configurationCommitSnapshot{cfg, ap.ConnectedAt, revision}, ap.ConnectedAt)
-			delivery, _ := m.submitChecksumCommitLocked(ctx, ap, cfg, m.config, generation, revision, commitVersion, true, time.Time{})
-			if delivery != nil {
-				deliveries = append(deliveries, delivery)
-			}
-		}
 	}
-	if pending && allQueued {
-		delete(m.multicastParamChanges, ap.ID)
-	}
-	return deliveries
 }
 
 type wlanMulticastDelivery struct {
-	Checksums []*checksumDelivery
-	Groups    *multicastGroupDelivery
+	Groups *multicastGroupDelivery
 }
 
 func (m *Manager) observeWLANMulticastDelivery(d *wlanMulticastDelivery) {
 	if d == nil {
 		return
 	}
-	for _, checksum := range d.Checksums {
-		m.observeChecksumDelivery(checksum)
-	}
 	m.observeMulticastGroupDelivery(d.Groups)
 }
 
 func (m *Manager) queueWLANMasterMulticastLocked(ctx context.Context, ap cweng.APStatus) *wlanMulticastDelivery {
-	d := &wlanMulticastDelivery{Checksums: m.queueMulticastParametersLocked(ctx, ap)}
-	if state := m.wlanPacketStateLocked(ap); state.MulticastMaster {
-		m.queueWLANMulticastSwitchesLocked(ap)
-		d.Groups = m.queueMulticastGroupsLocked(ctx, ap, m.config, true)
-		state.MulticastMaster = false
+	state := m.wlanPacketStateLocked(ap)
+	if !state.MulticastMaster {
+		return nil
 	}
+	d := &wlanMulticastDelivery{}
+	m.queueMulticastParametersLocked(ctx, ap)
+	m.queueWLANMulticastSwitchesLocked(ap)
+	d.Groups = m.queueMulticastGroupsLocked(ctx, ap, m.config, true)
+	state.MulticastMaster = false
 	return d
 }
 
 func (m *Manager) applyPendingMulticastParameters(ctx context.Context, ap cweng.APStatus) {
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
-		return
-	}
-	m.inventoryMu.Lock()
-	m.mu.Lock()
-	var deliveries []*checksumDelivery
-	if change, pending := m.multicastParamChanges[ap.ID]; pending && change.Connection.Equal(ap.ConnectedAt) && m.masterPolicyCurrentLocked(ap, generation) {
-		deliveries = m.queueMulticastParametersLocked(ctx, ap)
-	}
-	m.mu.Unlock()
-	m.inventoryMu.Unlock()
-	for _, delivery := range deliveries {
-		m.observeChecksumDelivery(delivery)
-	}
+	m.dispatchMulticastEvents(ctx)
 }
 
 // mu held. Native wserv_db_for_each_entry_bind_ap snapshots the logical DB,

@@ -213,6 +213,7 @@ document.addEventListener("submit", async (event) => {
     await api("services", {
       ...service,
       has_password: undefined,
+      multicast_operation: f.elements.query_interval || m.configure_global ? f.dataset.kind : undefined,
       options: { ...options, multicast: m },
     });
     delete f.dataset.dirty;

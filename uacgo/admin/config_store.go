@@ -101,6 +101,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	m.noteMulticastChangeLocked(m.config, next)
 	m.noteMulticastParameterChangeLocked(m.config, next)
 	m.collectWLANPacketChangesLocked(m.config, next)
+	next.multicastOperation = ""
 	m.config = next
 	published = true
 	m.highPerformance.Channels = channels

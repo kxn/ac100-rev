@@ -36,6 +36,8 @@ AP/model/capability与packet终端为替代，没有执行网络、驱动或固�
 观察超时后的真实ACK。已有在线空名单、旧ACK/新epoch、收件人mask场景
 同时通过。
 
-尚未完成的范围包括：未提交事件在pending地图中的合并与原厂逐事件
-回调队列是否一致、完整通用sender的ACK/重传/资源失败调度、部分native
-checksum来源与timer wheel相位，以及所有驱动和长期硬件交错。
+未提交事件丢中间collector状态的问题已在
+[事件FIFO续核](multicast-event-fifo-review-20261208.md) 中修正。仍待核对
+原厂组/成员链表顺序与同步调用时序、完整通用sender的ACK/重传/资源失败
+调度、部分native checksum来源与timer wheel相位，以及所有驱动和长期
+硬件交错。

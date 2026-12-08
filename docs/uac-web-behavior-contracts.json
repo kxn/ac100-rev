@@ -15094,7 +15094,7 @@
       "id": "v4-multicast-initial-versus-live-change-dispatch",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "原enter-RUN协调器、单AP白名单helper、运行变更producer/foreach、per-AP callback及packet sender共228个原指令分支组合固定初始/在线差异：初始collector为0不发送，在线变更为0照发74，master/role0x15f0000/cap43过滤。Go在接受WLAN worker后按原顺序排入70/72/71/73/74，后续WLAN continuation让出FIFO；matching master重放而不制造ADD。在线事件仅在成功提交后消费并启动checksum timer，不等ACK；真实ACK只更新显示状态，观察超时不完成transport，负ACK不复活业务事件、不阻断另一个producer或取消timer。提交拒绝不消费事件；旧会话/旧master/旧delivery不能覆盖新状态，状态回调不在管理锁内注册。原有失败ACK后30秒业务层重试已移除；提交失败后的轮询重试仍是Go管理框架行为，不宣称原sender的全部异常等价。timer有完整原生来源时使用native摘要，其余来源仍显式回退；pending地图对尚未提交的连续编辑仍可能合并，完整回调事件调度/所有驱动交错未证明等价。网络验证仅loopback模型。",
+      "behavior": "原enter-RUN协调器、单AP白名单helper、运行变更producer/foreach、per-AP callback及packet sender共228个原指令分支组合固定初始/在线差异：初始collector为0不发送，在线变更为0照发74，master/role0x15f0000/cap43过滤。Go在接受WLAN worker后按原顺序排入70/72/71/73/74，后续WLAN continuation让出FIFO；matching master重放而不制造ADD。在线事件仅在成功提交后消费并启动checksum timer，不等ACK；真实ACK只更新显示状态，观察超时不完成transport，负ACK不复活业务事件、不阻断另一个producer或取消timer。提交拒绝不消费事件；旧会话/旧master/旧delivery不能覆盖新状态，状态回调不在管理锁内注册。原有失败ACK后30秒业务层重试已移除；提交失败后的轮询重试仍是Go管理框架行为，不宣称原sender的全部异常等价。timer有完整原生来源时使用native摘要，其余来源仍显式回退；逐事件collector字节与跨producer队列已由v4-multicast-live-event-fifo-and-intent补齐；配置发布到callback执行的时差、原组/成员遍历顺序与所有驱动交错未证明等价。网络验证仅loopback模型。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -16743,6 +16743,166 @@
         {
           "path": "uacgo/admin/multicast_rate_cache_test.go",
           "name": "TestMulticastRateCacheMatchesOriginalRadioBuilder"
+        }
+      ]
+    },
+    {
+      "id": "v4-multicast-live-event-fifo-and-intent",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "直接反查原white-list collector每次收集后同步foreach，以及global_set的is_set_snp选择器。Go以共同FIFO保留每个在线回调的原会话、collector报文字节及producer顺序，A→空→A和query/snoop/white交错不再只剩最新版本；主控制循环在普通AP任务等待ACK时仍独立提交事件，accepted suffix不因轮询/旧epoch丢失，连接替换与删除清理旧recipient。主备回放无条件发送参数；普通WLAN不抢发或消费待处理global事件。显式query/snoop请求即使同值也触发对应回调，global字段整体落DB但仅发送所选producer，请求元数据在保存前清除，配置校验拒绝持久化请求意图。API没有操作意图的差异推导、批量替换与原厂单条CRUD并非全部一一对应。当前FIFO补齐collector事件保存与投递，仍非完整同步JCS：发布到回调的时差、native grouped foreach/list历史与资源失败处理待核。通用sender原0xf8 wait-list证明首个需ACK包之后的依赖包排队，不应据此改为并行；完整negative-ACK/重传分支仍未证明等价。新场景使用真实loopback transport/held ACK；本批没有新原生全系统执行或现网验证。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_wservice_igmp_white_list_change",
+          "address": "0x5e6264",
+          "size": 300,
+          "sha256": "7109d8e6cda4f766a5982f252866124d4fb0981f84e656845850b285c51b8ca4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_send_igmp_white_list_to_all_ap_cb",
+          "address": "0x5d5ff8",
+          "size": 468,
+          "sha256": "a4bd46d1adbde03b4c781690ed14a4b492509f7a02321e5bfb87eebbf28ace7d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_jcs_global_set",
+          "address": "0x5d62dc",
+          "size": 1784,
+          "sha256": "5464817efea82dbb1077f56b9719d9e8489accca0d3e75a7d60784d42ae28f53"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_send_igmp_snooping_parameter_to_all_ap_cb",
+          "address": "0x5dc744",
+          "size": 740,
+          "sha256": "941eb433d50f1a8a11c779ea8f4751be3ab87239642e95ddb1fc61577d3363b8"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_send_igmp_query_parameter_to_all_ap_cb",
+          "address": "0x5d7948",
+          "size": 540,
+          "sha256": "b6ee56f02504ec6e86048edb8281520f14c99ffd0247b4f4143d33ff68fda111"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_foreach_proc",
+          "address": "0x5382e4",
+          "size": 424,
+          "sha256": "286310638002ba3922380311e4cc43b6aa09872ec537e1e449d5929a85a29383"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_db_foreach_proc_by_group",
+          "address": "0x537ff4",
+          "size": 752,
+          "sha256": "89549055be3db6da4eff82670c43dd4ea97a333df24552355685a9f94e2166aa"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "cw_ac_data_manager_user_packet_event_process",
+          "address": "0x58b1b4",
+          "size": 2052,
+          "sha256": "337d5a8312c1e88ff91858579f09e07ed07155c19d26927a63876c8c055920a1"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "ac_msg_handle",
+          "address": "0x59270c",
+          "size": 6748,
+          "sha256": "71aa73785dab6655a08c97b6dd7287da1f336fb551be12b803d1226e9e74773e"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/multicast_events.go",
+          "symbol": "appendMulticastEventLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_events.go",
+          "symbol": "dispatchMulticastEvents"
+        },
+        {
+          "path": "uacgo/admin/multicast_events.go",
+          "symbol": "multicastEventChecksumLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_events.go",
+          "symbol": "finishMulticastEventLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_events.go",
+          "symbol": "clearMulticastSessionEventsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "noteMulticastParameterChangeLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "queueWLANMasterMulticastLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_multicast.go",
+          "symbol": "prepareMulticastGlobalUpdate"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "noteMulticastChangeLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "queueMulticastGroupPayloadLocked"
+        },
+        {
+          "path": "uacgo/admin/multicast_groups.go",
+          "symbol": "dispatchMulticastGroups"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "Run"
+        },
+        {
+          "path": "uacgo/admin/server.go",
+          "symbol": "saveService"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/multicast_events_test.go",
+          "name": "TestMulticastEventsPreserveRapidAddClearAddBehindHeldACK"
+        },
+        {
+          "path": "uacgo/admin/multicast_events_test.go",
+          "name": "TestMulticastEventsKeepCrossProducerOrderAndQuerySnapshots"
+        },
+        {
+          "path": "uacgo/admin/multicast_events_test.go",
+          "name": "TestMulticastEventsSurviveMasterEpochAndDoNotSuppressMasterReplay"
+        },
+        {
+          "path": "uacgo/admin/multicast_events_test.go",
+          "name": "TestMulticastEventsDoNotTransferToReplacementConnection"
+        },
+        {
+          "path": "uacgo/admin/multicast_events_test.go",
+          "name": "TestMulticastEventsOrdinaryWLANDoesNotStealPendingGlobal"
+        },
+        {
+          "path": "uacgo/admin/multicast_events_test.go",
+          "name": "TestMulticastEventsExplicitIntentRepeatsAndSelectsOnlyNativeCallback"
         }
       ]
     }

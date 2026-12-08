@@ -117,6 +117,19 @@ func saveMulticastList(t *testing.T, m *Manager, rows []MulticastGroup) Config {
 	return m.snapshot()
 }
 
+// Seed pre-existing DB rows without inventing a live callback. Each actual
+// save below the fixture now has its own native collector event.
+func seedMulticastList(t *testing.T, m *Manager, rows []MulticastGroup) {
+	t.Helper()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	cfg := m.config
+	if err := planNativeIPUpdate(&cfg, rows); err != nil {
+		t.Fatal(err)
+	}
+	m.config = cfg
+}
+
 func multicastDispatchCounts(f *deferredAP) []uint32 {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -166,7 +179,7 @@ func TestMulticastDispatchMatchesNativeInitialAndChangeVectors(t *testing.T) {
 			if row.Mode == "callback" {
 				// Deleting an occupied disabled row is a real DB change even
 				// when both the old and the new collectors contain no IPs.
-				saveMulticastList(t, m, []MulticastGroup{{IP: "239.9.9.9"}})
+				seedMulticastList(t, m, []MulticastGroup{{IP: "239.9.9.9"}})
 				cfg = saveMulticastList(t, m, rows)
 			}
 			m.applyMulticastGroups(context.Background(), ap, cfg)
@@ -253,7 +266,7 @@ func TestMulticastAcceptedNegativeACKDoesNotRetryOrCancelTimer(t *testing.T) {
 	m, f, ap := multicastDispatchFixture(t)
 	ctx := context.Background()
 	// Begin with a disabled DB row; no historical policy owner is needed.
-	saveMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1"}})
+	seedMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1"}})
 	cfg := saveMulticastList(t, m, nil)
 	f.mu.Lock()
 	f.rejectPrivate, f.rejectCount = 0x74, 1
@@ -292,7 +305,7 @@ func TestMulticastLateACKCannotConsumeNewChangeOrMasterEpoch(t *testing.T) {
 	for _, clearAgain := range []bool{false, true} {
 		t.Run(fmt.Sprint(clearAgain), func(t *testing.T) {
 			m, f, ap := multicastDispatchFixture(t)
-			saveMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1"}})
+			seedMulticastList(t, m, []MulticastGroup{{IP: "239.1.1.1"}})
 			cfg := saveMulticastList(t, m, nil)
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
@@ -327,7 +340,7 @@ func TestMulticastLateACKCannotConsumeNewChangeOrMasterEpoch(t *testing.T) {
 			m.applyMulticastGroups(ctx, ap, newCfg)
 			want := "[0 1]"
 			if clearAgain {
-				want = "[0 0]"
+				want = "[0 1 0]"
 			}
 			if got := multicastDispatchCounts(f); fmt.Sprint(got) != want {
 				t.Fatal("new master lost latest list", got)

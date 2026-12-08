@@ -33,7 +33,8 @@ import (
 var assets embed.FS
 
 type Service struct {
-	NativeWLAN *NativeWLANState `json:"native_wlan_state,omitempty"`
+	NativeWLAN         *NativeWLANState `json:"native_wlan_state,omitempty"`
+	MulticastOperation string           `json:"multicast_operation,omitempty"` // Request intent; cleared before storage.
 
 	BindingRefreshPending []WLANRefreshTarget `json:"binding_refresh_pending,omitempty"`
 	APBindings            []ServiceAPBinding  `json:"ap_bindings,omitempty"`
@@ -68,6 +69,7 @@ type Config struct {
 	NativeIPAllocator *NativeIPAllocator `json:"native_ip_allocator,omitempty"`
 
 	dispatchGeneration  uint64
+	multicastOperation  string // native global callback selector, not persisted policy
 	dispatchSnapshot    bool
 	meshInventory       map[string]cweng.APStatus
 	meshRFHold          []MeshRadioState            // accepted detach facts pending durable storage
@@ -158,6 +160,8 @@ type Manager struct {
 	clientRefresh           map[string]time.Time
 	policyOwners            map[string]map[string]bool
 	multicastChanges        map[string]multicastChange
+	multicastEvents         []*multicastEvent
+	multicastEventID        uint64
 	multicastGroupFlights   map[string]*multicastGroupDelivery
 	multicastParamChanges   map[string]multicastChange
 	operations              map[string]APOperation
@@ -616,6 +620,7 @@ func (m *Manager) Run(ctx context.Context) {
 		case <-m.workingChannelWake:
 			m.syncWorkingChannels(ctx)
 		case <-m.configurationWake:
+			m.dispatchMulticastEvents(ctx)
 			cfg := m.snapshot()
 			m.syncWorkingChannels(ctx)
 			for _, ap := range m.APs() {
@@ -632,6 +637,7 @@ func (m *Manager) Run(ctx context.Context) {
 				m.wakeConfiguration()
 			}
 		case <-ticker.C:
+			m.dispatchMulticastEvents(ctx)
 			m.clients.Tick(time.Now())
 			m.observeOperations()
 			m.finishDeletions()
@@ -928,6 +934,11 @@ func validate(s Service) error {
 func (m *Manager) saveService(s Service) (Service, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	operation := s.MulticastOperation
+	s.MulticastOperation = ""
+	if operation != "" && operation != "query" && operation != "snoop" {
+		return s, fmt.Errorf("组播操作无效")
+	}
 	manualOptions := s.Options != nil
 	for _, g := range s.Groups {
 		found := false
@@ -1023,6 +1034,14 @@ func (m *Manager) saveService(s Service) (Service, error) {
 		next.Services[idx] = s
 	}
 	promoteServiceMulticastGlobal(&next, previous, s)
+	if operation != "" {
+		x := serviceOptions(s).Multicast
+		if x == nil {
+			return s, fmt.Errorf("组播设置为空")
+		}
+		global := multicastGlobalFields(*x)
+		next.Multicast, next.multicastOperation = &global, operation
+	}
 	m.refreshServiceWLANsLocked(&next, previous, s.ID)
 	if err := m.persistConfigLocked(next, managementUser); err != nil {
 		return s, err
@@ -1329,6 +1348,7 @@ func hasString(xs []string, v string) bool {
 // mu held. Session-specific failures cannot block a new session, but WLAN
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
+	m.clearMulticastSessionEventsLocked(ap, connection)
 	if state := m.wlanPackets[ap]; state != nil && state.Connection.Equal(connection) {
 		delete(m.wlanPackets, ap)
 	}
