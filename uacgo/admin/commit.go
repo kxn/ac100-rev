@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"slices"
 	"strconv"
 	"time"
 	"uacgo/cweng"
@@ -51,7 +52,7 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 		}
 	}
 	for _, r := range cfg.Radios {
-		if r.AP == ap.ID && m.status[ap.ID+"/radio:"+strconv.Itoa(int(r.Radio))].State == "failed" {
+		if ap.SupportsConfigurationChecksum() && r.AP == ap.ID && slices.ContainsFunc(ap.Capabilities, func(c cweng.RadioCapability) bool { return c.RadioID == r.Radio }) && m.status[ap.ID+"/radio:"+strconv.Itoa(int(r.Radio))].State == "failed" {
 			failed = true
 		}
 	}
@@ -63,6 +64,16 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision || checksumConfig.dispatchSnapshot && checksumConfig.dispatchGeneration != m.configurationGeneration {
 		m.mu.Unlock()
 		return
+	}
+	if !ap.SupportsConfigurationChecksum() {
+		if state := m.legacyRadioCommitStateLocked(ap, cfg, generation); state != nil {
+			m.status[key] = *state
+			if state.State != "queued" {
+				m.applied[key] = version
+			}
+			m.mu.Unlock()
+			return
+		}
 	}
 	reported := m.checksumReportDeliveryLocked(ap, version, generation, revision)
 	queued := m.checksumCommitQueuedLocked(ap, version, generation, revision)

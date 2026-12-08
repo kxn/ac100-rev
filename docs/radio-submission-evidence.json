@@ -1,0 +1,146 @@
+{
+  "scope": "Execute the original ordinary RF JCS submission coordinator.\n\nJSON, retained DB/model lookup, native DB setters, checksum update, sender,\nlinked modification and RD callback dispatch are terminal substitutes. The\noriginal coordinator owns order, failure branches and call counts; no ACK is\ninjected into it, because the native sender accepts a queue submission. Actual\nnegative response/FIFO progress is independently covered by ACK queue evidence.\nNo complete controller, driver, SQLite worker or wireless AP executes.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "_uac_rdmngr_jcs_modify",
+      "address": "0x62978c",
+      "size": 10372,
+      "sha256": "cbc5cf3a189b881ded2db52dc3fc1f5c415d65491107bcb4fedc4e83cee32068"
+    }
+  ],
+  "rows": [
+    {
+      "fault": "none",
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send",
+          2
+        ],
+        [
+          "callback",
+          1
+        ],
+        [
+          "linked"
+        ]
+      ]
+    },
+    {
+      "fault": "reinit",
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ]
+      ]
+    },
+    {
+      "fault": "checksum",
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ]
+      ]
+    },
+    {
+      "fault": "send1",
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "linked"
+        ]
+      ]
+    },
+    {
+      "fault": "send2",
+      "trace": [
+        [
+          "db_set"
+        ],
+        [
+          "callback",
+          2
+        ],
+        [
+          "reinit"
+        ],
+        [
+          "checksum",
+          0
+        ],
+        [
+          "send",
+          1
+        ],
+        [
+          "callback",
+          0
+        ],
+        [
+          "send",
+          2
+        ],
+        [
+          "linked"
+        ]
+      ]
+    }
+  ]
+}

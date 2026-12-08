@@ -211,6 +211,7 @@ func TestPolicyTransitionMetadataDoesNotInterruptRadio(t *testing.T) {
 			case <-ctx.Done():
 				t.Fatal("RF ACK never finished")
 			}
+			waitRadioSubmission(t, m, ap, 1)
 			m.mu.Lock()
 			applied := m.applied[ap.ID+"/radio:1"]
 			m.mu.Unlock()

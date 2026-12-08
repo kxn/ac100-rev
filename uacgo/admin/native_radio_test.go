@@ -150,6 +150,7 @@ func TestRadioCAPWAPPathIndependentOfNativeModelIdentity(t *testing.T) {
 			ap.Model, ap.HardwareVersion = identity.model, identity.hardware
 			on := true
 			m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on}, Config{Version: 1})
+			waitRadioSubmission(t, m, ap, 1)
 			state := m.status[ap.ID+"/radio:1"]
 			if state.State != "acknowledged" || writes.Load() != 0 {
 				t.Fatal(state, writes.Load())
@@ -163,6 +164,7 @@ func TestNativeRadioWithoutTDCPUsesCAPWAPDespiteAXAndPMK(t *testing.T) {
 	ap.GeneralCapabilities = []uint32{0, 0, 1<<2 | 1<<6}
 	on := true
 	m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on}, Config{Version: 1})
+	waitRadioSubmission(t, m, ap, 1)
 	if state := m.status[ap.ID+"/radio:1"]; state.State != "acknowledged" {
 		t.Fatal(state)
 	}
@@ -190,6 +192,7 @@ func TestNativeRadioCannotReplaceUplinkCommandsWithDownlinkKeys(t *testing.T) {
 		a.DownlinkOFDMA = enabled
 		a.UplinkOFDMA = enabled
 		m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Advanced: &a}, Config{Version: 1})
+		waitRadioSubmission(t, m, ap, 1)
 		state := m.status[ap.ID+"/radio:1"]
 		if state.State != "acknowledged" {
 			t.Fatal(state)
@@ -240,6 +243,7 @@ func TestRadioConfigurationDoesNotUseNativeReadbackAsACK(t *testing.T) {
 	})
 	on := true
 	m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on}, Config{Version: 1})
+	waitRadioSubmission(t, m, ap, 1)
 	if got := m.status[ap.ID+"/radio:1"]; got.State != "acknowledged" {
 		t.Fatal(got)
 	}
@@ -258,6 +262,7 @@ func TestSparseNativeRadioFallsBackWithoutDroppingAdvancedSettings(t *testing.T)
 	a := defaultRadioAdvanced(c)
 	on := true
 	m.reconcileRadio(context.Background(), ap, RadioSetting{Radio: 1, Enabled: &on, Advanced: &a}, Config{Version: 1})
+	waitRadioSubmission(t, m, ap, 1)
 	state := m.status[ap.ID+"/radio:1"]
 	if state.State != "acknowledged" {
 		t.Fatal(state)
@@ -317,6 +322,7 @@ func TestRadioConfigurationDoesNotDependOnNativeQueryFailures(t *testing.T) {
 			defer cancel()
 			on := true
 			m.reconcileRadio(ctx, ap, RadioSetting{Radio: 1, Enabled: &on}, Config{Version: 1})
+			waitRadioSubmission(t, m, ap, 1)
 			state := m.status[ap.ID+"/radio:1"]
 			if state.State != "acknowledged" {
 				t.Fatal(state)

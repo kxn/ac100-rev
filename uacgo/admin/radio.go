@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -103,111 +104,165 @@ func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Con
 
 	m.mu.Unlock()
 }
-func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, cfg Config) {
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
-	if !current {
-		return
-	}
-	ctx = m.itemContext(ctx, fmt.Sprintf("radio:%d", r.Radio))
-	key := ap.ID + "/radio:" + strconv.Itoa(int(r.Radio))
-	wire := r
-	wire.Frequency = nil // The selected profile's mode/power carry the wire change.
-	version := configurationKey(wire, ap.ConnectedAt)
-	m.mu.Lock()
-	previous := m.status[key]
-	done := m.applied[key] == version && ((previous.State != "failed" && previous.State != "failed_recovered") || time.Since(previous.At) < 30*time.Second)
-	m.mu.Unlock()
-	if done {
-		return
-	}
-	c, cancel := context.WithTimeout(ctx, 20*time.Second)
-	defer cancel()
-	var cap cweng.RadioCapability
-	for _, v := range ap.Capabilities {
-		if v.RadioID == r.Radio {
-			cap = v
-		}
-	}
-	recovered := false
-	wlanCallback := false
-	err := validateAdvanced(r, ap, cap)
-	if err == nil {
-		if !m.dirtyConfiguration(ap, generation) {
-			return
-		}
-		if r.Enabled != nil && !*r.Enabled {
-			wlanCallback = true
-			// rdmngr_packet_create@614988 emits only admin-state2 when off.
-			err = m.requestLocationDisable(c, ap, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: r.Enabled}), r.Radio, 0)
-		} else if r.Advanced != nil {
-			// 62978c: enqueue close, then the complete open configuration.
-			// Both precede the batch checksum; no intermediate commit/sleep
-			// and no native TDCP write may apply the transient OFF cache.
-			off, on := false, true
-			_, err = m.queueMasterCommand(c, ap, 7, radioElements(RadioSetting{Radio: r.Radio, Enabled: &off}))
-			if err == nil {
-				m.observeLocationDisabled(ap, r.Radio, 0, time.Now())
-				m.radioWLANCallback(c, ap, r.Radio, false)
-				wlanCallback = true
-				command := r
-				command.Enabled = &on
-				var ticket *cweng.CommandTicket
-				ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(command, ap, cap, effectiveRatePolicy(cfg, ap)))
-				if err == nil {
-					m.radioWLANCallback(c, ap, r.Radio, true)
-					_, err = ticket.Wait(c)
-				}
-				if err != nil {
-					// Retain the existing recovery guarantee after a rejected
-					// complete ON request, but commit only after WLAN rebuild.
-					_, recoveryErr := m.requestMasterPolicy(c, ap, radioElements(RadioSetting{Radio: r.Radio, Enabled: &on}))
-					recovered = recoveryErr == nil
-					if recoveryErr != nil {
-						err = fmt.Errorf("%w; radio recovery failed: %v", err, recoveryErr)
-					}
-				}
-			}
-		} else {
-			var ticket *cweng.CommandTicket
-			ticket, err = m.queueMasterCommand(c, ap, 7, advancedRadioElements(r, ap, cap, effectiveRatePolicy(cfg, ap)))
-			if err == nil {
-				if r.Enabled != nil && *r.Enabled {
-					m.radioWLANCallback(c, ap, r.Radio, true)
-					wlanCallback = true
-				}
-				_, err = ticket.Wait(c)
-			}
-		}
-	}
-	state := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "acknowledged", At: time.Now()}
-	if err != nil {
-		state.State = "failed"
-		if recovered {
-			state.State = "failed_recovered"
-		}
-		state.Error = err.Error()
-	}
-	m.mu.Lock()
-	if !m.masterPolicyCurrentLocked(ap, generation) {
-		m.mu.Unlock()
-		return
-	}
-	m.applied[key] = version
-	m.status[key] = state
-	if err == nil || recovered {
-		delete(m.applied, ap.ID+"/rates")
-		if !wlanCallback {
-			for _, s := range m.config.Services {
-				delete(m.applied, ap.ID+"/"+s.ID)
-			}
-		}
-	}
-	m.mu.Unlock()
 
+// A native RF submission is consumed at queue acceptance. ACKs diagnose the
+// accepted OFF/ON sequence; they do not create recovery packets or DB retries.
+type radioSubmission struct {
+	AP         cweng.APStatus
+	Generation uint64
+	Version    string
+	Pending    int
+	Error      error
+	Blocked    bool
 }
 
-// Keep the radio configuration in one request, with one private TLV per
-// vendor envelope. CWParseVendorPayload rejects extra TLVs in an envelope.
+func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, cfg Config) {
+	if ctx.Err() != nil {
+		return
+	}
+	var capability cweng.RadioCapability
+	found := false
+	for _, c := range ap.Capabilities {
+		if c.RadioID == r.Radio {
+			capability, found = c, true
+			break
+		}
+	}
+	if !found {
+		return
+	} // Retained DB rows outside the current model are not producers.
+	m.inventoryMu.Lock()
+	m.mu.Lock()
+	ctx, generation, current := m.masterPolicyContextLocked(ctx, ap)
+	if !current || cfg.dispatchSnapshot && cfg.dispatchGeneration != m.configurationGeneration {
+		m.mu.Unlock()
+		m.inventoryMu.Unlock()
+		return
+	}
+	ctx = m.itemContext(context.WithoutCancel(ctx), fmt.Sprintf("radio:%d", r.Radio))
+	key := ap.ID + "/radio:" + strconv.Itoa(int(r.Radio))
+	wire := r
+	wire.Frequency = nil
+	version := configurationKey(wire, ap.ConnectedAt)
+	previousFlight := m.radioFlights[radioSlot{ap.ID, r.Radio}]
+	if m.applied[key] == version || previousFlight != nil && previousFlight.Version == version && previousFlight.Generation == generation && previousFlight.AP.ConnectedAt.Equal(ap.ConnectedAt) {
+		m.mu.Unlock()
+		m.inventoryMu.Unlock()
+		return
+	}
+	flight := &radioSubmission{AP: ap, Generation: generation, Version: version}
+	if m.radioFlights == nil {
+		m.radioFlights = map[radioSlot]*radioSubmission{}
+	}
+	m.radioFlights[radioSlot{ap.ID, r.Radio}] = flight
+	m.status[key] = ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "applying", At: time.Now()}
+	var tickets []*cweng.CommandTicket
+	var observers []rrmWLANObserver
+	released, wlanCallback := false, false
+	observeWLAN := func(enabled bool) {
+		wlanCallback = true
+		if f, ticket := m.radioWLANCallbackLocked(ctx, ap, r.Radio, enabled); ticket != nil {
+			observers = append(observers, rrmWLANObserver{f, ticket})
+		}
+	}
+	queue := func(elements []capwap.Element) bool {
+		ticket, err := m.engine.QueueAP(ctx, ap, 7, elements)
+		if err != nil {
+			flight.Error = errors.Join(flight.Error, err)
+			flight.Blocked = true
+			return false
+		}
+		tickets = append(tickets, ticket)
+		flight.Pending++
+		return true
+	}
+	flight.Error = validateAdvanced(r, ap, capability)
+	if flight.Error == nil {
+		m.replaceActiveChecksumSourceLocked(ap.ID)
+		m.dirtyAPLocked(ap.ID)
+		// The original JCS producer updates the DB before submitting RF.
+		// Only accepted RD callbacks request the later WLAN checksum timer.
+		if ap.SupportsConfigurationChecksum() {
+			_, _, flight.Error = m.checksumMarkerLocked(ap, cfg, m.config, m.batchRevision[ap.ID])
+		}
+	}
+	if flight.Error != nil {
+		flight.Blocked = true
+	} else if r.Enabled != nil && !*r.Enabled {
+		if queue(radioElements(RadioSetting{Radio: r.Radio, Enabled: r.Enabled})) {
+			released = true
+			observeWLAN(false)
+		}
+	} else if r.Advanced != nil {
+		off, on := false, true
+		if queue(radioElements(RadioSetting{Radio: r.Radio, Enabled: &off})) {
+			released = true
+			observeWLAN(false)
+			command := r
+			command.Enabled = &on
+			if queue(advancedRadioElements(command, ap, capability, effectiveRatePolicy(cfg, ap))) {
+				observeWLAN(true)
+			}
+		}
+	} else if queue(advancedRadioElements(r, ap, capability, effectiveRatePolicy(cfg, ap))) {
+		if r.Enabled != nil && *r.Enabled {
+			observeWLAN(true)
+		}
+	}
+	if len(tickets) > 0 {
+		// These DB side effects belong to submission, never a late ACK.
+		delete(m.applied, ap.ID+"/rates")
+		if !wlanCallback {
+			for _, service := range m.config.Services {
+				delete(m.applied, ap.ID+"/"+service.ID)
+			}
+		}
+	}
+	if flight.Blocked {
+		m.applied[key] = version // This native submission failed and was consumed.
+		m.status[key] = ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(r.Radio)), State: "blocked", Error: flight.Error.Error(), At: time.Now()}
+	}
+	m.mu.Unlock()
+	m.inventoryMu.Unlock()
+	if released {
+		m.observeLocationDisabled(ap, r.Radio, 0, time.Now())
+	}
+	for _, observer := range observers {
+		observer := observer
+		observer.ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishWLANPacket(ap, observer.flight, err) })
+	}
+	for _, ticket := range tickets {
+		ticket.OnComplete(func(_ cweng.CommandResult, err error) { m.finishRadioSubmission(r.Radio, flight, err) })
+	}
+}
+
+func (m *Manager) finishRadioSubmission(radio uint8, flight *radioSubmission, err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ap := flight.AP
+	key := ap.ID + "/radio:" + strconv.Itoa(int(radio))
+	if m.radioFlights[radioSlot{ap.ID, radio}] != flight || !m.masterPolicyCurrentLocked(ap, flight.Generation) {
+		return
+	}
+	flight.Error = errors.Join(flight.Error, err)
+	flight.Pending--
+	if flight.Pending > 0 {
+		return
+	}
+	result := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(radio)), State: "acknowledged", At: time.Now()}
+	if flight.Error != nil {
+		result.State, result.Error = "failed", flight.Error.Error()
+		if cweng.IsCommandRejection(flight.Error) {
+			result.State = "rejected"
+		}
+	}
+	if flight.Blocked {
+		result.State = "blocked"
+	}
+	m.applied[key], m.status[key] = flight.Version, result
+	m.wakeConfiguration()
+}
+
 func radioBatches(elements []capwap.Element) [][]capwap.Element {
 	// The vendor sends the base radio parameters and every 0x25 extension in
 	// one Config Update Request (cw_cfg_update_req_0074ede0.bin has 0x1f/0x406/
@@ -415,4 +470,52 @@ func (m *Manager) requestLocationDisable(ctx context.Context, ap cweng.APStatus,
 	}
 	_, err = ticket.Wait(ctx)
 	return err
+}
+
+// Legacy APs have no checksum receipt to order settlement after RF. Observe
+// the accepted RF commands explicitly instead of reporting a fictitious ACK
+// merely because the producer has returned.
+// mu held.
+func (m *Manager) legacyRadioCommitStateLocked(ap cweng.APStatus, cfg Config, generation uint64) *ApplyStatus {
+	var failure *ApplyStatus
+	pending := false
+	for _, r := range cfg.Radios {
+		if r.AP != ap.ID {
+			continue
+		}
+		found := false
+		for _, c := range ap.Capabilities {
+			found = found || c.RadioID == r.Radio
+		}
+		if !found {
+			continue
+		}
+		key := ap.ID + "/radio:" + strconv.Itoa(int(r.Radio))
+		if flight := m.radioFlights[radioSlot{ap.ID, r.Radio}]; flight != nil && flight.Generation == generation && flight.AP.ConnectedAt.Equal(ap.ConnectedAt) {
+			wire := r
+			wire.Frequency = nil
+			if flight.Version == configurationKey(wire, ap.ConnectedAt) {
+				pending = pending || flight.Pending > 0
+			}
+		}
+		st := m.status[key]
+		if st.State == "applying" {
+			for _, job := range m.rrmJobs {
+				if submission := job.submissions[ap.ID]; submission != nil && submission.Generation == generation && submission.Connection.Equal(ap.ConnectedAt) && submission.Radios[r.Radio] == m.applied[key] && submission.Radios[r.Radio] != "" {
+					pending = true
+				}
+			}
+		}
+		if st.State == "failed" || st.State == "rejected" || st.State == "blocked" {
+			copy := st
+			failure = &copy
+		}
+	}
+	if pending {
+		return &ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "queued", Reason: "等待已提交的 RF 命令响应", At: time.Now()}
+	}
+	if failure != nil {
+		failure.AP, failure.Service, failure.At = ap.ID, "configuration-commit", time.Now()
+	}
+	return failure
 }

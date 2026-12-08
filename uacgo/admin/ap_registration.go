@@ -57,6 +57,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		}
 	}
 	changed = m.resetModelJoinRadiosLocked(&next, m.known[ap.ID], ap) || changed
+	changed = m.initializeAdditionalNativeRadiosLocked(&next, m.known[ap.ID], ap) || changed
 	ap, err = radioFrequencyAP(next, ap)
 	if err != nil {
 		return err
@@ -187,6 +188,10 @@ func (m *Manager) initialAPProfileLocked(next Config, ap cweng.APStatus, first b
 // Join feature callbacks and checksum_update(...,0). Reconnects must retain
 // existing DB rows instead of running the fresh zero/reset path again.
 func (m *Manager) initializeNativeRadiosLocked(cfg *Config, ap cweng.APStatus) bool {
+	return m.initializeNativeRadioSetLocked(cfg, ap, nil)
+}
+
+func (m *Manager) initializeNativeRadioSetLocked(cfg *Config, ap cweng.APStatus, selected map[uint8]bool) bool {
 	parent := m.known[ap.MeshParent]
 	enabled := map[uint8]bool{}
 	role := roamingRole(ap)
@@ -201,6 +206,9 @@ func (m *Manager) initializeNativeRadiosLocked(cfg *Config, ap cweng.APStatus) b
 	stored := inheritedRadioSettings(*cfg, ap.ID)
 	changed := false
 	for _, c := range ap.Capabilities {
+		if selected != nil && !selected[c.RadioID] {
+			continue
+		}
 		if !completeRadioCapability(c) {
 			continue
 		}
@@ -224,4 +232,32 @@ func (m *Manager) initializeNativeRadiosLocked(cfg *Config, ap cweng.APStatus) b
 		changed = true
 	}
 	return changed
+}
+
+// Model-reset stops at a missing RD; the later connect listener allocates
+// that missing row and continues. Do not mistake old implicit Go defaults
+// or source-less imported profiles for proof of a fresh native record.
+func (m *Manager) initializeAdditionalNativeRadiosLocked(cfg *Config, old, ap cweng.APStatus) bool {
+	if old.ID == "" || len(old.Capabilities) == 0 {
+		return false
+	}
+	existing := map[uint8]bool{}
+	for _, c := range old.Capabilities {
+		existing[c.RadioID] = true
+	}
+	for i := 1; i <= old.Radios && i <= 8; i++ {
+		existing[uint8(i)] = true
+	}
+	selected := map[uint8]bool{}
+	stored := inheritedRadioSettings(*cfg, ap.ID)
+	for _, c := range ap.Capabilities {
+		if existing[c.RadioID] {
+			continue
+		}
+		if slices.ContainsFunc(stored, func(r RadioSetting) bool { return r.Radio == c.RadioID }) {
+			continue
+		}
+		selected[c.RadioID] = true
+	}
+	return m.initializeNativeRadioSetLocked(cfg, ap, selected)
 }

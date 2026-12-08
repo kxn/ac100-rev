@@ -94,6 +94,7 @@ func TestCompleteRadioRequestStartsWithSelectedRatePolicy(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
 			m.reconcileRadio(ctx, ap, r, cfg)
+			waitRadioSubmission(t, m, ap, 1)
 			if st := m.status[ap.ID+"/radio:1"]; st.State != "acknowledged" {
 				t.Fatal(st)
 			}

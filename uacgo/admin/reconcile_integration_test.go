@@ -384,7 +384,7 @@ func TestAdvancedReinitDoesNotCommitTransientDisableOnFailure(t *testing.T) {
 	f.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
-	if st := m.status[ap.ID+"/radio:1"]; st.State != "failed_recovered" {
+	if st := m.status[ap.ID+"/radio:1"]; st.State != "rejected" {
 		t.Fatal("radio negative ACK not recorded", st)
 	}
 	f.mu.Lock()
@@ -414,7 +414,7 @@ func TestAdvancedReinitDoesNotCommitTransientDisableOnFailure(t *testing.T) {
 	}
 
 	if ssid != "Office" {
-		t.Fatal("radio recovery left WLAN absent")
+		t.Fatal("RF rejection suppressed accepted WLAN rebuild")
 	}
 }
 

@@ -121,6 +121,11 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 		m.clearMulticastSessionEventsLocked(id, time.Time{})
 		delete(m.multicastGroupFlights, id)
 		delete(m.checksumTimers, id)
+		for key := range m.radioFlights {
+			if key.AP == id {
+				delete(m.radioFlights, key)
+			}
+		}
 		delete(m.checksumRequests, id)
 		delete(m.checksumDirect, id)
 		delete(m.checksumSources, id)

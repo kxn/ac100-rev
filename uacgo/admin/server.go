@@ -142,6 +142,7 @@ type Manager struct {
 	configurationWake       chan struct{}
 	checksumWake            chan struct{}
 	checksumTimers          map[string]*configurationChecksumTimer
+	radioFlights            map[radioSlot]*radioSubmission
 	checksumRequests        map[string]time.Time
 	checksumDirect          map[string]time.Time
 	checksumSources         map[string]*nativeChecksumDatabaseSnapshot
@@ -1364,6 +1365,18 @@ func hasString(xs []string, v string) bool {
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
 	m.clearMulticastSessionEventsLocked(ap, connection)
+	for key, flight := range m.radioFlights {
+		if key.AP == ap && flight.AP.ConnectedAt.Equal(connection) {
+			delete(m.radioFlights, key)
+			statusKey := fmt.Sprintf("%s/radio:%d", ap, key.Radio)
+			// An accepted async producer may have no applied receipt yet.
+			// Do not leave its applying diagnostic after the transport ends,
+			// or erase a newer matching-master seed on the replacement session.
+			if m.applied[statusKey] == "" || m.applied[statusKey] == flight.Version {
+				delete(m.status, statusKey)
+			}
+		}
+	}
 	if state := m.wlanPackets[ap]; state != nil && state.Connection.Equal(connection) {
 		delete(m.wlanPackets, ap)
 	}
