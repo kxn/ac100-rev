@@ -185,7 +185,11 @@ func editedNativeWLANState(previous *Service, next Service) (*NativeWLANState, e
 		s = *previous.NativeWLAN
 	}
 	if previous == nil {
-		s.put16(504, 0)
+		// JCS add clears its entire517-byte record before parsing. A
+		// modify with missing history cannot borrow this fresh baseline.
+		for at := 300; at < 517; at++ {
+			s.put(at, 0)
+		}
 	}
 	s.put(353, 0)
 	for at := 366; at < 494; at++ {

@@ -48,6 +48,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		return err
 	}
 	if first && created {
+		changed = m.initializeNativeRadiosLocked(&next, ap) || changed
 		if err := m.initializeTemplateWLANsLocked(&next, ap, template); err != nil {
 			return err
 		}
@@ -180,4 +181,47 @@ func (m *Manager) initialAPProfileLocked(next Config, ap cweng.APStatus, first b
 		}
 	}
 	return p, template, nil
+}
+
+// The native RF connect listener materializes missing records before later
+// Join feature callbacks and checksum_update(...,0). Reconnects must retain
+// existing DB rows instead of running the fresh zero/reset path again.
+func (m *Manager) initializeNativeRadiosLocked(cfg *Config, ap cweng.APStatus) bool {
+	parent := m.known[ap.MeshParent]
+	enabled := map[uint8]bool{}
+	role := roamingRole(ap)
+	if role == 4 || role == 5 || role == 6 || role == 8 {
+		for _, r := range effectiveRadioConfigBase(*cfg, parent).Radios {
+			if r.AP == parent.ID && r.Enabled != nil {
+				enabled[r.Radio] = *r.Enabled
+			}
+		}
+	}
+	enables := modelRadioEnables(ap.Capabilities, parent.Capabilities, enabled)
+	stored := inheritedRadioSettings(*cfg, ap.ID)
+	changed := false
+	for _, c := range ap.Capabilities {
+		if !completeRadioCapability(c) {
+			continue
+		}
+		if slices.ContainsFunc(cfg.Radios, func(r RadioSetting) bool { return r.AP == ap.ID && r.Radio == c.RadioID }) {
+			continue
+		}
+		r := newNativeRadio(ap, c, enables[c.RadioID])
+		for _, over := range stored {
+			if over.Radio == c.RadioID {
+				r = mergeRadio(r, over)
+				if over.Channel != nil {
+					copyNativeRFChannel(&r, over)
+				}
+				break
+			}
+		}
+		if !changed {
+			cfg.Radios = slices.Clone(cfg.Radios)
+		}
+		putLinkedRadio(cfg, r)
+		changed = true
+	}
+	return changed
 }

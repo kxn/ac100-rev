@@ -214,6 +214,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
+	radioRestored := restoreNativeRFConfig(&m.config)
 	if err := restoreNativeIPState(&m.config); err != nil {
 		return nil, err
 	}
@@ -457,7 +458,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	if wlanRestored || resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
+	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}

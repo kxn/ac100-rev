@@ -54,6 +54,8 @@ func (m *Manager) saveManagementCommitFrom(next Config, source managementWrite, 
 		return err
 	}
 	if source == managementRestore {
+		restoreNativeAXState(&next)
+		restoreNativeRFConfig(&next)
 		next.meshRFHold = nil
 		if err := restoreNativeIPState(&next); err != nil {
 			return err

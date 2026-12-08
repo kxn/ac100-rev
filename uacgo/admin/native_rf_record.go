@@ -3,6 +3,8 @@ package admin
 import (
 	"encoding/binary"
 	"fmt"
+	"reflect"
+	"slices"
 	"uacgo/cweng"
 )
 
@@ -212,4 +214,61 @@ func modelResetRFState(previous RadioSetting, next *RadioSetting) {
 	if value, err := projectNativeRFState(*next); err == nil {
 		next.NativeRF = &value
 	}
+}
+
+// Fresh rdmngr_db_ap_connect rows are memset before init_comPara. This is
+// different from a model reset, which preserves the previous record's bytes.
+func newNativeRadio(ap cweng.APStatus, c cweng.RadioCapability, enabled bool) RadioSetting {
+	return modelResetRadio(ap, c, enabled, RadioSetting{NativeRF: &NativeRFState{Known: nativeRFAllKnown}})
+}
+
+// Original SQL reload clears the local RF record, ignores chErrFrameRatio
+// and rf_chnl_reselect, then parses persisted fields. Only those proven bytes
+// get a zero baseline; old Go auto-channel/power provenance stays unknown.
+func restoreNativeRFConfig(cfg *Config) bool {
+	changed := false
+	radios := func(rows []RadioSetting) []RadioSetting {
+		rows = slices.Clone(rows)
+		for i, old := range rows {
+			if old.NativeRF == nil && old.Advanced == nil {
+				continue // A scalar inheritance draft is not a stored native RF row.
+			}
+			r := cloneRadio(old)
+			s := NativeRFState{}
+			if old.NativeRF != nil {
+				s = *old.NativeRF
+			}
+			for _, at := range []int{11, 15, 20, 21, 29} {
+				s.put(at, 0)
+			}
+			r.NativeRF = &s
+			if r.Advanced != nil && r.Advanced.DCS != nil {
+				r.Advanced.DCS.Reselect = false
+			}
+			// Keep retained fields consistent with parsed/normalized values,
+			// notably AX raw2 -> SQL "on" ->1. An absolute-power-only legacy
+			// draft remains unresolved rather than failing configuration load.
+			if projected, err := projectNativeRFState(r); err == nil {
+				r.NativeRF = &projected
+			}
+			changed = changed || !reflect.DeepEqual(old, r)
+			rows[i] = r
+		}
+		return rows
+	}
+	cfg.Radios = radios(cfg.Radios)
+	cfg.APDefaults.Radios = radios(cfg.APDefaults.Radios)
+	cfg.APProfiles = slices.Clone(cfg.APProfiles)
+	for i := range cfg.APProfiles {
+		cfg.APProfiles[i].Options.Radios = radios(cfg.APProfiles[i].Options.Radios)
+	}
+	cfg.Templates = slices.Clone(cfg.Templates)
+	for i := range cfg.Templates {
+		cfg.Templates[i].Options.Radios = radios(cfg.Templates[i].Options.Radios)
+	}
+	cfg.Groups = slices.Clone(cfg.Groups)
+	for i := range cfg.Groups {
+		cfg.Groups[i].Options.Radios = radios(cfg.Groups[i].Options.Radios)
+	}
+	return changed
 }
