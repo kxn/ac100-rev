@@ -189,6 +189,18 @@ func (m *Manager) submitAPManagementEditsLocked(previous Config) {
 			}
 		}
 	}
+	for _, ap := range aps {
+		if !ap.HasCapability(100) {
+			continue
+		}
+		before, oldErr := effectiveAPOptions(previous, ap)
+		after, newErr := effectiveAPOptions(cfg, ap)
+		if oldErr == nil && newErr == nil && after.USB != nil && (before.USB == nil || *before.USB != *after.USB) {
+			// Consume the same USB key as the master producer, so a poll
+			// cannot replay an already accepted live edit.
+			submit(ap, "usb", *after.USB, privateSetting(0xd7, []byte{0, 1, 0, 2, 0, 1, boolean(*after.USB)}))
+		}
+	}
 	if oldLog != newLog {
 		for _, ap := range aps {
 			if ap.HasCapability(29) {

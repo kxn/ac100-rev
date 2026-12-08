@@ -68,7 +68,7 @@ func (m *Manager) queueRuntimeControlLocked(ctx context.Context, ap cweng.APStat
 	flight := &runtimeControlSubmission{AP: ap, Version: version, NativeGlobal: nativeGlobal}
 	m.runtimeControls[key] = flight
 	m.applied[key] = version
-	if kind != "reporting" {
+	if kind != "reporting" && kind != "usb" {
 		m.dirtyMasterPolicyLocked(ap, generation, kind, version)
 	}
 	ticket, err := m.engine.QueueAP(m.itemContext(context.WithoutCancel(ctx), kind), ap, 7, elements)

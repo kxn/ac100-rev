@@ -15,19 +15,6 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 		return nil, err
 	}
 	var out []capwap.Element
-	if mode := o.RFMode; mode != nil {
-		if !ap.HasCapability(92) {
-			return nil, fmt.Errorf("AP 未声明整机射频模式切换能力")
-		}
-		found := false
-		for _, v := range ap.RadioModes {
-			found = found || v.ID == mode.ID
-		}
-		if mode.Enabled && !found {
-			return nil, fmt.Errorf("AP 未声明所选射频模式")
-		}
-		out = append(out, privateSetting(0xbc, []byte{boolean(mode.Enabled), mode.ID, 0}))
-	}
 
 	if o.Mesh != nil {
 		if !ap.HasCapability(44) {
@@ -68,42 +55,9 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 	if o.ClientIdle != nil {
 		out = append(out, capwap.Element{Type: 0x17, Value: binary.BigEndian.AppendUint32(nil, *o.ClientIdle)})
 	}
-	if o.LEDWiFiSync != nil {
-		if !ap.HasCapability(42) {
-			return nil, fmt.Errorf("AP 未声明 LED 随无线状态同步能力")
-		}
-		mode := uint32(1)
-		if *o.LEDWiFiSync {
-			mode = 3
-		}
-		out = append(out, privateSetting(0x6f, binary.BigEndian.AppendUint32(nil, mode)))
-	}
+
 	if o.LED != nil {
 		out = append(out, privateSetting(0x39, binary.BigEndian.AppendUint32(nil, uint32(boolean(*o.LED)))))
-	}
-	if o.Trunk != nil {
-		if !ap.SupportTrunk {
-			return nil, fmt.Errorf("AP 未声明 Trunk 能力")
-		}
-		out = append(out, privateSetting(0x44, binary.BigEndian.AppendUint32(nil, uint32(boolean(*o.Trunk)))))
-	}
-	if o.FitFatButton != nil {
-		if !ap.HasCapability(73) {
-			return nil, fmt.Errorf("AP 未声明 FIT/FAT 按键控制能力")
-		}
-		out = append(out, privateSetting(0xa4, binary.BigEndian.AppendUint32(nil, uint32(boolean(*o.FitFatButton)))))
-	}
-	if o.RegionCode != nil {
-		out = append(out, privateSetting(0x98, []byte{*o.RegionCode}))
-	}
-	if o.Account != nil {
-		if o.Account.Password == "" {
-			return nil, fmt.Errorf("AP 账号密码不能为空")
-		}
-		if ap.HasCapability(79) {
-			user := capwap.PrivApWebAccount{Algorithm: 1, Username: []byte(o.Account.Username), Password: capwap.APWebPasswordV2(o.Account.Password)}
-			out = append(out, privateSetting(0xa9, user.AssembleValue()))
-		}
 	}
 	if len(o.Ports) > 0 {
 		for _, p := range o.Ports {
@@ -161,6 +115,60 @@ func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error
 			out = append(out, apExtraSetting(16, append([]byte{ne}, enabled...)))
 		}
 	}
+	if o.Trunk != nil {
+		if !ap.SupportTrunk {
+			return nil, fmt.Errorf("AP 未声明 Trunk 能力")
+		}
+		out = append(out, privateSetting(0x44, binary.BigEndian.AppendUint32(nil, uint32(boolean(*o.Trunk)))))
+	}
+	if o.LEDWiFiSync != nil {
+		if !ap.HasCapability(42) {
+			return nil, fmt.Errorf("AP 未声明 LED 随无线状态同步能力")
+		}
+		mode := uint32(1)
+		if *o.LEDWiFiSync {
+			mode = 3
+		}
+		out = append(out, privateSetting(0x6f, binary.BigEndian.AppendUint32(nil, mode)))
+	}
+	if o.Bluetooth != nil && ap.HasCapability(77) {
+		// Native byte occupies the high byte of its four-byte element.
+		out = append(out, privateSetting(0xa7, []byte{boolean(*o.Bluetooth), 0, 0, 0}))
+	}
+	if o.Account != nil {
+		if o.Account.Password == "" {
+			return nil, fmt.Errorf("AP 账号密码不能为空")
+		}
+		if ap.HasCapability(79) {
+			user := capwap.PrivApWebAccount{Algorithm: 1, Username: []byte(o.Account.Username), Password: capwap.APWebPasswordV2(o.Account.Password)}
+			out = append(out, privateSetting(0xa9, user.AssembleValue()))
+		}
+	}
+
+	if o.FitFatButton != nil {
+		if !ap.HasCapability(73) {
+			return nil, fmt.Errorf("AP 未声明 FIT/FAT 按键控制能力")
+		}
+		out = append(out, privateSetting(0xa4, binary.BigEndian.AppendUint32(nil, uint32(boolean(*o.FitFatButton)))))
+	}
+	if mode := o.RFMode; mode != nil {
+		if !ap.HasCapability(92) {
+			return nil, fmt.Errorf("AP 未声明整机射频模式切换能力")
+		}
+		found := false
+		for _, v := range ap.RadioModes {
+			found = found || v.ID == mode.ID
+		}
+		if mode.Enabled && !found {
+			return nil, fmt.Errorf("AP 未声明所选射频模式")
+		}
+		out = append(out, privateSetting(0xbc, []byte{boolean(mode.Enabled), mode.ID, 0}))
+	}
+
+	if o.RegionCode != nil {
+		out = append(out, privateSetting(0x98, []byte{*o.RegionCode}))
+	}
+
 	if o.LAG != nil {
 		if !ap.HasCapability(71) {
 			return nil, fmt.Errorf("AP 未声明链路聚合能力")

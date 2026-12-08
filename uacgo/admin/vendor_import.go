@@ -587,7 +587,7 @@ func vendorAPOptions(r vendorRow) (APOptions, error) {
 		n := uint32(r.n("client_idle"))
 		o.ClientIdle = &n
 	}
-	for key, dst := range map[string]**bool{"telnet_status": &o.TelnetEnabled, "offline_selfmanage": &o.OfflineSelfManage, "led": &o.LED, "led_wifi_sync": &o.LEDWiFiSync, "ap_trunk": &o.Trunk, "fit_fat_button_status": &o.FitFatButton, "ap_mesh_switch": &o.Mesh} {
+	for key, dst := range map[string]**bool{"telnet_status": &o.TelnetEnabled, "offline_selfmanage": &o.OfflineSelfManage, "led": &o.LED, "led_wifi_sync": &o.LEDWiFiSync, "bluetooth_enable": &o.Bluetooth, "ap_trunk": &o.Trunk, "fit_fat_button_status": &o.FitFatButton, "ap_mesh_switch": &o.Mesh} {
 		if r.has(key) && r.s(key) != "" && r.data[key] != "null" && r.data[key] != "255" && r.data[key] != "-1" {
 			b := r.on(key)
 			*dst = &b

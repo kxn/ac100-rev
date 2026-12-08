@@ -138,6 +138,7 @@ function managementOptions(o, ap) {
     ${optionTri("offline_self_manage", "离线自主管理", o.offline_self_manage)}
     ${optionTri("led", "指示灯", o.led)}
     ${supports(42) ? optionTri("led_wifi_sync", "指示灯随无线状态同步", o.led_wifi_sync) : ""}
+    ${supports(77) ? optionTri("bluetooth", "蓝牙", o.bluetooth) : ""}
   </div>`;
 
   const account = `<div class="form-grid">
@@ -368,6 +369,7 @@ function readManagementOptions(f) {
     "offline_self_manage",
     "led",
     "led_wifi_sync",
+    "bluetooth",
     "trunk",
     "fit_fat_button",
     "mesh",

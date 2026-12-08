@@ -177,6 +177,7 @@ func configurationDispatchKey(cfg Config) string {
 	cfg.APLog, cfg.Telnet, cfg.APProxy = nil, nil, nil
 	cfg.APDefaults = cloneOptions(cfg.APDefaults)
 	cfg.APDefaults.TelnetEnabled = nil
+	cfg.APDefaults.USB = nil
 	cfg.Services = wlanPolicyServices(cfg.Services)
 	cfg.Version, cfg.Resources, cfg.RRM = 0, nil, nil
 	cfg.ClientLabels, cfg.ReportedClientNames, cfg.Labels = nil, nil, nil
@@ -201,6 +202,7 @@ func configurationDispatchKey(cfg Config) string {
 		p.Name, p.Location, p.InitialTemplate = "", "", ""
 		p.Options = cloneOptions(p.Options)
 		p.Options.TelnetEnabled = nil
+		p.Options.USB = nil
 		if p.Group != "" || p.Template != "" || !reflect.DeepEqual(p.Options, APOptions{}) {
 			cfg.APProfiles = append(cfg.APProfiles, p)
 		}
@@ -210,12 +212,14 @@ func configurationDispatchKey(cfg Config) string {
 		cfg.Groups[i].Name = ""
 		cfg.Groups[i].Options = cloneOptions(cfg.Groups[i].Options)
 		cfg.Groups[i].Options.TelnetEnabled = nil
+		cfg.Groups[i].Options.USB = nil
 	}
 	cfg.Templates = append([]APTemplate(nil), cfg.Templates...)
 	for i := range cfg.Templates {
 		cfg.Templates[i].Name = ""
 		cfg.Templates[i].Options = cloneOptions(cfg.Templates[i].Options)
 		cfg.Templates[i].Options.TelnetEnabled = nil
+		cfg.Templates[i].Options.USB = nil
 		cfg.Templates[i].WLANBindings = nil // Creation-only DB rows do not change existing APs.
 	}
 	return configurationKey(cfg, time.Time{})

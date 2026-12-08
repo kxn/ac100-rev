@@ -21,6 +21,7 @@ type APOptions struct {
 	OfflineSelfManage *bool            `json:"offline_self_manage,omitempty"`
 	LED               *bool            `json:"led,omitempty"`
 	LEDWiFiSync       *bool            `json:"led_wifi_sync,omitempty"`
+	Bluetooth         *bool            `json:"bluetooth,omitempty"`
 	LEDSchedule       *ServiceSchedule `json:"led_schedule,omitempty"`
 	RebootSchedule    *ServiceSchedule `json:"reboot_schedule,omitempty"`
 	Trunk             *bool            `json:"trunk,omitempty"`
@@ -130,6 +131,9 @@ func mergeOptions(base, override APOptions) APOptions {
 	}
 	if override.LEDWiFiSync != nil {
 		out.LEDWiFiSync = override.LEDWiFiSync
+	}
+	if override.Bluetooth != nil {
+		out.Bluetooth = override.Bluetooth
 	}
 	if override.LEDSchedule != nil {
 		out.LEDSchedule = override.LEDSchedule

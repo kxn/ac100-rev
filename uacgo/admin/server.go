@@ -723,9 +723,10 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	} else if changed {
 		cfg = m.snapshot()
 	}
-	// multi_link's signed-byte callback order: Mesh125, management121,
+	// multi_link's signed-byte callback order: Mesh125, USB123, management121,
 	// band/balance100, RD/ARP90, WLAN80, statistics/DHCP/roaming10.
 	m.applyMesh(ctx, ap, cfg)
+	m.applyUSB(ctx, ap)
 	if err := m.applyAPManagement(ctx, ap, cfg); err != nil && ctx.Err() != nil {
 		return
 	}

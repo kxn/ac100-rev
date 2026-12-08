@@ -18385,6 +18385,197 @@
           "name": "TestProxyWorkerResolvesReusedNativeEntryID"
         }
       ]
+    },
+    {
+      "id": "management-region-parent-model-and-source-snapshot",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "管理master区域码阶段在base/echo/log/LAG/telnet成功后读取当前CAP；普通AP无显式override也发送保留DB字节。角色4/6/8的CAP支持65时按子型号/硬件/固件的region_list匹配父区域码，匹配写父值、不匹配写0；独立private97保留到型号缓存，不能用RRST的row Regions代替。原V4协调器、by-value支持判定和包生产者执行120个隔离场景，证实DB写入在send前但本次98取旧子AP快照、不是新写值；协调器忽略setter失败返回，Go持久化失败保留内存写入及本次发送；SQLite/RF编辑全链未据此宣称等价。校验和读取保留DB字节，不能被静态配置override反向覆盖。本批只覆盖master区域码生产者，live editor递归/RF联动仍未完成。",
+      "sources": [
+        {
+          "name": "apmngr_region_code_send",
+          "address": "0x52ba70",
+          "size": 692,
+          "sha256": "da2fc01f2c4cd377af2e4529f2a277598680d694625500ee94f78e1f563b901e",
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "name": "is_support_region_code",
+          "address": "0x529fc8",
+          "size": 256,
+          "sha256": "09bafd3e465f2d6b3315bbe337a4473054cab56b195990e62ab17e641626965d",
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "name": "apmngr_pkt_region_code_pkt_send",
+          "address": "0x55b298",
+          "size": 288,
+          "sha256": "b06853e06b82dc25bd4cbfdddb1a0ea5b81cde754c743f37735572bbbdcc84d9",
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/management_region.go",
+          "symbol": "masterRegionLocked"
+        },
+        {
+          "path": "uacgo/admin/management_dispatch.go",
+          "symbol": "applyAPManagementBatch"
+        },
+        {
+          "path": "uacgo/admin/native_checksum.go",
+          "symbol": "retainNativeRegionLocked"
+        },
+        {
+          "path": "uacgo/cweng/model_region.go",
+          "symbol": "ParseAPRegions"
+        },
+        {
+          "path": "uacgo/cweng/model_region.go",
+          "symbol": "modelSupportsRegion"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/management_region_test.go",
+          "name": "TestManagementRegionMatchesOriginalParentSnapshotAndDBWrites"
+        },
+        {
+          "path": "uacgo/admin/management_region_test.go",
+          "name": "TestManagementRegionReplayUsesRetainedDBAndDoesNotWaitForACK"
+        },
+        {
+          "path": "uacgo/admin/management_region_test.go",
+          "name": "TestManagementEarlySubmissionFailureDoesNotMutateRegion"
+        },
+        {
+          "path": "uacgo/cweng/model_region_test.go",
+          "name": "TestModelRegionLearningRetainsIndependentListAcrossRestart"
+        },
+        {
+          "path": "uacgo/cweng/model_region_test.go",
+          "name": "TestModelRegionStaticAndNegotiatedHardwareLists"
+        },
+        {
+          "path": "uacgo/admin/management_region_test.go",
+          "name": "TestManagementRegionPersistenceFailureKeepsNativeMemoryWrite"
+        }
+      ]
+    },
+    {
+      "id": "usb-independent-master-123-and-live-submission",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "V6原注册、master callback和sender执行16个隔离场景；证明USB注册123，在Mesh125之后/管理121之前，cap100+role mask15f0000，下发独立d7/TLV2开关。USB DB选择/状态、地址、最终提交为替身，原serializer不在本工具执行。Go显式USB默认/继承/单AP选项独立提交，提交时锁内读当前配置，保存后旧worker不覆写；live edit不等待ACK、不触发base/RF/WLAN generation或checksum dirty；晚拒绝仅记诊断、poll不重试，新master重放。原USB全局bitmap配置/备份导入/挂载信息和status lifecycle仍未完整建模，nil选项保留旧Go留空行为；本合同不声称整个USB模块等价。",
+      "sources": [
+        {
+          "name": "apmngr_usb_register_multilink_callbacks",
+          "address": "0x5e6fb8",
+          "size": 168,
+          "sha256": "4c6f206bdc94245b2e63d17ef70a6a35c7797d7e1fc8ccf704a988d01fbb3667",
+          "kind": "comparison-uac",
+          "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+          "version": "v6"
+        },
+        {
+          "name": "_usb_multilink_callback_usb_wtp_add",
+          "address": "0x5e68f0",
+          "size": 644,
+          "sha256": "ff143fc4d4bd6a41522318892cc667b2bba1ccb7d0ecabd61091082b3ff6a0ad",
+          "kind": "comparison-uac",
+          "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+          "version": "v6"
+        },
+        {
+          "name": "apmngr_usb_wtp_packet_send",
+          "address": "0x62258c",
+          "size": 1352,
+          "sha256": "03657b2d47cc3f5a50956f73f013b2f5475e7ce8410ee187fdabf88bbc0a49df",
+          "kind": "comparison-uac",
+          "binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+          "version": "v6"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/management_usb.go",
+          "symbol": "applyUSB"
+        },
+        {
+          "path": "uacgo/admin/ap_management_globals.go",
+          "symbol": "submitAPManagementEditsLocked"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "configurationDispatchKey"
+        },
+        {
+          "path": "uacgo/admin/runtime_control.go",
+          "symbol": "queueRuntimeControlLocked"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/management_optional_test.go",
+          "name": "TestUSBIndependentMasterSubmissionAndLateRejection"
+        },
+        {
+          "path": "uacgo/admin/management_optional_test.go",
+          "name": "TestUSBEditDoesNotInvalidateOtherMasterProducers"
+        }
+      ]
+    },
+    {
+      "id": "management-base-optional-order-and-bluetooth",
+      "feature": "ap-management",
+      "origin": "firmware",
+      "behavior": "完整V4 master/base/element及账号编码执行两组可选元素场景。公共05/3c/0c/17后是端口、44、6f、a7、可选a9、a4；Go修正这些已表示字段的相对顺序，V6整机模式bc置其后。补备份bluetooth_enable和cap77/a7（bool处于四字节最高字节），继承过滤和副本隔离、管理界面往返保留。完整LED39独立echo/editor/timer链、所有原厂默认字段、V6 USB DB以及两版本全部可选元素并未完成，不能将此相对顺序合同视为整个base等价。",
+      "sources": [
+        {
+          "name": "apmngr_pkt_config_update_request_pkt_send",
+          "address": "0x5590c0",
+          "size": 2104,
+          "sha256": "b6bbe4f4c2f5c588adc6184218ff911b4e13c398791a76100b8e2385d0e5051c",
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        },
+        {
+          "name": "_apmngr_pkt_element_encap",
+          "address": "0x555818",
+          "size": 1024,
+          "sha256": "2217476189c96bf9d96145c6b63cb1e8ddf87c42422fa7fab90132ceb715196c",
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/management_wire.go",
+          "symbol": "managementElements"
+        },
+        {
+          "path": "uacgo/admin/vendor_import.go",
+          "symbol": "vendorAPOptions"
+        },
+        {
+          "path": "uacgo/admin/management.go",
+          "symbol": "mergeOptions"
+        },
+        {
+          "path": "uacgo/admin/config_copy.go",
+          "symbol": "cloneOptions"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/management_optional_test.go",
+          "name": "TestManagementOptionalBaseMatchesOriginalOrderAndBluetoothWord"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

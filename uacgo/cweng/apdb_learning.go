@@ -16,12 +16,13 @@ import (
 // fields. A firmware-specific report and its default FF firmware binding
 // outlive CAPWAP sessions, as in _apdb_add_ap_to_item_list@602f3c.
 type reportedModel struct {
-	ID             uint32 `json:"id"`
-	Hardware       string `json:"hardware"`
-	Firmware       string `json:"firmware"`
-	Info           []byte `json:"info"`
-	LinkageTable   []byte `json:"role_table,omitempty"`
-	LinkageControl []byte `json:"role_control,omitempty"`
+	ID             uint32       `json:"id"`
+	Hardware       string       `json:"hardware"`
+	Firmware       string       `json:"firmware"`
+	Info           []byte       `json:"info"`
+	LinkageTable   []byte       `json:"role_table,omitempty"`
+	LinkageControl []byte       `json:"role_control,omitempty"`
+	Regions        []APDBRegion `json:"region_list,omitempty"`
 }
 
 const defaultAPFirmware = "ffffffffffffffffffffffffffffffff"
@@ -148,6 +149,12 @@ func (db *APDB) learnPacket(req *capwap.ParsedPacket, b []byte) error {
 		}
 	}
 	entry := reportedModel{ID: id, Hardware: hardware, Firmware: firmware, Info: append([]byte(nil), b...), LinkageTable: append([]byte(nil), table...), LinkageControl: append([]byte(nil), control...)}
+	if raw, ok := firstPrivateElement(req, 0x97); ok {
+		entry.Regions, err = ParseAPRegions(raw)
+		if err != nil {
+			return err
+		}
+	}
 	next = append(next, entry)
 	hasDefault := firmware == defaultAPFirmware
 	for _, m := range next {

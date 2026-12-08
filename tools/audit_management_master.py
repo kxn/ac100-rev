@@ -31,7 +31,7 @@ def trap_unknown(m):
         m.handlers[at] = trap
 
 
-def master(elf, fault, role, account=False):
+def master(elf, fault, role, account=False, optional=False):
     m = Machine(elf, [SYM[n] for n in NAMES]+[SYM['apmngr_encrypt_alg_md5_v2']])
     m.u.mem_write(0x6d0000,elf.read(0x6d0000,0x10000))
     trace, elements = [], []
@@ -45,6 +45,12 @@ def master(elf, fault, role, account=False):
         m.word(out+0xec, 3600); m.word(out+0xf0, 1)
         m.u.mem_write(out+0x132,b'audit-user\0');m.u.mem_write(out+0x173,b'audit-password\0')
         if account:m.word(out+0x258,0x8000)
+        if optional:
+            m.word(out+0x250,0x1000);m.word(out+0x254,0x400)
+            m.word(out+0x258,m.word(out+0x258)|0x2000|0x200)
+            m.u.mem_write(out+0x128,(100).to_bytes(2,'big'))
+            m.word(out+0x124,1)
+            m.u.mem_write(out+0x130,b'\1\1');m.u.mem_write(out+0x1b4,b'\1')
         m.ret(0)
 
     def add():
@@ -56,7 +62,7 @@ def master(elf, fault, role, account=False):
             head=bytes(m.u.mem_read(data,4))
             value=head+bytes(m.u.mem_read(m.word(data+4),head[2]))+bytes(m.u.mem_read(m.word(data+8),head[3]))
         else:
-            size = {5:8,0x3c:24,0xc:2,0x17:4}[kind]
+            size = {5:8,0x3c:24,0xc:2,0x17:4,0x30:4,0x44:4,0x6f:4,0xa7:4,0xa4:4}[kind]
             value=bytes(m.u.mem_read(data,size))
         elements.append(dict(type=typ,kind=kind,value=value.hex()))
         m.ret(0)
@@ -93,7 +99,7 @@ def master(elf, fault, role, account=False):
     for at in (0x51ad88,0x408190): m.handlers[at] = lambda:m.ret(0)
     m.handlers[SYM['apmngr_db_entry_get_by_id'][0]] = entry
     m.handlers[SYM['apmngr_db_get_addr_by_capacity'][0]] = lambda:(m.word(m.arg(1)+8,1),m.ret(0))
-    m.handlers[SYM['apdb_get_ext_wire_phy_by_id'][0]] = lambda:(m.word(m.arg(2),0),m.ret(0))
+    m.handlers[SYM['apdb_get_ext_wire_phy_by_id'][0]] = lambda:(m.word(m.arg(2),int(optional)),m.ret(0))
     m.handlers[SYM['apmngr_db_get_echo_timeout'][0]] = lambda:m.ret(9)
     for n in ('serv_wtp_address_arg_init','serv_wtp_address_arg_destroy','serv_wtp_address_arg_add',
               'cw_parsed_pkt_destroy','cw_pkt_buf_destroy','capwap_packet_assemble','apmngr_is_support_capacity'):
@@ -112,7 +118,7 @@ def master(elf, fault, role, account=False):
     effective_fault = fault if fault in expected else 'none'
     if effective_fault!='none':expected=expected[:expected.index(fault)+1]
     assert trace==expected and result==(0xffffffff if effective_fault!='none' else 0),(role,fault,trace,result)
-    assert [e['kind'] for e in elements] == ([] if role==5 else [5,0x3c,0xc,0x17]+([0xa9] if account else [])),elements
+    assert [e['kind'] for e in elements] == ([] if role==5 else [5,0x3c,0xc,0x17]+([0x30,0x44,0x6f,0xa7] if optional else [])+([0xa9] if account else [])+([0xa4] if optional else [])),elements
     return dict(role=role,fault=fault,result=result,trace=trace,elements=elements,account_capability=account)
 
 

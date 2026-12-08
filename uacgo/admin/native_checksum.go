@@ -28,15 +28,6 @@ func (m *Manager) nativeConfigurationDatabaseLocked(ap cweng.APStatus, cfg Confi
 			return db, fmt.Errorf("AP lacks retained region/SSID MLO database state")
 		}
 		db.SSIDMLO, db.Region = state.SSIDMLO == 1, state.Region
-		if db.Capability65 {
-			o, err := effectiveAPOptions(cfg, ap)
-			if err != nil {
-				return db, err
-			}
-			if o.RegionCode != nil {
-				db.Region = *o.RegionCode
-			}
-		}
 	}
 	byRadio := map[uint8]RadioSetting{}
 	for _, r := range inheritedRadioSettings(cfg, ap.ID) {
@@ -142,6 +133,12 @@ func (m *Manager) retainNativeRegion(ap cweng.APStatus, generation uint64, regio
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		return fmt.Errorf("AP master callback superseded")
 	}
+	return m.retainNativeRegionLocked(ap, region, true)
+}
+
+// inventoryMu and mu held. Master parent selection only writes the DB;
+// the editor separately updates the checksum source and arms its timer.
+func (m *Manager) retainNativeRegionLocked(ap cweng.APStatus, region uint8, checksum bool) error {
 	row, exists := m.identities[ap.ID]
 	if !exists || row.NativeChecksum == nil || row.NativeChecksum.Region == region {
 		return nil
@@ -154,10 +151,20 @@ func (m *Manager) retainNativeRegion(ap cweng.APStatus, generation uint64, regio
 	next := cloneMap(m.identities)
 	next[ap.ID] = row
 	if err := atomicJSON(m.inventoryPath(), next); err != nil {
+		if !checksum {
+			// The native setter changes memory before SQL notification;
+			// region_code_send ignores its return. A failed persistence
+			// enqueue must not undo the DB byte or suppress this send.
+			m.identities = next
+			m.event("ap.region_persist_failed", "ap_id", ap.ID, "region", region, "error", err.Error())
+			return nil
+		}
 		return err
 	}
 	m.identities = next
-	m.replaceActiveChecksumSourceLocked(ap.ID)
-	m.requestChecksumTimerLocked(ap)
+	if checksum {
+		m.replaceActiveChecksumSourceLocked(ap.ID)
+		m.requestChecksumTimerLocked(ap)
+	}
 	return nil
 }

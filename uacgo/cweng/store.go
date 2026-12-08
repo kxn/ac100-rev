@@ -68,8 +68,9 @@ type APDBModel struct {
 	MeshDevice   bool   `json:"is_mesh_device"`
 	SupportTrunk bool   `json:"support_ap_trunk"`
 	Models       []struct {
-		HWVer  string               `json:"hwver"`
-		Radios map[string]APDBRadio `json:"radios"`
+		HWVer   string               `json:"hwver"`
+		Radios  map[string]APDBRadio `json:"radios"`
+		Regions []APDBRegion         `json:"region_list,omitempty"`
 	} `json:"models"`
 }
 type APDBRadio struct {

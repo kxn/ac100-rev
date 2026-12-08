@@ -25,11 +25,21 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		v := o.LEDSchedule.active(time.Now())
 		o.LED = &v
 	}
-	if prepareError == nil && o.RegionCode != nil {
-		prepareError = m.retainNativeRegion(ap, generation, *o.RegionCode)
+	err := m.applyAPManagementBatch(ctx, ap, o, prepareError, generation)
+	if err != nil {
+		return err
 	}
+	return m.runAPSchedules(ctx, ap, o)
+}
+
+func (m *Manager) applyAPManagementBatch(ctx context.Context, ap cweng.APStatus, o APOptions, prepareError error, generation uint64) error {
+	// Region's DB write belongs to its stage, after the preceding senders
+	// have accepted. Keep the same inventory -> manager lock order as Join.
+	m.inventoryMu.Lock()
+	defer m.inventoryMu.Unlock()
 	signature := o
 	signature.TelnetEnabled = nil // Its live editor has an independent producer.
+	signature.USB = nil           // USB123 is an independent master callback.
 	key, version := ap.ID+"/ap-settings", configurationKey(signature, ap.ConnectedAt)
 	m.mu.Lock()
 	if !m.masterPolicyCurrentLocked(ap, generation) {
@@ -45,7 +55,7 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		if err != nil {
 			return err
 		}
-		return m.runAPSchedules(ctx, ap, o)
+		return nil
 	}
 	if m.runtimeControls == nil {
 		m.runtimeControls = map[string]*runtimeControlSubmission{}
@@ -83,6 +93,7 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 		}
 		base := o
 		base.LAG, base.RegionCode = nil, nil
+		base.USB = nil
 		var elements []capwap.Element
 		var err error
 		if roamingRole(live) != 5 {
@@ -112,8 +123,13 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 						// The native global-off wrapper discards send failure.
 						submit("telnet", []capwap.Element{telnetElement(enabled, telnet.Port)}, nil, telnet.Enabled)
 					}
-					if flight.CallbackError == nil && o.RegionCode != nil && ap.HasCapability(65) {
-						submit("region", []capwap.Element{privateSetting(0x98, []byte{*o.RegionCode})}, nil, true)
+					if flight.CallbackError == nil && ap.HasCapability(65) {
+						region, err := m.masterRegionLocked(live, o)
+						if err != nil {
+							flight.QueueError, flight.CallbackError = err, err
+						} else {
+							submit("region", []capwap.Element{privateSetting(0x98, []byte{region})}, nil, true)
+						}
 					}
 				}
 			}
@@ -139,5 +155,5 @@ func (m *Manager) applyAPManagement(ctx context.Context, ap cweng.APStatus, cfg 
 	if err != nil {
 		return err
 	}
-	return m.runAPSchedules(ctx, ap, o)
+	return nil
 }

@@ -1,0 +1,3526 @@
+{
+  "scope": "Run original V4 region master coordinator and model-membership routine.\n\nOriginal instructions select parent roles, perform by-value model checks,\nchoose the DB write and select the byte passed to the real packet producer.\nAP/CAP/model lookup, DB persistence, address filtering and final submission\nare explicit substitutes. This does not run the live editor, RF linkage,\nSQLite daemon, controller service, callbacks in other modules, ACKs or APs.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "apmngr_region_code_send",
+      "address": "0x52ba70",
+      "size": 692,
+      "sha256": "da2fc01f2c4cd377af2e4529f2a277598680d694625500ee94f78e1f563b901e"
+    },
+    {
+      "name": "is_support_region_code",
+      "address": "0x529fc8",
+      "size": 256,
+      "sha256": "09bafd3e465f2d6b3315bbe337a4473054cab56b195990e62ab17e641626965d"
+    },
+    {
+      "name": "apmngr_pkt_region_code_pkt_send",
+      "address": "0x55b298",
+      "size": 288,
+      "sha256": "b06853e06b82dc25bd4cbfdddb1a0ea5b81cde754c743f37735572bbbdcc84d9"
+    }
+  ],
+  "rows": [
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 0,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 1,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 7,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": false,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": false,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [
+        9
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "packet",
+          9
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": false,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        0
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          0
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": true,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": true,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": true,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": true,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": true,
+      "submission_failed": false,
+      "write_failed": false,
+      "result": 4294967295,
+      "writes": [],
+      "packets": [],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ]
+      ]
+    },
+    {
+      "role": 4,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": true,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 5,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": true,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 6,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": true,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    },
+    {
+      "role": 8,
+      "recipient": true,
+      "parent_capability65": true,
+      "supported": true,
+      "missing_parent": false,
+      "submission_failed": false,
+      "write_failed": true,
+      "result": 0,
+      "writes": [
+        7
+      ],
+      "packets": [
+        3
+      ],
+      "trace": [
+        [
+          "entry",
+          1
+        ],
+        [
+          "addresses",
+          23003136,
+          65
+        ],
+        [
+          "entry",
+          2
+        ],
+        [
+          "model",
+          1483879425
+        ],
+        [
+          "write",
+          1,
+          7
+        ],
+        [
+          "packet",
+          3
+        ]
+      ]
+    }
+  ]
+}

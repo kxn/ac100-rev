@@ -36,6 +36,9 @@ func supportedInheritedOptions(o APOptions, ap cweng.APStatus) APOptions {
 	if !ap.HasCapability(42) {
 		o.LEDWiFiSync = nil
 	}
+	if !ap.HasCapability(77) {
+		o.Bluetooth = nil
+	}
 	if !ap.SupportTrunk {
 		o.Trunk = nil
 	}

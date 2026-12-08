@@ -1,0 +1,365 @@
+{
+  "scope": "Execute original V4 base option order and V6 USB registration/master/sender.\n\nV4 reuses the complete original master/base/element bodies and password\nencoder. USB executes registration, master callback and packet producer.\nUSB DB input/status persistence, address selection, allocation, libc and\npacket append/assembly/submission are substitutes. Its native TLV structure\nis captured, not assembled by the original serializer. No AP or network runs.\n",
+  "base": [
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": false
+    },
+    {
+      "role": 0,
+      "fault": "none",
+      "result": 0,
+      "trace": [
+        "config",
+        "echo_interval",
+        "log",
+        "lag",
+        "telnet",
+        "region",
+        "remove_standby"
+      ],
+      "elements": [
+        {
+          "type": 37,
+          "kind": 5,
+          "value": "0000001e00000009"
+        },
+        {
+          "type": 37,
+          "kind": 60,
+          "value": "000000010000012c00000000000000000000000000000000"
+        },
+        {
+          "type": 12,
+          "kind": 12,
+          "value": "1413"
+        },
+        {
+          "type": 23,
+          "kind": 23,
+          "value": "00000e10"
+        },
+        {
+          "type": 37,
+          "kind": 48,
+          "value": "00000064"
+        },
+        {
+          "type": 37,
+          "kind": 68,
+          "value": "00000001"
+        },
+        {
+          "type": 37,
+          "kind": 111,
+          "value": "00000003"
+        },
+        {
+          "type": 37,
+          "kind": 167,
+          "value": "01000000"
+        },
+        {
+          "type": 37,
+          "kind": 169,
+          "value": "00010a0f61756469742d7573657257694d376f585769796432764d674b"
+        },
+        {
+          "type": 37,
+          "kind": 164,
+          "value": "00000001"
+        }
+      ],
+      "account_capability": true
+    }
+  ],
+  "usb": [
+    {
+      "capability100": false,
+      "recipient": false,
+      "enabled": false,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": false,
+      "enabled": false,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": false,
+      "enabled": true,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": false,
+      "enabled": true,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": true,
+      "enabled": false,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": true,
+      "enabled": false,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": true,
+      "enabled": true,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": false,
+      "recipient": true,
+      "enabled": true,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": []
+    },
+    {
+      "capability100": true,
+      "recipient": false,
+      "enabled": false,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": [
+        "status",
+        "config",
+        "addresses"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": false,
+      "enabled": false,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": [
+        "status",
+        "config",
+        "addresses"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": false,
+      "enabled": true,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": [
+        "status",
+        "config",
+        "addresses"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": false,
+      "enabled": true,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 0,
+      "packets": [],
+      "trace": [
+        "status",
+        "config",
+        "addresses"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": true,
+      "enabled": false,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [
+        "00010002000100"
+      ],
+      "trace": [
+        "status",
+        "config",
+        "addresses",
+        "packet",
+        "submit"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": true,
+      "enabled": false,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 4294967295,
+      "packets": [
+        "00010002000100"
+      ],
+      "trace": [
+        "status",
+        "config",
+        "addresses",
+        "packet",
+        "submit"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": true,
+      "enabled": true,
+      "submission_failed": false,
+      "priority": 123,
+      "result": 0,
+      "packets": [
+        "00010002000101"
+      ],
+      "trace": [
+        "status",
+        "config",
+        "addresses",
+        "packet",
+        "submit"
+      ]
+    },
+    {
+      "capability100": true,
+      "recipient": true,
+      "enabled": true,
+      "submission_failed": true,
+      "priority": 123,
+      "result": 4294967295,
+      "packets": [
+        "00010002000101"
+      ],
+      "trace": [
+        "status",
+        "config",
+        "addresses",
+        "packet",
+        "submit"
+      ]
+    }
+  ],
+  "usb_binary_sha256": "b12d1584fcafda2a71aa9038b41b7e1c5b893b350f3e6edf5105e445d024a912",
+  "usb_anchors": [
+    {
+      "name": "apmngr_usb_register_multilink_callbacks",
+      "address": "0x5e6fb8",
+      "size": 168,
+      "sha256": "4c6f206bdc94245b2e63d17ef70a6a35c7797d7e1fc8ccf704a988d01fbb3667"
+    },
+    {
+      "name": "_usb_multilink_callback_usb_wtp_add",
+      "address": "0x5e68f0",
+      "size": 644,
+      "sha256": "ff143fc4d4bd6a41522318892cc667b2bba1ccb7d0ecabd61091082b3ff6a0ad"
+    },
+    {
+      "name": "apmngr_usb_wtp_packet_send",
+      "address": "0x62258c",
+      "size": 1352,
+      "sha256": "03657b2d47cc3f5a50956f73f013b2f5475e7ce8410ee187fdabf88bbc0a49df"
+    }
+  ]
+}
