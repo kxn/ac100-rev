@@ -312,8 +312,13 @@ func rrmMeasurementMode(a RadioAdvanced, c cweng.RadioCapability) RadioAdvanced 
 }
 
 func rrmRadioMode(a RadioAdvanced, c cweng.RadioCapability, channel, previousBandwidth int) (RadioAdvanced, int) {
-	// uac_rdmngr_chnl_pwr_modify_by_rdid @720e2c.
-	if a.Bandwidth != previousBandwidth {
+	return rrmRadioModeApply(a, c, channel, a.Bandwidth != previousBandwidth)
+}
+
+func rrmRadioModeApply(a RadioAdvanced, c cweng.RadioCapability, channel int, bandwidthApply bool) (RadioAdvanced, int) {
+	// V4 @62f37c processes an explicitly applied BW even if unchanged.
+	// The V6 wrapper retains its separate change gate.
+	if bandwidthApply {
 		if a.Mode == 9 && !c.SupportAC {
 			a.Mode = 7
 		}
@@ -376,6 +381,48 @@ func rrmRadioMode(a RadioAdvanced, c cweng.RadioCapability, channel, previousBan
 	}
 	return a, channel
 }
+
+// V4 rejects an RRM channel by restoring the previous DB channel, then
+// continues BW/power processing. Ordinary editing instead rejects the request.
+// Keep the validator before HDAP transformation, as in @62f7c8.
+func mergeV4RRMRadio(setting RadioSetting, cap cweng.RadioCapability, ap cweng.APStatus, cfg Config, channel, bandwidth int, channelApply, bandwidthApply bool) RadioSetting {
+	if channelApply {
+		previous := setting
+		setting.Channel = new(max(0, channel))
+		setNativeRFChannel(&setting, channel)
+		region := uint8(255)
+		if row, ok := cfg.APRegionDB[ap.ID]; ok && row.EntryID == ap.EntryID {
+			region = row.Region
+		}
+		if validateV4RRSTChannel(setting, ap, region) != nil {
+			setting.Channel = previous.Channel
+			copyNativeRFChannel(&setting, previous)
+		}
+		channel = nativeRFChannel(setting)
+		if transformed := hdapEditedChannel(ap, channel); transformed != channel {
+			channel = -1 // HDAP 2..13 except11 writes native auto-1.
+		}
+	} else {
+		channel = nativeRFChannel(setting)
+	}
+	a := defaultRadioAdvanced(cap)
+	if setting.Advanced != nil {
+		a = *setting.Advanced
+	}
+	if bandwidthApply {
+		a.Bandwidth = bandwidth
+	}
+	var nextChannel int
+	a, nextChannel = rrmRadioModeApply(a, cap, channel, bandwidthApply)
+	if channel != 0 && nextChannel == 0 {
+		nextChannel = -1 // RF setter's 165/BW fallback, not native auto0.
+	}
+	setting.Channel = new(max(0, nextChannel))
+	setNativeRFChannel(&setting, nextChannel)
+	setting.Advanced = &a
+	return setting
+}
+
 func (r *rrmRun) changes(rule RRMRule, cfg Config) ([]RRMChange, error) {
 	next := cfg
 	next.Radios = append([]RadioSetting{}, cfg.Radios...)
@@ -409,35 +456,21 @@ func (r *rrmRun) changes(rule RRMRule, cfg Config) ([]RRMChange, error) {
 		ch := linkageChannel(setting, n.AP)
 		if channelApply {
 			ch = int(r.channels[i])
-			if r.v4 != nil {
-				ch = hdapEditedChannel(n.AP, ch)
-			}
 		}
-		if r.v4 == nil || channelApply {
+		if r.v4 != nil {
+			setting = mergeV4RRMRadio(setting, n.Cap, n.AP, next, ch, rrmBandwidth(n.Cap, n.Band.Bandwidth, ch), channelApply, channelApply)
+		} else {
 			setting.Channel = &ch
-		}
-		a := defaultRadioAdvanced(n.Cap)
-		if setting.Advanced != nil {
-			a = *setting.Advanced
-		}
-		// rrm_ops_apply_all_result always sets bw_apply=1, even when
-		// chnl_apply=0. The chosen rule bandwidth still applies in TPC-only jobs.
-		if r.v4 == nil || channelApply {
+			a := defaultRadioAdvanced(n.Cap)
+			if setting.Advanced != nil {
+				a = *setting.Advanced
+			}
 			a.Bandwidth = rrmBandwidth(n.Cap, n.Band.Bandwidth, int(r.channels[i]))
-		}
-		setting.Advanced = &a
-		if r.v4 == nil || channelApply {
+			setting.Advanced = &a
 			setting = normalizeLinkageRadio(setting, n.Cap, next, n.AP)
 			a, ch = rrmRadioMode(*setting.Advanced, n.Cap, linkageChannel(setting, n.AP), previousBandwidth)
 			setting.Advanced = &a
 			setting.Channel = &ch
-			if r.v4 != nil && channelApply {
-				native := ch
-				if native == 0 {
-					native = -1
-				}
-				setNativeRFChannel(&setting, native)
-			}
 		}
 		if powerApply {
 			level := int(r.levels[i])

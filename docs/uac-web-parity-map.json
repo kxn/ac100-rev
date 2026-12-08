@@ -404,7 +404,8 @@
         "uacgo/admin/runtime_control_test.go",
         "uacgo/admin/region_edit_test.go",
         "uacgo/cweng/model_region_rf_test.go",
-        "uacgo/admin/region_rf_edit_test.go"
+        "uacgo/admin/region_rf_edit_test.go",
+        "uacgo/admin/radio_v4_validation_test.go"
       ],
       "basis": "73abf0 有序行匹配、714b9c peer 联动、5dd2d8 独立归一化；73d0f0→7301dc→742e24→7304f0 两阶段 AX 默认值，使用 radio1 feature bitmap。rail_high_speed_mode_switch 在727f14未实现。",
       "evidence_contracts": [
@@ -427,7 +428,8 @@
         "v4-typed-rf-record-source-and-model-reset",
         "v4-region-rf-common-and-enable-callback",
         "v4-region-rrst-leaves-and-shared-model160",
-        "v4-rf-full-editor-versus-off-write-scope"
+        "v4-rf-full-editor-versus-off-write-scope",
+        "v4-rf-compare-only-channel-validation-and-inheritance"
       ]
     },
     {
@@ -725,7 +727,8 @@
         "uacgo/rrm/v4_test.go",
         "uacgo/admin/hdap_names_test.go",
         "uacgo/admin/hdap_radio_test.go",
-        "uacgo/admin/rrm_apply_test.go"
+        "uacgo/admin/rrm_apply_test.go",
+        "uacgo/admin/rrm_channel_merge_test.go"
       ],
       "basis": "527c70/52763c→librrm_business.so+ab44→5094/677c；原有向图、局部枚举和第三入边功率；90s、低高5G/两轮/冻结集合/基线与平滑图/按顺序提交。 每条规则独立选择strategy_version；V4按4aef30→4b07f8/4b0180与4b1750，分组、收集、失败保留、量化上下界和新一轮邻居单列v4-rrm-evidence.json，不以V6库代替。",
       "evidence_contracts": [
@@ -737,7 +740,8 @@
         "component-policy-selection",
         "ap-edit-empty-lists-policy-identity",
         "v4-hdap-channel-write-gates",
-        "v4-rrm-rf-submission-and-native-bit"
+        "v4-rrm-rf-submission-and-native-bit",
+        "v4-rrm-channel-fallback-and-explicit-bandwidth-apply"
       ]
     },
     {

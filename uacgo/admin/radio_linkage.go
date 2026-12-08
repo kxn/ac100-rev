@@ -298,3 +298,15 @@ func normalizeLinkageRadio(r RadioSetting, cap cweng.RadioCapability, cfg Config
 func linkageBandwidthAllowed(member cweng.RadioLinkageMember, bw int) bool {
 	return bw >= 0 && bw < 6 && hasInt(member.Bandwidths, bw)
 }
+
+// V4 _uac_rdmngr_check_rd_chnl@6294a4 compares the channel returned by
+// the region leaf, ignoring that leaf's BW output. A failed leaf query is
+// accepted. This validator must not run the V6 control-default normalizer.
+func validateV4RRSTChannel(r RadioSetting, ap cweng.APStatus, region uint8) error {
+	channel := nativeRFChannel(r)
+	target, _, ok := regionRadioTarget(ap, r.Radio, region, channel)
+	if ok && target != channel {
+		return fmt.Errorf("射频 %d 的信道 %d 不符合 AP 当前区域的 RRST 限制", r.Radio, channel)
+	}
+	return nil
+}

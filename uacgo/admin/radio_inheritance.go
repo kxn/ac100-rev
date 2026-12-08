@@ -155,8 +155,10 @@ func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {
 			byID[c.RadioID] = defaultAPRadio(ap, c)
 		}
 	}
-	// Inherited drafts must pass the same per-radio normalization before
-	// becoming AP settings. Explicit RF rows are already controller DB state:
+	// V6 inherited drafts use its table0/control-default normalization.
+	// V4's RF inheritance copies the represented fields; its region leaf
+	// belongs to region linkage or the separate JCS channel validator.
+	// Explicit RF rows are already controller DB state:
 	// in particular a peer result may use the current RRST table rather than
 	// the normalizer's table0, so do not normalize that snapshot again here.
 	inherited := cfg
@@ -164,9 +166,11 @@ func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {
 	for _, r := range inheritedRadioSettings(inherited, ap.ID) {
 		byID[r.Radio] = mergeRadio(byID[r.Radio], r)
 	}
-	for _, c := range ap.Capabilities {
-		if r, ok := byID[c.RadioID]; ok {
-			byID[c.RadioID] = normalizeLinkageRadio(r, c, cfg, ap)
+	if !usesV4Modes(cfg) {
+		for _, c := range ap.Capabilities {
+			if r, ok := byID[c.RadioID]; ok {
+				byID[c.RadioID] = normalizeLinkageRadio(r, c, cfg, ap)
+			}
 		}
 	}
 	for _, r := range cfg.Radios {

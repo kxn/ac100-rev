@@ -19318,6 +19318,138 @@
           "name": "TestRegionRFOffDoesNotReviveAnAlreadyReplacedCommonRow"
         }
       ]
+    },
+    {
+      "id": "v4-rf-compare-only-channel-validation-and-inheritance",
+      "feature": "radio",
+      "origin": "firmware",
+      "behavior": "V4普通RF编辑的RRST分支只比较当前区域leaf返回信道，忽略返回BW且不改输入；leaf查询失败接受，比较不同拒绝。V4继承复制配置，不运行V6 table0/control-default归一化；显式RF DB覆盖及V6原路径保留。原始56场景中Go对比51个RRST场景；non-RRST mutex/UI完整语义未由此证明。继承沿用已有原始HDAP证据与静态callee核对，不代表全服务等价。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_rdmngr_check_rd_chnl",
+          "address": "0x6294a4",
+          "size": 744,
+          "sha256": "2477f3337f58b04338946f7a8158ed375537ec5a173fdd3c0827855503fbe96d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_get_linkage_chnl_bwMode",
+          "address": "0x532bac",
+          "size": 1160,
+          "sha256": "1fde9e75da57d539676bf8e9efc4285e00ba46af8d8bce9bc9a4ed134e5d0e9f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rd_inherit",
+          "address": "0x61c77c",
+          "size": 844,
+          "sha256": "d6d7b59a938d17656e301943e6ce4a32a72d3bd74c275b56f50181bbc3828a22"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/radio_linkage.go",
+          "symbol": "validateV4RRSTChannel"
+        },
+        {
+          "path": "uacgo/admin/radio.go",
+          "symbol": "saveRadioHTTP"
+        },
+        {
+          "path": "uacgo/admin/radio_inheritance.go",
+          "symbol": "effectiveRadioConfigBase"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/radio_v4_validation_test.go",
+          "name": "TestV4RFChannelValidatorMatchesOriginalWithoutNormalizingBandwidth"
+        },
+        {
+          "path": "uacgo/admin/radio_v4_validation_test.go",
+          "name": "TestV4RFHTTPRejectsRRSTChannelAndPreservesAcceptedWidth"
+        },
+        {
+          "path": "uacgo/admin/radio_v4_validation_test.go",
+          "name": "TestV4InheritedRFDoesNotUseV6TableZeroNormalizer"
+        }
+      ]
+    },
+    {
+      "id": "v4-rrm-channel-fallback-and-explicit-bandwidth-apply",
+      "feature": "rrm",
+      "origin": "firmware",
+      "behavior": "V4 RRM候选信道校验失败恢复旧信道，继续BW/功率处理；校验先于HDAP转换，不套V6普通归一化。显式bw_apply即使BW数值相同也处理模式兼容，TPC-only保留信道/BW且区分native0与-1。109个原始局部场景执行modifier、校验器/region leaf、84字节setter和实际空data-sync；Go对比已表示channel/mode/BW及planner回退后功率。reinit/checksum失败与send1/send2失败的同伴路径不同，原始trace记录但Go全own/peer事务时序未由此证明。型号/DB查询、SQL通知、回调、传输与同伴修改为明确替身，没有驱动/完整RRM运行。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "uac_rdmngr_chnl_pwr_modify_by_rdid",
+          "address": "0x62f37c",
+          "size": 1964,
+          "sha256": "cefae1749c47e99b53d1603c4a7efe1f662509e9c5a769e3d0db93d537fd7dd4"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_rdmngr_check_rd_chnl",
+          "address": "0x6294a4",
+          "size": 744,
+          "sha256": "2477f3337f58b04338946f7a8158ed375537ec5a173fdd3c0827855503fbe96d"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_get_linkage_chnl_bwMode",
+          "address": "0x532bac",
+          "size": 1160,
+          "sha256": "1fde9e75da57d539676bf8e9efc4285e00ba46af8d8bce9bc9a4ed134e5d0e9f"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_rd_entry_set",
+          "address": "0x61fad4",
+          "size": 416,
+          "sha256": "ebc3474ba4d2100433043838aea83b500a31ca543c26e84f87d21d6830907315"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "rdmngr_db_datasync_rd_chnl_bw_pwr",
+          "address": "0x6306c8",
+          "size": 8,
+          "sha256": "648cbc77d024f6d08bc8ff4e3bdf1cebf2a933937ee1cebef4690d015808bd9c"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/rrm_runtime.go",
+          "symbol": "mergeV4RRMRadio"
+        },
+        {
+          "path": "uacgo/admin/rrm_runtime.go",
+          "symbol": "rrmRadioModeApply"
+        },
+        {
+          "path": "uacgo/admin/rrm_runtime.go",
+          "symbol": "changes"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/rrm_channel_merge_test.go",
+          "name": "TestV4RRMChannelAndBandwidthMergeMatchesOriginalSetter"
+        },
+        {
+          "path": "uacgo/admin/rrm_channel_merge_test.go",
+          "name": "TestV4RRMPlannerKeepsValidWidthAndPowerAfterChannelFallback"
+        }
+      ]
     }
   ],
   "reference_or_inactive_functions": [

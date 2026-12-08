@@ -431,7 +431,16 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	if manualLinkage {
+	if usesV4Modes(next) && !off {
+		region := uint8(255)
+		if state := m.nativeRegionLocked(selectedAP); state != nil {
+			region = state.Region
+		}
+		if err := validateV4RRSTChannel(r, selectedAP, region); err != nil {
+			jsonReply(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+	} else if manualLinkage {
 		r = normalizeLinkageRadio(r, *capability, next, selectedAP)
 	}
 	if idx < 0 {
