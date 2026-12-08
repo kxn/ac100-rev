@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"crypto/md5"
+	"encoding/hex"
 	"encoding/json"
 	"sync"
 	"time"
@@ -130,19 +131,19 @@ func checksumTimerDeadline(first, seconds uint32, now time.Time) (uint32, time.T
 
 // inventoryMu and mu held. Update the desired DB sum before arming. Sending
 // an older timer snapshot later must not roll this value back in the Engine.
-func (m *Manager) checksumMarkerLocked(ap cweng.APStatus, cfg, raw Config, revision uint64) ([16]byte, error) {
+func (m *Manager) checksumMarkerLocked(ap cweng.APStatus, cfg, raw Config, revision uint64) ([16]byte, bool, error) {
 	sum, projectionErr := m.nativeChecksumValueLocked(ap, raw)
 	if projectionErr == nil {
 		m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "native-v4")
 	} else {
 		b, err := json.Marshal(configurationCommitSnapshot{cfg, ap.ConnectedAt, revision})
 		if err != nil {
-			return sum, err
+			return sum, false, err
 		}
 		sum = md5.Sum(b)
 		m.event("configuration.checksum_source", "ap_id", ap.ID, "format", "legacy-json", "unresolved_source", projectionErr.Error())
 	}
-	return sum, m.engine.SetDesiredConfigChecksum(ap.ID, sum)
+	return sum, projectionErr == nil, m.engine.SetDesiredConfigChecksum(ap.ID, sum)
 }
 
 // Returns nil when a timer owns delivery. forceTimer is the synchronous
@@ -157,8 +158,21 @@ func (m *Manager) submitChecksumCommit(ctx context.Context, ap cweng.APStatus, c
 
 // inventoryMu and mu held by the caller (including the WLAN empty callback).
 func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APStatus, cfg, raw Config, generation, revision uint64, version string, forceTimer bool, now time.Time) (*checksumDelivery, bool) {
-	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
+	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision || raw.dispatchSnapshot && raw.dispatchGeneration != m.configurationGeneration {
 		return nil, false
+	}
+	// A valid policy snapshot may predate a provenance-only DB refresh. Keep
+	// its evaluated schedules, but read retained native bytes from today's DB.
+	if raw.dispatchSnapshot {
+		raw.Services = append([]Service(nil), raw.Services...)
+		for i := range raw.Services {
+			for _, current := range m.config.Services {
+				if current.ID == raw.Services[i].ID {
+					raw.Services[i].NativeWLAN = current.NativeWLAN
+					break
+				}
+			}
+		}
 	}
 	if forceTimer {
 		// The independent IGMP producer recalculates the current DB after its send.
@@ -167,7 +181,7 @@ func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APSta
 		source.Pending = false
 		m.requestWLANChecksumTimerLocked(ap)
 	}
-	sum, err := m.checksumMarkerLocked(ap, cfg, raw, revision)
+	sum, native, err := m.checksumMarkerLocked(ap, cfg, raw, revision)
 	p := &checksumCommit{AP: ap, Config: cfg, Sum: sum, Version: version, Generation: generation, Revision: revision, Receipt: &checksumReceipt{Connection: ap.ConnectedAt}}
 	if err != nil {
 		return &checksumDelivery{commit: p, err: err, preparationFailed: true}, true
@@ -229,12 +243,54 @@ func (m *Manager) submitChecksumCommitLocked(ctx context.Context, ap cweng.APSta
 	// or no-recipient, without inventing another native send.
 	if previous := timer.Last; previous != nil && previous.Receipt != nil && previous.Sum == sum && previous.AP.EntryID == ap.EntryID && previous.Receipt.Connection.Equal(ap.ConnectedAt) {
 		p.Receipt = previous.Receipt
+		if p.Receipt.Outcome == "waiting_report" && m.checksumReportMatchesLocked(ap, sum) {
+			p.Receipt = &checksumReceipt{Outcome: "verified", Connection: ap.ConnectedAt}
+		}
 		p.Acknowledged = p.Receipt.Outcome == "acknowledged"
 		timer.Last = p
 		return &checksumDelivery{commit: p, ticket: p.Receipt.Ticket}, true
 	}
 	timer.Last = p
+	if native {
+		// checksum_update(...,0) writes the DB only. Batch observation is
+		// not a native producer and must not synthesize a private41 send.
+		p.Receipt.Outcome = "waiting_report"
+		if m.checksumReportMatchesLocked(ap, sum) {
+			p.Receipt.Outcome = "verified"
+		}
+		return &checksumDelivery{commit: p}, true
+	}
+	// Incomplete imported DB bytes still use the explicit legacy transition.
 	return m.dispatchChecksumLocked(ctx, p), true
+}
+
+// mu held. A report proves digest equality, never a physical marker ACK.
+func (m *Manager) checksumReportMatchesLocked(ap cweng.APStatus, sum [16]byte) bool {
+	if current, ok := m.known[ap.ID]; ok {
+		if current.EntryID != ap.EntryID || !current.ConnectedAt.Equal(ap.ConnectedAt) || !current.ConfigurationActive() {
+			return false
+		}
+		ap = current
+	}
+	b, err := hex.DecodeString(ap.MultiLinkChecksum)
+	return err == nil && len(b) == len(sum) && [16]byte(b) == sum
+}
+
+// Promote a waiting observation even when version/revision did not change.
+// Physical failed/rejected receipts remain owned by their original send.
+func (m *Manager) checksumReportDeliveryLocked(ap cweng.APStatus, version string, generation, revision uint64) *checksumDelivery {
+	timer := m.checksumTimers[ap.ID]
+	if timer == nil || timer.Pending != nil || m.hasChecksumRequestLocked(ap) || !sameChecksumCommit(timer.Last, ap, version, generation, revision) {
+		return nil
+	}
+	p := timer.Last
+	if p.Receipt == nil || p.Receipt.Outcome != "waiting_report" || !m.checksumReportMatchesLocked(ap, p.Sum) {
+		return nil
+	}
+	next := *p
+	next.Receipt = &checksumReceipt{Outcome: "verified", Connection: ap.ConnectedAt}
+	timer.Last = &next
+	return &checksumDelivery{commit: &next}
 }
 
 // mu held. Resolve the current master at expiry, as the native sender does.
@@ -327,7 +383,7 @@ func (m *Manager) finishChecksumResult(delivery *checksumDelivery, err error) {
 		p = timer.Last
 		p.Acknowledged = receipt.Outcome == "acknowledged"
 	}
-	if !m.masterPolicyCurrentLocked(p.AP, p.Generation) || m.batchRevision[p.AP.ID] != p.Revision {
+	if !m.masterPolicyCurrentLocked(p.AP, p.Generation) || m.batchRevision[p.AP.ID] != p.Revision || p.Config.dispatchSnapshot && p.Config.dispatchGeneration != m.configurationGeneration {
 		return
 	}
 	state := ApplyStatus{AP: p.AP.ID, Service: "configuration-commit", State: receipt.Outcome, Error: receipt.Error, At: time.Now()}
@@ -335,8 +391,8 @@ func (m *Manager) finishChecksumResult(delivery *checksumDelivery, err error) {
 		state.Reason = "发送时没有可接收配置摘要的主控会话"
 	}
 	m.applied[p.AP.ID+"/configuration-commit"], m.status[p.AP.ID+"/configuration-commit"] = p.Version, state
-	if p.Acknowledged {
-		m.settling[p.AP.ID] = commitSettlement{Version: p.Version, Connection: p.AP.ConnectedAt, Generation: p.Generation, Revision: p.Revision}
+	if p.Acknowledged || receipt.Outcome == "verified" {
+		m.settling[p.AP.ID] = commitSettlement{Version: p.Version, Connection: p.AP.ConnectedAt, Generation: p.Generation, Revision: p.Revision, State: receipt.Outcome}
 		if err := m.completeAcknowledgedCommitLocked(p.AP, p.Config, p.Version, p.Generation, p.Revision); err != nil {
 			state.State, state.Error = "failed", err.Error()
 			m.status[p.AP.ID+"/configuration-commit"] = state

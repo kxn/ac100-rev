@@ -144,7 +144,7 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 		putLinkedRadio(&progress, setting)
 		m.replaceActiveChecksumSourceLocked(ap.ID)
 		m.dirtyAPLocked(ap.ID)
-		if _, err := m.checksumMarkerLocked(ap, effectiveRadioConfig(progress, ap), progress, m.batchRevision[ap.ID]); err != nil {
+		if _, _, err := m.checksumMarkerLocked(ap, effectiveRadioConfig(progress, ap), progress, m.batchRevision[ap.ID]); err != nil {
 			m.noteRRMRFBlockedLocked(key, err)
 			failures = append(failures, err)
 			continue

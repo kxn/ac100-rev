@@ -135,7 +135,12 @@ func TestNativeChecksumCommitSendsNativeBytesAndIgnoresSessionAndOtherAPState(t 
 	m.known[ap.ID], m.config = ap, cfg
 	m.mu.Unlock()
 	m.inventoryMu.Unlock()
+	_, generation, _ := m.masterPolicyContext(context.Background(), ap)
+	if !m.dirtyWLANConfiguration(ap, generation) {
+		t.Fatal("native producer epoch invalid")
+	}
 	m.commitAP(context.Background(), ap, cfg)
+	expireChecksumTimers(t, m)
 	altered := cfg
 	altered.Version = 1234
 	altered.ClientLabels = map[string]ClientLabel{"02:00:00:00:00:01": {Name: "unrelated"}}

@@ -16,7 +16,7 @@ func (m *Manager) commitAP(ctx context.Context, ap cweng.APStatus, cfg Config) {
 
 func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APStatus, cfg, checksumConfig Config) {
 	cfg.Services = wlanPolicyServices(cfg.Services)
-	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	ctx, generation, current := m.configurationBatchContext(ctx, ap, checksumConfig)
 	if !current {
 		return
 	}
@@ -60,14 +60,23 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 		return
 	}
 	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision || checksumConfig.dispatchSnapshot && checksumConfig.dispatchGeneration != m.configurationGeneration {
+		m.mu.Unlock()
+		return
+	}
+	reported := m.checksumReportDeliveryLocked(ap, version, generation, revision)
 	queued := m.checksumCommitQueuedLocked(ap, version, generation, revision)
 	m.mu.Unlock()
+	if reported != nil {
+		m.finishChecksumDelivery(ctx, reported)
+		return
+	}
 	if queued && !done {
 		return
 	}
 	if done {
 		m.mu.Lock()
-		if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
+		if !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision || checksumConfig.dispatchSnapshot && checksumConfig.dispatchGeneration != m.configurationGeneration {
 			m.mu.Unlock()
 			return
 		}
@@ -87,11 +96,12 @@ func (m *Manager) commitAPWithChecksumConfig(ctx context.Context, ap cweng.APSta
 	m.finishChecksumDelivery(ctx, &checksumDelivery{commit: &checksumCommit{AP: ap, Config: cfg, Version: version, Generation: generation, Revision: revision}})
 }
 
-// Completion describes the acknowledged controller batch, not physical AP
-// application. AP private41/cache delivery is asynchronous and owns its timer.
+// Completion records a controller batch ACK or matching AP checksum report,
+// separately from physical driver application. AP private41/cache delivery
+// is asynchronous and owns its timer.
 func (m *Manager) completeAcknowledgedCommitLocked(ap cweng.APStatus, cfg Config, version string, generation, revision uint64) error {
 	st, exists := m.settling[ap.ID]
-	if !exists || st.Version != version || st.Generation != generation || st.Revision != revision || !st.Connection.Equal(ap.ConnectedAt) || !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision {
+	if !exists || st.Version != version || st.Generation != generation || st.Revision != revision || !st.Connection.Equal(ap.ConnectedAt) || !m.masterPolicyCurrentLocked(ap, generation) || m.batchRevision[ap.ID] != revision || cfg.dispatchSnapshot && cfg.dispatchGeneration != m.configurationGeneration {
 		return nil
 	}
 	if err := m.settleWLANsLocked(ap.ID, version, ap.ConnectedAt); err != nil {
@@ -102,7 +112,16 @@ func (m *Manager) completeAcknowledgedCommitLocked(ap cweng.APStatus, cfg Config
 		m.settledVersions = map[string]uint64{}
 	}
 	m.settledVersions[ap.ID] = cfg.Version
-	m.status[ap.ID+"/configuration-commit"] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: "acknowledged", At: time.Now()}
-	m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", "controller_batch_acknowledged; AP_cache_and_driver_application_are_asynchronous")
+	state, reason := st.State, ""
+	meaning := "controller_batch_acknowledged; AP_cache_and_driver_application_are_asynchronous"
+	if state == "" {
+		state = "acknowledged"
+	}
+	if state == "verified" {
+		reason = "AP 上报的配置摘要一致"
+		meaning = "AP_reported_checksum_matches; driver_application_is_not_verified"
+	}
+	m.status[ap.ID+"/configuration-commit"] = ApplyStatus{AP: ap.ID, Service: "configuration-commit", State: state, Reason: reason, At: time.Now()}
+	m.event("configuration.settled", "ap_id", ap.ID, "session", ap.ConnectedAt, "config_version", cfg.Version, "meaning", meaning)
 	return nil
 }

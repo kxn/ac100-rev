@@ -20,6 +20,7 @@ type wlanState struct {
 }
 
 type commitSettlement struct {
+	State      string
 	Version    string
 	Connection time.Time
 	Generation uint64
