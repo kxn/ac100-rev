@@ -105,21 +105,21 @@ func TestImmediateAPFailureAndStaleContextCannotReleaseReservations(t *testing.T
 	m, e := testController(t)
 	f, ap := newImmediateAP(t, e)
 	m.known[ap.ID] = ap
-	m.assignments = WLANAssignments{ap.ID: {"old": {1: 1}}}
+	m.assignments = WLANAssignments{}
 	m.owned = map[string]map[uint8]map[uint8]bool{ap.ID: {1: {1: true}}}
-	m.pendingDeletes = map[string]map[string]map[uint8]uint8{ap.ID: {"old": {1: 1}}}
+	m.pendingDeletes = map[string]map[uint8]map[uint8]bool{ap.ID: {1: {1: true}}}
 	cfg := Config{Services: []Service{{ID: "old", SSID: "Old", Security: "open", Radios: RadioList{1}}}}
 	ctx, _, _ := m.masterPolicyContext(context.Background(), ap)
 	m.mu.Lock()
 	m.invalidateMasterPolicyLocked(ap.ID)
 	m.mu.Unlock()
 	m.commitAP(ctx, ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 1 {
+	if !m.ownsAny(ap.ID, 1) {
 		t.Fatal("stale batch released old reservation")
 	}
 	m.status[ap.ID+"/ap-settings"] = ApplyStatus{State: "failed", At: time.Now()}
 	m.commitAP(context.Background(), ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 1 {
+	if !m.ownsAny(ap.ID, 1) {
 		t.Fatal("failed command allowed immediate completion")
 	}
 	if len(sendTimingEvents(f)) != 0 {
@@ -167,9 +167,9 @@ func TestImmediateSettlementPersistenceFailureRetriesWithoutMarker(t *testing.T)
 	m, e := testController(t)
 	f, ap := newImmediateAP(t, e)
 	m.known[ap.ID] = ap
-	m.assignments = WLANAssignments{ap.ID: {"old": {1: 1}}}
+	m.assignments = WLANAssignments{}
 	m.owned = map[string]map[uint8]map[uint8]bool{ap.ID: {1: {1: true}}}
-	m.pendingDeletes = map[string]map[string]map[uint8]uint8{ap.ID: {"old": {1: 1}}}
+	m.pendingDeletes = map[string]map[uint8]map[uint8]bool{ap.ID: {1: {1: true}}}
 	cfg := Config{Version: 2}
 	saved := m.path
 	block := t.TempDir() + "/file"
@@ -178,12 +178,12 @@ func TestImmediateSettlementPersistenceFailureRetriesWithoutMarker(t *testing.T)
 	}
 	m.path = block + "/controller.json"
 	m.commitAP(context.Background(), ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 1 || m.status[ap.ID+"/configuration-commit"].State != "failed" {
+	if !m.ownsAny(ap.ID, 1) || m.status[ap.ID+"/configuration-commit"].State != "failed" {
 		t.Fatal("failed durable completion released slot or reported success")
 	}
 	m.path = saved
 	m.commitAP(context.Background(), ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 0 || m.status[ap.ID+"/configuration-commit"].State != "acknowledged" {
+	if m.ownsAny(ap.ID, 1) || m.status[ap.ID+"/configuration-commit"].State != "acknowledged" {
 		t.Fatal("durable completion retry did not recover its state")
 	}
 	for _, kind := range sendTimingEvents(f) {

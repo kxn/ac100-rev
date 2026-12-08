@@ -46,11 +46,8 @@ func (m *Manager) allocateRequested(ap, sid string, radio uint8, max int, wanted
 			used[slot] = true
 		}
 	}
-	for slot, byRadio := range m.owned[ap] {
-		if byRadio[radio] {
-			used[slot] = true
-		}
-	}
+	// Owned without an assignment is AP cache cleanup, not a DB reservation.
+	// The WLAN producer drains those tombstones before staging replacement ADDs.
 	for slot := uint8(1); int(slot) <= max; slot++ {
 		if wanted != 0 && slot != wanted {
 			continue

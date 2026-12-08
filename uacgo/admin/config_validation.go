@@ -67,6 +67,9 @@ func validateConfig(cfg Config) error {
 		if err := validate(s); err != nil {
 			return err
 		}
+		if s.Deleting {
+			continue
+		} // Its anonymous AP cache cleanup does not reserve DB slots.
 		for _, b := range s.APBindings {
 			for _, r := range b.Radios {
 				key := fmt.Sprintf("%s/%d/%d", b.AP, r.Radio, r.WLAN)

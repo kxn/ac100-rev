@@ -156,7 +156,8 @@ type Manager struct {
 	policyOwners            map[string]map[string]bool
 	multicastChanges        map[string]multicastChange
 	operations              map[string]APOperation
-	pendingDeletes          map[string]map[string]map[uint8]uint8
+	pendingDeletes          map[string]map[uint8]map[uint8]bool
+	wlanDeleteEpochs        map[string]wlanDeleteEpoch
 	settling                map[string]commitSettlement
 	batchRevision           map[string]uint64
 	settledVersions         map[string]uint64
@@ -186,7 +187,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	}
 	m := &Manager{engine: engine, clients: clients, path: filepath.Join(dataDir, "controller.json"), known: map[string]cweng.APStatus{}, applied: map[string]string{}, status: map[string]ApplyStatus{}, owned: map[string]map[uint8]map[uint8]bool{}, meshWANStatus: 2}
 	m.assignments = WLANAssignments{}
-	m.pendingDeletes = map[string]map[string]map[uint8]uint8{}
+	m.pendingDeletes = map[string]map[uint8]map[uint8]bool{}
 	m.settling = map[string]commitSettlement{}
 	m.batchRevision = map[string]uint64{}
 	m.settled = map[string]string{}
@@ -288,6 +289,9 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 		}
 	}
 	if err := m.validateWLANState(); err != nil {
+		return nil, err
+	}
+	if err := m.prepareKnownWLANUnbindsLocked(m.config); err != nil {
 		return nil, err
 	}
 	if err := m.loadOperations(); err != nil {
@@ -721,6 +725,29 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
 		return
 	}
+	// Native DB unbinds free logical slots before their packet callbacks.
+	// Drain retained cache contents before any service can reuse those slots.
+	m.mu.Lock()
+	if !m.masterPolicyCurrentLocked(ap, generation) {
+		m.mu.Unlock()
+		return
+	}
+	err := m.prepareWLANUnbindsLocked(ap, checksumConfig)
+	m.mu.Unlock()
+	if err == nil {
+		err = m.deleteUnboundWLANs(ctx, ap)
+	}
+	if err != nil {
+		m.mu.Lock()
+		if m.masterPolicyCurrentLocked(ap, generation) {
+			m.status[ap.ID+"/wlan-deletions"] = ApplyStatus{AP: ap.ID, Service: "wlan-deletions", State: "failed", Error: err.Error(), At: time.Now()}
+		}
+		m.mu.Unlock()
+		return
+	}
+	m.mu.Lock()
+	delete(m.status, ap.ID+"/wlan-deletions")
+	m.mu.Unlock()
 	for _, service := range cfg.Services {
 		if _, _, current := m.masterPolicyContext(ctx, ap); !current {
 			return
@@ -837,6 +864,7 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 	if !current {
 		return fmt.Errorf("AP master callback superseded")
 	}
+	s.Enabled = s.Enabled && !s.Deleting
 	ctx = m.itemContext(ctx, "service:"+s.ID)
 	m.event("wlan.apply", "ap_id", ap.ID, "session", ap.ConnectedAt, "service_id", s.ID, "ssid", s.SSID, "enabled", s.Enabled, "security", s.Security, "radios", selectedServiceRadios(s, ap), "config_version", cfg.Version)
 	staged := false
@@ -859,7 +887,7 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 			}
 			wanted := requestedWLAN(s, ap.ID, capability.RadioID)
 			if old := m.assigned(ap.ID, s.ID, capability.RadioID); wanted != 0 && old != 0 && old != wanted {
-				continue // Delete and settle the old reservation before moving slots.
+				continue // The unbind pass releases copied-slot moves before allocation.
 			}
 			if _, err := m.allocateRequested(ap.ID, s.ID, capability.RadioID, capability.MaxSSID, wanted); err != nil {
 				return err
@@ -916,6 +944,12 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 				cancel()
 				return fmt.Errorf("AP master callback superseded")
 			}
+			if enabled {
+				if err := m.stageCurrentWLAN(ctx, ap, s.ID, radio, slot, true); err != nil {
+					cancel()
+					return err
+				}
+			}
 			staged = true
 			if enabled {
 				_, err = m.requestMasterCommand(c, ap, capwap.MsgIe1, advancedWLANElements(command, radio, ap))
@@ -936,9 +970,6 @@ func (m *Manager) apply(ctx context.Context, ap cweng.APStatus, s Service, cfg C
 					return fmt.Errorf("radio %d extra: %w", radio, err)
 				}
 			}
-		}
-		if err := m.stageCurrentWLAN(ctx, ap, s.ID, radio, slot, enabled); err != nil {
-			return err
 		}
 
 	}
@@ -1387,6 +1418,11 @@ func hasString(xs []string, v string) bool {
 // mu held. Session-specific failures cannot block a new session, but WLAN
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
+	// ACK receipts belong to the old session; Owned tombstones are durable.
+	if m.wlanDeleteEpochs[ap].Connection.Equal(connection) {
+		delete(m.pendingDeletes, ap)
+		delete(m.wlanDeleteEpochs, ap)
+	}
 	if request, ok := m.checksumRequests[ap]; ok && request.Equal(connection) {
 		delete(m.checksumRequests, ap)
 	}

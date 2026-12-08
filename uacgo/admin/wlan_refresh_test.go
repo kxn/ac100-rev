@@ -144,8 +144,8 @@ func TestServiceRefreshPreservesOldLegacyVLANUntilPlanningAndIsAtomic(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if requestedWLAN(saved, ap.ID, 1) != 1 || m.assigned(ap.ID, "s", 1) != 3 {
-		t.Fatal("old VLAN was read through the new default or physical slot moved early", saved)
+	if requestedWLAN(saved, ap.ID, 1) != 1 || m.assigned(ap.ID, "s", 1) != 0 {
+		t.Fatal("old VLAN was read through the new default or stale logical slot was retained", saved)
 	}
 }
 

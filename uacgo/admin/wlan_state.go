@@ -6,12 +6,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"time"
+	"uacgo/capwap"
 	"uacgo/cweng"
 )
 
-// Reservations and ownership are one durable record. A crash after a DELETE
-// ACK but before commit retains the reservation and repeats the deletion.
+// Logical bindings and possible AP cache contents share one durable record.
+// An unbound Owned slot is a deletion intent, independent of any service row.
+// It survives restart until a committed DELETE or a replacement ADD.
 type wlanState struct {
 	Assignments WLANAssignments                     `json:"assignments"`
 	Owned       map[string]map[uint8]map[uint8]bool `json:"owned"`
@@ -107,6 +110,15 @@ func (m *Manager) validateWLANState() error {
 			}
 		}
 	}
+	for ap, slots := range m.owned {
+		for slot, radios := range slots {
+			for radio, owned := range radios {
+				if owned && (ap == "" || radio == 0 || radio > 31 || slot == 0 || slot > 16) {
+					return fmt.Errorf("invalid persisted WLAN cache ownership")
+				}
+			}
+		}
+	}
 	return nil
 }
 func (m *Manager) stageWLAN(ap, sid string, radio, slot uint8, enabled bool) error {
@@ -125,26 +137,200 @@ func (m *Manager) stageCurrentWLAN(ctx context.Context, ap cweng.APStatus, sid s
 	return m.stageWLANLocked(ap.ID, sid, radio, slot, enabled)
 }
 
+// m.mu held. A logical unbind precedes the native event callback/transport.
+// Keep Owned as a durable tombstone: the AP can still have the old cache/VAP.
+func (m *Manager) prepareWLANUnbindsLocked(ap cweng.APStatus, cfg Config) error {
+	var removals []struct {
+		service     string
+		radio, slot uint8
+	}
+	for sid, radios := range m.assignments[ap.ID] {
+		service, exists := serviceByID(cfg, sid)
+		selected := selectedServiceRadios(service, ap)
+		for radio, slot := range radios {
+			if len(ap.Capabilities) == 0 && service.AutoBindFrequencies != nil {
+				if _, explicit := apServiceBinding(service, ap.ID); !explicit {
+					selected[radio] = true
+				}
+			} // A missing model cannot prove that a frequency binding disappeared.
+			bound, _ := binding(service, ap.ID, radio)
+			wanted := requestedWLAN(service, ap.ID, radio)
+			if exists && !service.Deleting && serviceTargets(service, ap.ID, cfg) && selected[radio] && bound && (wanted == 0 || wanted == slot) {
+				continue // Enable/schedule/RF state does not remove the DB binding.
+			}
+			removals = append(removals, struct {
+				service     string
+				radio, slot uint8
+			}{sid, radio, slot})
+		}
+	}
+	if len(removals) == 0 {
+		return nil
+	}
+	next := m.copyWLANStateLocked()
+	for _, r := range removals {
+		delete(next.Assignments[ap.ID][r.service], r.radio)
+	}
+	compactWLANState(&next)
+	if err := atomicJSON(filepath.Join(filepath.Dir(m.path), "wlan-state.json"), next); err != nil {
+		return err
+	}
+	m.assignments, m.owned = next.Assignments, next.Owned
+	for _, r := range removals {
+		m.resetVAPFactsLocked(ap.ID, r.radio, r.slot)
+	}
+	return nil
+}
+
+// Configuration publication and startup also run this pass for offline APs.
+// The durable Owned slot can be cleaned after the service itself is deleted.
+func (m *Manager) prepareKnownWLANUnbindsLocked(cfg Config) error {
+	for id := range m.assignments {
+		ap, known := m.known[id]
+		if !known {
+			ap.ID = id
+		}
+		if err := m.prepareWLANUnbindsLocked(ap, cfg); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *Manager) copyWLANStateLocked() wlanState {
+	b, _ := json.Marshal(wlanState{m.assignments, m.owned})
+	var next wlanState
+	_ = json.Unmarshal(b, &next)
+	return next
+}
+
+func (m *Manager) slotAssignedLocked(ap string, radio, slot uint8) bool {
+	for _, radios := range m.assignments[ap] {
+		if radios[radio] == slot {
+			return true
+		}
+	}
+	return false
+}
+
+type wlanDeleteEpoch struct {
+	Connection time.Time
+	Generation uint64
+}
+
+func (m *Manager) noteWLANDeleteLocked(ap string, radio, slot uint8) {
+	if m.pendingDeletes[ap] == nil {
+		m.pendingDeletes[ap] = map[uint8]map[uint8]bool{}
+	}
+	if m.pendingDeletes[ap][slot] == nil {
+		m.pendingDeletes[ap][slot] = map[uint8]bool{}
+	}
+	m.pendingDeletes[ap][slot][radio] = true
+}
+
 func (m *Manager) stageWLANLocked(ap, sid string, radio, slot uint8, enabled bool) error {
 	if enabled {
-		if m.owned[ap] == nil {
-			m.owned[ap] = map[uint8]map[uint8]bool{}
+		next := m.copyWLANStateLocked()
+		if next.Owned[ap] == nil {
+			next.Owned[ap] = map[uint8]map[uint8]bool{}
 		}
-		if m.owned[ap][slot] == nil {
-			m.owned[ap][slot] = map[uint8]bool{}
+		if next.Owned[ap][slot] == nil {
+			next.Owned[ap][slot] = map[uint8]bool{}
 		}
-		m.owned[ap][slot][radio] = true
-		delete(m.pendingDeletes[ap][sid], radio)
-		return m.saveWLANState()
+		next.Owned[ap][slot][radio] = true
+		// Write ahead of submission: a failed/late ACK cannot lose deletion intent.
+		if err := atomicJSON(filepath.Join(filepath.Dir(m.path), "wlan-state.json"), next); err != nil {
+			return err
+		}
+		m.assignments, m.owned = next.Assignments, next.Owned
+		delete(m.pendingDeletes[ap][slot], radio)
+		return nil
 	}
-	// Do not free the slot here: the AP has only cached the delete.
-	if m.pendingDeletes[ap] == nil {
-		m.pendingDeletes[ap] = map[string]map[uint8]uint8{}
+	// Explicit logical removal helper. Production resolves all DB unbinds in
+	// prepareWLANUnbindsLocked, then drains anonymous Owned tombstones.
+	next := m.copyWLANStateLocked()
+	if next.Assignments[ap][sid][radio] == slot {
+		delete(next.Assignments[ap][sid], radio)
 	}
-	if m.pendingDeletes[ap][sid] == nil {
-		m.pendingDeletes[ap][sid] = map[uint8]uint8{}
+	compactWLANState(&next)
+	if err := atomicJSON(filepath.Join(filepath.Dir(m.path), "wlan-state.json"), next); err != nil {
+		return err
 	}
-	m.pendingDeletes[ap][sid][radio] = slot
+	m.assignments, m.owned = next.Assignments, next.Owned
+	m.resetVAPFactsLocked(ap, radio, slot)
+	m.noteWLANDeleteLocked(ap, radio, slot)
+	return nil
+}
+
+// Delete every stale slot before any ADD can reuse it. The durable Owned
+// tombstone needs no surviving service ID, so removed services and repeated
+// copied-slot moves recover after a controller restart too.
+func (m *Manager) deleteUnboundWLANs(ctx context.Context, ap cweng.APStatus) error {
+	ctx, generation, current := m.masterPolicyContext(ctx, ap)
+	if !current {
+		return fmt.Errorf("AP master callback superseded")
+	}
+	m.mu.Lock()
+	epoch := wlanDeleteEpoch{ap.ConnectedAt, generation}
+	if m.wlanDeleteEpochs == nil {
+		m.wlanDeleteEpochs = map[string]wlanDeleteEpoch{}
+	}
+	previous := m.wlanDeleteEpochs[ap.ID]
+	if previous.Generation != epoch.Generation || !previous.Connection.Equal(epoch.Connection) {
+		delete(m.pendingDeletes, ap.ID)
+		m.wlanDeleteEpochs[ap.ID] = epoch
+	}
+	var slots [][2]uint8
+	for slot, radios := range m.owned[ap.ID] {
+		for radio, owned := range radios {
+			if owned && !m.slotAssignedLocked(ap.ID, radio, slot) && !m.pendingDeletes[ap.ID][slot][radio] {
+				slots = append(slots, [2]uint8{radio, slot})
+			}
+		}
+	}
+	m.mu.Unlock()
+	sort.Slice(slots, func(i, j int) bool {
+		return slots[i][0] < slots[j][0] || slots[i][0] == slots[j][0] && slots[i][1] < slots[j][1]
+	})
+	for _, key := range slots {
+		radio, slot := key[0], key[1]
+		wait, cancel := context.WithTimeout(m.itemContext(ctx, "wlan-delete"), 4*time.Second)
+		m.mu.Lock()
+		if !m.masterPolicyCurrentLocked(ap, generation) {
+			m.mu.Unlock()
+			cancel()
+			return fmt.Errorf("AP master callback superseded")
+		}
+		if m.slotAssignedLocked(ap.ID, radio, slot) || !m.owned[ap.ID][slot][radio] || m.pendingDeletes[ap.ID][slot][radio] {
+			m.mu.Unlock()
+			cancel()
+			continue
+		}
+		// Preserve FIFO order through submission: a replacement allocation cannot
+		// slip between the stale-owner check and queuing its DELETE.
+		m.dirtyAPLocked(ap.ID)
+		m.requestChecksumTimerLocked(ap)
+		revision := m.batchRevision[ap.ID]
+		ticket, err := m.engine.QueueAP(wait, ap, capwap.MsgIe1, []capwap.Element{{Type: 0x0403, Value: []byte{radio, slot}}})
+		m.mu.Unlock()
+		if err == nil {
+			m.observeLocationDisabled(ap, radio, slot, time.Now())
+			_, err = ticket.Wait(wait)
+		}
+		cancel()
+		if err != nil {
+			return fmt.Errorf("radio %d WLAN %d: %w", radio, slot, err)
+		}
+		m.mu.Lock()
+		current := m.masterPolicyCurrentLocked(ap, generation) && m.batchRevision[ap.ID] == revision
+		if current && !m.slotAssignedLocked(ap.ID, radio, slot) {
+			m.noteWLANDeleteLocked(ap.ID, radio, slot)
+		}
+		m.mu.Unlock()
+		if !current {
+			return fmt.Errorf("AP WLAN deletion superseded")
+		}
+	}
 	return nil
 }
 
@@ -165,40 +351,21 @@ func (m *Manager) settleWLANsLocked(ap, version string, connection time.Time) er
 	if current, known := m.known[ap]; known && (!current.ConnectedAt.Equal(connection) || !current.ConfigurationActive()) {
 		return nil
 	}
-	// Build a new record, so a failed disk write leaves all reservations held.
-	b, _ := json.Marshal(wlanState{m.assignments, m.owned})
-	var next wlanState
-	_ = json.Unmarshal(b, &next)
-	for sid, radios := range m.pendingDeletes[ap] {
-		for radio, slot := range radios {
-			if next.Assignments[ap][sid][radio] != slot {
-				continue
+	// ACK settlement retires only transport tombstones. Logical DB slots
+	// have already been released; a new owner of the same slot is never removed.
+	next := m.copyWLANStateLocked()
+	for slot, radios := range m.pendingDeletes[ap] {
+		for radio, acknowledged := range radios {
+			if acknowledged && !m.slotAssignedLocked(ap, radio, slot) {
+				delete(next.Owned[ap][slot], radio)
 			}
-			delete(next.Assignments[ap][sid], radio)
-			delete(next.Owned[ap][slot], radio)
 		}
 	}
 	compactWLANState(&next)
 	if err := atomicJSON(filepath.Join(filepath.Dir(m.path), "wlan-state.json"), next); err != nil {
 		return err
 	}
-	for sid, radios := range m.pendingDeletes[ap] {
-		for radio, slot := range radios {
-			if m.assignments[ap][sid][radio] == slot {
-				m.resetVAPFactsLocked(ap, radio, slot)
-			}
-		}
-	}
 	m.assignments, m.owned = next.Assignments, next.Owned
-	if len(m.pendingDeletes[ap]) > 0 {
-		// A copied slot can be waiting on another service's old reservation.
-		// Reconsider every service after durable release instead of retaining
-		// its cached failure or treating the temporary disable as final.
-		for _, s := range m.config.Services {
-			delete(m.applied, ap+"/"+s.ID)
-		}
-		m.wakeConfiguration()
-	}
 	delete(m.pendingDeletes, ap)
 	delete(m.settling, ap)
 	return nil

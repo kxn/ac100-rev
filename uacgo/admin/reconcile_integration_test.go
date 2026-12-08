@@ -245,7 +245,7 @@ func (f *deferredAP) effectCacheLocked() {
 	f.staged = map[[2]byte]string{}
 }
 
-func TestCapacityBlockedCreateDoesNotPreventPendingDeleteCommit(t *testing.T) {
+func TestReplacementReusesFreedRadioCapacityInSameBatch(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
 	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 5*time.Second)
@@ -263,16 +263,16 @@ func TestCapacityBlockedCreateDoesNotPreventPendingDeleteCommit(t *testing.T) {
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
-	if st := m.status[ap.ID+"/new"]; st.State != "blocked" {
-		t.Fatal("capacity failure not classified before any write", st)
+	if st := m.status[ap.ID+"/new"]; st.State != "acknowledged" {
+		t.Fatal("freed native capacity was still blocked", st)
 	}
 	if st := m.status[ap.ID+"/configuration-commit"]; st.State != "acknowledged" {
-		t.Fatal("blocked create held delete hostage", st)
+		t.Fatal("replacement batch did not commit", st)
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if len(f.active) != 0 {
-		t.Fatal("partial create or uncommitted delete", f.active)
+	if len(f.active) != 2 || f.active[[2]byte{1, 1}] != "New" || f.active[[2]byte{2, 1}] != "New" {
+		t.Fatal("single-batch replacement did not reach both radios", f.active)
 	}
 }
 
@@ -440,66 +440,50 @@ func testController(t *testing.T, configure ...func(*cweng.Engine)) (*Manager, *
 	return m, e
 }
 
-func TestDeferredDeleteHoldsSlotThroughFailedCommitAndRestart(t *testing.T) {
-	// Keep the outstanding commit alive past the 4s caller deadline;
-	// the next transport retry at 7s fits inside this test's wait budget.
-	m, e := testController(t, func(e *cweng.Engine) { e.RetransIntervalMs = 1000 })
+func TestDeferredDeleteKeepsWireIntentWithoutHoldingLogicalSlotThroughRestart(t *testing.T) {
+	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)
-	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 12*time.Second)
+	ctx, cancel := context.WithTimeout(cweng.PinAP(context.Background(), ap), 3*time.Second)
 	defer cancel()
 	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1}}
-	cfg := Config{Services: []Service{s}}
+	cfg := Config{Version: 1, Services: []Service{s}}
 	m.config = cfg
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
-	f.mu.Lock()
-	ssid := f.active[[2]byte{1, 1}]
-	f.dropCommit = true
-	f.mu.Unlock()
-	if ssid != "Office" {
-		t.Fatal("SSID not committed")
-	}
-	s.Enabled = false
-	s.Deleting = true
-	cfg.Services = []Service{s}
-	cfg.Version++
+	s.Enabled, s.Deleting = false, true
+	cfg.Services, cfg.Version = []Service{s}, 2
 	m.config = cfg
-	m.reconcileAP(ctx, ap, cfg)
-	expireChecksumTimers(t, m)
-	if m.assigned(ap.ID, s.ID, 1) != 1 {
-		t.Fatal("slot freed by delete ACK before commit")
-	}
-	if _, err := m.allocate(ap.ID, "guest", 1, 1); err == nil {
-		t.Fatal("uncommitted delete slot reused")
+	m.reconcileAP(ctx, ap, cfg) // Do not fire the pending marker.
+	if m.assigned(ap.ID, s.ID, 1) != 0 || !m.ownsAny(ap.ID, 1) {
+		t.Fatal("logical slot or durable cleanup lifetime differs")
 	}
 	m.finishDeletions()
-	if len(m.config.Services) != 1 {
-		t.Fatal("lost deletion tombstone")
+	if len(m.config.Services) != 0 {
+		t.Fatal("service DB deletion waited for AP commit")
 	}
 	restored, err := New(e, cweng.NewClientTable(), filepath.Dir(m.path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if restored.assigned(ap.ID, s.ID, 1) != 1 {
-		t.Fatal("restart lost pending reservation")
+	if restored.assigned(ap.ID, s.ID, 1) != 0 || !restored.ownsAny(ap.ID, 1) {
+		t.Fatal("restart lost anonymous deletion intent")
+	}
+	restored.mu.Lock()
+	restored.known[ap.ID] = ap
+	restored.mu.Unlock()
+	restored.reconcileAP(ctx, ap, restored.snapshot())
+	expireChecksumTimers(t, restored)
+	if restored.ownsAny(ap.ID, 1) {
+		t.Fatal("successful replacement batch retained stale transport ownership")
 	}
 	f.mu.Lock()
-	f.dropCommit = false
+	active := f.active[[2]byte{1, 1}]
 	f.mu.Unlock()
-	m.mu.Lock()
-	delete(m.applied, ap.ID+"/configuration-commit")
-	m.mu.Unlock()
-	m.commitAP(ctx, ap, cfg)
-	if m.assigned(ap.ID, s.ID, 1) != 0 {
-		t.Fatal("successful commit retained a timed slot reservation")
+	if active != "" {
+		t.Fatal("AP still has deleted WLAN", active)
 	}
-	if slot, err := m.allocate(ap.ID, "guest", 1, 1); err != nil || slot != 1 {
-		t.Fatal("committed slot never became reusable", slot, err)
-	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if _, ok := f.active[[2]byte{1, 1}]; ok {
-		t.Fatal("AP still has deleted WLAN")
+	if slot, err := restored.allocate(ap.ID, "guest", 1, 1); err != nil || slot != 1 {
+		t.Fatal(slot, err)
 	}
 }
 

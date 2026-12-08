@@ -652,7 +652,7 @@
       "id": "durable-wlan-ownership",
       "feature": "wlan",
       "origin": "standalone-go",
-      "behavior": "Go 管理状态维护槽位所有权和删除意图，提交失败/重启不提前释放。此为控制器可靠性合同。",
+      "behavior": "Go分别维护逻辑DB绑定与AP可能仍保留的缓存内容。解绑先释放逻辑槽位，未确认的AP缓存清理以无服务ID的Owned槽位持久保留；提交失败或重启不丢失它，也不让旧ACK释放新占用者。此为控制器恢复合同，不证明原厂持久化失败语义相同。",
       "sources": [],
       "implementation": [
         {
@@ -663,7 +663,7 @@
       "tests": [
         {
           "path": "uacgo/admin/reconcile_integration_test.go",
-          "name": "TestDeferredDeleteHoldsSlotThroughFailedCommitAndRestart"
+          "name": "TestDeferredDeleteKeepsWireIntentWithoutHoldingLogicalSlotThroughRestart"
         }
       ]
     },
@@ -11701,7 +11701,7 @@
       "tests": [
         {
           "path": "uacgo/admin/wlan_copy_test.go",
-          "name": "TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart"
+          "name": "TestCopiedWLANMigrationStagesInOneBatchAndReplaysAfterRestart"
         },
         {
           "path": "uacgo/admin/wlan_copy_test.go",
@@ -14320,7 +14320,7 @@
       "id": "v4-logical-wlan-slots-and-ap-cache-reuse",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "原始AP CWSetCacheWlanServCfgByServId和effectCacheCfg执行96个场景，覆盖slot1/8/16、删建六类序列、冲突结果和分段投递；同slot只保留最新操作，method0删除冲突/原模型后写入和notify0，method2删除notify2。原始AC _wserv_del_rd_hash_cb执行24场景，在返回前清used/service/VLAN，无驱动计时等待；hash/SQLite/模型/分配/最终通知为替身。Go移除额外12秒hold，并用两组loopback保留AP旧物理VAP直到显式缓存事件，证明逻辑释放及复用不会因晚到事件恢复旧SSID。Go仍在本批ACK后释放，并非原厂JCS立即解绑/发送worker的完整等价；物理驱动、fault时序和原生MD5仍未证明。",
+      "behavior": "原始AP CWSetCacheWlanServCfgByServId和effectCacheCfg执行96个场景，覆盖slot1/8/16、删建六类序列、冲突结果和分段投递；同slot只保留最新操作，method0删除冲突/原模型后写入和notify0，method2删除notify2。原始AC _wserv_del_rd_hash_cb执行24场景，在返回前清used/service/VLAN，无驱动计时等待；hash/SQLite/模型/分配/最终通知为替身。Go移除额外12秒hold，并用两组loopback保留AP旧物理VAP直到显式缓存事件，证明逻辑释放及复用不会因晚到事件恢复旧SSID。后续v4-wlan-unbind-before-marker-and-durable-cache-cleanup将逻辑释放提前至解绑，不再等待本批ACK；仍非原厂JCS/发送worker的完整等价；物理驱动、fault时序和原生MD5仍未证明。",
       "sources": [
         {
           "name": "CWSetCacheWlanServCfgByServId",
@@ -15394,7 +15394,7 @@
       "id": "v4-checksum-timer-lifecycle-and-desired-state",
       "feature": "wlan",
       "origin": "firmware",
-      "behavior": "配置摘要提交接入首次10秒、再次13秒、距首次严格>60秒立即发送和uint32差值；Linux按原uac_time_secs使用CLOCK_MONOTONIC及time(NULL)失败回退。timer保存arm时摘要，到期重新查当前master，旧epoch ACK不结算新批次；普通断开保留AP条目timer，真实删除清timer及期望摘要并经删除日志恢复。期望DB更新与packet发送分开，旧payload不覆盖新DB；到期或最大值发送失败仍消费timer。普通WLAN drain受RRM排除，独立组播变更提交后在ACK前重装。32个原指令timer向量和6个clock向量服务均有显式替身，Go相关回归仅loopback；尚未证明500ms轮相位、所有producer门禁、底层timer-add故障及WLAN逻辑槽位释放时序等价，来源不全仍有legacy-json过渡。",
+      "behavior": "配置摘要提交接入首次10秒、再次13秒、距首次严格>60秒立即发送和uint32差值；Linux按原uac_time_secs使用CLOCK_MONOTONIC及time(NULL)失败回退。timer保存arm时摘要，到期重新查当前master，旧epoch ACK不结算新批次；普通断开保留AP条目timer，真实删除清timer及期望摘要并经删除日志恢复。期望DB更新与packet发送分开，旧payload不覆盖新DB；到期或最大值发送失败仍消费timer。普通WLAN drain受RRM排除，独立组播变更提交后在ACK前重装。32个原指令timer向量和6个clock向量服务均有显式替身，Go相关回归仅loopback；尚未证明500ms轮相位、所有producer门禁、底层timer-add故障及所有producer快照时序等价；逻辑解绑释放已由后续独立合同接入，来源不全仍有legacy-json过渡。",
       "sources": [
         {
           "kind": "v4-uac",
@@ -15587,6 +15587,158 @@
         {
           "path": "uacgo/admin/multicast_dispatch_test.go",
           "name": "TestMulticastDirtyBoundaryFollowsSubmissionAndOnlyLiveCallback"
+        }
+      ]
+    },
+    {
+      "id": "v4-wlan-unbind-before-marker-and-durable-cache-cleanup",
+      "feature": "wlan",
+      "origin": "firmware",
+      "behavior": "12个原DB disable/unbind/bind/event-dispatcher指令组合证明：禁用保留绑定，真实解绑在packet callback之前清槽，离线或callback失败也不等AP ACK即可复用。Go配置发布/重连启动/WLAN生产前释放已解绑逻辑槽位，独立Owned槽位持久保留可能存在的AP缓存；先DELETE后ADD，满容量新服务排前或连续多次迁移可在一个marker前完成。ADD提交前持久化ownership，删除服务行不丢匿名清理，删除回执按连接/master epoch与revision隔离；marker结算仅移除无新占用者的旧wire ownership。删除中服务不占配置槽位或再次复制。未知模型不臆造自动频段解绑。未执行完整JCS/worker/协议解析/物理驱动；原厂删除前checksum update与延迟sender最终选取的中间快照、全部角色/能力门禁、底层持久化失败等价仍未证明；没有现网验证。",
+      "sources": [
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_entry_disable",
+          "address": "0x5eceec",
+          "size": 404,
+          "sha256": "d637660ffa56bd81c265b80de179f19965bffed17c84e3438ad56b2d984a50aa"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_rd_unbind",
+          "address": "0x5efec0",
+          "size": 1076,
+          "sha256": "c44d10d1f35bd4915bc18dcc049932e21ad914fa51a10daa1005a08ea0fc5a39"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "wserv_db_rd_bind",
+          "address": "0x5ef7f4",
+          "size": 1692,
+          "sha256": "29dd52fdea36bd26bb5ebe6774273ccf1f5fb86a23a710fe32dd39cbdd5effef"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_wserv_db_do_evt",
+          "address": "0x5ea720",
+          "size": 572,
+          "sha256": "ff6e13b5e4ae9fc659e755e50d703e1193a3337ea5ccb77fcc71e1a3e68d975a"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_jcs_del",
+          "address": "0x5e3d74",
+          "size": 920,
+          "sha256": "aa26188e91a1ed57548cd3add9cae74494f6debdc903e40c7895080b332a6a28"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_update_aps_md5",
+          "address": "0x5d7f18",
+          "size": 912,
+          "sha256": "c0357c7efedd2f098077b8c6d66e64c38d0010fee75a04915956245eff52cc47"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "_uac_wserv_packet_send_callback",
+          "address": "0x5de2ac",
+          "size": 7412,
+          "sha256": "77fdfca68ced64f81cc180a7c6726b1e6018d11440801a65112986280cf26487"
+        },
+        {
+          "kind": "v4-uac",
+          "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+          "name": "apmngr_checksum_update",
+          "address": "0x52bd24",
+          "size": 1076,
+          "sha256": "6742cf5bad1c06bc90689b0dce970aab18684b36afd3609451eabbe4ef970dc4"
+        }
+      ],
+      "implementation": [
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "prepareWLANUnbindsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "prepareKnownWLANUnbindsLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "deleteUnboundWLANs"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "stageWLANLocked"
+        },
+        {
+          "path": "uacgo/admin/wlan_state.go",
+          "symbol": "settleWLANsLocked"
+        },
+        {
+          "path": "uacgo/admin/assignments.go",
+          "symbol": "allocateRequested"
+        },
+        {
+          "path": "uacgo/admin/config_store.go",
+          "symbol": "persistConfigCommitLocked"
+        },
+        {
+          "path": "uacgo/admin/lifecycle.go",
+          "symbol": "finishDeletions"
+        },
+        {
+          "path": "uacgo/admin/wlan_copy.go",
+          "symbol": "wlanRowsForCopyLocked"
+        },
+        {
+          "path": "uacgo/admin/config_validation.go",
+          "symbol": "validateConfig"
+        }
+      ],
+      "tests": [
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANLogicalUnbindAndDisableMatchOriginalDB"
+        },
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANReplacementStagesBeforeOneMarkerRegardlessOfServiceOrder"
+        },
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANRepeatedMovesBeforeMarkerRetireAllOldSlots"
+        },
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANLateDeleteACKCannotRetireReusedSlot"
+        },
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANUnbindWriteFailureKeepsDurableCleanupRecoverable"
+        },
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANConfigPublicationUnbindsOfflineWithoutDiscardingUnknownFrequency"
+        },
+        {
+          "path": "uacgo/admin/wlan_unbind_test.go",
+          "name": "TestWLANWriteAheadOwnershipSurvivesSupersededAddACK"
+        },
+        {
+          "path": "uacgo/admin/reconcile_integration_test.go",
+          "name": "TestReplacementReusesFreedRadioCapacityInSameBatch"
+        },
+        {
+          "path": "uacgo/admin/reconcile_integration_test.go",
+          "name": "TestDeferredDeleteKeepsWireIntentWithoutHoldingLogicalSlotThroughRestart"
         }
       ]
     }

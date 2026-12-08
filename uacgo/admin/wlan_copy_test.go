@@ -239,7 +239,7 @@ func TestAPCopyWLANBindingsPreserveSlotsVLANAndDescendants(t *testing.T) {
 	}
 }
 
-func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
+func TestCopiedWLANMigrationStagesInOneBatchAndReplaysAfterRestart(t *testing.T) {
 	m, e := testController(t)
 	fake, ap := newDeferredAP(t, e)
 	for i := range ap.Capabilities {
@@ -265,8 +265,8 @@ func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
 	}
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
-	if m.assigned(ap.ID, s.ID, 1) != 0 {
-		t.Fatal("acknowledged delete retained its old reservation")
+	if m.assigned(ap.ID, s.ID, 1) != 3 {
+		t.Fatal("copied migration did not stage its destination in the same batch")
 	}
 	if m.admitStation(ap.ID, 1, 1) {
 		t.Fatal("old reserved slot still accepted association after DB copy")
@@ -275,8 +275,8 @@ func TestCopiedWLANMigrationWaitsForCommitAndReplaysAfterRestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if requestedWLAN(restored.config.Services[0], ap.ID, 1) != 3 || restored.assigned(ap.ID, s.ID, 1) != 0 {
-		t.Fatal("restart lost desired binding or durable slot release")
+	if requestedWLAN(restored.config.Services[0], ap.ID, 1) != 3 || restored.assigned(ap.ID, s.ID, 1) != 3 {
+		t.Fatal("restart lost desired binding or its single-batch assignment")
 	}
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
@@ -332,6 +332,18 @@ func TestAPCopiedBindingsValidateAndSurviveServiceEdits(t *testing.T) {
 	if err := validateConfig(Config{Services: []Service{s, bad}}); err == nil {
 		t.Fatal("duplicate copied WLAN slot accepted")
 	}
+	deleted := bad
+	deleted.Enabled, deleted.Deleting = false, true
+	if err := validateConfig(Config{Services: []Service{s, deleted}}); err != nil {
+		t.Fatal("deleted service's transport tombstone reserved its old DB slot", err)
+	}
+	rows := m.wlanRowsForCopyLocked(Config{Services: []Service{deleted}}, cweng.APStatus{ID: target, Radios: 1}, map[uint8]int{1: 4})
+	for _, row := range rows[1] {
+		if row.Service != "" {
+			t.Fatal("deleted service was copied back into the DB", row)
+		}
+	}
+
 	s.APBindings = nil
 	s.SSID = "Renamed"
 	got, err := m.saveService(s)

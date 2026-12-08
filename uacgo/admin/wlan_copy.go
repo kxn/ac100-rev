@@ -86,7 +86,7 @@ func (m *Manager) wlanRowsForCopyLocked(cfg Config, ap cweng.APStatus, capacitie
 		rows[radio] = make([]wlanCopySlot, count)
 	}
 	for _, s := range cfg.Services {
-		if !serviceTargets(s, ap.ID, cfg) {
+		if s.Deleting || !serviceTargets(s, ap.ID, cfg) {
 			continue
 		}
 		selected := selectedServiceRadios(s, ap)

@@ -102,11 +102,15 @@ func (m *Manager) deleteServiceHTTP(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, 202, map[string]string{"status": "deleting"})
 }
 
-// Keep deletion intent until all APs which own this WLAN have acknowledged
-// its removal, including devices which are currently offline.
+// Logical service deletion does not await an AP ACK. Unassigned Owned slots
+// retain anonymous deletion intent even for offline APs and across restart.
 func (m *Manager) finishDeletions() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if err := m.prepareKnownWLANUnbindsLocked(m.config); err != nil {
+		m.event("wlan.unbind_persist_failed", "error", err.Error())
+		return
+	}
 	next := m.config
 	next.Services = []Service{}
 	removed := []string{}

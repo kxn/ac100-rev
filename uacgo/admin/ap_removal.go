@@ -114,6 +114,7 @@ func (m *Manager) dropRemovedRuntimeLocked(removed map[string]bool) {
 		delete(m.assignments, id)
 		delete(m.owned, id)
 		delete(m.pendingDeletes, id)
+		delete(m.wlanDeleteEpochs, id)
 		delete(m.checksumTimers, id)
 		delete(m.checksumRequests, id)
 		m.wakeChecksumTimerLocked()

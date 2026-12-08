@@ -13,9 +13,9 @@ import (
 func reserveCommitDelete(m *Manager, ap cweng.APStatus) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.assignments = WLANAssignments{ap.ID: {"old": {1: 1}}}
+	m.assignments = WLANAssignments{}
 	m.owned = map[string]map[uint8]map[uint8]bool{ap.ID: {1: {1: true}}}
-	m.pendingDeletes = map[string]map[string]map[uint8]uint8{ap.ID: {"old": {1: 1}}}
+	m.pendingDeletes = map[string]map[uint8]map[uint8]bool{ap.ID: {1: {1: true}}}
 }
 
 func TestCommitLateMarkerACKCannotCompleteNewBatchRevision(t *testing.T) {
@@ -43,11 +43,11 @@ func TestCommitLateMarkerACKCannotCompleteNewBatchRevision(t *testing.T) {
 	m.mu.Lock()
 	stale := m.applied[ap.ID+"/configuration-commit"] != "" || m.settled[ap.ID] != "" || len(m.settling) != 0
 	m.mu.Unlock()
-	if stale || m.assigned(ap.ID, "old", 1) != 1 {
+	if stale || !m.ownsAny(ap.ID, 1) {
 		t.Fatal("old marker ACK completed newer slot work")
 	}
 	m.commitAP(ctx, ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 0 {
+	if m.ownsAny(ap.ID, 1) {
 		t.Fatal("current batch ACK did not release slot")
 	}
 }
@@ -62,7 +62,7 @@ func TestCommitDurabilityRetryDoesNotResendAcknowledgedMarkerAfterBackoff(t *tes
 	}
 	m.path = block + "/controller.json"
 	m.commitAP(context.Background(), ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 1 {
+	if !m.ownsAny(ap.ID, 1) {
 		t.Fatal("failed durable release lost reservation")
 	}
 	m.mu.Lock()
@@ -77,7 +77,7 @@ func TestCommitDurabilityRetryDoesNotResendAcknowledgedMarkerAfterBackoff(t *tes
 	m.mu.Unlock()
 	m.path = path
 	m.commitAP(context.Background(), ap, cfg)
-	if m.assigned(ap.ID, "old", 1) != 0 || m.status[key].State != "acknowledged" {
+	if m.ownsAny(ap.ID, 1) || m.status[key].State != "acknowledged" {
 		t.Fatal("durability retry did not finish")
 	}
 	markers := 0
@@ -120,7 +120,7 @@ func TestCommitSettlementRejectsChangedEpochRevisionAndConnection(t *testing.T) 
 			if err := m.settleWLANs(ap.ID, version, ap.ConnectedAt); err != nil {
 				t.Fatal(err)
 			}
-			if m.assigned(ap.ID, "old", 1) != 1 {
+			if !m.ownsAny(ap.ID, 1) {
 				t.Fatal("stale settlement freed a current slot", change)
 			}
 		})

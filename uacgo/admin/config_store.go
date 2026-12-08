@@ -128,6 +128,13 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		}
 		m.wakeConfiguration()
 	}
+	// Logical DB unbinds do not wait for a recipient, packet ACK or marker.
+	// Config is already durable; a failed ledger write is retried by workers
+	// and startup using that config, retaining the old transport ownership.
+	if err := m.prepareKnownWLANUnbindsLocked(next); err != nil {
+		m.event("wlan.unbind_persist_failed", "error", err.Error())
+		m.wakeConfiguration()
+	}
 	if resourcesChanged {
 		m.applyControllerResources()
 	}
