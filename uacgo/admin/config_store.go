@@ -102,6 +102,9 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	m.noteMulticastParameterChangeLocked(m.config, next)
 	m.collectWLANPacketChangesLocked(m.config, next)
 	next.multicastOperation = ""
+	// Published DB state is not an old worker snapshot. Live native DB
+	// callbacks must not inherit the editor's pre-save dispatch generation.
+	next.dispatchSnapshot, next.dispatchGeneration = false, 0
 	m.config = next
 	published = true
 	m.highPerformance.Channels = channels

@@ -1,0 +1,2272 @@
+{
+  "scope": "Run original RF master callback and operation-state sender lifecycle.\n\nOriginal master coordinator, RF DB get/set, operation init/reinit and sender\nacceptance updates execute. The RF packet serializer is an explicit terminal\nsubstitute validating native operation1/2; its full ON rate/advanced bytes have\nseparate fixed original evidence. Model/AX/AP queries, address selection,\npacket buffers, send and locks are explicit substitutes. No socket, real\nmanager scheduling, driver or AP runs. Failed send means queue submission,\nnot a later negative ACK. The latter never rewinds these DB state bytes.\n",
+  "binary_sha256": "ddc30fd8aa14e206eaa119e403a4ada64584bef84020c825b8c579bfa4153c68",
+  "anchors": [
+    {
+      "name": "rdmngr_multilink_callback_rdmngr_add",
+      "address": "0x616a80",
+      "size": 944,
+      "sha256": "eabded981bbd5d7a6dd025188c63f40a25ea76898538ab21b9a664fd1b310894"
+    },
+    {
+      "name": "rdmngr_wtp_pkt_send",
+      "address": "0x6165c8",
+      "size": 1208,
+      "sha256": "3adb29121d799a716e1b8c015ab90e074f8d7467c53a3010148899965aac887f"
+    },
+    {
+      "name": "rdmngr_db_rd_entry_get",
+      "address": "0x61ed2c",
+      "size": 444,
+      "sha256": "44c5865796b159e370bf321c58bad3b31363c5630e2342a13e3954cedf9fe513"
+    },
+    {
+      "name": "rdmngr_db_rd_entry_set",
+      "address": "0x61fad4",
+      "size": 416,
+      "sha256": "ebc3474ba4d2100433043838aea83b500a31ca543c26e84f87d21d6830907315"
+    },
+    {
+      "name": "rdmngr_db_init_all_radio_op",
+      "address": "0x61e500",
+      "size": 852,
+      "sha256": "97598a76930067c7a357ee970b76c247c91b0feac02f6e0063668fb8328414e1"
+    },
+    {
+      "name": "rdmngr_db_update_radio_op",
+      "address": "0x61e854",
+      "size": 468,
+      "sha256": "54c47260021ff74157c548c7c4f0348b52528f30d6f055aa1a3453710e7c4cc0"
+    },
+    {
+      "name": "rdmngr_db_init_state",
+      "address": "0x619dd0",
+      "size": 356,
+      "sha256": "b61d107e55747c3ef9986eea0af9b791f1884fbf3f5dd5a00c3995d8c975dfa5"
+    },
+    {
+      "name": "rdmngr_db_update_reinit_state",
+      "address": "0x61ea28",
+      "size": 348,
+      "sha256": "d0e14c02e3a76f7a63e050c5ce15d0b5002d4b8370376f28350da875ee73b5ed"
+    }
+  ],
+  "states": [
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          3
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          3
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          3
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          3
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        2
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": false,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          4
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 0,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          4
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": false,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": false,
+      "send_error": true,
+      "result": 0,
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          false
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": false,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          4
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 1,
+      "recipient": true,
+      "send_error": true,
+      "result": 4294967295,
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          4
+        ]
+      ]
+    }
+  ],
+  "masters": [
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        1
+      ],
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 1,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        2
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        2
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        2
+      ],
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 2,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        2
+      ],
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        3
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        3
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          3
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        3
+      ],
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 3,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        3
+      ],
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          3
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        4
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        4
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        4
+      ],
+      "after": [
+        1,
+        1,
+        3
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 0,
+      "operation": 4,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        4
+      ],
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        1
+      ],
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 1,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        1
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        2
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        2
+      ],
+      "after": [
+        0,
+        1,
+        3
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        2
+      ],
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 2,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        2
+      ],
+      "after": [
+        1,
+        1,
+        1
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          2
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        3
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        3
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        3
+      ],
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 3,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        3
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          1
+        ],
+        [
+          "send",
+          1
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 0,
+      "changed": false,
+      "before": [
+        0,
+        1,
+        4
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 0,
+      "changed": true,
+      "before": [
+        0,
+        1,
+        4
+      ],
+      "after": [
+        0,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          4
+        ]
+      ]
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 1,
+      "changed": false,
+      "before": [
+        1,
+        1,
+        4
+      ],
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": []
+    },
+    {
+      "enabled": 1,
+      "operation": 4,
+      "reinit": 1,
+      "changed": true,
+      "before": [
+        1,
+        1,
+        4
+      ],
+      "after": [
+        1,
+        1,
+        4
+      ],
+      "trace": [
+        [
+          "recipient",
+          true
+        ],
+        [
+          "packet_operation",
+          4
+        ]
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "enabled": 0,
+      "reinit": 0,
+      "after": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "enabled": 0,
+      "reinit": 1,
+      "after": [
+        1,
+        1,
+        4
+      ]
+    },
+    {
+      "enabled": 1,
+      "reinit": 0,
+      "after": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "enabled": 1,
+      "reinit": 1,
+      "after": [
+        1,
+        1,
+        3
+      ]
+    }
+  ]
+}

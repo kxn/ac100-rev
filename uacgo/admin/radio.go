@@ -114,6 +114,7 @@ type radioSubmission struct {
 	Pending    int
 	Error      error
 	Blocked    bool
+	Skipped    bool
 }
 
 func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r RadioSetting, cfg Config) {
@@ -144,12 +145,19 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 	wire := r
 	wire.Frequency = nil
 	version := configurationKey(wire, ap.ConnectedAt)
+	if m.reuseRadioMasterLocked(ap, r.Radio, version, generation) {
+		m.mu.Unlock()
+		m.inventoryMu.Unlock()
+		return
+	}
 	previousFlight := m.radioFlights[radioSlot{ap.ID, r.Radio}]
 	if m.applied[key] == version || previousFlight != nil && previousFlight.Version == version && previousFlight.Generation == generation && previousFlight.AP.ConnectedAt.Equal(ap.ConnectedAt) {
 		m.mu.Unlock()
 		m.inventoryMu.Unlock()
 		return
 	}
+	m.supersedeRadioMasterLocked(ap, r.Radio)
+	delete(m.applied, key)
 	flight := &radioSubmission{AP: ap, Generation: generation, Version: version}
 	if m.radioFlights == nil {
 		m.radioFlights = map[radioSlot]*radioSubmission{}
@@ -165,13 +173,21 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 			observers = append(observers, rrmWLANObserver{f, ticket})
 		}
 	}
-	queue := func(elements []capwap.Element) bool {
+	enabled := r.Enabled == nil || *r.Enabled
+	operation := m.radioOperationLocked(ap, r.Radio, enabled)
+	queue := func(elements []capwap.Element, code uint8) bool {
+		if actual := operation.prepare(enabled); actual != code {
+			flight.Error = fmt.Errorf("native RF operation %d cannot construct operation %d", actual, code)
+			flight.Blocked = true
+			return false
+		}
 		ticket, err := m.engine.QueueAP(ctx, ap, 7, elements)
 		if err != nil {
 			flight.Error = errors.Join(flight.Error, err)
 			flight.Blocked = true
 			return false
 		}
+		operation.accepted(code)
 		tickets = append(tickets, ticket)
 		flight.Pending++
 		return true
@@ -189,23 +205,27 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 	if flight.Error != nil {
 		flight.Blocked = true
 	} else if r.Enabled != nil && !*r.Enabled {
-		if queue(radioElements(RadioSetting{Radio: r.Radio, Enabled: r.Enabled})) {
+		if queue(radioElements(RadioSetting{Radio: r.Radio, Enabled: r.Enabled}), 2) {
 			released = true
 			observeWLAN(false)
 		}
 	} else if r.Advanced != nil {
+		operation.Reinit, operation.Operation = true, 2
 		off, on := false, true
-		if queue(radioElements(RadioSetting{Radio: r.Radio, Enabled: &off})) {
+		if queue(radioElements(RadioSetting{Radio: r.Radio, Enabled: &off}), 2) {
 			released = true
 			observeWLAN(false)
 			command := r
 			command.Enabled = &on
-			if queue(advancedRadioElements(command, ap, capability, effectiveRatePolicy(cfg, ap))) {
+			if queue(advancedRadioElements(command, ap, capability, effectiveRatePolicy(cfg, ap)), 1) {
 				observeWLAN(true)
 			}
 		}
-	} else if queue(advancedRadioElements(r, ap, capability, effectiveRatePolicy(cfg, ap))) {
-		if r.Enabled != nil && *r.Enabled {
+	} else {
+		// Sparse legacy controls are explicit ON requests without a complete
+		// native common record; preserve their existing wire projection.
+		operation.Operation = 1
+		if queue(advancedRadioElements(r, ap, capability, effectiveRatePolicy(cfg, ap)), 1) && r.Enabled != nil && *r.Enabled {
 			observeWLAN(true)
 		}
 	}
@@ -239,17 +259,21 @@ func (m *Manager) reconcileRadio(ctx context.Context, ap cweng.APStatus, r Radio
 func (m *Manager) finishRadioSubmission(radio uint8, flight *radioSubmission, err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	ap := flight.AP
-	key := ap.ID + "/radio:" + strconv.Itoa(int(radio))
-	if m.radioFlights[radioSlot{ap.ID, radio}] != flight || !m.masterPolicyCurrentLocked(ap, flight.Generation) {
+	if m.radioFlights[radioSlot{flight.AP.ID, radio}] != flight {
 		return
 	}
 	flight.Error = errors.Join(flight.Error, err)
 	flight.Pending--
-	if flight.Pending > 0 {
+	if flight.Pending > 0 || !m.masterPolicyCurrentLocked(flight.AP, flight.Generation) {
 		return
 	}
-	result := ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(radio)), State: "acknowledged", At: time.Now()}
+	m.publishRadioSubmissionLocked(radio, flight)
+	m.updateMasterRateStateLocked(m.radioMasters[flight.AP.ID])
+	m.wakeConfiguration()
+}
+
+func radioSubmissionStatus(radio uint8, flight *radioSubmission) ApplyStatus {
+	result := ApplyStatus{AP: flight.AP.ID, Service: "radio:" + strconv.Itoa(int(radio)), State: "acknowledged", At: time.Now()}
 	if flight.Error != nil {
 		result.State, result.Error = "failed", flight.Error.Error()
 		if cweng.IsCommandRejection(flight.Error) {
@@ -259,8 +283,16 @@ func (m *Manager) finishRadioSubmission(radio uint8, flight *radioSubmission, er
 	if flight.Blocked {
 		result.State = "blocked"
 	}
-	m.applied[key], m.status[key] = flight.Version, result
-	m.wakeConfiguration()
+	if flight.Skipped && flight.Error == nil {
+		result.State = "not_applicable"
+		result.Reason = "原厂 RF sender 未选择此角色的接收者"
+	}
+	return result
+}
+
+func (m *Manager) publishRadioSubmissionLocked(radio uint8, flight *radioSubmission) {
+	key := flight.AP.ID + "/radio:" + strconv.Itoa(int(radio))
+	m.applied[key], m.status[key] = flight.Version, radioSubmissionStatus(radio, flight)
 }
 
 func radioBatches(elements []capwap.Element) [][]capwap.Element {

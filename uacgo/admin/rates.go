@@ -229,7 +229,7 @@ func (m *Manager) applyRates(ctx context.Context, ap cweng.APStatus, cfg Config)
 	version := configurationKey(p, ap.ConnectedAt)
 	m.mu.Lock()
 	st := m.status[key]
-	done := m.applied[key] == version && (st.State != "failed" || time.Since(st.At) < 30*time.Second)
+	done := m.applied[key] == version && (m.masterRateCurrentLocked(ap, version) || st.State != "failed" || time.Since(st.At) < 30*time.Second)
 	m.mu.Unlock()
 	if done {
 		return

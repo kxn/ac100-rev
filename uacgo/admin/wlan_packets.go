@@ -592,13 +592,14 @@ func (m *Manager) drainWLANPacketStateLocked(ap cweng.APStatus) {
 // when the AP checksum already matches: initialize last-ADD state without
 // emitting ADD packets. A mismatching master uses the ordinary ADD producer.
 func (m *Manager) initializeConfigurationMaster(ap cweng.APStatus, changed bool) {
-	if changed {
-		return
-	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	current, known := m.known[ap.ID]
 	if !known || !current.ConnectedAt.Equal(ap.ConnectedAt) {
+		return
+	}
+	m.planRadioMasterLocked(ap, changed)
+	if changed {
 		return
 	}
 	state := m.wlanPacketStateLocked(ap)
@@ -609,19 +610,6 @@ func (m *Manager) initializeConfigurationMaster(ap cweng.APStatus, changed bool)
 		}
 	}
 	cfg := effectiveRadioConfig(m.config, ap)
-	// rdmngr_multilink_callback_rdmngr_add@616a80: unchanged master
-	// updates RD state locally (616ca0), bypassing rdmngr_wtp_pkt_send.
-	// Remember the same configuration so the polling reconciler does not
-	// manufacture an RF write and invalidate the matching WLAN state.
-	for _, radio := range cfg.Radios {
-		if radio.AP != ap.ID {
-			continue
-		}
-		radio.Frequency = nil
-		key := fmt.Sprintf("%s/radio:%d", ap.ID, radio.Radio)
-		m.applied[key] = configurationKey(radio, ap.ConnectedAt)
-		m.status[key] = ApplyStatus{AP: ap.ID, Service: fmt.Sprintf("radio:%d", radio.Radio), State: "acknowledged", At: time.Now()}
-	}
 	if cfg.Rates != nil && serviceTargets(Service{APs: cfg.Rates.APs, Groups: cfg.Rates.Groups}, ap.ID, cfg) || m.policyOwners[ap.ID]["rates"] {
 		m.applied[ap.ID+"/rates"] = configurationKey(effectiveRatePolicy(cfg, ap), ap.ConnectedAt)
 		m.status[ap.ID+"/rates"] = ApplyStatus{AP: ap.ID, Service: "rates", State: "acknowledged", At: time.Now()}

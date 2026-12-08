@@ -132,6 +132,8 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 		key := ap.ID + "/radio:" + strconv.Itoa(int(radio))
 		version := configurationKey(setting, ap.ConnectedAt)
 		submission.Radios[radio] = version
+		m.supersedeRadioMasterLocked(ap, radio)
+		delete(m.radioFlights, radioSlot{ap.ID, radio})
 		m.applied[key] = version
 		m.status[key] = ApplyStatus{AP: ap.ID, Service: "radio:" + strconv.Itoa(int(radio)), State: "blocked", At: time.Now()}
 		if err := validateAdvanced(setting, ap, capability); err != nil {
@@ -149,6 +151,9 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 			failures = append(failures, err)
 			continue
 		}
+		operation := m.radioOperationLocked(ap, radio, true)
+		operation.Reinit, operation.Operation = true, 2
+		operation.prepare(true)
 		off, on := false, true
 		offTicket, err := m.engine.QueueAP(ctx, ap, 7, radioElements(RadioSetting{Radio: radio, Enabled: &off}))
 		if err != nil {
@@ -156,6 +161,7 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 			failures = append(failures, err)
 			continue
 		}
+		operation.accepted(2)
 		outcome := &rrmRFOutcome{pending: 1}
 		receipts = append(receipts, rrmRFReceipt{offTicket, radio, version, outcome})
 		// Station/PMK release is observed after unlocking, but before returning
@@ -163,6 +169,7 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 		released = append(released, radio)
 		observe(m.radioWLANCallbackLocked(ctx, ap, radio, false))
 		setting.Enabled = &on
+		operation.prepare(true)
 		ticket, err := m.engine.QueueAP(ctx, ap, 7, advancedRadioElements(setting, ap, capability, effectiveRatePolicy(cfg, ap)))
 		if err != nil {
 			outcome.blocked = true
@@ -171,6 +178,7 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 			failures = append(failures, err)
 			continue
 		}
+		operation.accepted(1)
 		outcome.pending++
 		observe(m.radioWLANCallbackLocked(ctx, ap, radio, true))
 		m.applied[key] = version

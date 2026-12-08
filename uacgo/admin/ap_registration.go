@@ -63,6 +63,7 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 		return err
 	}
 	changed = prepareRadioAXState(&next, ap, false) || changed
+	m.initializeRadioOperationsForJoinLocked(next, ap)
 	changed = m.refreshModelJoinWLANsLocked(&next, m.known[ap.ID], ap) || changed
 	changed = resumeMeshRFJoin(&next, ap) || changed
 	changed = m.prepareMeshRFFactsLocked(&next, ap) || changed

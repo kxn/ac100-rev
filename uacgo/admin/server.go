@@ -143,6 +143,8 @@ type Manager struct {
 	checksumWake            chan struct{}
 	checksumTimers          map[string]*configurationChecksumTimer
 	radioFlights            map[radioSlot]*radioSubmission
+	radioMasters            map[string]*radioMasterEvent
+	radioOperations         map[radioSlot]*radioOperation
 	checksumRequests        map[string]time.Time
 	checksumDirect          map[string]time.Time
 	checksumSources         map[string]*nativeChecksumDatabaseSnapshot
@@ -732,6 +734,7 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 		return
 	}
 	m.applyPools(ctx, ap, cfg)
+	m.submitMasterRadios(ctx, ap, cfg)
 	rrmRadios := m.submitRRMRadioPlan(ctx, ap, cfg, checksumConfig)
 	for _, radio := range cfg.Radios {
 		if radio.AP == ap.ID && !rrmRadios[radio.Radio] {
@@ -1365,6 +1368,9 @@ func hasString(xs []string, v string) bool {
 // ownership and deletion intent must survive until the new commit completes.
 func (m *Manager) clearAPSessionLocked(ap string, connection time.Time) {
 	m.clearMulticastSessionEventsLocked(ap, connection)
+	if event := m.radioMasters[ap]; event != nil && event.AP.ConnectedAt.Equal(connection) {
+		delete(m.radioMasters, ap)
+	}
 	for key, flight := range m.radioFlights {
 		if key.AP == ap && flight.AP.ConnectedAt.Equal(connection) {
 			delete(m.radioFlights, key)
