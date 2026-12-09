@@ -3,19 +3,29 @@ package cweng
 import "time"
 
 type ClientTransition struct {
-	VLAN      *uint16   `json:"vlan_id,omitempty"`
-	SSID      string    `json:"ssid,omitempty"`
-	ServiceID string    `json:"service_id,omitempty"`
-	Sequence  uint64    `json:"sequence"`
-	At        time.Time `json:"at"`
-	MAC       [6]byte   `json:"mac"`
-	Kind      string    `json:"kind"`
-	AP        string    `json:"ap_id"`
-	Radio     uint8     `json:"radio_id"`
-	WLAN      uint32    `json:"wlan_id"`
-	FromAP    string    `json:"from_ap,omitempty"`
-	FromRadio uint8     `json:"from_radio,omitempty"`
-	Source    string    `json:"source"`
+	Session             time.Time `json:"session,omitempty"`
+	RSSI                *int8     `json:"rssi_dbm,omitempty"`
+	RSSIAt              time.Time `json:"rssi_at,omitempty"`
+	IP                  string    `json:"ip,omitempty"`
+	ConnectedAt         time.Time `json:"connected_at,omitempty"`
+	PreviousConnectedAt time.Time `json:"previous_connected_at,omitempty"`
+	PreviousSession     time.Time `json:"previous_session,omitempty"`
+	PreviousRSSI        *int8     `json:"previous_rssi_dbm,omitempty"`
+	PreviousRSSIAt      time.Time `json:"previous_rssi_at,omitempty"`
+	PreviousWLAN        uint32    `json:"previous_wlan,omitempty"`
+	VLAN                *uint16   `json:"vlan_id,omitempty"`
+	SSID                string    `json:"ssid,omitempty"`
+	ServiceID           string    `json:"service_id,omitempty"`
+	Sequence            uint64    `json:"sequence"`
+	At                  time.Time `json:"at"`
+	MAC                 [6]byte   `json:"mac"`
+	Kind                string    `json:"kind"`
+	AP                  string    `json:"ap_id"`
+	Radio               uint8     `json:"radio_id"`
+	WLAN                uint32    `json:"wlan_id"`
+	FromAP              string    `json:"from_ap,omitempty"`
+	FromRadio           uint8     `json:"from_radio,omitempty"`
+	Source              string    `json:"source"`
 }
 
 func (t *ClientTable) unlockAndNotify(after uint64, beforeNotify ...func()) {
@@ -102,6 +112,21 @@ func (t *ClientTable) recordTransition(old ClientEvent, known bool, next ClientE
 	}
 	t.transitionSeq++
 	v := ClientTransition{VLAN: next.VLAN, SSID: next.SSID, ServiceID: next.ServiceID, Sequence: t.transitionSeq, At: next.Seen, MAC: next.MAC, Kind: kind, AP: next.APID, Radio: next.RadioID, WLAN: next.WLANID, Source: next.Kind}
+	// Copy diagnostic facts at the transition, rather than looking up a newer
+	// station/AP state in an asynchronous callback. Signals retain sample times.
+	v.Session, v.RSSIAt, v.IP, v.ConnectedAt = next.Connection, next.RSSIAt, next.IP, next.ConnectedAt
+	if next.RSSI != nil {
+		n := *next.RSSI
+		v.RSSI = &n
+	}
+	if known {
+		v.PreviousConnectedAt, v.PreviousSession, v.PreviousWLAN = old.ConnectedAt, old.Connection, old.WLANID
+		v.PreviousRSSIAt = old.RSSIAt
+		if old.RSSI != nil {
+			n := *old.RSSI
+			v.PreviousRSSI = &n
+		}
+	}
 	if kind == "roamed" {
 		v.FromAP = old.APID
 		v.FromRadio = old.RadioID

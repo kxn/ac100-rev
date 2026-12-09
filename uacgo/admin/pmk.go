@@ -22,7 +22,15 @@ func (m *Manager) observePMKTransitionLocked(ev cweng.ClientTransition) {
 		return
 	}
 	m.pmkTransitions[ev.MAC] = ev.Sequence
-	m.event("client.transition", "client", eventMAC(ev.MAC), "transition", ev.Kind, "ap_id", ev.AP, "service_id", ev.ServiceID, "at", ev.At, "sequence", ev.Sequence)
+	fields := []any{"client", eventMAC(ev.MAC), "transition", ev.Kind, "ap_id", ev.AP, "service_id", ev.ServiceID, "at", ev.At, "sequence", ev.Sequence,
+		"source", ev.Source, "session", ev.Session, "radio", ev.Radio, "wlan", ev.WLAN, "ssid", ev.SSID,
+		"from_ap", ev.FromAP, "from_radio", ev.FromRadio, "previous_wlan", ev.PreviousWLAN, "previous_session", ev.PreviousSession,
+		"rssi_dbm", ev.RSSI, "rssi_at", ev.RSSIAt, "previous_rssi_dbm", ev.PreviousRSSI, "previous_rssi_at", ev.PreviousRSSIAt,
+		"ip", ev.IP, "connected_at", ev.ConnectedAt, "previous_connected_at", ev.PreviousConnectedAt}
+	if !ev.PreviousConnectedAt.IsZero() && !ev.At.Before(ev.PreviousConnectedAt) {
+		fields = append(fields, "previous_association_ms", ev.At.Sub(ev.PreviousConnectedAt).Milliseconds())
+	}
+	m.event("client.transition", fields...)
 	if ev.Kind == "disconnected" {
 		m.pmks.Disconnect(mobility.MAC(ev.MAC), ev.At)
 		m.stationStatistics.Disconnect(mobility.MAC(ev.MAC), ev.At)

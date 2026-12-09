@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"uacgo/capwap"
+	"uacgo/internal/eventlog"
 )
 
 // RegisterRPCHandlers receives the AP's asynchronous TDCP JSON response. A
@@ -79,6 +80,7 @@ func (e *Engine) requestJSON(ctx context.Context, id string, body json.RawMessag
 		return nil, fmt.Errorf("too many AP JSON requests")
 	}
 	seq := e.nextTDCPSequence()
+	ctx = eventlog.With(ctx, "transaction", seq, "session", s.Created)
 	e.Events.Context(ctx, "native_model.requested", "ap_id", id, "session", s.Created, "transaction", seq, "request_bytes", len(body), "expect_reply", needReply)
 	var ch chan []byte
 	if needReply {

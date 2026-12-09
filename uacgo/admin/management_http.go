@@ -141,6 +141,7 @@ func (m *Manager) managementRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/aps/export", m.exportAPsHTTP)
 	mux.HandleFunc("GET /api/aps/{id}/management-state", m.managementStateHTTP)
 	mux.HandleFunc("GET /api/aps/{id}/client-state", m.clientStateHTTP)
+	mux.HandleFunc("GET /api/aps/{id}/system-logs", m.apSystemLogsHTTP)
 	mux.HandleFunc("GET /api/management", func(w http.ResponseWriter, r *http.Request) {
 		aps := m.APs()
 		m.mu.Lock()

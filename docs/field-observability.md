@@ -74,8 +74,8 @@ curl --fail --silent --show-error "$AC_API_URL/api/mobility/status" | jq .
 
 - `roaming.candidate_input`、`roaming.selection_step` 没有 `client` 字段，必须通过 `(run_id, decision_id)` 找回同一客户端，不能只全文搜索 MAC。
 - `roaming.result_created` 没有直接携带 `decision_id`；需核对运行、源 AP、时间和 `result.Stations` 中的 MAC。结果可能分包，也可能包含多个客户端。
-- `roaming.result_dispatch` 没有直接携带 `command_id`；命令上下文也没有贯穿漫游 `job_id`。并发时仅凭时间接近不能唯一认领某条 ACK；需要核对 AP、会话、`operation=roaming_result`、私有元素 `0x0059`，必要时私下核对 trace。
-- Native JSON 的 `transaction` 与 CAPWAP 序号不同，目前完成事件没有完整贯穿该 transaction。HTTP `request_id` 也没有贯穿全部后续命令。
+- 新版 `roaming.result_queued` / `roaming.result_delivery` 同时携带 `job_id`、`command_id`、接收 AP 和会话；对应 `command.*` 携带 `roaming_job_id`。旧版本没有这些关联字段时，并发下不能仅凭时间认领命令。`0x0059` 是单向发送，`delivery` 成功不代表 AP ACK 或客户端执行。
+- Native JSON 的 `transaction` 与 CAPWAP 序号不同；新版将它贯穿请求、底层命令与完成事件。HTTP `request_id` 仍没有贯穿全部后续命令。
 - 异步生产者和轮询快照有时间差。文件相邻不等于因果相邻；同一个回调中的日志出现，不代表所有并发链都已经结束。
 
 这些缺口是交接时应知道的可观测性限制。不能为得到漂亮的报告，把缺失的关联字段当作已有字段。
@@ -409,3 +409,16 @@ python3 tools/audit_roaming_candidates.py /path/controller.jsonl.1 /path/control
 `source_ap_only`只表示候选的AP ID均为来源AP。候选按BSS/射频记录，来源AP的另一频段也可以是正常目标；不要把它误认为当前BSS。进一步对照`raw_source_ap_only`、`reported_other_ap`和`unresolved_bssid_owner`：前者说明原邻居输入没有其他已识别AP，后两者需要继续查BSSID映射、AP会话在线与统计就绪、估速及选择步骤。
 
 审计工具使用保留的VAP统计帮助归属BSSID；历史归属不能证明该时刻已经就绪，更不能单凭“邻居少”认定AP固件有bug。控制器不能为补齐数量凭空把所有在线AP加入候选。
+
+## 定向关联与漫游诊断日志
+
+这些诊断沿用有界异步事件队列，不增加查询频率，不改变准入、漫游门限或报文。
+
+- `client.station_report`：私有0x02/0x8a关联、0x03离开和0x34库存记录。包含AP会话、包序号、radio/WLAN、当时已知的位置及关联起点。重复关联、旧AP的迟到离开即便不产生位置变化，也有记录。关联的 `admission_only=true` 表示AC准入决定，不能当成WPA认证完成；0x03只有8字节，不携带离开原因，记录 `reason_present=false`，不能把缺失原因解释成原因码0。0x8a的phase和RSSI原始word单独保留；0x02只记录backfill长度，不记录内容。
+- `client.station_parse_error`：记录来源、会话、包序号、长度和解析错误，不输出原始负载。
+- `client.transition`：补充source、radio/WLAN、SSID、AP会话、旧位置、新旧信号及其采样时间、IP、关联起点和 `previous_association_ms`。关联起点来自当时控制器/API事实，不保证等于空口完成认证时刻。事件源能区分AP关联、原生快照清理、AP离线与空闲定时器。
+- `client.native_station`：按已有30秒刷新记录每个有效MAC的原生connect_time、位置、原始IP、流量计数和信号；在服务映射之前记录，便于发现被映射或并发保护略过的行。采用固定字段列表，不复制完整Native响应。原始信号仍不供策略使用。
+- `roaming.implicit_delete_requested` 和既有完成/失败事件：带 `transition_sequence`、前后AP/会话/radio/WLAN及关联时间；相同上下文贯穿 `command.*`，可区分回调排队和真正发包。完成时的 `association_age_ms` 仅表示截至发送完成的年龄。
+- `roaming.result_queued` / `roaming.result_delivery`：把任务和实际发送命令关联，记录报告至下发的耗时，单向发送的 `expect_reply=false` 不表示终端漫游完成。
+
+按需读取AP自身系统日志：`GET /api/aps/{id}/system-logs?page=1&limit=20`。此接口经当前认证CAPWAP会话调用AP网页使用的 `method=do / system.read_logs` 读取动作，既不修改syslog配置，也不清空日志；不启动自动轮询。limit为1–50，超时8秒；不支持、缺字段和传输失败返回错误，不能当成空日志。是否包含驱动/11v/认证原因取决于AP固件实际记录，不能保证此接口能补齐空口原因。返回的系统日志仅用于私下诊断，事件日志只记录读取元数据。

@@ -175,14 +175,19 @@ func main() {
 	clients.OnImplicitLeave = func(tr cweng.ClientTransition) {
 		value := append([]byte{tr.FromRadio, 6}, tr.MAC[:]...)
 		el := capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x5a, []capwap.PrivElementValue{{Type: 0x5a, Value: value}})}
+		fields := []any{"operation", "implicit_station_delete", "client", net.HardwareAddr(tr.MAC[:]).String(), "transition_sequence", tr.Sequence,
+			"from_ap", tr.FromAP, "from_session", tr.PreviousSession, "from_radio", tr.FromRadio, "from_wlan", tr.PreviousWLAN,
+			"to_ap", tr.AP, "to_session", tr.Session, "to_radio", tr.Radio, "to_wlan", tr.WLAN, "association_at", tr.At, "source", tr.Source}
+		events.Event("roaming.implicit_delete_requested", fields...)
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
+			ctx = eventlog.With(ctx, fields...)
 			if err := e.Send(ctx, tr.FromAP, 7, []capwap.Element{el}); err != nil {
-				events.Event("roaming.implicit_delete_failed", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC, "error", err.Error())
+				events.Context(ctx, "roaming.implicit_delete_failed", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC, "association_age_ms", time.Since(tr.At).Milliseconds(), "error", err.Error())
 				return
 			}
-			events.Event("roaming.implicit_delete", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC)
+			events.Context(ctx, "roaming.implicit_delete", "ap_id", tr.FromAP, "radio", tr.FromRadio, "mac", tr.MAC, "association_age_ms", time.Since(tr.At).Milliseconds())
 		}()
 	}
 	e.RegisterWstaHandlers(clients)

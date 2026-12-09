@@ -55,6 +55,13 @@ func (m *Manager) mergeWirelessSnapshot(ap cweng.APStatus, started time.Time, st
 		var id [6]byte
 		copy(id[:], mac)
 		present[id] = true
+		// Log AP facts before service mapping/reconciliation can discard a row.
+		// These fields are an allowlist: never serialize a complete native row.
+		m.event("client.native_station", "ap_id", ap.ID, "session", ap.ConnectedAt, "sample_started_at", started,
+			"client", mac.String(), "interface", "wireless.sta_list", "radio_raw", nativeString(r, "radio_id"),
+			"service_raw", nativeString(r, "serv_id"), "ssid_raw", nativeString(r, "ssid"), "vlan_raw", nativeString(r, "vlan_id"),
+			"connect_time_raw", nativeString(r, "connect_time"), "ip_raw", ips[mac.String()],
+			"signal_raw", nativeString(r, "rssi"), "signal_unit", "unspecified", "tx_flow_raw", nativeString(r, "tx_flow"), "rx_flow_raw", nativeString(r, "rx_flow"))
 		radio, e := strconv.ParseUint(nativeString(r, "radio_id"), 10, 8)
 		if e != nil || radio == 0 {
 			continue

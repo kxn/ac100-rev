@@ -7,6 +7,7 @@ import (
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
+	"uacgo/internal/eventlog"
 	"uacgo/mobility"
 )
 
@@ -412,7 +413,8 @@ func (m *Manager) calculateRoamingLocked(ap cweng.APStatus, report capwap.PrivRo
 func (m *Manager) submitRoamingLocked(source string, job *roamJob) {
 	for _, target := range job.Targets {
 		ctx := m.commandContext(context.Background(), target, m.config.Version, "roaming_result")
-		m.event("roaming.result_dispatch", "job_id", job.ID, "source_ap", source, "target_ap", target.ID, "stations", len(job.Result.Stations), "aps", len(job.Result.APs))
+		ctx = eventlog.With(ctx, "roaming_job_id", job.ID, "source_ap", source, "source_session", job.Connection, "report_received_at", job.Received)
+		m.event("roaming.result_dispatch", "job_id", job.ID, "source_ap", source, "source_session", job.Connection, "target_ap", target.ID, "target_session", target.ConnectedAt, "report_received_at", job.Received, "dispatch_age_ms", time.Since(job.Received).Milliseconds(), "stations", len(job.Result.Stations), "aps", len(job.Result.APs))
 		ticket, err := m.engine.QueueSendAP(ctx, target, 7, []capwap.Element{privateSetting(0x59, job.Result.AssembleValue())})
 		if err != nil {
 			m.event("roaming.dispatch_failed", "job_id", job.ID, "target_ap", target.ID, "error", err.Error())
@@ -420,9 +422,11 @@ func (m *Manager) submitRoamingLocked(source string, job *roamJob) {
 			continue
 		}
 		job.Pending++
+		m.event("roaming.result_queued", "job_id", job.ID, "command_id", ticket.ID, "target_ap", target.ID, "target_session", target.ConnectedAt)
 		target := target
 		go func() {
 			_, err := ticket.Wait(context.Background())
+			m.event("roaming.result_delivery", "job_id", job.ID, "command_id", ticket.ID, "target_ap", target.ID, "target_session", target.ConnectedAt, "report_age_ms", time.Since(job.Received).Milliseconds(), "error", eventError(err), "expect_reply", false)
 			st := ApplyStatus{AP: target.ID, Service: "roaming-result", State: "sent", At: time.Now()}
 			if err != nil {
 				st.State = "failed"

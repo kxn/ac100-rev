@@ -180,6 +180,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 						}
 						now := time.Now()
 						rssi := int8(int32(en.B))
+						e.stationReport(ctx, req, sink, "station_info_0x34", en.MAC, l.RadioID, l.WLANID, "kind", "inventory", "rssi_dbm", rssi, "connected_at", stationTime(en.A, now))
 						sink.StationEvent(ClientEvent{
 							Kind: "associate", State: "connected", WLANID: l.WLANID,
 							Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: now, RSSI: &rssi, ConnectedAt: stationTime(en.A, now),
@@ -187,6 +188,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 						})
 					}
 				} else {
+					e.stationParseError(ctx, req, "station_info_0x34", len(el.Value), err)
 					setStationResult(rsp, 0x15)
 				}
 			}
@@ -215,6 +217,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				}
 				a, err := capwap.ParseLegacyAssociation(b, rssiCap...)
 				if err != nil {
+					e.stationParseError(ctx, req, "legacy_association_0x02", len(b), err)
 					setStationResult(rsp, 0x15)
 					return
 				}
@@ -235,6 +238,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 					result = e.associationCode(sessionID(ctx.Session), a.Radio, a.WLAN, a.MAC, signal, nil)
 				}
 				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 4, []capwap.PrivElementValue{{Type: 4, Value: a.Result(result)}})})
+				e.stationReport(ctx, req, sink, "legacy_association_0x02", a.MAC, a.Radio, uint32(a.WLAN), "kind", "association", "result_code", result, "admission_only", true, "rssi_word", a.RSSI, "backfill_bytes", len(a.Backfill))
 				if result == 0 {
 					ev := ClientEvent{Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: time.Now(), MAC: a.MAC, RadioID: a.Radio, WLANID: uint32(a.WLAN), Kind: "associate", State: "connected"}
 					if a.RSSI != nil && *a.RSSI >= -128 {
@@ -246,6 +250,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 			case 0x8a:
 				a, err := capwap.ParseStaAssociationNew(b)
 				if err != nil {
+					e.stationParseError(ctx, req, "association_0x8a", len(b), err)
 					setStationResult(rsp, 0x15)
 					return
 				}
@@ -302,6 +307,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 					}
 				}
 				rsp.Elements = append(rsp.Elements, capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, 0x8b, []capwap.PrivElementValue{{Type: 0x8b, Value: response.AssembleValue()}})})
+				e.stationReport(ctx, req, sink, "association_0x8a", a.MAC, a.Radio, uint32(a.WLAN), "kind", "association", "result_code", response.Word, "admission_only", true, "phase", a.Phase, "rssi_word", int32(a.Word), "mlo", mlo != nil)
 				if response.Word != 0 {
 					setStationResult(rsp, 0x15)
 				}
@@ -322,6 +328,7 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 				}
 			case 3:
 				if a, err := capwap.ParseStaDeassoc(b); err == nil {
+					e.stationReport(ctx, req, sink, "deassociation_0x03", a.MAC, a.Radio, uint32(a.WlanID), "kind", "deassociation", "reason_present", false)
 					if ctx.Session.apEntry != nil && ctx.Session.apEntry.SubCapabilities[95]&2 != 0 {
 						if table, ok := sink.(interface {
 							DisassociateMLO(string, [6]byte, time.Time) bool
@@ -330,6 +337,8 @@ func (e *Engine) RegisterWstaHandlers(sink ClientSink) {
 						}
 					}
 					sink.StationEvent(ClientEvent{Connection: ctx.Session.Created, APID: sessionID(ctx.Session), Seen: time.Now(), MAC: a.MAC, RadioID: a.Radio, WLANID: uint32(a.WlanID), Kind: "disassociate", State: "disconnected"})
+				} else {
+					e.stationParseError(ctx, req, "deassociation_0x03", len(b), err)
 				}
 			case 0x4d:
 				if rows, err := capwap.ParseStationAddressList(b); err == nil {
