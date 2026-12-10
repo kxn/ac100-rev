@@ -24,11 +24,14 @@ type Log struct {
 	closed   atomic.Bool
 	dropped  atomic.Uint64
 	failures atomic.Uint64
+	normal   atomic.Bool
+	filtered atomic.Uint64
 }
 
 type Stats struct {
 	Dropped       uint64 `json:"dropped"`
 	WriteFailures uint64 `json:"write_failures"`
+	Filtered      uint64 `json:"filtered"`
 }
 
 func Open(path string, maxBytes int64, backups int) (*Log, error) {
@@ -48,7 +51,7 @@ func (l *Log) Stats() Stats {
 	if l == nil {
 		return Stats{}
 	}
-	return Stats{l.dropped.Load(), l.failures.Load()}
+	return Stats{Dropped: l.dropped.Load(), WriteFailures: l.failures.Load(), Filtered: l.filtered.Load()}
 }
 
 // Fields must be explicit metadata, never a configuration object, secret,
@@ -56,6 +59,10 @@ func (l *Log) Stats() Stats {
 // before enqueue so callers may safely reuse their mutable snapshots.
 func (l *Log) Event(event string, fields ...any) {
 	if !l.Enabled() {
+		return
+	}
+	if !l.DebugEnabled() && !normalEvent(event, fields) {
+		l.filtered.Add(1)
 		return
 	}
 	row := map[string]any{"time": time.Now().UTC(), "event": event, "run_id": l.run}

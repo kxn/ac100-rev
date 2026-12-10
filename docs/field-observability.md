@@ -43,7 +43,7 @@ acd --data /private/ac-data \
 | 监控器 `monitor.jsonl` | 状态变化、命令失败提示、部分策略事件副本 | 不复制完整候选和命令链；告警列表也不是完整诊断 |
 | 只读管理 API | 当前库存和配置状态，用于与历史日志对照 | 当前状态不能反向证明过去某时刻的状态 |
 
-`--trace` 也使用 `--log-max-mib`、`--log-backups`。默认每类保留当前文件和四个旧段，通常最多约 160 MiB；这个上限分别计算，不是两类日志合计。单条记录不会为了凑大小而拆开，大小上限不是严格逐字节的磁盘配额。
+`--trace` 也使用 `--log-max-mib`、`--log-backups`。默认每类保留当前文件和三个旧段，每段8 MiB，通常最多约 32 MiB；这个上限分别计算，不是两类日志合计。单条记录不会为了凑大小而拆开，大小上限不是严格逐字节的磁盘配额。
 
 事件输出使用有界异步队列，磁盘写入不阻塞策略执行。队列满、编码失败或单条事件超过 64 KiB 会计入 `dropped`；写入失败计入 `write_failures`。这些计数在控制器进程重启后重新开始。
 
@@ -422,3 +422,22 @@ python3 tools/audit_roaming_candidates.py /path/controller.jsonl.1 /path/control
 - `roaming.result_queued` / `roaming.result_delivery`：把任务和实际发送命令关联，记录报告至下发的耗时，单向发送的 `expect_reply=false` 不表示终端漫游完成。
 
 按需读取AP自身系统日志：`GET /api/aps/{id}/system-logs?page=1&limit=20`。此接口经当前认证CAPWAP会话调用AP网页使用的 `method=do / system.read_logs` 读取动作，既不修改syslog配置，也不清空日志；不启动自动轮询。limit为1–50，超时8秒；不支持、缺字段和传输失败返回错误，不能当成空日志。是否包含驱动/11v/认证原因取决于AP固件实际记录，不能保证此接口能补齐空口原因。返回的系统日志仅用于私下诊断，事件日志只记录读取元数据。
+
+## 日常与调试模式切换
+
+程序默认 `--log-level normal --log-max-mib 8 --log-backups 3`。日常模式保留启动、AP会话、客户端连接/离开/切换、实际漫游建议及发送结果、配置变化和错误；过滤正常的高频上报、原生快照、逐候选计算与逐包命令记录。所有带非空error的事件、失败/拒绝/阻塞结果、准入拒绝和PMK查找失败仍保留。`stats.filtered` 是有意省略的记录数，与队列满造成的 `dropped` 分开计数。未知事件默认保留，新增错误路径不会因为没登记类型而静默。
+
+`--log-level debug` 恢复详细事件。如果配置了 `--trace` 路径，原始报文也只在debug模式写入；切回normal立即停止报文写入。不开启 `--trace` 就不会创建原始报文日志。现存的轮换文件不会因切模式被自动删除；程序日志和报文各自最多约32 MiB，调试曾写入的段仍占据各自保留额度。可用 `--log-max-mib` 与 `--log-backups` 进一步降低上限。独立观察器monitor另有自己的8 MiB × 4文件上限；本地封存的取证备份不属于活动日志轮转，迁移时无须复制。
+
+运行中通过“程序设置 → 日志设置”切换，或调用：
+
+```sh
+curl -X PUT http://127.0.0.1:8090/api/observability \
+  -H 'Content-Type: application/json' -d '{"level":"debug"}'
+curl -X PUT http://127.0.0.1:8090/api/observability \
+  -H 'Content-Type: application/json' -d '{"level":"normal"}'
+```
+
+GET同一路径返回当前level和过滤/丢弃/写失败计数；更新即时生效，不改变无线配置、AP查询频率，不需要重启。切换只影响本次运行，重启后恢复启动参数；长期部署建议normal。未以 `--event-log` 启用结构化日志时，运行中不能凭空创建日志文件。已有 `--debug` 仅控制原来的引擎标准错误详细输出，与这里的日志级别不同。
+
+normal模式没有完整的上报样本，因此不能用“缺少station_report/native_snapshot事件”推断AP停止上报；需结合当前level、会话、错误和实时状态。日常仍保留漫游结果和客户端位置变化，可检查时序支持的引导样本；进一步排查时再开启debug。

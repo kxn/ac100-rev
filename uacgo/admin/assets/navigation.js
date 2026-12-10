@@ -70,9 +70,10 @@ const pageGroups = {
   "dhcp-servers": ["可信DHCP服务器", "security", ["protection", "dhcp-servers"]],
   arp: ["ARP/ND防护", "security", ["arp", "arp-bindings"]],
   "arp-bindings": ["ARP/ND条目", "security", ["arp", "arp-bindings"]],
-  interfaces: ["通信接口", "program", ["interfaces", "resources", "backup"]],
-  resources: ["程序容量", "program", ["interfaces", "resources", "backup"]],
-  backup: ["备份与恢复", "program", ["interfaces", "resources", "backup"]],
+  interfaces: ["通信接口", "program", ["interfaces", "resources", "logging", "backup"]],
+  resources: ["程序容量", "program", ["interfaces", "resources", "logging", "backup"]],
+  logging: ["日志设置", "program", ["interfaces", "resources", "logging", "backup"]],
+  backup: ["备份与恢复", "program", ["interfaces", "resources", "logging", "backup"]],
 };
 const routes = pageGroups;
 const names = routes;

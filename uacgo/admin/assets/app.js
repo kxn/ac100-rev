@@ -623,6 +623,7 @@ function renderContent(background = false) {
     upgrades: renderUpgrades,
     interfaces: renderInterfaces,
     resources: renderControllerResources,
+    logging: renderLogging,
     backup: renderBackup,
   };
 
@@ -695,6 +696,7 @@ async function refresh() {
     if (tab === "interfaces") interfaces = await api("interfaces");
     if (tab === "resources")
       controllerResources = await api("controller/resources");
+    if (tab === "logging") loggingState = await api("observability");
     if (tab === "ap-dhcp" && !$("#ap-dhcp-form[data-dirty='1']"))
       apDHCPState = await api("ap-dhcp");
     if (["mobility", "balance", "networkmode", "rrm"].includes(tab)) {

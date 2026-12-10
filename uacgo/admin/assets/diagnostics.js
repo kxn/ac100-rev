@@ -1,5 +1,35 @@
 "use strict";
 
+let loggingState = null;
+function renderLogging() {
+  if (!loggingState) {
+    void api("observability").then((s) => {
+      loggingState = s;
+      if (tab === "logging") renderContent();
+    }).catch((e) => toast(e.message));
+    return panel("日志设置", '<div class="empty">读取日志状态中…</div>');
+  }
+  const s = loggingState;
+  const stats = s.stats || {};
+  return panel("日志设置", `<div class="panel-body">
+    <p>${s.enabled ? `当前：${s.level === "debug" ? "调试日志" : "日常日志"}` : "未启用文件日志"}</p>
+    <p class="help">日常模式保留接入、离开、漫游建议和错误；调试模式增加详细上报、候选计算和已配置的报文记录。立即生效，无需重启 AC；重启后恢复启动时的模式。</p>
+    <div class="actions"><button type="button" class="btn secondary" data-log-level="normal" ${!s.enabled || s.level === "normal" ? "disabled" : ""}>日常模式</button><button type="button" class="btn secondary" data-log-level="debug" ${!s.enabled || s.level === "debug" ? "disabled" : ""}>开启调试</button></div>
+    <p class="help">主动过滤 ${Number(stats.filtered || 0)} 条 · 队列丢弃 ${Number(stats.dropped || 0)} 条 · 写入失败 ${Number(stats.write_failures || 0)} 条</p>
+  </div>`);
+}
+document.addEventListener("click", async (event) => {
+  const b = event.target.closest("[data-log-level]");
+  if (!b) return;
+  b.disabled = true;
+  try {
+    await api("observability", {level: b.dataset.logLevel}, "PUT");
+    loggingState = await api("observability");
+    if (tab === "logging") renderContent();
+    toast("日志模式已切换");
+  } catch (e) { toast(e.message); b.disabled = false; }
+});
+
 function capabilitySource(source) {
   return (
     {

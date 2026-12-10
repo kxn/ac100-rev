@@ -1140,11 +1140,14 @@ func (m *Manager) HandlerWithOptions(options HTTPOptions) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/observability", func(w http.ResponseWriter, r *http.Request) {
 		var stats any
+		level := "off"
 		if m.engine != nil {
 			stats = m.engine.Events.Stats()
+			level = m.engine.Events.Level()
 		}
-		jsonReply(w, 200, map[string]any{"enabled": m.eventsEnabled(), "stats": stats})
+		jsonReply(w, 200, map[string]any{"enabled": m.eventsEnabled(), "level": level, "stats": stats})
 	})
+	mux.HandleFunc("PUT /api/observability", m.logLevelHTTP)
 	m.historyRoutes(mux)
 	m.stormRoutes(mux)
 	m.protectionScanRoutes(mux)

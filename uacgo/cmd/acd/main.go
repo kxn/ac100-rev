@@ -48,13 +48,17 @@ func main() {
 	dtlsCert := flag.String("dtls-cert", "", "RSA certificate for the AP DTLS 1.0 compatibility transport")
 	dtlsKey := flag.String("dtls-key", "", "matching RSA key")
 	eventPath := flag.String("event-log", "", "private structured decision and command log (JSONL)")
-	logMax := flag.Int("log-max-mib", 32, "maximum size of each diagnostic log segment")
-	logBackups := flag.Int("log-backups", 4, "rotated diagnostic log segments to retain")
+	logLevel := flag.String("log-level", "normal", "normal: important events and errors; debug: detailed events and optional wire trace")
+	logMax := flag.Int("log-max-mib", 8, "maximum size of each diagnostic log segment")
+	logBackups := flag.Int("log-backups", 3, "rotated diagnostic log segments to retain")
 	tracePath := flag.String("trace", "", "write private wire and decrypted CAPWAP trace JSONL")
 	httpAddress := flag.String("http", "127.0.0.1:8090", "management HTTP listen address")
 	httpAllowRemote := flag.Bool("http-allow-remote", false, "explicitly allow management HTTP on a non-loopback address (trusted management networks only)")
 	dhcpConfig := flag.String("ap-dhcp", "", "AP DHCP seed JSON; web saves to data/ap-dhcp.json; off forbids this service")
 	flag.Parse()
+	if *logLevel != "normal" && *logLevel != "debug" {
+		log.Fatal("log-level must be normal or debug")
+	}
 	if *port < 1 || *port > 65535 {
 		log.Fatal("port must be between 1 and 65535")
 	}
@@ -68,6 +72,9 @@ func main() {
 			log.Fatal(err)
 		}
 		defer events.Close()
+		if err := events.SetLevel(*logLevel); err != nil {
+			log.Fatal(err)
+		}
 		events.Event("controller.start", "data_dir", *dataDir, "http", *httpAddress, "control_port", *port)
 	}
 	if *interfaceName == "" {
@@ -114,6 +121,13 @@ func main() {
 		defer f.Close()
 		var traceMu sync.Mutex
 		e.Trace(func(direction string, data []byte) {
+			if events != nil {
+				if !events.DebugEnabled() {
+					return
+				}
+			} else if *logLevel != "debug" {
+				return
+			}
 			b, _ := json.Marshal(map[string]any{"time": time.Now().UTC(), "direction": direction, "hex": hex.EncodeToString(data)})
 			traceMu.Lock()
 			defer traceMu.Unlock()
