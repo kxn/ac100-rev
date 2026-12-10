@@ -1,0 +1,83 @@
+name: uacgo
+services:
+  ac:
+    image: ${AC_IMAGE:-go-ac:latest-amd64}
+    container_name: uacgo
+    network_mode: host
+    user: "${AC_UID:-1000}:${AC_GID:-100}"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 256m
+    environment:
+      TZ: ${AC_TIMEZONE:-UTC}
+      GOMEMLIMIT: 64MiB
+      AC_DHCP_ENABLED: "0"
+      AC_INTERFACE: ${AC_INTERFACE:-qvs0}
+      AC_HTTP_HOST: ${AC_CONTROL_IP:?Set the NAS LAN address}
+      AC_HTTP_PORT: ${AC_HTTP_PORT:-18090}
+    command:
+      - --iface
+      - ${AC_CONTROL_IP:?Set the NAS LAN address}
+      - --event-log
+      - /logs/controller.jsonl
+      - --trace
+      - /logs/wire.jsonl
+      - --log-level
+      - ${AC_LOG_LEVEL:-normal}
+      - --log-max-mib
+      - "${AC_LOG_MAX_MIB:-32}"
+      - --log-backups
+      - "${AC_LOG_BACKUPS:-8}"
+    volumes:
+      - ${AC_ROOT:?Set a persistent shared-folder path}/data:/data
+      - ${AC_ROOT:?Set a persistent shared-folder path}/certs:/certs:ro
+      - ${AC_ROOT:?Set a persistent shared-folder path}/logs:/logs
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://$${AC_HTTP_HOST}:$${AC_HTTP_PORT}/api/observability"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 8m
+        max-file: "3"
+  monitor:
+    image: ${AC_MONITOR_IMAGE:-go-ac-monitor:latest}
+    container_name: uacgo-monitor
+    network_mode: host
+    user: "${AC_UID:-1000}:${AC_GID:-100}"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    mem_limit: 96m
+    environment:
+      TZ: ${AC_TIMEZONE:-UTC}
+    depends_on:
+      ac:
+        condition: service_healthy
+    command:
+      - --url
+      - http://${AC_CONTROL_IP:?Set the NAS LAN address}:${AC_HTTP_PORT:-18090}
+      - --expected
+      - /config/expected-aps.json
+      - --events
+      - /logs/controller.jsonl
+      - --output
+      - /monitor
+    volumes:
+      - ${AC_ROOT:?Set a persistent shared-folder path}/expected-aps.json:/config/expected-aps.json:ro
+      - ${AC_ROOT:?Set a persistent shared-folder path}/logs:/logs:ro
+      - ${AC_ROOT:?Set a persistent shared-folder path}/monitor:/monitor
+    logging:
+      driver: json-file
+      options:
+        max-size: 8m
+        max-file: "3"
