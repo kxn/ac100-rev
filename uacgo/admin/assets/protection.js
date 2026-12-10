@@ -5,9 +5,20 @@ let protectionTab = "rules";
 let stormDefaults = null;
 
 function protectionConfig() {
-  return structuredClone(
-    data.config.protection || { servers: [], bindings: [], rules: [] },
-  );
+  const p = structuredClone(data.config.protection || {});
+  // Imported Go slices may be null, including references inside a rule.
+  // Normalize the editor copy so empty tables can be rendered and edited
+  // without changing the configuration received from the controller.
+  p.servers ??= [];
+  p.bindings ??= [];
+  p.rules ??= [];
+  for (const rule of p.rules) {
+    rule.aps ??= [];
+    rule.groups ??= [];
+    rule.servers ??= [];
+    rule.bindings ??= [];
+  }
+  return p;
 }
 
 function renderProtection() {
