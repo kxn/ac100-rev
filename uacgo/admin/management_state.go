@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"uacgo/cweng"
 )
 
 // Read-only diagnostics expose selected management fields, never the AP's
@@ -68,4 +69,51 @@ func (m *Manager) managementStateHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonReply(w, 200, map[string]any{"fields": fields, "received_at": time.Now()})
+}
+
+// These dynamic network sections are present in the AP's model.xml. Read
+// them separately: one unsupported section must not hide the other. WAN
+// status need not describe a Fit AP's LAN uplink, so retain the source and
+// never turn a missing/configured speed into a measured Ethernet rate.
+func (m *Manager) networkStateHTTP(w http.ResponseWriter, r *http.Request) {
+	var ap cweng.APStatus
+	for _, candidate := range m.APs() {
+		if candidate.ID == r.PathValue("id") && candidate.Online {
+			ap = candidate
+			break
+		}
+	}
+	if ap.ID == "" {
+		jsonReply(w, 404, map[string]string{"error": "AP offline or unknown"})
+		return
+	}
+	ctx, cancel := context.WithTimeout(cweng.PinAP(r.Context(), ap), 16*time.Second)
+	defer cancel()
+	sections := map[string]any{}
+	for _, name := range []string{"lan_status", "wan_status"} {
+		query, stop := context.WithTimeout(ctx, 8*time.Second)
+		body, _ := json.Marshal(map[string]any{"method": "get", "network": map[string]string{"name": name}})
+		raw, err := m.engine.RequestJSON(m.commandContext(query, ap, 0, "diagnostic_read_network_status"), ap.ID, body)
+		stop()
+		if err == nil {
+			err = modelResult(raw)
+		}
+		var reply struct {
+			Network map[string]json.RawMessage `json:"network"`
+		}
+		if err == nil {
+			err = json.Unmarshal(raw, &reply)
+		}
+		value := reply.Network[name]
+		if err == nil && (len(value) == 0 || string(value) == "null") {
+			err = errNativeModelUnavailable
+		}
+		if err != nil {
+			sections[name] = map[string]string{"error": err.Error()}
+		} else {
+			sections[name] = map[string]any{"value": value}
+		}
+		m.event("ap.network_state_read", "ap_id", ap.ID, "session", ap.ConnectedAt, "section", name, "error", eventError(err))
+	}
+	jsonReply(w, 200, map[string]any{"ap_id": ap.ID, "session": ap.ConnectedAt, "sections": sections, "received_at": time.Now(), "source": "AP native network model; WAN may not be the uplink"})
 }
