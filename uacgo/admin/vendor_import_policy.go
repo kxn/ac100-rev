@@ -212,7 +212,7 @@ func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorIm
 		p.Silence = &RoamSilence{Count: uint8(uciInt(mode, "default_roam_cnt", 3)), Seconds: uint16(uciInt(mode, "default_silence_time", 30))}
 	}
 	if mode.Value("high_performance_roam_cnt") != "" || mode.Value("high_performance_silence_time") != "" {
-		p.HighPerformanceSilence = &RoamSilence{Count: uint8(uciInt(mode, "high_performance_roam_cnt", 3)), Seconds: uint16(uciInt(mode, "high_performance_silence_time", 30))}
+		p.HighPerformanceSilence = &RoamSilence{Count: uint8(uciInt(mode, "high_performance_roam_cnt", 1)), Seconds: uint16(uciInt(mode, "high_performance_silence_time", 60))}
 	}
 	if targetMode == 0 {
 		p.CurrentMode = uciInt(mode, "cur_wireless_network_mode", 0)

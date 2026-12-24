@@ -86,7 +86,7 @@ func effectiveRoamSilence(p *MobilityConfig) RoamSilence {
 		if p.HighPerformanceSilence != nil {
 			return *p.HighPerformanceSilence
 		}
-		return RoamSilence{Count: 3, Seconds: 30}
+		return RoamSilence{Count: 1, Seconds: 60}
 	}
 	if p != nil && p.Silence != nil {
 		return *p.Silence
@@ -433,5 +433,23 @@ func (m *Manager) EnsureRuntimeV4Defaults() {
 	if m.config.Mobility == nil {
 		v := defaultV4Mobility()
 		m.config.Mobility = &v
+	}
+	if m.config.BandNavigation == nil {
+		// 1.4.4 golden capture sends 0x3a = 01 14 04 0a. The AP does not treat
+		// the enable byte as a standalone 5G-preference switch: its dms
+		// wss_steer_config_load reads the same four bytes, stores the enable
+		// byte into WSS config +260, and takes the reset path when it is zero.
+		m.config.BandNavigation = &BandNavigation{Enabled: true, Threshold5G: 20, Difference: 4, MaxFailures: 10}
+	} else if usesV4Modes(m.config) && m.config.BandNavigation.Enabled == false && m.config.BandNavigation.Threshold5G == 20 && m.config.BandNavigation.Difference == 4 && m.config.BandNavigation.MaxFailures == 10 {
+		// Older Go controllers wrote this disabled/20/4/10 tuple as their
+		// global default. Migrate that exact legacy default to the original
+		// 1.4.4 enabled state; an explicit non-default policy is preserved.
+		m.config.BandNavigation.Enabled = true
+	}
+	if m.config.Mobility != nil {
+		oldHighPerformanceSilence := m.config.Mobility.HighPerformanceSilence != nil && *m.config.Mobility.HighPerformanceSilence == (RoamSilence{Count: 3, Seconds: 30})
+		if m.config.Mobility.HighPerformanceSilence == nil || (usesV4Modes(m.config) && oldHighPerformanceSilence) {
+			m.config.Mobility.HighPerformanceSilence = &RoamSilence{Count: 1, Seconds: 60}
+		}
 	}
 }

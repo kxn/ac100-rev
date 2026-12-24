@@ -219,3 +219,42 @@ func TestEnsureRuntimeV4DefaultsUsesOriginalMode(t *testing.T) {
 		t.Fatalf("runtime mobility default = %+v", m.config.Mobility)
 	}
 }
+
+func TestEnsureRuntimeV4DefaultsMigratesLegacyBandNavigation(t *testing.T) {
+	m := &Manager{}
+	m.config.BandNavigation = &BandNavigation{Threshold5G: 20, Difference: 4, MaxFailures: 10}
+	p := defaultV4Mobility()
+	p.HighPerformanceSilence = &RoamSilence{Count: 3, Seconds: 30}
+	m.config.Mobility = &p
+	m.EnsureRuntimeV4Defaults()
+	if !m.config.BandNavigation.Enabled {
+		t.Fatal("legacy disabled/20/4/10 band navigation was not migrated to the 1.4.4 golden state")
+	}
+	if m.config.Mobility.HighPerformanceSilence == nil || *m.config.Mobility.HighPerformanceSilence != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatal("legacy high-performance silence was not migrated to the 1.4.4 golden state", m.config.Mobility.HighPerformanceSilence)
+	}
+}
+
+func TestEnsureRuntimeV4DefaultsPreservesExplicitBandNavigationPolicy(t *testing.T) {
+	m := &Manager{}
+	p := defaultV4Mobility()
+	m.config.Mobility = &p
+	m.config.BandNavigation = &BandNavigation{Enabled: false, Threshold5G: 30, Difference: 4, MaxFailures: 10}
+	m.EnsureRuntimeV4Defaults()
+	if m.config.BandNavigation.Enabled || m.config.BandNavigation.Threshold5G != 30 {
+		t.Fatal("explicit non-default V4 band navigation policy was overwritten", m.config.BandNavigation)
+	}
+}
+
+func TestV4DefaultsMatchGoldenBandNavigationAndSilence(t *testing.T) {
+	m := &Manager{}
+	p := defaultV4Mobility()
+	m.config.Mobility = &p
+	m.EnsureRuntimeV4Defaults()
+	if got := m.config.BandNavigation.element().Value[10:]; !bytes.Equal(got, []byte{1, 20, 4, 10}) {
+		t.Fatal("V4 band-navigation wire is not the golden 01 14 04 0a", got)
+	}
+	if got := effectiveRoamSilence(m.config.Mobility); got != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatal("V4 high-performance silence is not the golden 1/60", got)
+	}
+}
