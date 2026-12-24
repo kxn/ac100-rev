@@ -6,19 +6,6 @@ import (
 	"testing"
 )
 
-func TestV6ModeIsCompatibilityAndLegacyModesCannotBeConfigured(t *testing.T) {
-	m, _ := testController(t)
-	p := defaultMobility()
-	if p.NetworkMode != 2 || m.effectiveMobilityMode(Config{Mobility: &p}) != 2 {
-		t.Fatal("V6 shipped mode")
-	}
-	for _, mode := range []int{0, 1} {
-		p.NetworkMode = mode
-		if p.validate(Config{}) == nil {
-			t.Fatal("V6 Web-forbidden mode accepted", mode)
-		}
-	}
-}
 func TestMobilityModeAndRSSIStatisticsActuallyReachAP(t *testing.T) {
 	m, e := testController(t)
 	f, ap := newDeferredAP(t, e)

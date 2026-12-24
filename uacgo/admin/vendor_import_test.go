@@ -156,7 +156,7 @@ func TestVendorConversionKeepsBindingsNamesAndWireUnits(t *testing.T) {
 	if cfg.Services[1].APs[0] != ap || cfg.Services[1].AutoBindFrequencies != nil {
 		t.Fatal("manual service became automatic")
 	}
-	if converted.Report.PolicyReference == "" || cfg.Mobility.ModeSource != v4ModeSource || len(converted.Report.Warnings) != 1 {
+	if converted.Report.PolicyReference == "" || cfg.Mobility.ModeSource != v4ModeSource || len(converted.Report.Warnings) != 0 {
 		t.Fatal(converted.Report.Warnings)
 	}
 	if len(cfg.Templates) != 1 || cfg.Templates[0].Options.Radios[0].Advanced.DCS == nil {
@@ -244,7 +244,7 @@ func TestVendorConversionNeverSilentlyChangesLegacyMode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Report.SourceMode != 1 || got.Report.TargetMode != 2 || got.Config.Mobility.ModeSource != v4ModeSource || len(got.Report.Warnings) != 2 {
+	if got.Report.SourceMode != 1 || got.Report.TargetMode != 2 || got.Config.Mobility.ModeSource != v4ModeSource || len(got.Report.Warnings) != 1 {
 		t.Fatal(got.Report)
 	}
 	if !got.Config.Mobility.Default.R || !got.Config.Mobility.Default.K || !got.Config.Mobility.Default.V {

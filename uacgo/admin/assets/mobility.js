@@ -6,8 +6,8 @@ let mobilityData = null;
 
 function defaultMobilityFallback() {
   return {
-    mode_source: "tl-ac100-v6-1.0.3",
-    network_mode: 2,
+    mode_source: "tl-ac100-v4-1.4.4",
+    network_mode: 1,
     balance: [],
     roaming: [],
     default_roaming: {
@@ -44,12 +44,6 @@ function defaultMobilityFallback() {
 
 function currentMobilityConfig() {
   return mobilityData || data.config.mobility || defaultMobilityFallback();
-}
-
-function currentRoamingVersion() {
-  return currentMobilityConfig().mode_source === "tl-ac100-v4-1.4.3"
-    ? "v4"
-    : "v6";
 }
 
 function currentNetworkMode() {
@@ -142,24 +136,22 @@ function renderMobility(view) {
   }
   return `<form id="roaming-default-form" data-inline="1" novalidate>${roamSettingsFields(p.default_roaming)}
     <details class="advanced-section"><summary>控制器策略与调试</summary><div class="form-grid">
-      ${select("mode_source", "漫游与客户端调度策略", { "tl-ac100-v4-1.4.3": "V4 · 1.4.3", "tl-ac100-v6-1.0.3": "V6 · 1.0.3" }, p.mode_source)}
       ${field("silence_count", "漫游次数门限", p.silence?.count ?? 3, "number", 'min="1" max="255" required', "次")}
       ${field("silence_seconds", "静默时间", p.silence?.seconds ?? 30, "number", 'min="0" max="65535" required', "秒")}
       ${field("high_silence_count", "高性能漫游次数门限", p.high_performance_silence?.count ?? 3, "number", 'min="1" max="255" required', "次")}
       ${field("high_silence_seconds", "高性能静默时间", p.high_performance_silence?.seconds ?? 30, "number", 'min="0" max="65535" required', "秒")}
-      </div><p class="help">V6调度仅支持兼容模式；切换至V6时，无线网络模式将同步设为兼容模式。</p></details>
+      </div><p class="help">当前固定使用 TL-AC100 V4 1.4.4 调度策略。</p></details>
     ${formEnd("保存")}</form>${mobilityRuleTable("roaming", p.roaming || [])}${renderSyncDetails(["roaming", "roaming-mode", "roaming-result"])}`;
 }
 function renderNetworkMode() {
   const p = currentMobilityConfig();
-  const v4 = currentRoamingVersion() === "v4";
   const hp = mobilityStatus.high_performance;
   return (
     panel(
       "无线网络模式",
       `<form id="network-mode-form" data-inline="1" novalidate><div class="form-grid">
-    ${select("network_mode", "无线网络模式", v4 ? { 0: "自动模式", 1: "高性能模式", 2: "兼容模式" } : { 2: "兼容模式" }, p.network_mode)}
-    </div><p class="help">${v4 ? "自动模式超过AP数或客户端数门限时回退为兼容模式。" : "当前选择V6客户端调度策略，固件此入口仅支持兼容模式。"}</p>
+    ${select("network_mode", "无线网络模式", { 0: "自动模式", 1: "高性能模式", 2: "兼容模式" }, p.network_mode)}
+    </div><p class="help">自动模式超过AP数或客户端数门限时回退为兼容模式。</p>
     <details class="advanced-section" ${p.network_mode === 0 ? "open" : ""}><summary>自动模式门限</summary><div class="form-grid">
     ${field("auto_aps", "高性能AP数上限", p.automatic_limits?.aps ?? 5, "number", 'min="1" max="2147483647" required', "台")}
     ${field("auto_stations", "高性能客户端数上限", p.automatic_limits?.stations ?? 30, "number", 'min="0" max="2147483647" required', "台")}
@@ -280,7 +272,6 @@ document.addEventListener("click", async (event) => {
     const identity =
       kind === "default"
         ? `<div class="form-grid">
-            ${select("mode_source", "漫游与客户端调度策略", { "tl-ac100-v4-1.4.3": "V4 · 1.4.3", "tl-ac100-v6-1.0.3": "V6 · 1.0.3" }, p.mode_source || "tl-ac100-v6-1.0.3")}
             ${select("network_mode", "网络模式", { 0: "自动模式", 2: "兼容模式", 1: "高性能模式" }, p.network_mode)}
           </div>
           <fieldset data-v4-mode>
@@ -335,7 +326,6 @@ document.addEventListener("click", async (event) => {
       "",
       `<form id="mobility-form" novalidate>${identity}${fields}${formEnd()}</form>`,
     );
-    if (kind === "default") updateMobilityVersionForm();
   } catch (e) {
     toast(e.message);
   }
@@ -373,7 +363,7 @@ document.addEventListener("submit", async (event) => {
       if (kind === "default") {
         p.default_roaming = s;
         p.network_mode = n("network_mode");
-        p.mode_source = f.elements.mode_source.value;
+        p.mode_source = "tl-ac100-v4-1.4.4";
         p.acs_timeout = n("acs_timeout");
         p.automatic_limits = {
           aps: n("auto_aps"),
@@ -407,26 +397,6 @@ document.addEventListener("submit", async (event) => {
   }
 });
 
-function updateMobilityVersionForm() {
-  const f = document.querySelector("#mobility-form");
-  if (!f?.elements.mode_source) return;
-  const v4 = f.elements.mode_source.value === "tl-ac100-v4-1.4.3";
-  for (const o of f.elements.network_mode.options)
-    o.disabled = !v4 && o.value !== "2";
-  if (!v4) f.elements.network_mode.value = "2";
-  f.querySelectorAll("[data-v4-mode]").forEach((e) => {
-    e.hidden = !v4;
-  });
-}
-
-document.addEventListener("change", (event) => {
-  if (
-    event.target.form?.id === "mobility-form" &&
-    event.target.name === "mode_source"
-  )
-    updateMobilityVersionForm();
-});
-
 document.addEventListener("submit", async (event) => {
   const f = event.target;
   if (
@@ -446,11 +416,7 @@ document.addEventListener("submit", async (event) => {
     const n = (k) => Number(f.elements[k].value);
     if (f.id === "roaming-default-form") {
       p.default_roaming = readRoamSettings(f);
-      p.mode_source = f.elements.mode_source.value;
-      if (p.mode_source === "tl-ac100-v6-1.0.3") {
-        p.network_mode = 2;
-        p.current_network_mode = 0;
-      }
+      p.mode_source = "tl-ac100-v4-1.4.4";
       p.silence = { count: n("silence_count"), seconds: n("silence_seconds") };
       p.high_performance_silence = {
         count: n("high_silence_count"),

@@ -51,7 +51,7 @@ func (m *Manager) submitRRMRadioPlan(ctx context.Context, ap cweng.APStatus, cfg
 	var job RRMJob
 	var id string
 	for key, j := range m.rrmJobs {
-		if (j.State == "applying" || j.State == "failed" && j.submissionFailed) && j.Rule.usesV4() && (!j.CommonChannel || j.Phase != "") && j.Targets[ap.ID].Equal(ap.ConnectedAt) && (j.AppliedSignature == "" || j.AppliedSignature == wirelessConfigKey(raw)) {
+		if (j.State == "applying" || j.State == "failed" && j.submissionFailed) && (!j.CommonChannel || j.Phase != "") && j.Targets[ap.ID].Equal(ap.ConnectedAt) && (j.AppliedSignature == "" || j.AppliedSignature == wirelessConfigKey(raw)) {
 			job, id = j, key
 			break
 		}

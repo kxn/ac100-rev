@@ -203,11 +203,8 @@ func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorIm
 		report.Warnings = append(report.Warnings, fmt.Sprintf("显式迁移模式%d→%d：旧高性能/自动模式的共同信道ACS和模式触发语义不等价；其余配置保留，不宣称无损迁移", sourceMode, targetMode))
 	}
 	p.NetworkMode = targetMode
-	if targetMode == 0 || targetMode == 1 || report.HardwareVersion == "4.0" {
-		p.ModeSource = v4ModeSource
-		report.PolicyReference = "TL-AC100 V4.0 1.4.3 Build 240715 Rel.80898n"
-		report.Warnings = append(report.Warnings, "保留V4网络模式：模式控制、候选和估速按官网下载的1.4.3策略族；PMK共用分支与原NULL缺陷修复已单列；未取得1.4.4，不宣称两个发布版本已逐函数确认相同")
-	}
+	p.ModeSource = v4ModeSource
+	report.PolicyReference = "TL-AC100 V4.0 1.4.4 Build 240911 Rel.65759n"
 	if mode.Value("default_roam_cnt") != "" || mode.Value("default_silence_time") != "" {
 		p.Silence = &RoamSilence{Count: uint8(uciInt(mode, "default_roam_cnt", 3)), Seconds: uint16(uciInt(mode, "default_silence_time", 30))}
 	}
@@ -269,9 +266,6 @@ func convertVendorGlobals(a *vendorbackup.Archive, cfg *Config, report *VendorIm
 	opt := vendorSection(a, "apmng_rrm", "settings")
 	if len(opt.Values) > 0 {
 		rule := defaultRRMRule()
-		if cfg.Mobility != nil && cfg.Mobility.ModeSource == v4ModeSource {
-			rule.StrategyVersion = "v4"
-		}
 		rule.ID = "vendor-rrm"
 		rule.Name = "原AC无线优化"
 		rule.Enabled = true

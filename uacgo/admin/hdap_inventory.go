@@ -116,7 +116,13 @@ func (m *Manager) createHDAPLocked(ap *cweng.APEntry, initialize func(*cweng.APE
 			entry.Name = profile.Name
 		}
 		snapshot := entry.OfflineStatus()
-		next[entry.MAC] = apIdentity{ID: entry.EntryID, Model: entry.ModelID, Connection: entry.ConnectionTime, HDAP: &snapshot}
+		row := apIdentity{ID: entry.EntryID, Model: entry.ModelID, Connection: entry.ConnectionTime, HDAP: &snapshot}
+		if entry.FirmwareID != "" {
+			row.FirmwareID = entry.FirmwareID
+			row.BlockedFirmware = append([]string(nil), entry.BlockedFirmware...)
+		}
+		row.VapParent = entry.VapParent
+		next[entry.MAC] = row
 		snapshots = append(snapshots, snapshot)
 	}
 	if err := planHDAPCreationRadios(&cfg, entries, inherited); err != nil {

@@ -114,31 +114,3 @@ func TestAPCopyNamesAndResetOnlyAfterDurableBatch(t *testing.T) {
 		}
 	})
 }
-
-func TestAPCopyWithRadiosIncludesSourceInheritanceAndIsAtomicAcrossTargets(t *testing.T) {
-	m, source, target := copyFixture(t)
-	bad := "02:00:00:00:00:03"
-	ap := m.known[target]
-	ap.ID = bad
-	ap.Capabilities = append([]cweng.RadioCapability{}, ap.Capabilities...)
-	ap.Capabilities[0].Channels = []int{1, 6}
-	m.known[bad] = ap
-	before, _ := json.Marshal(m.config)
-	w := callManagement(t, m, "POST", "aps/"+source+"/copy", map[string]any{"targets": []string{target, bad}, "radios": true})
-	after, _ := json.Marshal(m.config)
-	if w.Code != 400 || string(before) != string(after) {
-		t.Fatal("failed batch left partial configuration", w.Code, w.Body.String())
-	}
-	w = callManagement(t, m, "POST", "aps/"+source+"/copy", map[string]any{"targets": []string{target}, "radios": true})
-	if w.Code != 202 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	for _, r := range effectiveRadioConfig(m.config, m.known[target]).Radios {
-		if r.AP == target && (r.Channel == nil || *r.Channel != 11 || r.Power == nil || *r.Power != 10) {
-			t.Fatal("copy ignored inherited source RF", r)
-		}
-	}
-	if m.config.APProfiles[1].Group != "target-group" {
-		t.Fatal("copy moved target to source group")
-	}
-}

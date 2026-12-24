@@ -67,3 +67,22 @@ func TestParseAPEntryFromFixture(t *testing.T) {
 	}
 	t.Logf("model=%d serial=%s", ap.ModelID, ap.Serial)
 }
+
+func TestParseAPEntryReadsPrivateVapInfoListAndMapsParent(t *testing.T) {
+	list := capwap.PrivVapInfoList{{MAC: [6]byte{2, 1, 2, 3, 4, 5}, RadioID: 1, WLANID: 2, Flags: 0x40}}
+	p, _ := capwap.NewParsedPacket(3)
+	p.Elements = []capwap.Element{{Type: 0x008c, Value: list.AssembleValue()}}
+	entry, err := ParseAPEntry(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entry.VapInfoList) != 1 || entry.VapInfoList[0].MAC != list[0].MAC || entry.VapInfoList[0].Flags&0x40 == 0 {
+		t.Fatal("private 0x8c not retained on APEntry", entry.VapInfoList)
+	}
+	entry.VapParent = "parent-id"
+	s := &Session{apEntry: entry}
+	status := s.statusLocked()
+	if status.VapParent != "parent-id" || !status.MeshPAPKnown || status.MeshPAP != "parent-id" {
+		t.Fatal("0x8c parent did not map to AP physical uplink", status)
+	}
+}

@@ -86,7 +86,7 @@ func (m *Manager) applyReporting(ctx context.Context, ap cweng.APStatus, cfg Con
 	m.mu.Lock()
 	value := m.reportingDatabaseLocked().AssembleValue()
 	m.mu.Unlock()
-	m.submitRuntimeControl(ctx, ap, "reporting", value, []capwap.Element{privateSetting(0x55, value)})
+	m.submitRuntimeControl(ctx, ap, "reporting", value, []capwap.Element{privateZeroHeaderSetting(0x55, value)})
 }
 
 // A native RF submission is consumed at queue acceptance. ACKs diagnose the
@@ -431,7 +431,7 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 		jsonReply(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	if usesV4Modes(next) && !off {
+	if !off {
 		region := uint8(255)
 		if state := m.nativeRegionLocked(selectedAP); state != nil {
 			region = state.Region
@@ -440,8 +440,6 @@ func (m *Manager) saveRadioHTTP(w http.ResponseWriter, req *http.Request) {
 			jsonReply(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
-	} else if manualLinkage {
-		r = normalizeLinkageRadio(r, *capability, next, selectedAP)
 	}
 	if idx < 0 {
 		next.Radios = append(next.Radios, r)

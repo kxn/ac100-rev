@@ -22,9 +22,6 @@ type v4RRMRun struct {
 
 func newRRMRunForRule(nodes []rrmNode, rule RRMRule) (*rrmRun, error) {
 	r := newRRMRun(nodes)
-	if !rule.usesV4() {
-		return r, nil
-	}
 	v := &v4RRMRun{phase: "power", group: make([]int, len(nodes)), ap: make([]int, len(nodes)), radio: make([]int, len(nodes)), powers: make([]firmware.V4Power, len(nodes)), channelOK: make([]bool, len(nodes)), powerOK: make([]bool, len(nodes))}
 	if rule.Channel {
 		v.phase = "channel"
@@ -84,7 +81,6 @@ func newRRMRunForRule(nodes []rrmNode, rule RRMRule) (*rrmRun, error) {
 		}
 	}
 	r.v4 = v
-	r.multi5G = false
 	return r, nil
 }
 
@@ -261,30 +257,11 @@ func (r *rrmRun) finishV4Pass(rule RRMRule) bool {
 }
 
 func (r *rrmRun) finishPass(rule RRMRule) (bool, error) {
-	if r.v4 != nil {
-		return r.finishV4Pass(rule), nil
-	}
-	if r.pass == 0 && r.multi5G {
-		r.pass = 1
-		return true, nil
-	}
-	changed, err := r.calculate(rule, r.round == 1)
-	if err != nil {
-		return false, err
-	}
-	if rule.Power && changed && r.round == 1 {
-		r.round = 2
-		r.pass = 0
-		return true, nil
-	}
-	return false, nil
+	return r.finishV4Pass(rule), nil
 }
 
 func (r *rrmRun) measurementElement(mac [6]byte, index int, channel int) capwap.Element {
 	n := r.nodes[index]
-	if r.v4 == nil {
-		return ndpElement(mac, n, channel, r.levels[index])
-	}
 	if r.v4.phase == "power" {
 		return privateSetting(0x5c, (capwap.PrivNdpPara{MAC: mac, U8a: n.Cap.RadioID, U8b: 0xab, W1: 1, W2: 60, W3: 6, U8c: 254, U8d: 254, U8e: uint8(r.v4.powers[index].Current), U8f: 1, Tail: []byte{byte(channel)}}).AssembleValue())
 	}

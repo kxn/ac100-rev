@@ -275,27 +275,29 @@ func TestRuntimeRoamEditDoesNotReinvokeMasterReportingOrWorkingChannelCallbacks(
 	}
 }
 
-func TestRuntimeWorkingChannelQueueFailureConsumesCallbackAndStopsRoamTail(t *testing.T) {
+func TestRuntimeWorkingChannelQueueFailureStillAttemptsRoamTail(t *testing.T) {
 	m, f, ap, cfg := runtimeControlFixture(t)
 	ap.ConnectedAt = ap.ConnectedAt.Add(time.Hour) // AP DB has advanced beyond the available CAP transport.
 	m.mu.Lock()
 	m.known[ap.ID] = ap
 	m.mu.Unlock()
 	if m.applyMobility(context.Background(), ap, cfg) {
-		t.Fatal("failed66 submission did not stop the native callback")
+		t.Fatal("failed66 submission reported success")
 	}
 	m.mu.Lock()
 	first := m.runtimeControls[ap.ID+"/master-working-channels"]
-	if first == nil || first.Submitted || m.runtimeControls[ap.ID+"/roaming-mode"] != nil || m.runtimeControls[ap.ID+"/roaming"] != nil {
+	modeFlight := m.runtimeControls[ap.ID+"/roaming-mode"]
+	roamFlight := m.runtimeControls[ap.ID+"/roaming"]
+	if first == nil || first.Submitted || modeFlight == nil || roamFlight == nil || modeFlight.Submitted || roamFlight.Submitted {
 		m.mu.Unlock()
-		t.Fatal("failed66 continued9d/57 or lost its consumed attempt")
+		t.Fatal("failed66 consumed the 9d/57 attempts or falsely marked them submitted", first, modeFlight, roamFlight)
 	}
 	m.mu.Unlock()
 	if m.applyMobility(context.Background(), ap, cfg) {
 		t.Fatal("poll revived a consumed native callback failure")
 	}
 	m.mu.Lock()
-	repeated := m.runtimeControls[ap.ID+"/master-working-channels"] != first
+	repeated := m.runtimeControls[ap.ID+"/master-working-channels"] != first || m.runtimeControls[ap.ID+"/roaming-mode"] != modeFlight || m.runtimeControls[ap.ID+"/roaming"] != roamFlight
 	m.mu.Unlock()
 	if repeated || len(runtimeControlOrder(f)) != 0 {
 		t.Fatal("failed callback introduced a repeat attempt or packet")
@@ -394,5 +396,53 @@ func TestRuntimeFailureDoesNotBlockNativeConfigurationChecksum(t *testing.T) {
 				t.Fatal("independent completion hid a diagnostic or lost its own receipt", state, diagnostic)
 			}
 		})
+	}
+}
+
+func TestControlWireTraceCoversAllFourRoamingControls(t *testing.T) {
+	p := defaultMobility()
+	params := roamingParametersFor("ap", Config{Mobility: &p})
+	silence := capwap.PrivSilenceParams{A: 3, B: 30}
+	elements := []capwap.Element{
+		privateSetting(0x55, capwap.PrivStatisticsControl{A: 1, B: 1, C: 1, D: 120, E: 30, F: 120}.AssembleValue()),
+		privateSetting(0x66, (capwap.PrivApWorkingChannelList{}).AssembleValue()),
+		privateSetting(0x9d, silence.AssembleValue()),
+		privateSetting(0x57, params.wire()),
+	}
+	trace := controlWireTrace(elements)
+	want := []struct {
+		typ, n int
+	}{{0x55, 9}, {0x66, 24}, {0x9d, 3}, {0x57, 36}}
+	if len(trace) != len(want) {
+		t.Fatal("control trace dropped a roaming element", trace)
+	}
+	for i, w := range want {
+		if trace[i]["type"] != uint16(w.typ) || trace[i]["length"] != w.n || trace[i]["hex"] == "" {
+			t.Fatal("control trace payload metadata differs", i, trace[i], w)
+		}
+		if len(trace[i]["hex"].(string)) != w.n*2 {
+			t.Fatal("control trace hex truncated", i, trace[i])
+		}
+	}
+}
+
+func TestStatisticsControlExplicitRefreshRebuildsCacheAndDedupKey(t *testing.T) {
+	m, _ := testController(t)
+	p := defaultMobility()
+	p.Default.Statistics, p.Default.StatisticsInterval = true, 17
+	m.mu.Lock()
+	m.config.Mobility = &p
+	m.applied["ap/reporting"] = "stale"
+	m.mu.Unlock()
+	got := m.RefreshStatisticsControl()
+	if got.B != 1 || got.E != 17 {
+		t.Fatal("explicit refresh did not rebuild 0x55 from current config", got)
+	}
+	m.mu.Lock()
+	_, stale := m.applied["ap/reporting"]
+	cached := *m.statisticsDB
+	m.mu.Unlock()
+	if stale || cached != got {
+		t.Fatal("explicit refresh kept stale reporting dedup or cache", stale, cached)
 	}
 }

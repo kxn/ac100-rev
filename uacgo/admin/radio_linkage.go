@@ -71,19 +71,16 @@ func putLinkedRadio(cfg *Config, r RadioSetting) {
 // not candidates in a minimum-change optimization. Radio enable state is never
 // changed by the peer-radio strategy.
 func planRadioLinkage(cfg *Config, ap cweng.APStatus, edited uint8) error {
-	return planRadioLinkageWithPolicy(cfg, ap, edited, usesV4Modes(*cfg))
+	return planRadioLinkageWithPolicy(cfg, ap, edited)
 }
 
-func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4 bool) error {
+func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8) error {
 	p := ap.RadioLinkage
 	if p == nil || len(p.Rows) == 0 {
 		return nil
 	}
 	source, sourceCap := linkageRadioState(*cfg, ap, edited)
-	memberFits := linkageMemberFits
-	if v4 {
-		memberFits = v4LinkageMemberFits
-	}
+	memberFits := v4LinkageMemberFits
 	var candidates []cweng.RadioLinkageRow
 	for _, row := range p.Rows {
 		if !linkageRowActive(row, p, linkageRegion(*cfg, ap)) {
@@ -101,13 +98,10 @@ func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4
 	if len(candidates) == 0 {
 		return nil
 	}
-	peers := append([]cweng.RadioCapability{}, ap.Capabilities...)
-	if v4 {
-		peers = peers[:0]
-		for _, capability := range ap.Capabilities {
-			if capability.Band == sourceCap.Band {
-				peers = append(peers, capability)
-			}
+	peers := []cweng.RadioCapability{}
+	for _, capability := range ap.Capabilities {
+		if capability.Band == sourceCap.Band {
+			peers = append(peers, capability)
 		}
 	}
 	sort.SliceStable(peers, func(i, j int) bool { return peers[i].RadioID < peers[j].RadioID })
@@ -125,7 +119,7 @@ func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4
 			}
 			peer, _ := linkageRadioState(*cfg, ap, cap.RadioID)
 			for _, member := range row.Radios {
-				modeDiffers := v4 && source.Advanced != nil && peer.Advanced != nil && source.Advanced.Mode != peer.Advanced.Mode
+				modeDiffers := source.Advanced != nil && peer.Advanced != nil && source.Advanced.Mode != peer.Advanced.Mode
 				if member.Radio == cap.RadioID && (!memberFits(peer, cap, ap, member) || member.EqualChannel || modeDiffers) {
 					noChange = false
 					break
@@ -172,10 +166,7 @@ func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4
 			break
 		}
 	}
-	used := []int{linkageChannel(source, ap)}
-	if v4 {
-		used[0] = nativeRFChannel(source)
-	}
+	used := []int{nativeRFChannel(source)}
 	next := *cfg
 	next.Radios = append([]RadioSetting{}, cfg.Radios...)
 	for _, cap := range peers {
@@ -187,7 +178,7 @@ func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4
 				continue
 			}
 			peer, _ := linkageRadioState(next, ap, cap.RadioID)
-			if v4 {
+			{
 				linked, changed := v4RRSTPeer(source, peer, cap, member, equal, &used)
 				if changed {
 					putLinkedRadio(&next, linked)
@@ -205,132 +196,10 @@ func planRadioLinkageWithPolicy(cfg *Config, ap cweng.APStatus, edited uint8, v4
 				}
 				continue
 			}
-			a := defaultRadioAdvanced(cap)
-			if peer.Advanced != nil {
-				a = *peer.Advanced
-			}
-			// RRST relation unit always links the PHY mode to the edited radio.
-			if source.Advanced != nil {
-				a.Mode = source.Advanced.Mode
-			} else {
-				a.Mode = defaultRadioAdvanced(sourceCap).Mode
-			}
-			ch := linkageChannel(peer, ap)
-			alreadyAllowed := hasInt(member.Channels, ch)
-			if equal {
-				ch = linkageChannel(source, ap)
-			} else {
-				domain := []int{}
-				if member.DefaultChannel != nil {
-					domain = append(domain, *member.DefaultChannel)
-				}
-				for _, c := range member.Channels {
-					if member.DefaultChannel == nil || c != *member.DefaultChannel {
-						domain = append(domain, c)
-					}
-				}
-				if !alreadyAllowed || hasInt(used, ch) {
-					found := false
-					for _, c := range domain {
-						if !hasInt(used, c) {
-							ch = c
-							found = true
-							break
-						}
-					}
-					if !found {
-						return fmt.Errorf("AP 上报的射频联动策略没有可用的互斥信道")
-					}
-				}
-				used = append(used, ch)
-			}
-			// @72750c: compliance prefers auto (enum2), then the highest
-			// allowed enum. Its existing-channel branch intentionally skips
-			// bandwidth correction; do not replace this with a joint solver.
-			if (equal || !alreadyAllowed) && !hasInt(member.Bandwidths, a.Bandwidth) {
-				if hasInt(member.Bandwidths, 2) {
-					a.Bandwidth = 2
-				} else {
-					for bw := 5; bw >= 0; bw-- {
-						if hasInt(member.Bandwidths, bw) {
-							a.Bandwidth = bw
-							break
-						}
-					}
-				}
-			}
-			peer.Advanced = &a
-			value := ch
-			peer.Channel = &value
-			native := value
-			if native == 0 {
-				native = -1
-			}
-			setNativeRFChannel(&peer, native)
-			if err := validateAdvanced(peer, ap, cap); err != nil {
-				return err
-			}
-			putLinkedRadio(&next, peer)
-			break
 		}
 	}
 	*cfg = next
 	return nil
-}
-
-// normalizeLinkageRadio is apmngr_get_linkage_chnl_bwMode @5dd2d8.
-// This path uses table zero, independently of the peer strategy's current table.
-func normalizeLinkageRadio(r RadioSetting, cap cweng.RadioCapability, cfg Config, ap cweng.APStatus) RadioSetting {
-	p := ap.RadioLinkage
-	if p == nil || len(p.Rows) == 0 {
-		return r
-	}
-	channel, bandwidth := linkageChannel(r, ap), linkageBandwidth(r, cap)
-	defaultBW, defaultChannel := 2, 0
-	if i := int(r.Radio) - 1; i >= 0 {
-		if i < len(p.DefaultBandwidths) {
-			defaultBW = int(p.DefaultBandwidths[i])
-		}
-		if i < len(p.DefaultChannels) {
-			defaultChannel = int(p.DefaultChannels[i])
-		}
-	}
-	keepChannel := false
-	region := linkageRegion(cfg, ap)
-	for _, row := range p.Rows {
-		if row.TableMask&1 == 0 || region != 255 && len(row.Regions) != 0 && !hasInt(row.Regions, region) {
-			continue
-		}
-		for _, member := range row.Radios {
-			if member.Radio != r.Radio || !hasInt(member.Channels, channel) {
-				continue
-			}
-			if linkageBandwidthAllowed(member, bandwidth) {
-				return r
-			}
-			if linkageBandwidthAllowed(member, defaultBW) {
-				keepChannel = true
-			}
-		}
-	}
-	if !keepChannel {
-		channel = defaultChannel
-	}
-	a := defaultRadioAdvanced(cap)
-	if r.Advanced != nil {
-		a = *r.Advanced
-	}
-	a.Bandwidth = defaultBW
-	r.Advanced = &a
-	if r.Channel == nil || *r.Channel != channel {
-		native := channel
-		if native == 0 {
-			native = -1
-		}
-		setNativeRFChannel(&r, native)
-	}
-	r.Channel = &channel
-	return r
 }
 
 func linkageBandwidthAllowed(member cweng.RadioLinkageMember, bw int) bool {

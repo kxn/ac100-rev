@@ -155,7 +155,7 @@ func perSSIDWorkingChannelElements(ap cweng.APStatus, cfg Config, assignments WL
 		for _, rec := range records {
 			payload = append(payload, rec...)
 		}
-		els = append(els, privateSetting(0xc0, payload))
+		els = append(els, privateZeroHeaderSetting(0xc0, payload))
 	}
 	return els
 }
@@ -177,7 +177,7 @@ func workingChannelElements(ap cweng.APStatus, cfg Config, bitmap capwap.PrivApW
 		}
 		return "", nil
 	}
-	return "working-channels", []capwap.Element{privateSetting(0x66, bitmap.AssembleValue())}
+	return "working-channels", []capwap.Element{privateZeroHeaderSetting(0x66, bitmap.AssembleValue())}
 }
 
 // queueWorkingChannels snapshots the complete payload under the manager
@@ -269,9 +269,10 @@ func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.
 	if m.runtimeControls == nil {
 		m.runtimeControls = map[string]*runtimeControlSubmission{}
 	}
-	flight := &runtimeControlSubmission{AP: ap, Version: version}
+	flight := &runtimeControlSubmission{AP: ap, Version: version, Trace: controlWireTrace(els)}
 	m.runtimeControls[key] = flight
 	m.status[key] = ApplyStatus{AP: ap.ID, Service: item, State: "queued", At: time.Now()}
+	m.logControlSubmit(ap, item, flight.Trace)
 	var tickets []*cweng.CommandTicket
 	var submitErr error
 	for _, el := range els {
@@ -300,6 +301,8 @@ func (m *Manager) queueWorkingChannelPolicyLocked(ctx context.Context, ap cweng.
 		if current, ok := m.known[ap.ID]; ok && current.ConfigurationActive() && current.ConnectedAt.Equal(ap.ConnectedAt) && m.applied[key] == version && m.runtimeControls[key] == flight {
 			m.status[key] = st
 		}
+		m.event("control.wire_result", "ap_id", ap.ID, "session", ap.ConnectedAt, "kind", item,
+			"state", st.State, "error", st.Error, "controls", flight.Trace)
 	}()
 	return submitErr == nil
 }

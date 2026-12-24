@@ -119,7 +119,13 @@ func (m *Manager) syncRegionMeshOrderLocked() {
 		if !ok || ap.EntryID != fact.EntryID || !ap.ConnectedAt.Equal(fact.ConnectedAt) || ap.MeshParent != fact.MeshParent {
 			continue
 		}
-		ap.MeshPAP, ap.MeshPAPKnown, ap.MeshPAPVersion = fact.MeshPAP, fact.MeshPAPKnown, fact.MeshPAPVersion
+		if fact.MeshPAP == "" && ap.VapParent != "" {
+			// A Join 0x8c wireless parent survives startup until the native
+			// mesh DB publishes a newer physical-uplink fact.
+			ap.MeshPAP, ap.MeshPAPKnown = ap.VapParent, true
+		} else {
+			ap.MeshPAP, ap.MeshPAPKnown, ap.MeshPAPVersion = fact.MeshPAP, fact.MeshPAPKnown, fact.MeshPAPVersion
+		}
 		// Leave lifecycle-owned MeshOrphan untouched: consuming that
 		// transition here would hide the later RF-freeze callback.
 		orphans[ap.ID] = fact.MeshOrphan

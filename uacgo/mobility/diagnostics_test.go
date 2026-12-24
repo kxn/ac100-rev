@@ -10,16 +10,10 @@ func TestObserversPreserveSelectionAndStatefulAdmission(t *testing.T) {
 	rows := []Candidate{{AP: "slow", Band: 1, RSSI: -60, Rate: 101}, {AP: "fast", Band: 1, RSSI: -55, Rate: 500}, {AP: "2g", RSSI: -50, Rate: 300}, {AP: "weak", Band: 1, RSSI: -95, Rate: 900}}
 	var steps []SelectionStep
 	observer := func(s SelectionStep) { steps = append(steps, s) }
-	v6 := Selection{CurrentRSSI: -70, CurrentRate: 100, ThresholdType2G: 1, ThresholdType5G: 1}
-	want := v6.Select(rows)
-	v6.Observe = observer
-	if got := v6.Select(rows); !reflect.DeepEqual(want, got) || len(steps) == 0 {
-		t.Fatal("V6 observer changed selection", got, want)
-	}
 	v4 := V4Selection{CurrentRSSI: -70, ActualMode: 2, Difference: 5}
 	calls := []string{}
 	admit := func(n Candidate) bool { calls = append(calls, n.AP); return n.AP != "fast" }
-	want = v4.Select(rows, admit)
+	want := v4.Select(rows, admit)
 	wantCalls := append([]string{}, calls...)
 	calls = nil
 	steps = nil

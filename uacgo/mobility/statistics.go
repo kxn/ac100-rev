@@ -34,7 +34,7 @@ func (s *StationCapabilities) Observe(band int, word uint32, width int8) {
 	s.Ready[band] = true
 }
 func (s StationCapabilities) PHY(band int) PHY {
-	return s.PHYFor(V6Policy, band)
+	return s.PHYFor(band)
 }
 
 type RSSINeighbor struct {

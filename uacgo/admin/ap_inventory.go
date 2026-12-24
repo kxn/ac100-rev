@@ -18,6 +18,11 @@ type apIdentity struct {
 	Model          uint32                 `json:"model_id"`
 	Connection     time.Time              `json:"connection,omitempty"`
 	HDAP           *cweng.APStatus        `json:"hdap_snapshot,omitempty"`
+	// Join 0x5b firmware identity is persisted with the inventory allocation
+	// so a restart before the AP reaches RUN still sees the new firmware.
+	FirmwareID      string   `json:"firmware_id,omitempty"`
+	BlockedFirmware []string `json:"blocked_firmware_ids,omitempty"`
+	VapParent       string   `json:"vap_parent,omitempty"`
 }
 
 func (m *Manager) inventoryPath() string {
@@ -126,6 +131,13 @@ func (m *Manager) upsertAPLocked(ap *cweng.APEntry, initialize func(bool) error)
 		}
 	}
 	row.Model = ap.ModelID
+	if ap.FirmwareID != "" {
+		row.FirmwareID = ap.FirmwareID
+		row.BlockedFirmware = append([]string(nil), ap.BlockedFirmware...)
+	}
+	if ap.VapParent != "" {
+		row.VapParent = ap.VapParent
+	}
 	if ap.HDAPPeerID != nil {
 		snapshot := ap.OfflineStatus()
 		row.HDAP = &snapshot

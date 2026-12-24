@@ -90,6 +90,9 @@ type Engine struct {
 	// Called during Join with the session lock held, before a success response.
 	// first is determined by persistent inventory, not transient online state.
 	OnAPJoin func(ap APStatus, first bool) error
+	// ResolveVapParent mirrors _apmngr_pkt_join_req_listen private 0x8c:
+	// station MAC -> current AP id -> authenticated AP entry.
+	ResolveVapParent func([6]byte) string
 	// Set before Run. Nil retains protocol-only operation for engine users.
 	ObserveAssociation func(ap string, radio, wlan uint8, mac [6]byte) bool
 	AdmitStation       func(ap string, radio, wlan uint8) bool

@@ -1,11 +1,48 @@
 package mobility
 
-import "uacgo/capwap"
+import (
+	"encoding/json"
+	"fmt"
+
+	"uacgo/capwap"
+)
 
 // CommonChannels is the V4 high-performance coordinator's three frequency
-// slots. They are not the per-AP radio numbers (a dual-band AP has only one
-// 5 GHz radio, a tri-band AP has two).
-type CommonChannels [3]int
+// slots plus the 1.4.4 dual-band 5 GHz slot at +6 (fourth int16). They are not
+// per-AP radio numbers (a dual-band AP has only one 5 GHz radio, a tri-band AP
+// has two). The fourth element is serialized only when set, so old three-int
+// JSON states remain loadable.
+type CommonChannels [4]int
+
+// MarshalJSON preserves the pre-1.4.4 three-element state until the new
+// dual-band 5 GHz slot is written.
+func (c CommonChannels) MarshalJSON() ([]byte, error) {
+	if c[3] == 0 {
+		return json.Marshal([3]int{c[0], c[1], c[2]})
+	}
+	return json.Marshal([4]int{c[0], c[1], c[2], c[3]})
+}
+
+// UnmarshalJSON accepts both the legacy three-element tuple and the 1.4.4
+// four-element tuple. A missing fourth slot stays zero: do not guess it from
+// the low/high 5 GHz slots when loading old state.
+func (c *CommonChannels) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*c = CommonChannels{}
+		return nil
+	}
+	var values []int
+	if err := json.Unmarshal(data, &values); err != nil {
+		return err
+	}
+	if len(values) != 3 && len(values) != 4 {
+		return fmt.Errorf("high-performance channels need 3 or 4 entries, got %d", len(values))
+	}
+	var next CommonChannels
+	copy(next[:], values)
+	*c = next
+	return nil
+}
 
 type V4ChannelSelection struct {
 	Channels CommonChannels
@@ -23,7 +60,7 @@ func V4ACSChannel(s V4ChannelSelection, radio, count int, fiveGHz bool) int {
 		return s.Best5
 	}
 	if count == 3 {
-		for _, ch := range s.Channels[1:] {
+		for _, ch := range s.Channels[1:3] {
 			if V4ChannelBand(ch) == radio {
 				channel = ch
 			}
@@ -46,19 +83,24 @@ func V4ChannelBand(channel int) int {
 	return 0
 }
 
-// Update implements update_high_per_ap_chn_info@482dfc. AP reports may seed
-// an unset slot; manual writes and completed ACS rounds replace it.
+// Update implements update_high_per_ap_chn_info@482ffc (1.4.4): AP reports
+// may seed an unset slot; manual writes and completed ACS rounds replace it.
+// Bands 2 and 3 also update the fourth dual-band 5 GHz slot (+6).
 func (c *CommonChannels) Update(band, channel int, force bool) bool {
 	if band < 1 || band > 3 || !force && c[band-1] != 0 && c[band-1] != -1 {
 		return false
 	}
 	c[band-1] = channel
+	if band == 2 || band == 3 {
+		c[3] = channel
+	}
 	return true
 }
 
-// V4CommonChannel follows _wsta_intelligent_roam_set_rd_info@484800.
-// V4's dual-band path prefers the low-band slot, falling back to the high
-// slot. V6 instead has a fourth, overall-best-5GHz slot; do not mix them.
+// V4CommonChannel follows _wsta_intelligent_roam_set_rd_info@484a00.
+// The 1.4.4 dual-band join path reads the fourth slot (+6) directly; a zero
+// value skips the radio instead of falling back to the low/high 5 GHz slots.
+// Explicit filter bands 2 and 3 keep reading slots +2 and +4.
 func V4CommonChannel(c CommonChannels, radio, count int, fiveGHz bool, filterBand int) int {
 	if !fiveGHz {
 		if filterBand == 0 || filterBand == radio {
@@ -67,10 +109,12 @@ func V4CommonChannel(c CommonChannels, radio, count int, fiveGHz bool, filterBan
 		return 0
 	}
 	if count == 2 {
-		if (filterBand == 0 || filterBand == 2) && c[1] != 0 {
+		switch filterBand {
+		case 0:
+			return c[3]
+		case 2:
 			return c[1]
-		}
-		if filterBand == 0 || filterBand == 3 {
+		case 3:
 			return c[2]
 		}
 	} else if count == 3 && (radio == 2 || radio == 3) && (filterBand == 0 || filterBand == radio) {

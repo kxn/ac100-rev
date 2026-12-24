@@ -11,11 +11,8 @@ import (
 	"uacgo/mobility"
 )
 
-// The V4 mode state machine is explicitly versioned. The default
-// compatibility controller continues to use the supplied V6 policy; this
-// tag prevents silently reviving values from early Go prototypes.
-const v4ModeSource = "tl-ac100-v4-1.4.3"
-const v6ModeSource = "tl-ac100-v6-1.0.3"
+// The controller is the TL-AC100 V4 1.4.4 implementation.
+const v4ModeSource = "tl-ac100-v4-1.4.4"
 
 type highPerformanceState struct {
 	Channels    mobility.CommonChannels               `json:"channels"`
@@ -37,23 +34,21 @@ func (h *highPerformanceState) resetCollection() {
 	h.Expected, h.Reports, h.Connections = nil, nil, nil
 }
 
-func usesV4Modes(cfg Config) bool {
-	return cfg.Mobility != nil && cfg.Mobility.ModeSource == v4ModeSource
-}
 func configuredMobilityMode(cfg Config) int {
-	if usesV4Modes(cfg) {
-		return cfg.Mobility.NetworkMode
+	if cfg.Mobility == nil {
+		return 1
 	}
-	return 2
+	return cfg.Mobility.NetworkMode
 }
 func actualMobilityMode(cfg Config) int {
-	if usesV4Modes(cfg) {
-		if cfg.Mobility.NetworkMode == 1 {
-			return 1
-		}
-		if cfg.Mobility.NetworkMode == 0 && cfg.Mobility.CurrentMode != 2 {
-			return 1
-		}
+	if cfg.Mobility == nil {
+		return 1
+	}
+	if cfg.Mobility.NetworkMode == 1 {
+		return 1
+	}
+	if cfg.Mobility.NetworkMode == 0 && cfg.Mobility.CurrentMode != 2 {
+		return 1
 	}
 	return 2
 }
@@ -383,6 +378,13 @@ func (m *Manager) finishHighPerformanceACSLocked() {
 	// defaults on timeout even if no sample survived. It doesn't invent RF
 	// scores from other statistics streams.
 	selection := mobility.V4SelectCommonChannels(reports)
+	// wsta_roam_chnl_handle_thread updates bands 1, 2, 3 in order after ACS;
+	// 1.4.4 also writes the fourth dual-band slot (+6) to the last 5 GHz value.
+	hpChannels := selection.Channels
+	for i := 0; i < 3; i++ {
+		hpChannels.Update(i+1, hpChannels[i], true)
+	}
+	selection.Channels = hpChannels
 	m.event("acs.selection", "channels", selection.Channels, "policy", mobilityPolicyVersion(m.config), "config_version", m.config.Version)
 	next := m.withHighPerformanceSelectionLocked(m.config, selection, 0, true)
 	if wirelessConfigKey(next) != wirelessConfigKey(m.config) {

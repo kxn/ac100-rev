@@ -77,6 +77,17 @@ func hasInt(xs []int, v int) bool {
 	}
 	return false
 }
+
+// hasHigh5GChannel mirrors _uac_rdmngr_check_rd_chnl's has_high_5g flag:
+// any declared 5 GHz channel in the high band range 149..165.
+func hasHigh5GChannel(channels []int) bool {
+	for _, ch := range channels {
+		if ch >= 149 && ch <= 165 {
+			return true
+		}
+	}
+	return false
+}
 func radioControlFeatures(c cweng.RadioCapability) map[string]bool {
 	if c.ControlFeatures != nil {
 		return c.ControlFeatures
@@ -134,6 +145,12 @@ func validateAdvanced(r RadioSetting, ap cweng.APStatus, c cweng.RadioCapability
 	}
 	if r.Channel != nil && *r.Channel != 0 && !hasInt(c.Channels, *r.Channel) {
 		return fmt.Errorf("AP 未声明支持此信道")
+	}
+	// 1.4.4 adds a separate hasHigh5G guard before the channel-165
+	// 20 MHz special pass: a low-5 GHz-only capability list must not pass
+	// channel 165 even if another check treated it as a special case.
+	if r.Channel != nil && *r.Channel == 165 && c.Band == "5 GHz" && !hasHigh5GChannel(c.Channels) {
+		return fmt.Errorf("AP 未声明支持高频段 5 GHz 信道")
 	}
 	a := r.Advanced
 	if a == nil {

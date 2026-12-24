@@ -65,109 +65,6 @@ func TestBalanceUsesDiscoveredPeerAndBoundedRejections(t *testing.T) {
 		t.Fatal("offline target caused rejection")
 	}
 }
-func TestRoamingTriggerAcrossTwoUDPSimulatedAPs(t *testing.T) {
-	m, e := testController(t)
-	e.RegisterWstaHandlers(m.clients)
-	f, a := newDeferredAP(t, e)
-	g, b := newDeferredAP(t, e)
-	a.GeneralCapabilities = []uint32{1 << 25}
-	b.GeneralCapabilities = []uint32{1 << 25}
-	a.MAC = a.ID
-	b.MAC = b.ID
-	bssid := [6]byte{2, 5, 4, 3, 2, 1}
-	b.VAPStatistics = []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: bssid}}
-	b.Capabilities = []cweng.RadioCapability{{RadioID: 1, Band: "2.4 GHz", TxStreams: 2, SupportAX: true}}
-	b.RadioStatistics = []cweng.RadioStatistics{{APRadioStatistics: capwap.APRadioStatistics{Radio: 1, Channel: 6}}}
-	m.known = map[string]cweng.APStatus{a.ID: a, b.ID: b}
-	m.observeBSSIDLocations(b.ID, b.ConnectedAt, []capwap.BSSIDLocation{{Radio: 1, WLAN: 1, BSSID: bssid}})
-	p := defaultMobility()
-	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1}}
-	m.config = Config{Mobility: &p, Services: []Service{s}}
-	for _, ap := range []string{a.ID, b.ID} {
-		if _, err := m.allocate(ap, s.ID, 1, 2); err != nil {
-			t.Fatal(err)
-		}
-	}
-	mac := [6]byte{2, 1, 2, 3, 4, 5}
-	rssi := int8(-80)
-	m.clients.StationEvent(cweng.ClientEvent{MAC: mac, APID: a.ID, RadioID: 1, WLANID: 1, State: "connected", Kind: "associate", RSSI: &rssi, Seen: time.Now()})
-	trigger := capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -80, Neighbors: []capwap.RoamNeighborReport{{BSSID: bssid, RCPI: 100}}}}}
-	other := mac
-	other[5]++
-	m.clients.StationEvent(cweng.ClientEvent{MAC: other, APID: a.ID, RadioID: 1, WLANID: 1, Kind: "associate", Seen: time.Now()})
-	// Both rows enter the BSTM list. The second row has no resolvable
-	// neighbors and must not inherit the first row's selected target.
-	trigger.Stations = append(trigger.Stations, capwap.RoamTriggerStation{MAC: other, WLAN: 1, RSSI: -90, Neighbors: []capwap.RoamNeighborReport{{BSSID: [6]byte{2, 99}, RCPI: 100}}})
-	pkt, _ := capwap.NewParsedPacket(9)
-	pkt.Control.SeqNum = 5
-	pkt.Elements = []capwap.Element{privateSetting(0x58, trigger.AssembleValue())}
-	g.mu.Lock()
-	g.rejectPrivate, g.rejectCount = 0x59, 1
-	g.mu.Unlock()
-	if _, err := f.conn.Write(pkt.Assemble()); err != nil {
-		t.Fatal(err)
-	}
-	until := time.Now().Add(2 * time.Second)
-	for {
-		m.mu.Lock()
-		_, pending := m.roamJobs[a.ID]
-		// The AP's unsolicited negative ACK does not change a one-way
-		// delivery into a failed request or produce another decision.
-		handled := len(m.roamHistory) > 0 && m.status[a.ID+"/roaming-result"].State == "sent" && m.status[b.ID+"/roaming-result"].State == "sent"
-		m.mu.Unlock()
-		if handled && !pending {
-			break
-		}
-		if time.Now().After(until) {
-			t.Fatal("roam submissions were not completed")
-		}
-		time.Sleep(time.Millisecond)
-	}
-	f.mu.Lock()
-	deliveries := 0
-	for _, p := range f.packets {
-		for _, el := range p.Elements {
-			if el.Type == 0x25 && len(el.Value) > 10 && el.Value[7] == 0x59 {
-				deliveries++
-			}
-		}
-	}
-	f.mu.Unlock()
-	if deliveries != 1 {
-		t.Fatal("already acknowledged recipient was replayed", deliveries)
-	}
-	for _, fake := range []*deferredAP{f, g} {
-		fake.mu.Lock()
-		found := false
-		for _, pkt := range fake.packets {
-			for _, el := range pkt.Elements {
-				if el.Type == 0x25 && len(el.Value) > 10 && el.Value[7] == 0x59 {
-					v, err := capwap.ParsePrivRoamingCalcResult(el.Value[10:])
-					if err != nil || len(v.Stations) != 2 || len(v.Stations[0].Candidates) != 1 || v.Stations[0].Candidates[0].BSSID != bssid || len(v.Stations[1].Candidates) != 0 || v.Stations[1].APBitmap[0] != 1 {
-						fake.mu.Unlock()
-						t.Fatalf("bad roam result %+v %v", v, err)
-					}
-					found = true
-				}
-			}
-		}
-		fake.mu.Unlock()
-		if !found {
-			t.Fatal("AP did not receive candidate result")
-		}
-	}
-	if m.clients.All()[0].APID != a.ID {
-		t.Fatal("selection fabricated handoff")
-	}
-	// Transport ACKs do not invent a firmware policy cooldown.
-	m.mu.Lock()
-	got := m.calculateRoamingLocked(a, trigger, time.Now())
-	m.mu.Unlock()
-	if len(got) != 1 || len(got[0].Stations) != 2 || len(got[0].Stations[0].Candidates) != 1 || len(got[0].Stations[1].Candidates) != 0 {
-		t.Fatal("transport ACK changed candidate selection")
-	}
-}
-
 func TestRoamingSignalConversionUsesWholeReport(t *testing.T) {
 	// _bstm_ngr_generate inlined in 4e6564: unequivocal encodings end
 	// detection; ambiguous even RCPI requires RSNI>=61; conflict discards it.
@@ -223,7 +120,7 @@ func TestEnsureRuntimeV4DefaultsUsesOriginalMode(t *testing.T) {
 func TestEnsureRuntimeV4DefaultsMigratesLegacyBandNavigation(t *testing.T) {
 	m := &Manager{}
 	m.config.BandNavigation = &BandNavigation{Threshold5G: 20, Difference: 4, MaxFailures: 10}
-	p := defaultV4Mobility()
+	p := defaultMobility()
 	p.HighPerformanceSilence = &RoamSilence{Count: 3, Seconds: 30}
 	m.config.Mobility = &p
 	m.EnsureRuntimeV4Defaults()
@@ -237,7 +134,7 @@ func TestEnsureRuntimeV4DefaultsMigratesLegacyBandNavigation(t *testing.T) {
 
 func TestEnsureRuntimeV4DefaultsPreservesExplicitBandNavigationPolicy(t *testing.T) {
 	m := &Manager{}
-	p := defaultV4Mobility()
+	p := defaultMobility()
 	m.config.Mobility = &p
 	m.config.BandNavigation = &BandNavigation{Enabled: false, Threshold5G: 30, Difference: 4, MaxFailures: 10}
 	m.EnsureRuntimeV4Defaults()
@@ -248,7 +145,7 @@ func TestEnsureRuntimeV4DefaultsPreservesExplicitBandNavigationPolicy(t *testing
 
 func TestV4DefaultsMatchGoldenBandNavigationAndSilence(t *testing.T) {
 	m := &Manager{}
-	p := defaultV4Mobility()
+	p := defaultMobility()
 	m.config.Mobility = &p
 	m.EnsureRuntimeV4Defaults()
 	if got := m.config.BandNavigation.element().Value[10:]; !bytes.Equal(got, []byte{1, 20, 4, 10}) {

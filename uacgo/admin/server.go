@@ -270,6 +270,19 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	if err := m.loadAPIdentities(); err != nil {
 		return nil, err
 	}
+	for id, row := range m.identities {
+		ap, ok := m.known[id]
+		if !ok || row.FirmwareID == "" && row.VapParent == "" {
+			continue
+		}
+		ap.FirmwareID = row.FirmwareID
+		ap.BlockedFirmware = append([]string(nil), row.BlockedFirmware...)
+		if row.VapParent != "" {
+			ap.VapParent = row.VapParent
+			ap.MeshPAP, ap.MeshPAPKnown = row.VapParent, true
+		}
+		m.known[id] = ap
+	}
 	removedInventory, err := m.recoverAPRemovals()
 	if err != nil {
 		return nil, err
@@ -430,6 +443,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.CheckAssociation = m.checkAssociation
 	engine.OnAPState = m.observeAPState
 	engine.OnAPJoin = m.registerAPJoin
+	engine.ResolveVapParent = m.resolveVapParent
 	engine.OnRoamingTrigger = m.queueRoaming
 	engine.OnStationDiscovery = m.observeBalanceProbe
 	engine.OnStationPMK = m.handlePMK
@@ -460,14 +474,6 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.OnMeshDiscovery = m.observeMeshDiscovery
 	engine.RegisterMeshControl(m.meshConfigure, m.meshAuthorize)
 	engine.RegisterWserviceHandlers(nil)
-	// Same V6 upgrade boundary as36_roam_cfg_sync.sh; old Go prototypes
-	// exposed modes which the shipped V6 Web never permits setting.
-	modeChanged := m.config.Mobility != nil && m.config.Mobility.NetworkMode != 2 && m.config.Mobility.ModeSource == ""
-	if modeChanged {
-		p := *m.config.Mobility
-		p.NetworkMode = 2
-		m.config.Mobility = &p
-	}
 	defaults := mergeOptions(standaloneAPDefaults(), m.config.APDefaults)
 	automaticInitialized := m.initializeAutomaticMode()
 	defaultsChanged := configurationKey(defaults, time.Time{}) != configurationKey(m.config.APDefaults, time.Time{})
@@ -500,12 +506,11 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
+	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}
 	}
-	control := reportingControl(m.config, "")
 	regionsBefore := len(m.config.APRegionDB)
 	m.seedRegionDBLocked(&m.config)
 	if len(m.config.APRegionDB) != regionsBefore {
@@ -513,7 +518,9 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	m.statisticsDB = &control // wsta_roam_db_init -> stats_db_ctl_rssi_update, once per startup.
+	// statisticsDB is initialized lazily on first consumer use. Command startup
+	// calls EnsureRuntimeV4Defaults before any AP traffic; this matches
+	// wsta_roam_read_config -> wsta_roam_db_init reading the final config.
 	m.syncAPTraversalLocked(m.config, true)
 	m.syncRegionMeshOrderLocked()
 	m.proxySettings = clonePtr(m.config.APProxy) // Native apmngr_init restores this DB once at startup.

@@ -97,6 +97,8 @@ type APEntry struct {
 	HardwareID           string
 	FirmwareID           string
 	BlockedFirmware      []string
+	VapInfoList          capwap.PrivVapInfoList
+	VapParent            string
 	SoftwareVersion      string
 	EDCAPresets          *capwap.EDCAPresets
 	GeneralCapabilities  []uint32
@@ -284,6 +286,10 @@ func ParseAPEntry(req *capwap.ParsedPacket) (*APEntry, error) {
 		case 0x002c:
 			if len(el.Value) == 1 {
 				e.MACType = el.Value[0]
+			}
+		case 0x008c:
+			if list, err := capwap.ParsePrivVapInfoList(el.Value); err == nil {
+				e.VapInfoList = list
 			}
 		case 0x0418:
 			if e.RadioCount == 0 {

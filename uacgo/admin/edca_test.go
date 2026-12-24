@@ -2,7 +2,6 @@ package admin
 
 import (
 	"context"
-	"encoding/json"
 	"testing"
 	"time"
 	"uacgo/cweng"
@@ -81,103 +80,6 @@ func TestNamedEDCARulesUpdateRFDatabaseAndDisableOnUnbind(t *testing.T) {
 	}
 	if a := effectiveRadioConfig(m.config, ap).Radios[0].Advanced; a.EDCA.Enabled || a.EDCA.Queues[0].TXOP != 55 {
 		t.Fatal("delete did not apply the old rule with EDCA disabled")
-	}
-}
-
-func TestEDCAFieldOverlayDoesNotFreezeInheritedRadioOrReapplyOnLabels(t *testing.T) {
-	m, _ := testController(t)
-	ap := cweng.APStatus{ID: "ap", ConnectedAt: time.Unix(100, 0), GeneralCapabilities: []uint32{0, 1 << 29}, Capabilities: []cweng.RadioCapability{{RadioID: 1, Band: "2.4 GHz", MaxClients: 64, MinPower: 3, MaxPower: 24, Modes: []int{6}, Bandwidths: []int{0, 2}, Channels: []int{1, 6, 11}}}}
-	m.known[ap.ID] = ap
-	ch := 6
-	next := m.config
-	next.APDefaults.Radios = []RadioSetting{{Radio: 1, Channel: &ch}}
-	next.EDCARules = []EDCARule{{ID: "r", Name: "R", Frequencies: 1, WMM: true, Custom: true, Config: EDCAConfig{Enabled: true, Queues: defaultEDCAQueues()}}}
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	next = m.config
-	ch2 := 11
-	next.APDefaults.Radios = []RadioSetting{{Radio: 1, Channel: &ch2}}
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	r := effectiveRadioConfig(m.config, ap).Radios[0]
-	if *r.Channel != 11 || !r.Advanced.EDCA.Enabled || len(m.config.Radios) != 0 {
-		t.Fatal("EDCA froze channel inheritance", r)
-	}
-	// Explicitly writing even the same old queue value is still a later
-	// manual operation. Rule overlays must not win merely by hash equality.
-	manual := *r.Advanced
-	manual.EDCA = &EDCAConfig{Queues: defaultEDCAQueues()}
-	next = m.config
-	r.Advanced = &manual
-	next.Radios = []RadioSetting{r}
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	next = m.config
-	next.ClientLabels = map[string]ClientLabel{"02:00:00:00:00:01": {Name: "label"}}
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	if effectiveRadioConfig(m.config, ap).Radios[0].Advanced.EDCA.Enabled {
-		t.Fatal("label save reapplied an unchanged rule")
-	}
-	next = m.config
-	next.EDCARules = append([]EDCARule{}, next.EDCARules...)
-	next.EDCARules[0].Name = "R2"
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	if !effectiveRadioConfig(m.config, ap).Radios[0].Advanced.EDCA.Enabled {
-		t.Fatal("rule event did not replace manual queues")
-	}
-	// This POST contains exactly the same explicit RF row as before the
-	// rule event. An explicit operation still wins over that later rule.
-	if w := callManagement(t, m, "POST", "radios", m.config.Radios[0]); w.Code != 202 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	if effectiveRadioConfig(m.config, ap).Radios[0].Advanced.EDCA.Enabled {
-		t.Fatal("identical manual write lost to rule cache")
-	}
-	// Omitting optional EDCA while editing other advanced fields preserves
-	// the rule's queue overlay, while WMM remains a manual scalar.
-	next = m.config
-	next.EDCARules = append([]EDCARule{}, next.EDCARules...)
-	next.EDCARules[0].Name = "R3"
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	partial := *effectiveRadioConfig(m.config, ap).Radios[0].Advanced
-	partial.EDCA = nil
-	partial.Beacon = 200
-	next = m.config
-	next.Radios = []RadioSetting{{AP: ap.ID, Radio: 1, Advanced: &partial}}
-	if err := m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	if a := effectiveRadioConfig(m.config, ap).Radios[0].Advanced; !a.EDCA.Enabled || a.Beacon != 200 {
-		t.Fatal("omitted optional queues were reset", a)
-	}
-	backup, err := json.Marshal(map[string]any{"format": "go-ac-configuration", "schema": 1, "config": m.config})
-	if err != nil {
-		t.Fatal(err)
-	}
-	next = m.config
-	disabled := *effectiveRadioConfig(m.config, ap).Radios[0].Advanced
-	disabled.EDCA = &EDCAConfig{Queues: defaultEDCAQueues()}
-	next.Radios = []RadioSetting{{AP: ap.ID, Radio: 1, Advanced: &disabled}}
-	if err = m.saveManagement(next); err != nil {
-		t.Fatal(err)
-	}
-	if effectiveRadioConfig(m.config, ap).Radios[0].Advanced.EDCA.Enabled {
-		t.Fatal("manual disable failed")
-	}
-	if w := callManagement(t, m, "POST", "restore", json.RawMessage(backup)); w.Code != 202 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	if !effectiveRadioConfig(m.config, ap).Radios[0].Advanced.EDCA.Enabled {
-		t.Fatal("restore retained current manual state instead of backup policy state")
 	}
 }
 

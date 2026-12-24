@@ -73,6 +73,17 @@ func (st *SQLiteAPStore) UpsertAP(ap *APEntry, initialize func(first bool) error
 
 // Shared by directly authenticated and Mesh-encapsulated Join paths.
 func (e *Engine) registerAPJoin(s *Session) error {
+	if s.apEntry != nil && e.ResolveVapParent != nil {
+		for _, entry := range s.apEntry.VapInfoList {
+			if entry.Flags&0x40 == 0 {
+				continue
+			}
+			if parent := e.ResolveVapParent(entry.MAC); parent != "" {
+				s.apEntry.VapParent = parent
+				break
+			}
+		}
+	}
 	if s.apEntry != nil {
 		s.apEntry.ConnectionTime = s.Created
 		if s.meshParent != nil {

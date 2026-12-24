@@ -58,7 +58,7 @@ func (m *Manager) captureDiagnostics() {
 		signature, _ := json.Marshal([]any{j.State, j.Phase, j.Round, j.Pass, j.Error, j.ChannelCollectionFailed, j.PowerCollectionFailed, j.CommonChannelCancelled, j.PowerSkipped, j.Changes})
 		jobs[id] = string(signature)
 		if m.diagnostics.rrm[id] != jobs[id] {
-			m.event("rrm.state", "job_id", id, "rule_id", j.Rule.ID, "policy", j.Rule.strategyVersion(), "state", j.State, "phase", j.Phase, "round", j.Round, "pass", j.Pass, "targets", j.Targets, "changes", j.Changes, "channel_collection_failed", j.ChannelCollectionFailed, "power_collection_failed", j.PowerCollectionFailed, "common_channel_cancelled", j.CommonChannelCancelled, "power_skipped", j.PowerSkipped, "error", j.Error, "base_version", j.BaseVersion, "applied_version", j.AppliedVersion)
+			m.event("rrm.state", "job_id", id, "rule_id", j.Rule.ID, "policy", "v4", "state", j.State, "phase", j.Phase, "round", j.Round, "pass", j.Pass, "targets", j.Targets, "changes", j.Changes, "channel_collection_failed", j.ChannelCollectionFailed, "power_collection_failed", j.PowerCollectionFailed, "common_channel_cancelled", j.CommonChannelCancelled, "power_skipped", j.PowerSkipped, "error", j.Error, "base_version", j.BaseVersion, "applied_version", j.AppliedVersion)
 		}
 	}
 	m.diagnostics.rrm = jobs

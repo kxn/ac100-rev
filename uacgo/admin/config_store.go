@@ -106,7 +106,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 	}
 	previousMode := actualMobilityMode(m.config)
 	previousManagement := m.config
-	v4Transition := usesV4Modes(m.config) || usesV4Modes(next)
+
 	oldAuto := m.config.Mesh != nil && m.config.Mesh.AutoAdd
 	newAuto := next.Mesh != nil && next.Mesh.AutoAdd
 	if oldAuto != newAuto {
@@ -172,7 +172,7 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 		}
 		next = m.config // Native region callbacks may have written RF DB rows.
 	}
-	if source != managementRestore && previousMode != actualMobilityMode(next) && v4Transition {
+	if source != managementRestore && previousMode != actualMobilityMode(next) {
 		m.broadcastModeChangeLocked()
 		if actualMobilityMode(next) == 1 {
 			// check_cur_wireless_network_mode enters ACS immediately after

@@ -17,13 +17,10 @@ import (
 // display snapshot must not turn its raw signal/rates into policy inputs,
 // regardless of whether the AP reports a positive SNR or a signed value.
 func TestNativeTelemetryCannotChangeRoamingDecisions(t *testing.T) {
-	for _, policy := range []string{"v4", "v6"} {
+	{
 		for _, bstm := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/bstm=%v", policy, bstm), func(t *testing.T) {
+			t.Run(fmt.Sprintf("v4/bstm=%v", bstm), func(t *testing.T) {
 				m, source, target, mac, now := v4RoamingFixture(t)
-				if policy == "v6" {
-					m.config.Mobility.ModeSource = ""
-				}
 				rssi := int8(-35) // Deliberately differs from the trigger's -90.
 				m.clients.StationEvent(cweng.ClientEvent{MAC: mac, APID: source.ID, Connection: source.ConnectedAt, RadioID: 1, WLANID: 1, ServiceID: "office", SSID: "Office", Kind: "statistics", RSSI: &rssi, Statistics: &cweng.ClientStatistics{NegotiatedMbps: 0}, Seen: now})
 				report := capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -90}}}
@@ -42,7 +39,7 @@ func TestNativeTelemetryCannotChangeRoamingDecisions(t *testing.T) {
 					}
 					got := m.calculateRoamingLocked(source, report, now)
 					if !reflect.DeepEqual(got, want) {
-						t.Fatalf("native %s changed %s decision: got=%+v want=%+v", raw, policy, got, want)
+						t.Fatalf("native %s changed V4 decision: got=%+v want=%+v", raw, got, want)
 					}
 					row := m.clients.All()[0]
 					if row.NativeSignal == nil || row.NativeSignal.Value != raw || row.RSSI == nil || *row.RSSI != -35 {

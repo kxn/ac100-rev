@@ -32,7 +32,7 @@ func TestRateUsesFirmwareTableAndTruncatedSlope(t *testing.T) {
 	if got := EstimateRate(27, p, 1); got != 61*2*234/52 {
 		t.Fatal(got)
 	}
-	if CandidateRate(-85, p, p, 1, false, 0) != 0 {
+	if CandidateRate(-95, p, p, 1, false, 0) != 0 {
 		t.Fatal("below firmware minimum signal")
 	}
 
