@@ -7,8 +7,19 @@ import (
 	"uacgo/cweng"
 )
 
+func privateSettingHeader(vendor uint32, field uint16, typ uint16, value []byte) capwap.Element {
+	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(vendor, field, []capwap.PrivElementValue{{Type: typ, Value: value}})}
+}
+
 func privateSetting(typ uint16, value []byte) capwap.Element {
-	return capwap.Element{Type: 0x25, Value: capwap.VendorEnvelopeValue(0x12345678, typ, []capwap.PrivElementValue{{Type: typ, Value: value}})}
+	return privateSettingHeader(0x12345678, typ, typ, value)
+}
+
+// Official V4 roaming producers write the outer vendor/field pair as zero for
+// private 0x55, 0x66/0xc0 and 0x57; only 0x9d keeps vendor 0x12345678 and
+// field 0x9d. The private TLV type still carries the actual element id.
+func privateZeroHeaderSetting(typ uint16, value []byte) capwap.Element {
+	return privateSettingHeader(0, 0, typ, value)
 }
 func managementElements(o APOptions, ap cweng.APStatus) ([]capwap.Element, error) {
 	return managementElementsForEdit(o, ap, false)

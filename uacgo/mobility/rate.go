@@ -4,16 +4,6 @@ package mobility
 // bandwidth 0/1/2/3 means 20/40/80/160 MHz; mode0..4 is legacy/HT/VHT/HE/EHT.
 type PHY struct{ Bandwidth, NSS, Mode, MCS uint8 }
 
-func DefaultStationPHY(band int) PHY {
-	return V6Policy.DefaultStationPHY(band)
-}
-
-// Capabilities are accumulated component-wise in _stats_sta_support_cal. A
-// station's greatest reported width is kept separately for each frequency.
-func StationPHY(word uint32, bandwidth int8, band int) PHY {
-	return V6Policy.StationPHY(word, bandwidth, band)
-}
-
 // ObservedBandwidth is shared by _sta_caps_calculate @4ea640 and
 // _wlan_caps_calculate @4ea84c. Configured AP auto(2) must first be replaced
 // by its observed width; an observed2 itself is unknown, including on a STA.
@@ -77,11 +67,4 @@ func EstimateRate(snr uint8, phy PHY, band int) int {
 		}
 	}
 	return (rate * nss * bandwidthMultipliers[mode][bw] / bandwidthMultipliers[mode][0]) & 0xffff
-}
-
-// CandidateRate follows wss_steer_candidate_rate_estimate @0x004eb314. Signal
-// conversion and the separate -10dB neighbor margin happen before selection;
-// rate estimation uses the unadjusted RSSI, normalized with a fixed -85dBm.
-func CandidateRate(rssi int8, station, radio PHY, band int, mesh bool, backhaulMbps int) int {
-	return V6Policy.CandidateRate(rssi, station, radio, band, mesh, backhaulMbps)
 }

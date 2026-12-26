@@ -2,10 +2,29 @@ package jcs
 
 import (
 	"encoding/json"
+	"net"
 	"path/filepath"
 	"testing"
 	"time"
 )
+
+// waitJCS waits for Serve to publish the socket instead of relying on a
+// fixed delay that becomes flaky when the package runs under CPU load.
+func waitJCS(t *testing.T, path string) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		conn, err := net.DialTimeout("unix", path, 100*time.Millisecond)
+		if err == nil {
+			_ = conn.Close()
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("JCS socket %s did not become ready: %v", path, err)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
 
 // Server/client over a real AF_UNIX socket: register a handler, call it,
 // get the JSON response; unknown keyword errors.
@@ -20,7 +39,7 @@ func TestServerCall(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond) // let Accept start
+	waitJCS(t, path)
 
 	resp, err := Call(path, "get", "apmng_set", "ap_list", nil)
 	if err != nil {

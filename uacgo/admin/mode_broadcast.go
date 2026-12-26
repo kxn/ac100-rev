@@ -56,7 +56,7 @@ func (m *Manager) broadcastModeChangeLocked() {
 						elements = []capwap.Element{privateSetting(0x9d, capwap.PrivSilenceParams{A: silence.Count, B: silence.Seconds}.AssembleValue())}
 					} else {
 						parameters := roamingParametersFor(id, cfg)
-						value, elements = parameters, []capwap.Element{privateSetting(0x57, parameters.wire())}
+						value, elements = parameters, []capwap.Element{privateZeroHeaderSetting(0x57, parameters.wire())}
 					}
 					delivery, accepted := m.queueRuntimeControlLocked(context.Background(), ap, kind, value, elements, true)
 					if delivery != nil {

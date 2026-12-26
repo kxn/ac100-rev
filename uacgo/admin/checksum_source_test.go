@@ -402,9 +402,17 @@ func TestMulticastChangeBypassesRRMOrdinaryReconcilePause(t *testing.T) {
 	m.rrmJobs["running"] = RRMJob{State: "collecting", Targets: map[string]time.Time{ap.ID: ap.ConnectedAt}}
 	m.mu.Unlock()
 	m.reconcileAP(context.Background(), ap, cfg)
-	f.mu.Lock()
-	packets := append([]*capwap.ParsedPacket(nil), f.packets...)
-	f.mu.Unlock()
+	deadline := time.Now().Add(2 * time.Second)
+	var packets []*capwap.ParsedPacket
+	for time.Now().Before(deadline) {
+		f.mu.Lock()
+		packets = append([]*capwap.ParsedPacket(nil), f.packets...)
+		f.mu.Unlock()
+		if len(packets) != 0 {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 	if len(packets) != 1 {
 		t.Fatal("RRM pause dropped independent change or ran ordinary initialization", len(packets))
 	}

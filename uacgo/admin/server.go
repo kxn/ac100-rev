@@ -270,6 +270,19 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	if err := m.loadAPIdentities(); err != nil {
 		return nil, err
 	}
+	for id, row := range m.identities {
+		ap, ok := m.known[id]
+		if !ok || row.FirmwareID == "" && row.VapParent == "" {
+			continue
+		}
+		ap.FirmwareID = row.FirmwareID
+		ap.BlockedFirmware = append([]string(nil), row.BlockedFirmware...)
+		if row.VapParent != "" {
+			ap.VapParent = row.VapParent
+			ap.MeshPAP, ap.MeshPAPKnown = row.VapParent, true
+		}
+		m.known[id] = ap
+	}
 	removedInventory, err := m.recoverAPRemovals()
 	if err != nil {
 		return nil, err
@@ -430,6 +443,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.CheckAssociation = m.checkAssociation
 	engine.OnAPState = m.observeAPState
 	engine.OnAPJoin = m.registerAPJoin
+	engine.ResolveVapParent = m.resolveVapParent
 	engine.OnRoamingTrigger = m.queueRoaming
 	engine.OnStationDiscovery = m.observeBalanceProbe
 	engine.OnStationPMK = m.handlePMK
@@ -460,15 +474,8 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.OnMeshDiscovery = m.observeMeshDiscovery
 	engine.RegisterMeshControl(m.meshConfigure, m.meshAuthorize)
 	engine.RegisterWserviceHandlers(nil)
-	// Same V6 upgrade boundary as36_roam_cfg_sync.sh; old Go prototypes
-	// exposed modes which the shipped V6 Web never permits setting.
-	modeChanged := m.config.Mobility != nil && m.config.Mobility.NetworkMode != 2 && m.config.Mobility.ModeSource == ""
-	if modeChanged {
-		p := *m.config.Mobility
-		p.NetworkMode = 2
-		m.config.Mobility = &p
-	}
 	defaults := mergeOptions(standaloneAPDefaults(), m.config.APDefaults)
+	v4Normalized := normalizePersistedV4Config(&m.config)
 	automaticInitialized := m.initializeAutomaticMode()
 	defaultsChanged := configurationKey(defaults, time.Time{}) != configurationKey(m.config.APDefaults, time.Time{})
 	m.config.APDefaults = defaults
@@ -500,12 +507,11 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || modeChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
+	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || namesMigrated || v4Normalized || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}
 	}
-	control := reportingControl(m.config, "")
 	regionsBefore := len(m.config.APRegionDB)
 	m.seedRegionDBLocked(&m.config)
 	if len(m.config.APRegionDB) != regionsBefore {
@@ -513,7 +519,9 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	m.statisticsDB = &control // wsta_roam_db_init -> stats_db_ctl_rssi_update, once per startup.
+	// statisticsDB is initialized lazily on first consumer use. Command startup
+	// calls EnsureRuntimeV4Defaults before any AP traffic; this matches
+	// wsta_roam_read_config -> wsta_roam_db_init reading the final config.
 	m.syncAPTraversalLocked(m.config, true)
 	m.syncRegionMeshOrderLocked()
 	m.proxySettings = clonePtr(m.config.APProxy) // Native apmngr_init restores this DB once at startup.
@@ -779,7 +787,9 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	checksumConfig := cfg
 	cfg = effectiveRadioConfig(cfg, ap)
 	navigation := cfg.BandNavigation
-	m.applyBandNavigation(ctx, ap, navigation)
+	if navigation != nil && navigation.Enabled {
+		m.applyBandNavigation(ctx, ap, navigation)
+	}
 	m.applyStorm(ctx, ap, cfg)
 	m.applyBalance(ctx, ap, cfg)
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
@@ -902,6 +912,13 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.mu.Lock()
 	m.drainWLANPacketStateLocked(ap)
 	m.mu.Unlock()
+	// AP dms wss_steer_start (5100HC 0x206620, 3006GC 0x1d0b54) only defers
+	// startup when bs_enable == 1 && wifi_enable == 0. Sending bs_enable == 0
+	// after E(1024) ADD_WLAN ensures wifi_enable == 1 so wlan_bs_enable(ifname, 1)
+	// runs on active VAPs while still disabling cross-band steering.
+	if navigation != nil && !navigation.Enabled {
+		m.applyBandNavigation(ctx, ap, navigation)
+	}
 	m.applyMulticastGroups(ctx, ap, checksumConfig)
 	m.syncWorkingChannels(ctx)
 	m.applyReporting(ctx, ap, cfg)
@@ -1114,6 +1131,13 @@ func (m *Manager) saveService(s Service) (Service, error) {
 	m.refreshServiceWLANsLocked(&next, previous, s.ID)
 	if err := m.persistConfigLocked(next, managementUser); err != nil {
 		return s, err
+	}
+	// A committed service refresh releases the old-plan reservations now that
+	// the new binding policy is durable. Radio-only edits keep their slots
+	// until the reconciliation/DELETE batch.
+	if err := m.prepareKnownWLANUnbindsLocked(m.config); err != nil {
+		m.event("wlan.unbind_persist_failed", "error", err.Error())
+		m.wakeConfiguration()
 	}
 	for _, saved := range m.config.Services {
 		if saved.ID == s.ID {

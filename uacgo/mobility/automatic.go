@@ -40,12 +40,10 @@ func V4ModeAfterAssociation(configured, current, stations int, limits V4Automati
 	return current
 }
 
-// V4RedistributionChannels follows srand(time(NULL));rand();rand() in
-// _set_rd_info_by_sta@484fd0, including uint32 multiplication and the
-// table's +1 indexing. Zero in the2G table means leave that radio unchanged.
-// The generator is the image's uClibc type3 (degree31, separation3), not
-// Go math/rand and not an invented even-distribution policy.
-func V4RedistributionChannels(seed uint32) (int, int) {
+// v4RedistributionRand replays the pinned uClibc type3 generator
+// (degree31, separation3) after srand(seed) and 310 warmups. The recurrence,
+// uint32 multiplication and table indexing are from _set_rd_info_by_sta.
+func v4RedistributionRand(seed uint32) func() uint32 {
 	var state [31]uint32
 	if seed == 0 {
 		seed = 1
@@ -76,9 +74,34 @@ func V4RedistributionChannels(seed uint32) (int, int) {
 	for i := 0; i < 310; i++ {
 		next()
 	}
-	index2 := int(next()*10%3) + 1
-	index5 := int(next()*10&7) + 1
-	channels2 := [4]int{1, 6, 11, 0}
-	channels5 := [8]int{36, 40, 44, 48, 149, 153, 157, 161}
-	return channels2[index2], channels5[index5]
+	return next
+}
+
+var (
+	v4Channels2 = [4]int{1, 6, 11, 0}
+	v4Channels5 = [8]int{36, 40, 44, 48, 149, 153, 157, 161}
+)
+
+// V4RedistributionChannels4 returns the 1.4.4 four path values consumed by a
+// demoted automatic controller:
+//   - 2.4 GHz,
+//   - dual-band 5 GHz,
+//   - tri-band 5 GHz_1 (radio 2),
+//   - tri-band 5 GHz_2 (radio 3).
+//
+// The firmware's fourth lookup omits the +4 high-5GHz table offset, so it
+// returns only 40/48 for 5GHz_2. This implementation deliberately fixes that
+// quirk (v4-144-triband-5g2-rand-offset) and returns the high table's 153/161.
+func V4RedistributionChannels4(seed uint32) (ch2, ch5Dual, ch5Low, ch5High int) {
+	return V4RedistributionChannels4FromNext(v4RedistributionRand(seed))
+}
+
+// V4RedistributionChannels4FromNext decouples the four-index mapping from
+// generator construction.
+func V4RedistributionChannels4FromNext(next func() uint32) (ch2, ch5Dual, ch5Low, ch5High int) {
+	ch2 = v4Channels2[int(next()*10%3)+1]
+	ch5Dual = v4Channels5[int(next()*10&7)+1]
+	ch5Low = v4Channels5[int(next()*10&3)+1]
+	ch5High = v4Channels5[4+int(next()*10&3)+1]
+	return
 }

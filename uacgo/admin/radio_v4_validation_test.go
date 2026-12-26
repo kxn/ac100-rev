@@ -81,9 +81,41 @@ func TestV4InheritedRFDoesNotUseV6TableZeroNormalizer(t *testing.T) {
 	if *got.Channel != 48 || got.Advanced.Bandwidth != 3 {
 		t.Fatal("V4 inheritance ran another version's normalizer", got)
 	}
-	cfg.Mobility = nil
-	got = effectiveRadioConfig(cfg, ap).Radios[0]
-	if *got.Channel != 36 || got.Advanced.Bandwidth != 0 {
-		t.Fatal("V6 inheritance no longer follows its own source defaults", got)
+}
+
+func TestV4Channel165RequiresHigh5GBand(t *testing.T) {
+	ch := 165
+	low := cweng.RadioCapability{RadioID: 2, Band: "5 GHz", Channels: []int{36, 40, 44, 48}, Bandwidths: []int{0, 1, 2, 3}, Modes: []int{6, 7, 10, 11}, MaxClients: 128}
+	lowAdv := defaultRadioAdvanced(low)
+	lowAdv.Mode = 11
+	lowAdv.Bandwidth = 0
+	r := RadioSetting{Radio: 2, Channel: &ch, Advanced: &lowAdv}
+	if validateAdvanced(r, cweng.APStatus{}, low) == nil {
+		t.Fatal("low-5G-only radio accepted channel 165")
+	}
+
+	high := cweng.RadioCapability{RadioID: 2, Band: "5 GHz", Channels: []int{149, 153, 157, 161, 165}, Bandwidths: []int{0, 1, 2, 3}, Modes: []int{6, 7, 10, 11}, MaxClients: 128}
+	highAdv := defaultRadioAdvanced(high)
+	highAdv.Mode = 11
+	highAdv.Bandwidth = 0
+	r = RadioSetting{Radio: 2, Channel: &ch, Advanced: &highAdv}
+	if err := validateAdvanced(r, cweng.APStatus{}, high); err != nil {
+		t.Fatalf("high-5G radio 20 MHz channel 165 rejected: %v", err)
+	}
+	highAdv.Bandwidth = 1
+	if validateAdvanced(r, cweng.APStatus{}, high) == nil {
+		t.Fatal("high-5G radio non-20 MHz channel 165 accepted")
+	}
+}
+
+func TestV4RRMRejectsChannel165ForLow5GRadioBeforeModeFallback(t *testing.T) {
+	cap := cweng.RadioCapability{RadioID: 1, Band: "5 GHz", Channels: []int{36, 40, 44, 48}, Bandwidths: []int{0, 1, 2, 3}, Modes: []int{6, 7, 10, 11}, MaxClients: 128}
+	previous := 36
+	r := RadioSetting{Radio: 1, Channel: &previous, Advanced: &RadioAdvanced{Mode: 11, Bandwidth: 0}}
+	ap := cweng.APStatus{ID: "a", EntryID: 1, RadioLinkage: &cweng.RadioLinkage{DefaultChannels: cweng.NumberList{36}, DefaultBandwidths: cweng.NumberList{0}, Rows: []cweng.RadioLinkageRow{{TableMask: 1, Regions: []int{7}, Radios: []cweng.RadioLinkageMember{{Radio: 1, Channels: []int{36}, Bandwidths: []int{0}}}}}}}
+	cfg := Config{APRegionDB: map[string]APRegionRecord{"a": {EntryID: 1, Region: 7}}}
+	got := mergeV4RRMRadio(r, cap, ap, cfg, 165, 0, true, false)
+	if nativeRFChannel(got) != 36 {
+		t.Fatalf("low-5G RRM radio accepted channel 165: %d", nativeRFChannel(got))
 	}
 }

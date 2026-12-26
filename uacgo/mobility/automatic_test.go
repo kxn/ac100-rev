@@ -28,9 +28,15 @@ func TestV4AutomaticChannelRandomMatchesPinnedLibc(t *testing.T) {
 		seed      uint32
 		two, five int
 	}{{0, 6, 153}, {1, 6, 153}, {2, 6, 161}, {3, 11, 48}, {10, 0, 40}, {42, 6, 40}, {1795757329, 6, 161}, {0x80000001, 11, 40}, {0xffffffff, 6, 40}} {
-		a, b := V4RedistributionChannels(v.seed)
-		if a != v.two || b != v.five {
-			t.Fatalf("seed %d: got %d/%d, want %d/%d", v.seed, a, b, v.two, v.five)
+		a4, b4, c4, d4 := V4RedistributionChannels4(v.seed)
+		if a4 != v.two || b4 != v.five {
+			t.Fatalf("seed %d: got %d/%d, want %d/%d", v.seed, a4, b4, v.two, v.five)
+		}
+		if c4 != 40 && c4 != 48 {
+			t.Fatalf("seed %d: tri-band low 5G got invalid channel %d", v.seed, c4)
+		}
+		if d4 != 153 && d4 != 161 {
+			t.Fatalf("seed %d: tri-band high 5G got invalid channel %d (firmware offset bug must stay fixed)", v.seed, d4)
 		}
 	}
 }

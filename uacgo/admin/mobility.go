@@ -3,9 +3,11 @@ package admin
 import (
 	"context"
 	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 	"uacgo/capwap"
 	"uacgo/controllercfg"
@@ -86,7 +88,7 @@ func effectiveRoamSilence(p *MobilityConfig) RoamSilence {
 		if p.HighPerformanceSilence != nil {
 			return *p.HighPerformanceSilence
 		}
-		return RoamSilence{Count: 3, Seconds: 30}
+		return RoamSilence{Count: 1, Seconds: 60}
 	}
 	if p != nil && p.Silence != nil {
 		return *p.Silence
@@ -103,23 +105,16 @@ func defaultRoamSettings() RoamSettings {
 }
 
 func defaultMobility() MobilityConfig {
-	return MobilityConfig{ModeSource: v6ModeSource, NetworkMode: 2, Default: defaultRoamSettings(), Balance: []BalanceRule{}, Roaming: []RoamRule{}}
-}
-
-// defaultV4Mobility is the runtime default for a controller with no saved
-// mobility section. The original TL-AC100 is a V4 controller (UCI network
-// mode 1); V6 is only the editor's compatibility model and must not become
-// the live policy just because the field is absent.
-func defaultV4Mobility() MobilityConfig {
 	return MobilityConfig{ModeSource: v4ModeSource, NetworkMode: 1, CurrentMode: 1, Default: defaultRoamSettings(), Balance: []BalanceRule{}, Roaming: []RoamRule{}}
 }
+
 func (p MobilityConfig) validate(cfg Config) error {
-	validMode := p.NetworkMode == 2 && (p.ModeSource == "" || p.ModeSource == v6ModeSource) || p.ModeSource == v4ModeSource && p.NetworkMode >= 0 && p.NetworkMode <= 2 && p.CurrentMode >= 0 && p.CurrentMode <= 2
+	validMode := p.ModeSource == v4ModeSource && p.NetworkMode >= 0 && p.NetworkMode <= 2 && p.CurrentMode >= 0 && p.CurrentMode <= 2
 	if l := p.AutomaticLimits; l != nil && (l.APs < 1 || l.APs > 2147483647 || l.Stations < 0 || l.Stations > 2147483647) {
 		return fmt.Errorf("自动模式门限无效：AP门限至少1，客户端门限不得为负")
 	}
 	if len(p.Balance) > controllercfg.Effective(cfg.Resources).MaxPolicyRules || len(p.Roaming) > controllercfg.Effective(cfg.Resources).MaxPolicyRules || !validMode {
-		return fmt.Errorf("均衡/漫游规则超过程序容量，或策略版本/网络模式无效：V6仅支持兼容模式，V4支持自动、高性能、兼容模式")
+		return fmt.Errorf("均衡/漫游规则超过程序容量，或策略版本/网络模式无效：TL-AC100 V4 1.4.4支持自动、高性能、兼容模式")
 	}
 	groups := map[string]bool{}
 	for _, g := range cfg.Groups {
@@ -316,22 +311,25 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 			Silence RoamSilence
 		}{mode, silence}, []capwap.Element{privateSetting(0x9d, capwap.PrivSilenceParams{A: silence.Count, B: silence.Seconds}.AssembleValue())})
 	}
-	// The original _wsta_intelligent_roam_ctl_pkt_send_cb @0x4e90e8
+	// The original _wsta_intelligent_roam_ctl_pkt_send_cb @0x48489c3c
 	// sends the working-channel bitmap (0x66), then the capability72
 	// silence (0x9d), then the capability25 roaming control (0x57).
-	// _wstat_roam_update_wireless_network_mode_to_ap and
-	// _wsta_intelligent_roam_set_wireless_network_mode_send build the
-	// 0x9d element; both V4 and V6 go through this order.
-	if !m.queueRoamingWorkingChannels(ctx, ap) {
+	// A failed or skipped 0x66 does not short-circuit the later controls;
+	// only cancellation or a superseded master generation may stop the tail.
+	ok := m.queueRoamingWorkingChannels(ctx, ap)
+	if ctx.Err() != nil {
 		return false
 	}
 	if !applyMode() {
+		ok = false
+	}
+	if ctx.Err() != nil {
 		return false
 	}
 	if ap.HasCapability(25) {
 		parameters := roamingParametersFor(ap.ID, cfg)
-		if !m.submitRuntimeControl(ctx, ap, "roaming", parameters, []capwap.Element{privateSetting(0x57, parameters.wire())}) {
-			return false
+		if !m.submitRuntimeControl(ctx, ap, "roaming", parameters, []capwap.Element{privateZeroHeaderSetting(0x57, parameters.wire())}) {
+			ok = false
 		}
 	}
 	m.mu.Lock()
@@ -339,7 +337,7 @@ func (m *Manager) applyMobility(ctx context.Context, ap cweng.APStatus, cfg Conf
 	if !m.masterPolicyCurrentLocked(ap, generation) {
 		return false
 	}
-	return true
+	return ok && ctx.Err() == nil
 }
 
 // V6 Web wireless_network_mode_set returns EFORBID; cfgsync.d/36_roam_cfg_sync.sh
@@ -359,7 +357,26 @@ func (m *Manager) mobilityRoutes(mux *http.ServeMux) {
 		}
 		sort.Strings(unsupported)
 		mode := actualMobilityMode(m.config)
-		jsonReply(w, 200, map[string]any{"policy_version": mobilityPolicyVersion(m.config), "policy_reference": mobilityPolicyReference(m.config), "independent_rrm_versions": []string{"v4", "v6"}, "configured_mode": configuredMobilityMode(m.config), "actual_mode": mode, "mode_writable": usesV4Modes(m.config), "unsupported_aps": unsupported, "high_performance": m.highPerformance})
+		applied := m.reportingDatabaseLocked()
+		configured := reportingControl(m.config, "")
+		jsonReply(w, 200, map[string]any{
+			"policy_version": mobilityPolicyVersion(m.config), "policy_reference": mobilityPolicyReference(m.config),
+			"independent_rrm_versions": []string{"v4"}, "configured_mode": configuredMobilityMode(m.config),
+			"actual_mode": mode, "mode_writable": true, "unsupported_aps": unsupported,
+			"high_performance": m.highPerformance,
+			// The original evaluates the RSSI/statistics consumer once at
+			// startup. Expose the cached 0x55 bytes and whether saved settings
+			// differ so changing them is not mistaken for a live update.
+			"statistics_control":          hex.EncodeToString(applied.AssembleValue()),
+			"statistics_restart_required": configured != applied,
+		})
+	})
+
+	mux.HandleFunc("POST /api/mobility/statistics/refresh", func(w http.ResponseWriter, r *http.Request) {
+		applied := m.RefreshStatisticsControl()
+		jsonReply(w, 202, map[string]any{
+			"status": "refreshed", "statistics_control": hex.EncodeToString(applied.AssembleValue()),
+		})
 	})
 
 	mux.HandleFunc("GET /api/mobility/events", func(w http.ResponseWriter, r *http.Request) {
@@ -372,7 +389,7 @@ func (m *Manager) mobilityRoutes(mux *http.ServeMux) {
 		defer m.mu.Unlock()
 		p := m.config.Mobility
 		if p == nil {
-			v := defaultV4Mobility()
+			v := defaultMobility()
 			p = &v
 		}
 		jsonReply(w, 200, p)
@@ -393,6 +410,26 @@ func (m *Manager) mobilityRoutes(mux *http.ServeMux) {
 		}
 		jsonReply(w, 202, map[string]string{"status": "saved"})
 	})
+}
+
+// RefreshStatisticsControl is the explicit live-refresh entry for the startup
+// cached 0x55 control. It is not triggered by ordinary roaming edits; an
+// operator/test must call it (or POST /api/mobility/statistics/refresh) after
+// changing statistics settings. Existing reporting dedup keys are cleared so
+// the next reconcile sends the new 0x55 without restarting acd.
+func (m *Manager) RefreshStatisticsControl() capwap.PrivStatisticsControl {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	control := reportingControl(m.config, "")
+	m.statisticsDB = &control
+	for key := range m.applied {
+		if strings.HasSuffix(key, "/reporting") {
+			delete(m.applied, key)
+		}
+	}
+	m.wakeConfiguration()
+	m.event("control.statistics_refresh", "statistics_control", hex.EncodeToString(control.AssembleValue()))
+	return control
 }
 
 // Checks both explicit selectors and the current AP→group assignments. Future
@@ -426,12 +463,96 @@ func policyTargetsOverlap(a, b PolicyTarget, cfg Config) bool {
 	return false
 }
 
+// normalizePersistedV4Config normalizes already-present legacy V4/V6 mobility
+// and band-navigation fields without populating nil sections.
+func normalizePersistedV4Config(cfg *Config) bool {
+	changed := false
+	if cfg.Mobility != nil {
+		v := *cfg.Mobility
+		mobilityChanged := false
+		switch v.ModeSource {
+		case "", "tl-ac100-v6-1.0.3", "tl-ac100-v4-1.4.3":
+			v.ModeSource = v4ModeSource
+			mobilityChanged = true
+		}
+		if v.NetworkMode < 0 || v.NetworkMode > 2 {
+			v.NetworkMode, v.CurrentMode = 1, 1
+			mobilityChanged = true
+		}
+		if v.CurrentMode < 0 || v.CurrentMode > 2 {
+			v.CurrentMode = 1
+			mobilityChanged = true
+		}
+		if v.HighPerformanceSilence != nil && *v.HighPerformanceSilence == (RoamSilence{Count: 3, Seconds: 30}) {
+			s := RoamSilence{Count: 1, Seconds: 60}
+			v.HighPerformanceSilence = &s
+			mobilityChanged = true
+		}
+		if mobilityChanged {
+			cfg.Mobility = &v
+			changed = true
+		}
+	}
+	if cfg.BandNavigation != nil && !cfg.BandNavigation.Enabled && cfg.BandNavigation.Threshold5G == 20 && cfg.BandNavigation.Difference == 4 && cfg.BandNavigation.MaxFailures == 10 {
+		b := *cfg.BandNavigation
+		b.Enabled = true
+		cfg.BandNavigation = &b
+		changed = true
+	}
+	return changed
+}
+
 // EnsureRuntimeV4Defaults fills sections that older controller.json files do
-// not contain. Kept out of New so unit tests can still construct the V6
-// compatibility model explicitly.
+// not contain and persists any normalization or newly populated defaults.
 func (m *Manager) EnsureRuntimeV4Defaults() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	changed := normalizePersistedV4Config(&m.config)
 	if m.config.Mobility == nil {
-		v := defaultV4Mobility()
+		v := defaultMobility()
 		m.config.Mobility = &v
+		changed = true
+	} else {
+		v := *m.config.Mobility
+		mobilityChanged := false
+		if v.ModeSource != v4ModeSource {
+			v.ModeSource = v4ModeSource
+			mobilityChanged = true
+		}
+		if v.NetworkMode < 0 || v.NetworkMode > 2 {
+			v.NetworkMode, v.CurrentMode = 1, 1
+			mobilityChanged = true
+		}
+		if v.CurrentMode < 0 || v.CurrentMode > 2 {
+			v.CurrentMode = 1
+			mobilityChanged = true
+		}
+		if mobilityChanged {
+			m.config.Mobility = &v
+			changed = true
+		}
+	}
+	if m.config.BandNavigation == nil {
+		// Original TL-AC100 V4 1.4.4 UCI apmng_band_navigation.settings.enable
+		// defaults to 'on' (V(0x3a) = 01 14 04 0a). AP dms wss_steer_start
+		// (5100HC 0x206620, 3006GC 0x1d0b54) checks
+		// `if (bs_enable == 1 && wifi_enable == 0) return -1`; sending
+		// bs_enable == 0 before E(1024) causes WSS to start prematurely with
+		// 0 BSSes and latch g_wss_started = 1 without calling
+		// wlan_bs_enable(ifname, 1).
+		m.config.BandNavigation = &BandNavigation{Enabled: true, Threshold5G: 20, Difference: 4, MaxFailures: 10}
+		changed = true
+	}
+	if m.config.Mobility != nil && m.config.Mobility.HighPerformanceSilence == nil {
+		v := *m.config.Mobility
+		s := RoamSilence{Count: 1, Seconds: 60}
+		v.HighPerformanceSilence = &s
+		m.config.Mobility = &v
+		changed = true
+	}
+	if changed && m.path != "" {
+		if err := atomicJSON(m.path, m.config); err != nil {
+			m.event("configuration.defaults_persist_failed", "error", err.Error())
+		}
 	}
 }

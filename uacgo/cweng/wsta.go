@@ -584,6 +584,18 @@ func (t *ClientTable) observeLocked(ev ClientEvent) {
 	}
 }
 
+// APIDForMAC returns the current AP id for a station MAC, preserving the
+// original wsta_db_get_entry_by_mac AP-id lookup used by Join 0x8c.
+func (t *ClientTable) APIDForMAC(mac [6]byte) (string, bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	ev, ok := t.m[mac]
+	if !ok || ev.APID == "" {
+		return "", false
+	}
+	return ev.APID, true
+}
+
 func (t *ClientTable) Observations(mac [6]byte) []ClientEvent {
 	t.mu.Lock()
 	defer t.mu.Unlock()

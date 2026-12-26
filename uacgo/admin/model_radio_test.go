@@ -213,3 +213,48 @@ func TestModelRadioMissingRecordStopsAndClearsOnlyResetRetainedRows(t *testing.T
 		t.Fatal("unresolved old HW/FW view borrowed the current report")
 	}
 }
+
+func TestJoinFirmwareIDIsPersistedInInventoryBeforeRun(t *testing.T) {
+	m, e := testController(t)
+	dir := t.TempDir()
+	base := []byte(`{"ap_list":[],"multi_ap_list":[]}`)
+	if err := os.WriteFile(filepath.Join(dir, "apdb.json"), base, 0600); err != nil {
+		t.Fatal(err)
+	}
+	cache := []byte(`{"ap_item_list":[{"id":123,"fwid_list":[{"fwid":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","ap_index":0},{"fwid":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","ap_index":1}],"ap_list":[{"id":123,"ap_name":"Example-AX","hardware_id":"device-hw","is_mesh_device":true,"models":[{"hwver":"1.0","radios":{"5.0G_1":{"max_ssid":8,"max_stations":100,"max_tx_power":27,"min_tx_power":5,"support_11ax":true}}}]},{"id":123,"ap_name":"Example-BE","hardware_id":"device-hw","is_mesh_device":true,"models":[{"hwver":"1.0","radios":{"5.0G_1":{"max_ssid":8,"max_stations":100,"max_tx_power":27,"min_tx_power":5,"support_11be":true}}}]}]}]}`)
+	if err := os.WriteFile(filepath.Join(dir, "apdb-nego.json"), cache, 0600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := cweng.LoadAPDB(filepath.Join(dir, "apdb.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.UseAPDB(db)
+	mac := "02:00:00:00:00:77"
+	newFW := "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+	entry := &cweng.APEntry{MAC: mac, ModelID: 123, HardwareID: "device-hw", HardwareVersion: "1.0", FirmwareID: newFW, BlockedFirmware: []string{"blocked-fw"}}
+	if err := m.UpsertAP(entry, func(first bool) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if row := m.identities[mac]; row.FirmwareID != newFW || len(row.BlockedFirmware) != 1 || row.BlockedFirmware[0] != "blocked-fw" {
+		t.Fatal("Join FirmwareID not persisted with inventory allocation", row)
+	}
+	restored, err := New(e, cweng.NewClientTable(), filepath.Dir(m.path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if row := restored.identities[mac]; row.FirmwareID != newFW {
+		t.Fatal("restart lost Join FirmwareID inventory", row)
+	}
+	got := restored.known[mac]
+	if got.FirmwareID != newFW {
+		t.Fatal("restart before RUN did not expose Join FirmwareID to model views", got.FirmwareID)
+	}
+	if len(got.BlockedFirmware) != 1 || got.BlockedFirmware[0] != "blocked-fw" {
+		t.Fatal("restart lost blocked firmware list", got.BlockedFirmware)
+	}
+	view, ok := restored.engine.ModelRadioView(got, got.HardwareVersion, got.FirmwareID)
+	if !ok || len(view.Capabilities) != 1 || !view.Capabilities[0].SupportBE {
+		t.Fatal("ModelRadioView did not use persisted Join FirmwareID", view, ok)
+	}
+}

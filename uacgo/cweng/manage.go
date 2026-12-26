@@ -50,6 +50,8 @@ type APStatus struct {
 	HardwareID          string                   `json:"hardware_id"`
 	FirmwareID          string                   `json:"firmware_id"`
 	BlockedFirmware     []string                 `json:"blocked_firmware_ids"`
+	VapInfoList         capwap.PrivVapInfoList   `json:"vap_info_list,omitempty"`
+	VapParent           string                   `json:"vap_parent,omitempty"`
 	SoftwareVersion     string                   `json:"software_version"`
 	RRMReports          []RRMReport              `json:"rrm_reports"`
 	EDCAPresets         *capwap.EDCAPresets      `json:"edca_presets,omitempty"`
@@ -715,6 +717,11 @@ func (s *Session) statusLocked() APStatus {
 		v.HardwareID = a.HardwareID
 		v.FirmwareID = a.FirmwareID
 		v.BlockedFirmware = append([]string{}, a.BlockedFirmware...)
+		v.VapInfoList = append(capwap.PrivVapInfoList(nil), a.VapInfoList...)
+		v.VapParent = a.VapParent
+		if a.VapParent != "" {
+			v.MeshPAP, v.MeshPAPKnown = a.VapParent, true
+		}
 		v.SoftwareVersion = a.SoftwareVersion
 		v.EDCAPresets = a.EDCAPresets
 		v.GeneralCapabilities = append([]uint32{}, a.GeneralCapabilities...)

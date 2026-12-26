@@ -150,7 +150,10 @@ func (a adminWservice) Radios(st cweng.APStatus) []cweng.RadioConfig {
 }
 
 func privateEnvelopeValue(v []byte, typ uint16) ([]byte, bool) {
-	if len(v) < 10 || binary.BigEndian.Uint16(v[4:6]) != typ {
+	// Production V4 roaming controls use header vendor/field 0,0 (or
+	// 0x12345678,0x9d for silence). Dispatch must use the private TLV type at
+	// [6:8], not the outer field, which only equals typ in legacy fixtures.
+	if len(v) < 10 || binary.BigEndian.Uint16(v[6:8]) != typ {
 		return nil, false
 	}
 	n := int(binary.BigEndian.Uint16(v[8:10]))

@@ -48,7 +48,7 @@ func TestV4FixtureResponses(t *testing.T) {
 		{"cse", "cw_cse_req_0074ee9c.bin", 4, nil},
 	}
 	for _, tc := range cases {
-		c.Write(withSeq(t, tc.req, tc.seq))
+		writeUDP(t, c, withSeq(t, tc.req, tc.seq), uint16(tc.seq))
 		got, err := capwap.ParsePacket(read())
 		if err != nil {
 			t.Fatal(err)

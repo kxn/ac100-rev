@@ -173,10 +173,6 @@ func main() {
 	e.UseAPDB(apdb)
 	e.RegisterAttachHandlers(fileIdentity{id: id, port: uint16(*port), engine: e})
 	e.RegisterApdbHandlers(e)
-	// V6 dialect is not advertised to V4 APs: the 16-byte 0x0032 bitmap and
-	// 0x8f version list make 3007-class APs drop the Join Response. Keep the
-	// V6 profile available for a future explicit V6-only path.
-	// e.RegisterV6Compatibility()
 	e.UseStore(&cweng.SQLiteAPStore{Cfg: apStore.DB(), Run: apStore.DB()})
 	// Preload the offline IEEE registry before the first client association.
 	registry := ouidb.Default()

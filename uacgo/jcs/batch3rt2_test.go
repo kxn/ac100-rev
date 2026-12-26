@@ -3,7 +3,6 @@ package jcs
 import (
 	"path/filepath"
 	"testing"
-	"time"
 )
 
 func testServe(t *testing.T, s *Server) string {
@@ -12,7 +11,7 @@ func testServe(t *testing.T, s *Server) string {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 	return path
 }
 

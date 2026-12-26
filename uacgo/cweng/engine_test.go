@@ -58,6 +58,22 @@ func withSeq(t *testing.T, name string, seq byte) []byte {
 	return b
 }
 
+// writeUDP writes a CAPWAP packet, fragmenting it at the protocol boundary
+// when it exceeds the loopback path MTU. Vendor discovery fixtures can be
+// larger than an IP datagram commonly allows on constrained test hosts.
+func writeUDP(t *testing.T, c *net.UDPConn, raw []byte, fragmentID uint16) {
+	t.Helper()
+	parts, err := capwap.FragmentPacket(raw, fragmentID, 1200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range parts {
+		if _, err := c.Write(part); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // synthMsg builds a minimal request packet (message types the vendor .data
 // templates don't include, e.g. Echo Request).
 func synthMsg(t *testing.T, msgType uint32, seq byte) []byte {
@@ -110,7 +126,7 @@ func TestEngineApLifecycle(t *testing.T) {
 	}
 
 	// --- discovery: no session, response carries the identity elements ---
-	c.Write(mustFixture(t, "cw_dis_req_0074f340.bin"))
+	writeUDP(t, c, mustFixture(t, "cw_dis_req_0074f340.bin"), 1)
 	rsp, err := capwap.ParsePacket(read(t))
 	if err != nil || rsp.Control.MsgType != capwap.MsgDiscoveryResponse {
 		t.Fatalf("bad discovery response: %v", err)

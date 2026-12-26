@@ -11,15 +11,13 @@ function rrmFormFields(item, primary = false) {
     ${select("frequency", "优化频段", { 0: "双频", 1: "2.4G", 2: "5G" }, item.frequency ?? 0)}
     </div>${rrmBandFields("2g", item["2g"])}${rrmBandFields("5g", item["5g"])}
     <div class="form-grid">${check("optimize_power", "功率优化", item.optimize_power)}</div>
-    <fieldset data-v4-rrm><legend>共用功率设置（V4）</legend><div class="form-grid">${rrmPowerFields("rrm_common", item["2g"])}</div></fieldset>
-    <div data-rrm-band-power>${["2g", "5g"].map((b) => `<fieldset><legend>${b === "2g" ? "2.4G" : "5G"}功率设置</legend><div class="form-grid">${rrmPowerFields("rrm_" + b, item[b])}</div></fieldset>`).join("")}</div>
+    <fieldset><legend>共用功率设置</legend><div class="form-grid">${rrmPowerFields("rrm_common", item["2g"])}</div></fieldset>
     <div class="form-grid">${check("enabled", "定时优化", item.enabled && item.schedule?.enabled)}</div>
     <details class="advanced-section" data-rrm-schedule ${item.enabled ? "open" : ""}><summary>优化日期与时间</summary>${planFields("rrmplan", "自动优化计划", item.schedule, false)}</details>
     <details class="advanced-section" ${primary ? "" : "open"}><summary>应用范围与控制器策略</summary><div class="form-grid">
       ${field("name", "规则名称", item.name || "默认射频优化", "text", 'required maxlength="64"')}
       ${targetPicker(item.aps || [], item.groups || [])}
-      ${select("strategy_version", "射频优化策略", { v4: "V4 · DCA / TPC", v6: "V6 · SCA / TPC" }, item.strategy_version || "v6")}
-    </div><p class="help" data-rrm-version-help></p></details>`;
+    </div><p class="help">TL-AC100 V4 1.4.4：先 DCA 信道测量后 TPC 功率测量，每组 1–4 个候选信道，各频段共用功率门限。</p></details>`;
 }
 function renderRRM() {
   if (!rrmData)
@@ -43,13 +41,13 @@ function renderRRM() {
   }
   return (
     (currentNetworkMode() === 1
-      ? '<p class="notice">当前为高性能模式；V4使用共同信道优化，V6规则须在兼容模式运行。</p>'
+      ? '<p class="notice">当前为高性能模式；使用 V4 共同信道优化。</p>'
       : "") +
     panel(
       "射频调优",
       `<form id="rrm-primary-form" data-rule-id="${esc(item.id)}" data-inline="1" novalidate>${rrmFormFields(item, true)}${formEnd("保存", "", '<button type="submit" name="rrm_action" value="run" class="btn secondary">立即优化</button>')}</form>`,
     ) +
-    `<details class="advanced-section"><summary>多组优化规则</summary><div class="page-toolbar"><button type="button" class="btn secondary" data-rrm-new="1">新增规则</button></div>${table(["规则", "应用范围", "策略", "设置"], rules.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(targetSummary(r))}</td><td>${esc((r.strategy_version || "v6").toUpperCase())}</td><td><div class="actions"><button type="button" class="text-button" data-rrm-edit="${esc(r.id)}">编辑</button><button type="button" class="text-button" data-rrm-run="${esc(r.id)}">立即优化</button><button type="button" class="text-button danger" data-rrm-delete="${esc(r.id)}">删除</button></div></td></tr>`).join(""))}</details>`
+    `<details class="advanced-section"><summary>多组优化规则</summary><div class="page-toolbar"><button type="button" class="btn secondary" data-rrm-new="1">新增规则</button></div>${table(["规则", "应用范围", "策略", "设置"], rules.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(targetSummary(r))}</td><td>V4 · DCA / TPC</td><td><div class="actions"><button type="button" class="text-button" data-rrm-edit="${esc(r.id)}">编辑</button><button type="button" class="text-button" data-rrm-run="${esc(r.id)}">立即优化</button><button type="button" class="text-button danger" data-rrm-delete="${esc(r.id)}">删除</button></div></td></tr>`).join(""))}</details>`
   );
 }
 
@@ -89,7 +87,7 @@ document.addEventListener("click", async (event) => {
         .sort((a, b) => b.started.localeCompare(a.started))
         .map(
           (j) => `<tr>
-            <td><strong>${esc(j.rule.name)}</strong><small>${(j.rule.strategy_version || "v6").toUpperCase()}</small></td>
+            <td><strong>${esc(j.rule.name)}</strong><small>V4</small></td>
             <td>${statePill(j.state)}</td>
             <td class="num">${esc(new Date(j.started).toLocaleString("zh-CN"))}</td>
             <td>
@@ -181,7 +179,6 @@ document.addEventListener("submit", async (event) => {
     const n = (k) => Number(f.elements[k].value);
     const r = {
       ...item,
-      strategy_version: f.elements.strategy_version.value,
       ...readTargetPicker(f),
       name: f.elements.name.value,
       frequency: n("frequency"),
@@ -208,10 +205,8 @@ document.addEventListener("submit", async (event) => {
           .filter(Boolean)
           .map(Number);
     }
-    if (r.strategy_version === "v4") {
-      for (const key of ["power_threshold", "min_power_dbm", "max_power_dbm"])
-        r["5g"][key] = r["2g"][key] = n("rrm_common_" + key);
-    }
+    for (const key of ["power_threshold", "min_power_dbm", "max_power_dbm"])
+      r["5g"][key] = r["2g"][key] = n("rrm_common_" + key);
     const rows = p.rules || [];
     const i = rows.findIndex((row) => row.id === r.id);
     if (i < 0) rows.push(r);
@@ -238,20 +233,10 @@ function updateRRMVersionForm(
     document.querySelector("#rrm-primary-form"),
 ) {
   if (!f) return;
-  const v4 = f.elements.strategy_version.value === "v4";
-  f.querySelector("[data-rrm-version-help]").textContent = v4
-    ? "V4：先 DCA 信道测量后 TPC 功率测量，每组 1–4 个候选信道，各频段共用功率门限。"
-    : "V6：SCA / TPC，三射频设备按高低频段分次测量。";
-  f.querySelectorAll("[data-v4-rrm]").forEach((e) => {
-    e.hidden = !v4;
-  });
-  f.querySelectorAll("[data-rrm-band-power]").forEach((e) => {
-    e.hidden = v4;
-  });
   for (const key of ["power_threshold", "min_power_dbm", "max_power_dbm"]) {
     for (const band of ["2g", "5g"])
-      f.elements["rrm_" + band + "_" + key].disabled = v4;
-    f.elements["rrm_common_" + key].disabled = !v4;
+      f.elements["rrm_" + band + "_" + key].disabled = true;
+    f.elements["rrm_common_" + key].disabled = false;
   }
 }
 
@@ -262,9 +247,4 @@ document.addEventListener("change", (event) => {
     event.target.checked
   )
     event.target.form.querySelector("[data-rrm-schedule]").open = true;
-  if (
-    ["rrm-form", "rrm-primary-form"].includes(event.target.form?.id) &&
-    event.target.name === "strategy_version"
-  )
-    updateRRMVersionForm(event.target.form);
 });

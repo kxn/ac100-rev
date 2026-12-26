@@ -34,14 +34,14 @@ func (m *Manager) automaticCountsLocked() (int, int) {
 // to configured0 rechecks both counts; unrelated edits cannot promote a
 // sticky compatibility state by posting an old current_network_mode value.
 func (m *Manager) prepareV4ModeSelectionLocked(next Config, source managementWrite) Config {
-	if !usesV4Modes(next) {
+	if next.Mobility == nil {
 		return next
 	}
 	p := *next.Mobility
 	if p.NetworkMode != 0 {
 		p.CurrentMode = 0
 	} else if source == managementUser || source == managementMesh || source == managementCopy {
-		changed := !usesV4Modes(m.config) || configuredMobilityMode(m.config) != 0
+		changed := configuredMobilityMode(m.config) != 0
 		if changed {
 			aps, stations := m.automaticCountsLocked()
 			p.CurrentMode = mobility.V4CheckMode(0, actualMobilityMode(m.config), true, aps, stations, automaticLimits(&p))
@@ -57,7 +57,7 @@ func (m *Manager) prepareV4ModeSelectionLocked(next Config, source managementWri
 }
 
 func (m *Manager) initializeAutomaticMode() bool {
-	if !usesV4Modes(m.config) || configuredMobilityMode(m.config) != 0 {
+	if configuredMobilityMode(m.config) != 0 {
 		return false
 	}
 	p := *m.config.Mobility
@@ -71,7 +71,7 @@ func (m *Manager) initializeAutomaticMode() bool {
 }
 
 func (m *Manager) automaticAPJoinedLocked(ap cweng.APStatus) {
-	if !usesV4Modes(m.config) || configuredMobilityMode(m.config) != 0 || roamingRole(ap) == 7 {
+	if configuredMobilityMode(m.config) != 0 || roamingRole(ap) == 7 {
 		return
 	}
 	aps, _ := m.automaticCountsLocked()
@@ -85,7 +85,7 @@ func (m *Manager) automaticAPJoinedLocked(ap cweng.APStatus) {
 // relocation has priority10. Call this before AssociateAt, not on disconnect
 // or on an arbitrary statistics/timer tick.
 func (m *Manager) automaticStationAssociatedLocked(ap string, at time.Time) {
-	if !usesV4Modes(m.config) || configuredMobilityMode(m.config) != 0 || actualMobilityMode(m.config) != 1 {
+	if configuredMobilityMode(m.config) != 0 || actualMobilityMode(m.config) != 1 {
 		return
 	}
 	known, ok := m.known[ap]
@@ -148,20 +148,36 @@ func (m *Manager) redistributeCompatibilityChannelsLocked(cfg Config, clock func
 		if counts[ap.ID] >= threshold || m.stationStatistics.ActiveStationsOnAP(ap.ID, clock()) >= threshold {
 			continue
 		}
-		channel2, channel5 := mobility.V4RedistributionChannels(uint32(clock().Unix()))
-		m.event("mode.redistribute", "ap_id", ap.ID, "clients", counts[ap.ID], "threshold", threshold, "channel_2g", channel2, "channel_5g", channel5)
+		channel2, channel5Dual, channel5Low, channel5High := mobility.V4RedistributionChannels4(uint32(clock().Unix()))
+		m.event("mode.redistribute", "ap_id", ap.ID, "clients", counts[ap.ID], "threshold", threshold,
+			"channel_2g", channel2, "channel_5g", channel5Dual,
+			"channel_5g_low", channel5Low, "channel_5g_high", channel5High)
+		count := ap.Radios
+		if count == 0 {
+			count = len(ap.Capabilities)
+		}
 		for _, r := range effectiveRadioConfig(cfg, ap).Radios {
 			if r.AP != ap.ID {
 				continue
 			}
 			channel := 0
 			for _, c := range ap.Capabilities {
-				if c.RadioID == r.Radio {
-					if c.Band == "2.4 GHz" {
-						channel = channel2
-					}
-					if c.Band == "5 GHz" {
-						channel = channel5
+				if c.RadioID != r.Radio {
+					continue
+				}
+				switch c.Band {
+				case "2.4 GHz":
+					channel = channel2
+				case "5 GHz":
+					if count == 3 {
+						switch c.RadioID {
+						case 2:
+							channel = channel5Low
+						case 3:
+							channel = channel5High
+						}
+					} else {
+						channel = channel5Dual
 					}
 				}
 			}

@@ -2,6 +2,8 @@ package admin
 
 import (
 	"context"
+	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"time"
 	"uacgo/capwap"
@@ -20,6 +22,37 @@ type runtimeControlSubmission struct {
 	QueueError    error
 	ReceiptError  error
 	CallbackError error // Native producer return, distinct from an ignored sub-command failure.
+	Trace         []map[string]any
+}
+
+// controlWireTrace records the private CAPWAP element type, declared payload
+// length and complete payload hex for the 0x55/0x66/0x9d/0x57 wire controls.
+// It is diagnostic data only and does not participate in delivery decisions.
+func controlWireTrace(elements []capwap.Element) []map[string]any {
+	out := make([]map[string]any, 0, len(elements))
+	for _, el := range elements {
+		if el.Type != 0x25 || len(el.Value) < 10 {
+			continue
+		}
+		typ := binary.BigEndian.Uint16(el.Value[6:8])
+		n := int(binary.BigEndian.Uint16(el.Value[8:10]))
+		if 10+n > len(el.Value) {
+			continue
+		}
+		value := el.Value[10 : 10+n]
+		out = append(out, map[string]any{
+			"type": typ, "length": len(value), "hex": hex.EncodeToString(value),
+			"envelope_hex": hex.EncodeToString(el.Value),
+		})
+	}
+	return out
+}
+
+func (m *Manager) logControlSubmit(ap cweng.APStatus, kind string, trace []map[string]any) {
+	if len(trace) == 0 {
+		return
+	}
+	m.event("control.wire_submit", "ap_id", ap.ID, "session", ap.ConnectedAt, "kind", kind, "controls", trace)
 }
 
 func runtimeControlRecipient(ap cweng.APStatus) bool {
@@ -65,12 +98,13 @@ func (m *Manager) queueRuntimeControlLocked(ctx context.Context, ap cweng.APStat
 	if m.runtimeControls == nil {
 		m.runtimeControls = map[string]*runtimeControlSubmission{}
 	}
-	flight := &runtimeControlSubmission{AP: ap, Version: version, NativeGlobal: nativeGlobal}
+	flight := &runtimeControlSubmission{AP: ap, Version: version, NativeGlobal: nativeGlobal, Trace: controlWireTrace(elements)}
 	m.runtimeControls[key] = flight
 	m.applied[key] = version
 	if kind != "reporting" && kind != "usb" {
 		m.dirtyMasterPolicyLocked(ap, generation, kind, version)
 	}
+	m.logControlSubmit(ap, kind, flight.Trace)
 	ticket, err := m.engine.QueueAP(m.itemContext(context.WithoutCancel(ctx), kind), ap, 7, elements)
 	state := ApplyStatus{AP: ap.ID, Service: kind, State: "applying", At: time.Now()}
 	if err != nil {
@@ -81,6 +115,9 @@ func (m *Manager) queueRuntimeControlLocked(ctx context.Context, ap cweng.APStat
 	}
 	m.status[key] = state
 	if err != nil {
+		m.event("control.wire_result", "ap_id", ap.ID, "session", ap.ConnectedAt, "kind", kind,
+			"state", "blocked", "error", err.Error(), "queue_error", err.Error(),
+			"receipt_error", "", "callback_error", "", "controls", flight.Trace)
 		return nil, false
 	}
 	return &runtimeControlDelivery{Flight: flight, Kind: kind, Ticket: ticket}, true
@@ -121,6 +158,10 @@ func (m *Manager) observeRuntimeControl(delivery *runtimeControlDelivery) {
 			state.State, state.Error = "blocked", flight.QueueError.Error()
 		}
 		m.status[key] = state
+		m.event("control.wire_result", "ap_id", ap.ID, "session", ap.ConnectedAt, "kind", kind,
+			"state", state.State, "error", state.Error,
+			"queue_error", eventError(flight.QueueError), "receipt_error", eventError(flight.ReceiptError),
+			"callback_error", eventError(flight.CallbackError), "controls", flight.Trace)
 		m.wakeConfiguration()
 	})
 }

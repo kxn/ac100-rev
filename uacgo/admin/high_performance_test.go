@@ -56,7 +56,10 @@ func TestV4HighPerformanceDifferentEntriesAndInheritedBandwidth(t *testing.T) {
 	advanced := defaultRadioAdvanced(a.Capabilities[1])
 	advanced.Beacon = 200
 	m.config.APDefaults.Radios = []RadioSetting{{Radio: 2, Advanced: &advanced}}
-	s := mobility.V4ChannelSelection{Channels: mobility.CommonChannels{6, 40, 157}, Best5: 157}
+	channels := mobility.CommonChannels{6, 40, 157}
+	channels.Update(2, 40, true)
+	channels.Update(3, 157, true)
+	s := mobility.V4ChannelSelection{Channels: channels, Best5: 157}
 	next := m.withHighPerformanceSelectionLocked(m.config, s, 0, true)
 	if *highPerformanceTestRadio(t, next, a, 2).Channel != 157 || *highPerformanceTestRadio(t, next, b, 2).Channel != 40 || *highPerformanceTestRadio(t, next, b, 3).Channel != 157 {
 		t.Fatal("ACS downlink entry collapsed")
@@ -69,8 +72,8 @@ func TestV4HighPerformanceDifferentEntriesAndInheritedBandwidth(t *testing.T) {
 		t.Fatal("bandwidth override froze inherited parameters")
 	}
 	next = m.withHighPerformanceChannelsLocked(next, s.Channels, 0)
-	if *highPerformanceTestRadio(t, next, a, 2).Channel != 40 {
-		t.Fatal("join entry must use low5 slot")
+	if *highPerformanceTestRadio(t, next, a, 2).Channel != 157 {
+		t.Fatal("join entry must use the fourth dual-band slot")
 	}
 	next = m.withHighPerformanceChannelsLocked(next, s.Channels, 3)
 	if *highPerformanceTestRadio(t, next, a, 2).Channel != 157 || *highPerformanceTestRadio(t, next, b, 2).Channel != 40 {
@@ -139,7 +142,7 @@ func TestV4HighPerformanceManualEntryRestoreAndReportEpochs(t *testing.T) {
 	ap := highPerformanceTestAP("02:00:00:00:02:01", 2)
 	m.known = map[string]cweng.APStatus{ap.ID: ap}
 	m.config = highPerformanceTestConfig()
-	m.highPerformance.Channels = mobility.CommonChannels{6, 40, 149}
+	m.highPerformance.Channels = mobility.CommonChannels{6, 40, 149, 149}
 	m.config = m.withHighPerformanceChannelsLocked(m.config, m.highPerformance.Channels, 0)
 	next := m.config
 	next.Radios = append([]RadioSetting{}, next.Radios...)
@@ -180,7 +183,6 @@ func TestV4HighPerformanceRRMChannelEntryUsesGlobalACS(t *testing.T) {
 	m.config = highPerformanceTestConfig()
 	settleHighPerformanceMode(m, ap)
 	r := defaultRRMRule()
-	r.StrategyVersion = "v4"
 	r.ID, r.Name = "rrm-hp", "HP"
 	r.Channel = true
 	r.Band5G.Channels = []int{36, 149}
@@ -217,7 +219,6 @@ func TestV4HighPerformanceRejectsTPCAndKeepsACSWaitLimit(t *testing.T) {
 	m.config = highPerformanceTestConfig()
 	settleHighPerformanceMode(m, ap)
 	r := defaultRRMRule()
-	r.StrategyVersion = "v4"
 	r.ID, r.Name = "rrm-power", "Power"
 	r.Channel, r.Power = true, true
 	r.Band5G.Channels = []int{36, 149}
@@ -278,7 +279,6 @@ func TestV4HighPerformanceManualAndRRMScansWaitForModeWrites(t *testing.T) {
 		t.Fatal("manual scan overtook unapplied mode parameters")
 	}
 	r := defaultRRMRule()
-	r.StrategyVersion = "v4"
 	r.ID, r.Name = "wait-mode", "Wait"
 	r.Channel = true
 	r.Band5G.Channels = []int{36, 149}

@@ -14,6 +14,9 @@ func (m *Manager) registerAPJoin(ap cweng.APStatus, first bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	ap = m.observedRadioFrequencyLocked(ap)
+	if ap.VapParent != "" {
+		ap.MeshPAP, ap.MeshPAPKnown = ap.VapParent, true
+	}
 	if _, known := m.known[ap.ID]; known {
 		first = false
 	}
@@ -263,4 +266,23 @@ func (m *Manager) initializeAdditionalNativeRadiosLocked(cfg *Config, old, ap cw
 		selected[c.RadioID] = true
 	}
 	return m.initializeNativeRadioSetLocked(cfg, ap, selected)
+}
+
+// resolveVapParent is the Admin-side half of Join private 0x8c: look up the
+// station's current AP and confirm it still has an authenticated inventory
+// entry, matching wsta_db_get_entry_by_mac + apmngr_db_entry_get_by_id.
+func (m *Manager) resolveVapParent(mac [6]byte) string {
+	if m.clients == nil {
+		return ""
+	}
+	parent, ok := m.clients.APIDForMAC(mac)
+	if !ok || parent == "" {
+		return ""
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if _, ok := m.identities[parent]; !ok {
+		return ""
+	}
+	return parent
 }

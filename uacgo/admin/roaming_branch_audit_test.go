@@ -7,7 +7,6 @@ import (
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
-	"uacgo/mobility"
 )
 
 func rssiRoamingFixture(t *testing.T) (*Manager, cweng.APStatus, cweng.APStatus, [6]byte, time.Time) {
@@ -36,57 +35,6 @@ func rssiRoamingFixture(t *testing.T) (*Manager, cweng.APStatus, cweng.APStatus,
 	mac := [6]byte{2, 1, 2, 3, 4, 5}
 	m.clients.StationEvent(cweng.ClientEvent{MAC: mac, APID: source.ID, Connection: source.ConnectedAt, RadioID: 1, WLANID: 1, Kind: "associate", Seen: now})
 	return m, source, target, mac, now
-}
-
-func TestNonBSTMPartialVAPReportKeepsFallbackSlotAndOriginalGates(t *testing.T) {
-	m, source, target, mac, now := rssiRoamingFixture(t)
-	a, b, c := [6]byte{2, 10, 1}, [6]byte{2, 10, 2}, [6]byte{2, 10, 3}
-	m.observeAPStatistics(target.ID, target.ConnectedAt, capwap.PrivApStatistics{VAPs: []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: a}, {Radio: 2, WLAN: 1, BSSID: b}}})
-	m.observeAPStatistics(target.ID, target.ConnectedAt, capwap.PrivApStatistics{VAPs: []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: c}}})
-	m.observeRSSIStatistics(target.ID, target.ConnectedAt, capwap.PrivRssiStatistics{Stations: []capwap.RssiStatisticsStation{{MAC: mac, RSSI: [8]int8{0, -50}}}})
-	now = time.Now()
-	for _, tc := range []struct {
-		name    string
-		current int8
-		load    uint8
-		delta   time.Duration
-		offline bool
-		want    int
-	}{
-		{"weak-unknown-rate-high-load", -86, 99, 0, false, 1},
-		{"equal-current-threshold", -85, 0, 0, false, 0},
-		{"strong-current-unknown-rate", -60, 0, 0, false, 0},
-		{"expired-neighbor", -90, 0, 46 * time.Second, false, 0},
-		{"offline-target", -90, 0, 0, true, 0},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			ap := m.known[target.ID]
-			ap.Online = !tc.offline
-			ap.RadioStatistics[1].ChannelLoad = tc.load
-			m.known[target.ID] = ap
-			got := m.calculateRoamingLocked(source, capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: tc.current}}}, now.Add(tc.delta))
-			if len(got) != 1 || len(got[0].Stations[0].Candidates) != tc.want {
-				t.Fatal(got)
-			}
-			if tc.want > 0 && got[0].Stations[0].Candidates[0].BSSID != b {
-				t.Fatal("omitted slot was lost or guessed", got)
-			}
-		})
-	}
-}
-
-func TestRoamingNeverGuessesWLANFromNativeSSIDTelemetry(t *testing.T) {
-	m, source, target, mac, now := rssiRoamingFixture(t)
-	bssid := [6]byte{2, 10, 1}
-	target.Telemetry = &cweng.WirelessTelemetry{VAPs: []cweng.WirelessVAP{{RadioID: 1, SSID: "Office", BSSID: "02:0a:01:00:00:00"}}}
-	m.known[target.ID] = target
-	m.stationStatistics.UpdateNeighbor(mobility.MAC(mac), mobility.RSSINeighbor{AP: target.ID, Radio: 1, WLAN: 1, RSSI: -50, At: now}, time.Minute)
-	for _, neighbors := range [][]capwap.RoamNeighborReport{nil, {{BSSID: bssid, RCPI: 120}}} {
-		got := m.calculateRoamingLocked(source, capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -90, Neighbors: neighbors}}}, now)
-		if len(got) != 1 || len(got[0].APs) != 1 || len(got[0].Stations[0].Candidates) != 0 {
-			t.Fatal("native SSID invented BSSID/slot facts", got)
-		}
-	}
 }
 
 func TestRoamingSlotReleaseCannotReviveFromDisplayOrReusedWLAN(t *testing.T) {
@@ -160,93 +108,6 @@ func TestRoamingRadioDisableRequiresFreshAPStatisticsAfterEnable(t *testing.T) {
 	}
 }
 
-func TestRoamingEmptyNeighborsNeverReuseAnotherStationCandidates(t *testing.T) {
-	m, source, target, mac, now := rssiRoamingFixture(t)
-	bssid := [6]byte{2, 10, 1}
-	target.VAPStatistics = []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: bssid}}
-	m.known[target.ID] = target
-	m.observeAPStatistics(target.ID, target.ConnectedAt, capwap.PrivApStatistics{VAPs: target.VAPStatistics})
-	m.stationStatistics.UpdateNeighbor(mobility.MAC(mac), mobility.RSSINeighbor{AP: target.ID, Radio: 1, WLAN: 1, RSSI: -50, At: now}, time.Minute)
-	other := mac
-	other[5]++
-	m.clients.StationEvent(cweng.ClientEvent{MAC: other, APID: source.ID, RadioID: 1, WLANID: 1, Kind: "associate", Seen: now})
-	second := capwap.RoamTriggerStation{MAC: other, WLAN: 1, RSSI: -30}
-	r := capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -90}, second}}
-	got := m.calculateRoamingLocked(source, r, now)
-	if len(got) != 1 || len(got[0].Stations) != 2 || len(got[0].Stations[0].Candidates) != 1 || len(got[0].Stations[1].Candidates) != 0 {
-		t.Fatal("station results are not independent", got)
-	}
-	if len(m.roamHistory[len(m.roamHistory)-1].Candidates) != 0 || got[0].Stations[1].APBitmap[0] != 1 {
-		t.Fatal("history or bitmap retained another station's candidates")
-	}
-	// A later report must also remain independent.
-	r.Stations = []capwap.RoamTriggerStation{second}
-	got = m.calculateRoamingLocked(source, r, now)
-	if len(got[0].Stations[0].Candidates) != 0 {
-		t.Fatal("selection leaked into the next packet", got)
-	}
-}
-
-func TestRoamingStationResultsStayIsolatedAcrossPacketBoundary(t *testing.T) {
-	m, source, target, mac, now := rssiRoamingFixture(t)
-	bssid := [6]byte{2, 10, 1}
-	m.observeAPStatistics(target.ID, target.ConnectedAt, capwap.PrivApStatistics{VAPs: []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: bssid}}})
-	m.stationStatistics.UpdateNeighbor(mobility.MAC(mac), mobility.RSSINeighbor{AP: target.ID, Radio: 1, WLAN: 1, RSSI: -50, At: now}, time.Minute)
-	report := capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -90}}}
-	for i := 1; i < 130; i++ {
-		other := mac
-		other[4], other[5] = 0x80, byte(i)
-		m.clients.StationEvent(cweng.ClientEvent{MAC: other, APID: source.ID, RadioID: 1, WLANID: 1, Kind: "associate", Seen: now})
-		report.Stations = append(report.Stations, capwap.RoamTriggerStation{MAC: other, WLAN: 1, RSSI: -30})
-	}
-	got := m.calculateRoamingLocked(source, report, now)
-	if len(got) != 2 || len(got[0].Stations) != 128 || len(got[1].Stations) != 2 {
-		t.Fatal("report truncated or incorrectly chunked", len(got))
-	}
-	for packet, result := range got {
-		for row, station := range result.Stations {
-			want := 0
-			if packet == 0 && row == 0 {
-				want = 1
-			}
-			if len(station.Candidates) != want {
-				t.Fatal("station selection escaped its lifetime", packet, row, station)
-			}
-		}
-	}
-}
-
-func TestRoamingInvalidOrMissingNeighborsAreIsolatedAcrossServices(t *testing.T) {
-	for _, mode := range []string{"no-rssi-history", "unknown-bssid", "conflicting-signal-encoding"} {
-		t.Run(mode, func(t *testing.T) {
-			m, source, target, mac, now := rssiRoamingFixture(t)
-			bssid := [6]byte{2, 10, 1}
-			m.observeAPStatistics(target.ID, target.ConnectedAt, capwap.PrivApStatistics{VAPs: []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: bssid}}})
-			m.stationStatistics.UpdateNeighbor(mobility.MAC(mac), mobility.RSSINeighbor{AP: target.ID, Radio: 1, WLAN: 1, RSSI: -50, At: now}, time.Minute)
-			guest := Service{ID: "guest", SSID: "Guest", Security: "open", Enabled: true, Radios: []uint8{1}}
-			m.config.Services = append(m.config.Services, guest)
-			slot, err := m.allocate(source.ID, guest.ID, 1, 8)
-			if err != nil {
-				t.Fatal(err)
-			}
-			other := mac
-			other[5]++
-			m.clients.StationEvent(cweng.ClientEvent{MAC: other, APID: source.ID, RadioID: 1, WLANID: uint32(slot), Kind: "associate", Seen: now})
-			second := capwap.RoamTriggerStation{MAC: other, WLAN: slot, RSSI: -90}
-			switch mode {
-			case "unknown-bssid":
-				second.Neighbors = []capwap.RoamNeighborReport{{BSSID: [6]byte{2, 99}, RCPI: 120}}
-			case "conflicting-signal-encoding":
-				second.Neighbors = []capwap.RoamNeighborReport{{BSSID: bssid, RCPI: 140, RSNI: 61}, {BSSID: bssid, RCPI: 141}}
-			}
-			got := m.calculateRoamingLocked(source, capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -90}, second}}, now)
-			if len(got) != 1 || len(got[0].Stations) != 2 || len(got[0].Stations[0].Candidates) != 1 || len(got[0].Stations[1].Candidates) != 0 || got[0].Stations[1].APBitmap[0] != 1 {
-				t.Fatal("invalid/empty guest data inherited office candidates", got)
-			}
-		})
-	}
-}
-
 func TestRoamingCapabilities25And72AreIndependent(t *testing.T) {
 	for _, mask := range []uint8{0, 1, 2, 3} {
 		t.Run(string(rune('0'+mask)), func(t *testing.T) {
@@ -277,79 +138,6 @@ func TestRoamingCapabilities25And72AreIndependent(t *testing.T) {
 			fake.mu.Unlock()
 			if seen[0x57] != (mask&1 != 0) || seen[0x9d] != (mask&2 != 0) {
 				t.Fatal("capability gate crossed", mask, seen)
-			}
-		})
-	}
-}
-
-func TestRoamingSilenceUsesConfiguredUCIEquivalentValues(t *testing.T) {
-	m, e := testController(t)
-	fake, ap := newDeferredAP(t, e)
-	ap.GeneralCapabilities = []uint32{0, 0, 1 << 8}
-	m.known[ap.ID] = ap
-	p := defaultMobility()
-	m.config.Mobility = &p
-
-	m.mu.Lock()
-	m.broadcastModeChangeLocked()
-	m.mu.Unlock()
-	checksumReceiptBarrier(t, m, ap)
-	p.Silence = &RoamSilence{Count: 7, Seconds: 61}
-	m.mu.Lock()
-	m.broadcastModeChangeLocked()
-	m.mu.Unlock()
-	checksumReceiptBarrier(t, m, ap)
-	fake.mu.Lock()
-	defer fake.mu.Unlock()
-	var values [][]byte
-	for _, packet := range fake.packets {
-		for _, el := range packet.Elements {
-			if el.Type == 0x25 && len(el.Value) >= 10 && binary.BigEndian.Uint16(el.Value[6:]) == 0x9d {
-				values = append(values, el.Value[10:])
-			}
-		}
-	}
-	if len(values) != 2 || string(values[0]) != string([]byte{3, 0, 30}) || string(values[1]) != string([]byte{7, 0, 61}) {
-		t.Fatal("silence change failed to update configuration identity/wire", values)
-	}
-}
-
-func TestRoamingCapability25FiltersRecipientsNotCandidateRanking(t *testing.T) {
-	for _, receives := range []bool{false, true} {
-		t.Run(map[bool]string{false: "no25", true: "with25"}[receives], func(t *testing.T) {
-			m, e := testController(t)
-			f, a := newDeferredAP(t, e)
-			_, b := newDeferredAP(t, e)
-			f.mu.Lock()
-			f.dropAll = true
-			f.mu.Unlock() // keep immutable job available for inspection
-			a.GeneralCapabilities = []uint32{1 << 25}
-			b.GeneralCapabilities = []uint32{0}
-			if receives {
-				b.GeneralCapabilities[0] = 1 << 25
-			}
-			b.Capabilities = []cweng.RadioCapability{{RadioID: 1, Band: "2.4 GHz", TxStreams: 2}}
-			b.RadioStatistics = []cweng.RadioStatistics{{APRadioStatistics: capwap.APRadioStatistics{Radio: 1}}}
-			m.known[a.ID], m.known[b.ID] = a, b
-			bssid := [6]byte{2, 10, 2}
-			m.observeBSSIDLocations(b.ID, b.ConnectedAt, []capwap.BSSIDLocation{{Radio: 1, WLAN: 1, BSSID: bssid}})
-			mac := [6]byte{2, 1, 2, 3, 4, 5}
-			m.clients.StationEvent(cweng.ClientEvent{MAC: mac, APID: a.ID, RadioID: 1, WLANID: 1, Kind: "associate", Seen: time.Now()})
-			m.queueRoaming(a.ID, a.ConnectedAt, capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -70, Neighbors: []capwap.RoamNeighborReport{{BSSID: bssid, RCPI: 120}}}}})
-			m.mu.Lock()
-			defer m.mu.Unlock()
-			jobs := m.roamJobs[a.ID]
-			if len(jobs) != 1 || len(jobs[0].Result.Stations[0].Candidates) != 1 {
-				t.Fatal("capability25 changed ranking", jobs)
-			}
-			found := false
-			for _, target := range jobs[0].Targets {
-				if target.ID == b.ID {
-					found = true
-				}
-			}
-			if found != receives {
-				t.Fatal("recipient gate differs from original get_addr_by_capacity", found, receives)
 			}
 		})
 	}
@@ -426,7 +214,7 @@ func TestBandNavigationConfigurationDoesNotDependOnModelQueries(t *testing.T) {
 }
 
 func TestPMKWireOperationsCapabilityAndFailureResults(t *testing.T) {
-	for _, family := range []string{"v4", "v6"} {
+	for _, family := range []string{"v4"} {
 		t.Run(family, func(t *testing.T) {
 			for _, special := range []bool{false, true} {
 				t.Run(map[bool]string{false: "without66", true: "with66"}[special], func(t *testing.T) {

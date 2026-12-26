@@ -2,28 +2,36 @@ package mobility
 
 import "testing"
 
-func TestFirmwarePoliciesUseDifferentPHYDefaultsAndSignalBases(t *testing.T) {
-	if V4Policy.DefaultStationPHY(0) != (PHY{0, 1, 1, 7}) || V4Policy.DefaultStationPHY(1) != (PHY{2, 2, 2, 9}) || V6Policy.DefaultStationPHY(0) != (PHY{1, 1, 4, 7}) || V6Policy.DefaultStationPHY(1) != (PHY{3, 2, 4, 9}) {
-		t.Fatal("default tuples were mixed")
+func TestFirmwarePolicyUsesV4PHYDefaultsAndSignalBase(t *testing.T) {
+	if DefaultStationPHY(0) != (PHY{0, 1, 1, 7}) || DefaultStationPHY(1) != (PHY{2, 2, 2, 9}) {
+		t.Fatal("V4 default tuples changed")
 	}
 	p := PHY{0, 1, 1, 7}
-	// 2G HT: SNR20 ->43+floor(14/3)*2=51; SNR10 ->21.
-	if a, b := V4Policy.CandidateRate(-75, p, p, 0, false, 0), V6Policy.CandidateRate(-75, p, p, 0, false, 0); a != 51 || b != 21 {
-		t.Fatal("active candidate signal bases are -95 and -85", a, b)
+	// 2G HT: SNR20 ->43+floor(14/3)*2=51.
+	if a := CandidateRate(-75, p, p, 0, false, 0); a != 51 {
+		t.Fatal("active V4 candidate signal base is -95", a)
 	}
-	if V4Policy.CandidateRate(-95, p, p, 0, false, 0) != 0 || V4Policy.CandidateRate(-90, p, p, 0, false, 0) == 0 || V6Policy.CandidateRate(-90, p, p, 0, false, 0) != 0 {
+	if CandidateRate(-95, p, p, 0, false, 0) != 0 || CandidateRate(-90, p, p, 0, false, 0) == 0 {
 		t.Fatal("low-signal boundary changed")
 	}
-	if V4Policy.RadioMode(-1, true, true, true) != 3 || V6Policy.RadioMode(-1, true, true, true) != 4 || V4Policy.RadioMode(13, true, true, true) != 1 || V6Policy.RadioMode(13, true, true, true) != 4 {
-		t.Fatal("V4 does not recognize BE configuration modes")
+	if RadioMode(-1, true, true, true) != 3 || RadioMode(12, true, true, true) != 4 || RadioMode(13, true, true, true) != 4 {
+		t.Fatal("explicit BE configuration modes or auto-mode probe boundary changed")
+	}
+	// 1.4.4 V4 rate estimator treats configured 11be modes as EHT instead of HT.
+	radio := PHY{Bandwidth: 2, NSS: 2, Mode: 4, MCS: 11}
+	station := PHY{Bandwidth: 2, NSS: 2, Mode: 4, MCS: 11}
+	eht := CandidateRate(-60, station, radio, 1, false, 0)
+	ht := CandidateRate(-60, station, PHY{Bandwidth: 2, NSS: 2, Mode: 1, MCS: 11}, 1, false, 0)
+	if eht <= 0 || eht <= ht {
+		t.Fatalf("V4 EHT estimate %d must exceed HT fallback %d", eht, ht)
 	}
 	var c StationCapabilities
-	if c.PHYFor(V4Policy, 1) != V4Policy.DefaultStationPHY(1) {
-		t.Fatal("statistics fallback ignored policy")
+	if c.PHYFor(1) != DefaultStationPHY(1) {
+		t.Fatal("statistics fallback ignored V4 defaults")
 	}
 	c.Observe(1, 0x942, 3)
-	if c.PHYFor(V4Policy, 1) != c.PHYFor(V6Policy, 1) {
-		t.Fatal("valid observed tuple should be shared")
+	if c.PHYFor(1) != StationPHY(0x942, 3, 1) {
+		t.Fatal("valid observed tuple changed")
 	}
 }
 
@@ -68,7 +76,7 @@ func TestV4SelectionBandPriorityUnknownRatesAndPseudoAssociation(t *testing.T) {
 	rows := []Candidate{{AP: "fast-two", Band: 0, RSSI: -40, Rate: 1200}, {AP: "zero-five", Band: 1, RSSI: -50, Rate: 0}}
 	got := s.Select(rows, func(Candidate) bool { return true })
 	if len(got) != 2 || got[0].AP != "zero-five" {
-		t.Fatal("V4 must not apply V6's global rate-gain selector", got)
+		t.Fatal("V4 selection must not apply a global rate-gain selector", got)
 	}
 	rows = []Candidate{{AP: "known", Band: 1, RSSI: -49, Rate: 100}, {AP: "unknown", Band: 1, RSSI: -50, Rate: -1}}
 	got = s.Select(rows, func(Candidate) bool { return true })

@@ -38,7 +38,7 @@ func TestModeBroadcastTraversalMatchesOriginalMemberLists(t *testing.T) {
 	for index, row := range evidence.Rows {
 		t.Run(fmt.Sprint(index), func(t *testing.T) {
 			m, _ := testController(t)
-			p := defaultV4Mobility()
+			p := defaultMobility()
 			p.NetworkMode = row.Mode
 			cfg := Config{Mobility: &p}
 			groupName := func(group int) string {
@@ -131,7 +131,7 @@ func TestModeBroadcastSavesSubmitBothPhasesBeforeAnyAPWorker(t *testing.T) {
 		ap.EntryID = uint32(9 - i)
 		aps, fakes = append(aps, ap), append(fakes, f)
 	}
-	p := defaultV4Mobility()
+	p := defaultMobility()
 	p.NetworkMode = 1
 	initial := Config{Mobility: &p, Groups: []APGroup{{ID: "later", Name: "Later"}, {ID: "earlier", Name: "Earlier"}}}
 	initial.APProfiles = []APProfile{{AP: aps[2].ID, Group: "later"}, {AP: aps[0].ID, Group: "earlier"}, {AP: aps[1].ID, Group: "later"}}
@@ -319,15 +319,10 @@ func TestRoamMasterModeGateMatchesOriginalV4AndV6(t *testing.T) {
 		t.Fatal("missing native master entry gates", err)
 	}
 	for _, row := range evidence.Rows {
-		// V6's shipped Web/migration fixes configured mode2. Its retained
-		//0/1 code is reference evidence, not another Go V6 configuration API.
-		if row.Version == "v6" && row.Configured != 2 {
+		if row.Version != "v4" {
 			continue
 		}
-		p := defaultV4Mobility()
-		if row.Version == "v6" {
-			p = defaultMobility()
-		}
+		p := defaultMobility()
 		p.NetworkMode, p.CurrentMode = row.Configured, row.Actual
 		p.Silence = &RoamSilence{Count: 7, Seconds: 61}
 		ap := cweng.APStatus{GeneralCapabilities: []uint32{0, 0, 1 << 8}}
@@ -339,28 +334,21 @@ func TestRoamMasterModeGateMatchesOriginalV4AndV6(t *testing.T) {
 }
 
 func TestCompatibleMasterNeverInfers9DFromImportedSilenceValues(t *testing.T) {
-	for _, version := range []string{"v4", "v6"} {
-		t.Run(version, func(t *testing.T) {
-			m, e := testController(t)
-			f, ap := newDeferredAP(t, e)
-			ap.GeneralCapabilities = []uint32{1 << 25, 0, 1 << 8}
-			p := defaultMobility()
-			if version == "v4" {
-				p.ModeSource = v4ModeSource
-			}
-			p.NetworkMode, p.CurrentMode = 2, 2
-			p.Silence = &RoamSilence{Count: 7, Seconds: 61}
-			m.mu.Lock()
-			m.config.Mobility, m.known[ap.ID] = &p, ap
-			m.mu.Unlock()
-			for range 2 {
-				m.masterTimeSyncNeeded(ap)
-				m.applyMobility(context.Background(), ap, m.snapshot())
-				checksumReceiptBarrier(t, m, ap)
-			}
-			if got := runtimeControlOrder(f); !reflect.DeepEqual(got, []uint16{0x66, 0x57, 0x66, 0x57}) {
-				t.Fatal("compatible master emitted9d outside the global-mode entry", version, got)
-			}
-		})
+	m, e := testController(t)
+	f, ap := newDeferredAP(t, e)
+	ap.GeneralCapabilities = []uint32{1 << 25, 0, 1 << 8}
+	p := defaultMobility()
+	p.NetworkMode, p.CurrentMode = 2, 2
+	p.Silence = &RoamSilence{Count: 7, Seconds: 61}
+	m.mu.Lock()
+	m.config.Mobility, m.known[ap.ID] = &p, ap
+	m.mu.Unlock()
+	for range 2 {
+		m.masterTimeSyncNeeded(ap)
+		m.applyMobility(context.Background(), ap, m.snapshot())
+		checksumReceiptBarrier(t, m, ap)
+	}
+	if got := runtimeControlOrder(f); !reflect.DeepEqual(got, []uint16{0x66, 0x57, 0x66, 0x57}) {
+		t.Fatal("compatible master emitted9d outside the global-mode entry", got)
 	}
 }

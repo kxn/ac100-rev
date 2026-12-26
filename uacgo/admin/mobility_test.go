@@ -2,6 +2,9 @@ package admin
 
 import (
 	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
@@ -65,109 +68,6 @@ func TestBalanceUsesDiscoveredPeerAndBoundedRejections(t *testing.T) {
 		t.Fatal("offline target caused rejection")
 	}
 }
-func TestRoamingTriggerAcrossTwoUDPSimulatedAPs(t *testing.T) {
-	m, e := testController(t)
-	e.RegisterWstaHandlers(m.clients)
-	f, a := newDeferredAP(t, e)
-	g, b := newDeferredAP(t, e)
-	a.GeneralCapabilities = []uint32{1 << 25}
-	b.GeneralCapabilities = []uint32{1 << 25}
-	a.MAC = a.ID
-	b.MAC = b.ID
-	bssid := [6]byte{2, 5, 4, 3, 2, 1}
-	b.VAPStatistics = []capwap.APVAPStatistics{{Radio: 1, WLAN: 1, BSSID: bssid}}
-	b.Capabilities = []cweng.RadioCapability{{RadioID: 1, Band: "2.4 GHz", TxStreams: 2, SupportAX: true}}
-	b.RadioStatistics = []cweng.RadioStatistics{{APRadioStatistics: capwap.APRadioStatistics{Radio: 1, Channel: 6}}}
-	m.known = map[string]cweng.APStatus{a.ID: a, b.ID: b}
-	m.observeBSSIDLocations(b.ID, b.ConnectedAt, []capwap.BSSIDLocation{{Radio: 1, WLAN: 1, BSSID: bssid}})
-	p := defaultMobility()
-	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1}}
-	m.config = Config{Mobility: &p, Services: []Service{s}}
-	for _, ap := range []string{a.ID, b.ID} {
-		if _, err := m.allocate(ap, s.ID, 1, 2); err != nil {
-			t.Fatal(err)
-		}
-	}
-	mac := [6]byte{2, 1, 2, 3, 4, 5}
-	rssi := int8(-80)
-	m.clients.StationEvent(cweng.ClientEvent{MAC: mac, APID: a.ID, RadioID: 1, WLANID: 1, State: "connected", Kind: "associate", RSSI: &rssi, Seen: time.Now()})
-	trigger := capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -80, Neighbors: []capwap.RoamNeighborReport{{BSSID: bssid, RCPI: 100}}}}}
-	other := mac
-	other[5]++
-	m.clients.StationEvent(cweng.ClientEvent{MAC: other, APID: a.ID, RadioID: 1, WLANID: 1, Kind: "associate", Seen: time.Now()})
-	// Both rows enter the BSTM list. The second row has no resolvable
-	// neighbors and must not inherit the first row's selected target.
-	trigger.Stations = append(trigger.Stations, capwap.RoamTriggerStation{MAC: other, WLAN: 1, RSSI: -90, Neighbors: []capwap.RoamNeighborReport{{BSSID: [6]byte{2, 99}, RCPI: 100}}})
-	pkt, _ := capwap.NewParsedPacket(9)
-	pkt.Control.SeqNum = 5
-	pkt.Elements = []capwap.Element{privateSetting(0x58, trigger.AssembleValue())}
-	g.mu.Lock()
-	g.rejectPrivate, g.rejectCount = 0x59, 1
-	g.mu.Unlock()
-	if _, err := f.conn.Write(pkt.Assemble()); err != nil {
-		t.Fatal(err)
-	}
-	until := time.Now().Add(2 * time.Second)
-	for {
-		m.mu.Lock()
-		_, pending := m.roamJobs[a.ID]
-		// The AP's unsolicited negative ACK does not change a one-way
-		// delivery into a failed request or produce another decision.
-		handled := len(m.roamHistory) > 0 && m.status[a.ID+"/roaming-result"].State == "sent" && m.status[b.ID+"/roaming-result"].State == "sent"
-		m.mu.Unlock()
-		if handled && !pending {
-			break
-		}
-		if time.Now().After(until) {
-			t.Fatal("roam submissions were not completed")
-		}
-		time.Sleep(time.Millisecond)
-	}
-	f.mu.Lock()
-	deliveries := 0
-	for _, p := range f.packets {
-		for _, el := range p.Elements {
-			if el.Type == 0x25 && len(el.Value) > 10 && el.Value[7] == 0x59 {
-				deliveries++
-			}
-		}
-	}
-	f.mu.Unlock()
-	if deliveries != 1 {
-		t.Fatal("already acknowledged recipient was replayed", deliveries)
-	}
-	for _, fake := range []*deferredAP{f, g} {
-		fake.mu.Lock()
-		found := false
-		for _, pkt := range fake.packets {
-			for _, el := range pkt.Elements {
-				if el.Type == 0x25 && len(el.Value) > 10 && el.Value[7] == 0x59 {
-					v, err := capwap.ParsePrivRoamingCalcResult(el.Value[10:])
-					if err != nil || len(v.Stations) != 2 || len(v.Stations[0].Candidates) != 1 || v.Stations[0].Candidates[0].BSSID != bssid || len(v.Stations[1].Candidates) != 0 || v.Stations[1].APBitmap[0] != 1 {
-						fake.mu.Unlock()
-						t.Fatalf("bad roam result %+v %v", v, err)
-					}
-					found = true
-				}
-			}
-		}
-		fake.mu.Unlock()
-		if !found {
-			t.Fatal("AP did not receive candidate result")
-		}
-	}
-	if m.clients.All()[0].APID != a.ID {
-		t.Fatal("selection fabricated handoff")
-	}
-	// Transport ACKs do not invent a firmware policy cooldown.
-	m.mu.Lock()
-	got := m.calculateRoamingLocked(a, trigger, time.Now())
-	m.mu.Unlock()
-	if len(got) != 1 || len(got[0].Stations) != 2 || len(got[0].Stations[0].Candidates) != 1 || len(got[0].Stations[1].Candidates) != 0 {
-		t.Fatal("transport ACK changed candidate selection")
-	}
-}
-
 func TestRoamingSignalConversionUsesWholeReport(t *testing.T) {
 	// _bstm_ngr_generate inlined in 4e6564: unequivocal encodings end
 	// detection; ambiguous even RCPI requires RSNI>=61; conflict discards it.
@@ -217,5 +117,144 @@ func TestEnsureRuntimeV4DefaultsUsesOriginalMode(t *testing.T) {
 	m.EnsureRuntimeV4Defaults()
 	if m.config.Mobility == nil || m.config.Mobility.ModeSource != v4ModeSource || m.config.Mobility.NetworkMode != 1 || m.config.Mobility.CurrentMode != 1 {
 		t.Fatalf("runtime mobility default = %+v", m.config.Mobility)
+	}
+}
+
+func TestEnsureRuntimeV4DefaultsMigratesLegacyBandNavigation(t *testing.T) {
+	m := &Manager{}
+	m.config.BandNavigation = &BandNavigation{Threshold5G: 20, Difference: 4, MaxFailures: 10}
+	p := defaultMobility()
+	p.HighPerformanceSilence = &RoamSilence{Count: 3, Seconds: 30}
+	m.config.Mobility = &p
+	m.EnsureRuntimeV4Defaults()
+	if !m.config.BandNavigation.Enabled {
+		t.Fatal("legacy disabled/20/4/10 band navigation was not migrated to the 1.4.4 golden state")
+	}
+	if m.config.Mobility.HighPerformanceSilence == nil || *m.config.Mobility.HighPerformanceSilence != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatal("legacy high-performance silence was not migrated to the 1.4.4 golden state", m.config.Mobility.HighPerformanceSilence)
+	}
+}
+
+func TestEnsureRuntimeV4DefaultsPreservesExplicitBandNavigationPolicy(t *testing.T) {
+	m := &Manager{}
+	p := defaultMobility()
+	m.config.Mobility = &p
+	m.config.BandNavigation = &BandNavigation{Enabled: false, Threshold5G: 30, Difference: 4, MaxFailures: 10}
+	m.EnsureRuntimeV4Defaults()
+	if m.config.BandNavigation.Enabled || m.config.BandNavigation.Threshold5G != 30 {
+		t.Fatal("explicit non-default V4 band navigation policy was overwritten", m.config.BandNavigation)
+	}
+}
+
+func TestV4DefaultsMatchGoldenBandNavigationAndSilence(t *testing.T) {
+	m := &Manager{}
+	p := defaultMobility()
+	m.config.Mobility = &p
+	m.EnsureRuntimeV4Defaults()
+	if got := m.config.BandNavigation.element().Value[10:]; !bytes.Equal(got, []byte{1, 20, 4, 10}) {
+		t.Fatal("V4 band-navigation wire is not the golden 01 14 04 0a", got)
+	}
+	if got := effectiveRoamSilence(m.config.Mobility); got != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatal("V4 high-performance silence is not the golden 1/60", got)
+	}
+}
+
+func TestNewNormalizesAndPersistsLegacyV6AndBandNavigationConfig(t *testing.T) {
+	dir := t.TempDir()
+	raw := `{
+  "band_navigation": {
+    "enabled": false,
+    "threshold_5g": 20,
+    "difference": 4,
+    "max_failures": 10
+  },
+  "mobility": {
+    "mode_source": "tl-ac100-v6-1.0.3",
+    "network_mode": 2,
+    "high_performance_silence": {"count": 3, "seconds": 30},
+    "silence": {"count": 3, "seconds": 30},
+    "balance": [],
+    "roaming": [],
+    "default_roaming": {
+      "11k": true,
+      "11v": true,
+      "11r": true,
+      "2g": {"threshold_type": 3, "rssi_trigger": -75, "rssi_kick": false, "rssi_kick_threshold": -80, "rate_trigger": 20, "rate_kick": false, "rate_kick_threshold": 10},
+      "5g": {"threshold_type": 3, "rssi_trigger": -60, "rssi_kick": false, "rssi_kick_threshold": -85, "rate_trigger": 20, "rate_kick": false, "rate_kick_threshold": 10},
+      "check_interval": 1,
+      "difference": 5,
+      "blacklist_time": 2,
+      "high_performance_rssi": -60,
+      "statistics": true,
+      "statistics_interval": 30
+    }
+  }
+}`
+	path := filepath.Join(dir, "controller.json")
+	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+		t.Fatal(err)
+	}
+	e, err := cweng.NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	m, err := New(e, cweng.NewClientTable(), dir)
+	if err != nil {
+		t.Fatalf("New rejected legacy persisted config: %v", err)
+	}
+	if m.config.Mobility == nil || m.config.Mobility.ModeSource != v4ModeSource {
+		t.Fatalf("ModeSource not normalized: %+v", m.config.Mobility)
+	}
+	if m.config.BandNavigation == nil || !m.config.BandNavigation.Enabled {
+		t.Fatalf("legacy band navigation not migrated: %+v", m.config.BandNavigation)
+	}
+	if m.config.Mobility.HighPerformanceSilence == nil || *m.config.Mobility.HighPerformanceSilence != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatalf("legacy high-performance silence not migrated: %+v", m.config.Mobility.HighPerformanceSilence)
+	}
+	savedBytes, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved Config
+	if err := json.Unmarshal(savedBytes, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Mobility == nil || saved.Mobility.ModeSource != v4ModeSource {
+		t.Fatalf("normalized ModeSource not persisted: %+v", saved.Mobility)
+	}
+	if saved.BandNavigation == nil || !saved.BandNavigation.Enabled {
+		t.Fatalf("migrated BandNavigation not persisted: %+v", saved.BandNavigation)
+	}
+	if saved.Mobility.HighPerformanceSilence == nil || *saved.Mobility.HighPerformanceSilence != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatalf("migrated HighPerformanceSilence not persisted: %+v", saved.Mobility.HighPerformanceSilence)
+	}
+}
+
+func TestEnsureRuntimeV4DefaultsPersistsNewDefaults(t *testing.T) {
+	dir := t.TempDir()
+	e, err := cweng.NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	m, err := New(e, cweng.NewClientTable(), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.EnsureRuntimeV4Defaults()
+	savedBytes, err := os.ReadFile(filepath.Join(dir, "controller.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved Config
+	if err := json.Unmarshal(savedBytes, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.BandNavigation == nil || !saved.BandNavigation.Enabled || saved.BandNavigation.Threshold5G != 20 || saved.BandNavigation.Difference != 4 || saved.BandNavigation.MaxFailures != 10 {
+		t.Fatalf("default BandNavigation not persisted: %+v", saved.BandNavigation)
+	}
+	if saved.Mobility == nil || saved.Mobility.ModeSource != v4ModeSource {
+		t.Fatalf("default Mobility not persisted: %+v", saved.Mobility)
 	}
 }

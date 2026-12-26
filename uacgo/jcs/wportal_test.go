@@ -4,7 +4,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 // wportal verbs over the authed-user table with portal.db snapshot:
@@ -22,7 +21,7 @@ func TestWportalLifecycle(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 
 	call := func(method string, params any) string {
 		t.Helper()

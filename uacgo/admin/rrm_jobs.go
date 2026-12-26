@@ -113,9 +113,6 @@ func (m *Manager) startRRM(rule RRMRule, id string) (RRMJob, error) { // Manager
 		id = newManagementID("rrm")
 	}
 	j := RRMJob{ID: id, Rule: rule, State: "collecting", Started: time.Now(), Updated: time.Now(), BaseVersion: m.config.Version, BaseSignature: wirelessConfigKey(m.config), Targets: map[string]time.Time{}, Scans: map[string]time.Time{}}
-	if actualMobilityMode(m.config) == 1 && !rule.usesV4() {
-		return RRMJob{}, fmt.Errorf("V6射频优化仅适用于兼容网络模式；高性能网络请使用V4共同信道优化")
-	}
 	if actualMobilityMode(m.config) == 1 && !rule.Channel && rule.Power {
 		return RRMJob{}, fmt.Errorf("V4高性能模式不支持功率优化")
 	}
@@ -185,10 +182,8 @@ func (m *Manager) startRRMMeasurementLocked(j RRMJob, afterCommonChannel bool) (
 	}
 	m.rrmRuns[id] = run
 	j.Round = run.round
-	if run.v4 != nil {
-		j.Phase = run.v4.phase
-	}
-	j.Pass = run.pass
+	j.Phase = run.v4.phase
+	j.Pass = 0
 	j.CollectUntil = run.deadline
 	m.rrmJobs[id] = j
 	if err := m.saveRRMJobs(); err != nil {
@@ -243,7 +238,7 @@ func (m *Manager) observeRRMReport(ap string, connection time.Time, report capwa
 			if q, ok := run.requests[i]; ok {
 				q.received = true
 			}
-			m.event("rrm.measurement_report", "job_id", id, "policy", job.Rule.strategyVersion(), "ap_id", ap, "session", connection, "radio", report.A, "round", run.round, "neighbors", report.Neighs)
+			m.event("rrm.measurement_report", "job_id", id, "policy", "v4", "ap_id", ap, "session", connection, "radio", report.A, "round", run.round, "neighbors", report.Neighs)
 			run.ingest(i, report.Neighs, run.round > 1)
 			run.projectV4Mesh(i, report.Neighs, m.config, m.known)
 			m.wakeRRMLocked()
@@ -267,7 +262,7 @@ func (m *Manager) dispatchRRMCommandsLocked(job *RRMJob, run *rrmRun) {
 			}
 			ctx := m.commandContext(context.Background(), n.AP, job.BaseVersion, "rrm_measurement")
 			ctx = m.itemContext(ctx, job.ID)
-			m.event("rrm.measurement_requested", "job_id", job.ID, "policy", job.Rule.strategyVersion(), "ap_id", n.AP.ID, "radio", n.Cap.RadioID, "round", run.round, "channel", q.channel)
+			m.event("rrm.measurement_requested", "job_id", job.ID, "policy", "v4", "ap_id", n.AP.ID, "radio", n.Cap.RadioID, "round", run.round, "channel", q.channel)
 			ticket, err := m.engine.QueueAP(ctx, n.AP, 7, []capwap.Element{element})
 			if err != nil {
 				delete(run.requests, i) // original count increases only on successful queueing
@@ -440,17 +435,15 @@ func (m *Manager) tickRRM(now time.Time) { // Called after AP snapshots refresh.
 			if collectAgain {
 				run.beginPass(j.Rule, now)
 				j.Round = run.round
-				if run.v4 != nil {
-					j.Phase = run.v4.phase
-				}
-				j.Pass = run.pass
+				j.Phase = run.v4.phase
+				j.Pass = 0
 				j.CollectUntil = run.deadline
 				j.Scans = map[string]time.Time{}
 				m.dispatchRRMCommandsLocked(&j, run)
 				changed = true
 				break
 			}
-			if run.v4 != nil {
+			{
 				j.ChannelCollectionFailed = run.v4.channelAborted
 				j.PowerCollectionFailed = run.v4.powerAborted
 			}

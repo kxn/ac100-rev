@@ -129,6 +129,49 @@ func TestV4AutomaticStationEntryRespectsCountsIdleStatisticsAndBandwidth(t *test
 	}
 }
 
+func TestV4AutomaticRedistributionAssignsFourPathsPerRadioCount(t *testing.T) {
+	m, _ := testController(t)
+	now := time.Unix(1, 0)
+	m.config = automaticTestConfig(2)
+	ap := highPerformanceTestAP("tri", 3)
+	ap.Radios = 3
+	ap.Capabilities = []cweng.RadioCapability{
+		{RadioID: 1, Band: "2.4 GHz", Channels: []int{1, 6, 11}},
+		{RadioID: 2, Band: "5 GHz", Channels: []int{36, 40, 44, 48}},
+		{RadioID: 3, Band: "5 GHz", Channels: []int{149, 153, 157, 161}},
+	}
+	m.known = map[string]cweng.APStatus{ap.ID: ap}
+	m.config.Radios = []RadioSetting{{AP: ap.ID, Radio: 1}, {AP: ap.ID, Radio: 2}, {AP: ap.ID, Radio: 3}}
+	want2, wantDual, wantLow, wantHigh := mobility.V4RedistributionChannels4(uint32(now.Unix()))
+	if wantLow != 40 && wantLow != 48 {
+		t.Fatal("tri-band low 5G path", wantLow)
+	}
+	if wantHigh != 153 && wantHigh != 161 {
+		t.Fatal("tri-band high 5G path", wantHigh)
+	}
+	_ = wantDual // count=3 uses the two dedicated 5G paths, not the dual-band one.
+	next := m.redistributeCompatibilityChannelsLocked(m.config, func() time.Time { return now })
+	channels := map[uint8]int{}
+	for _, r := range next.Radios {
+		if r.AP == ap.ID && r.Channel != nil {
+			channels[r.Radio] = *r.Channel
+		}
+	}
+	if channels[1] != want2 || channels[2] != wantLow || channels[3] != wantHigh {
+		t.Fatal("tri-band redistribution paths", channels, want2, wantLow, wantHigh)
+	}
+
+	dual := highPerformanceTestAP("dual", 2)
+	m.known[dual.ID] = dual
+	m.config.Radios = append(m.config.Radios, RadioSetting{AP: dual.ID, Radio: 1}, RadioSetting{AP: dual.ID, Radio: 2})
+	next = m.redistributeCompatibilityChannelsLocked(m.config, func() time.Time { return now })
+	for _, r := range next.Radios {
+		if r.AP == dual.ID && r.Radio == 2 && (r.Channel == nil || *r.Channel != wantDual) {
+			t.Fatal("dual-band 5G path did not use dual result", r.Channel, wantDual)
+		}
+	}
+}
+
 func TestV4AutomaticAssociationTriggerPersistsActualModeAndRestart(t *testing.T) {
 	m, _ := testController(t)
 	m.config = automaticTestConfig(1)
@@ -232,7 +275,6 @@ func TestV4AutomaticDemotionDuringACSDoesNotRestartChannelOptimization(t *testin
 				settleHighPerformanceMode(m, ap)
 			}
 			r := defaultRRMRule()
-			r.StrategyVersion = "v4"
 			r.ID, r.Name, r.Channel, r.Power = "auto-rrm", "Auto", true, test.power
 			r.Band5G.Channels = []int{36, 149}
 			job, err := m.startRRM(r, "")

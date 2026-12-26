@@ -2,18 +2,14 @@ package admin
 
 import (
 	"context"
-	"encoding/json"
-	"path/filepath"
 	"testing"
 	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
-	"uacgo/mobility"
 )
 
 func v4RRMRule() RRMRule {
 	r := defaultRRMRule()
-	r.StrategyVersion = "v4"
 	r.ID = "v4"
 	r.Name = "V4"
 	r.Channel = true
@@ -22,124 +18,27 @@ func v4RRMRule() RRMRule {
 	return r
 }
 
-func TestRoamingAndRRMVersionsAreIndependentAndPersistAcrossRestart(t *testing.T) {
-	for _, roam := range []string{v4ModeSource, v6ModeSource} {
-		for _, radio := range []string{"v4", "v6"} {
-			t.Run(roam+"/"+radio, func(t *testing.T) {
-				m, e, _, _, _ := rrmPair(t)
-				p := defaultMobility()
-				p.ModeSource = roam
-				if w := callManagement(t, m, "POST", "mobility", p); w.Code != 202 {
-					t.Fatal(w.Code, w.Body.String())
-				}
-				r := v4RRMRule()
-				r.StrategyVersion = radio
-				r.Frequency = 1
-				if w := callManagement(t, m, "POST", "rrm/rules", []RRMRule{r}); w.Code != 202 {
-					t.Fatal(w.Code, w.Body.String())
-				}
-				restarted, err := New(e, cweng.NewClientTable(), filepath.Dir(m.path))
-				if err != nil {
-					t.Fatal(err)
-				}
-				if restarted.config.Mobility.ModeSource != roam || restarted.config.RRM[0].strategyVersion() != radio {
-					t.Fatal("selection lost on restart")
-				}
-				want := mobility.V6Policy
-				if roam == v4ModeSource {
-					want = mobility.V4Policy
-				}
-				if roamingPolicy(restarted.config) != want {
-					t.Fatal("RF choice changed roaming")
-				}
-				backup := callManagement(t, m, "GET", "backup", nil)
-				var body map[string]any
-				if err = json.Unmarshal(backup.Body.Bytes(), &body); err != nil {
-					t.Fatal(err)
-				}
-				if w := callManagement(t, restarted, "POST", "restore", body); w.Code != 202 {
-					t.Fatal(w.Code, w.Body.String())
-				}
-				if restarted.config.Mobility.ModeSource != roam || restarted.config.RRM[0].strategyVersion() != radio {
-					t.Fatal("selection lost on backup/restore")
-				}
-				settleRRMTargets(m)
-				job, err := m.startRRM(r, "")
-				if err != nil {
-					t.Fatal(err)
-				}
-				if (m.rrmRuns[job.ID].v4 != nil) != (radio == "v4") {
-					t.Fatal("roaming choice changed RF engine")
-				}
-				w := callManagement(t, m, "GET", "mobility/status", nil)
-				var status struct {
-					PolicyVersion string `json:"policy_version"`
-				}
-				if err = json.Unmarshal(w.Body.Bytes(), &status); err != nil {
-					t.Fatal(err)
-				}
-				if status.PolicyVersion != mobilityPolicyVersion(m.config) {
-					t.Fatal(status)
-				}
-			})
+func TestMobilityAcceptsOnlyV4ModeSource(t *testing.T) {
+	for _, source := range []string{v4ModeSource} {
+		p := defaultMobility()
+		p.ModeSource = source
+		if err := p.validate(Config{}); err != nil {
+			t.Fatalf("V4 mode source rejected: %v", err)
+		}
+	}
+	for _, source := range []string{"", "unknown"} {
+		p := defaultMobility()
+		p.ModeSource = source
+		if err := p.validate(Config{}); err == nil {
+			t.Fatalf("non-V4 mode source accepted: %q", source)
 		}
 	}
 }
 
-func TestRoamingVersionSelectionKeepsLegacyConfigAndRejectsInvalidCombinations(t *testing.T) {
-	m, _ := testController(t)
-	p := defaultMobility()
-	p.ModeSource = ""
-	if w := callManagement(t, m, "POST", "mobility", p); w.Code != 202 || roamingPolicy(m.config) != mobility.V6Policy {
-		t.Fatal("legacy compatibility changed", w.Body.String())
-	}
-	for _, tc := range []struct {
-		source string
-		mode   int
-	}{{"unknown", 2}, {v6ModeSource, 0}, {v6ModeSource, 1}} {
-		p.ModeSource, p.NetworkMode = tc.source, tc.mode
-		if w := callManagement(t, m, "POST", "mobility", p); w.Code != 400 {
-			t.Fatal("invalid strategy/mode accepted", tc, w.Code)
-		}
-	}
-}
-
-func TestRRMFreezesItsOwnVersionAndBlocksConflictingRoamingSwitch(t *testing.T) {
-	m, _, _, _, _ := rrmPair(t)
-	r := v4RRMRule()
-	r.Frequency = 1
-	settleRRMTargets(m)
-	job, err := m.startRRM(r, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	next := r
-	next.StrategyVersion = "v6"
-	if w := callManagement(t, m, "POST", "rrm/rules", []RRMRule{next}); w.Code != 202 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	if m.rrmJobs[job.ID].Rule.strategyVersion() != "v4" || m.rrmRuns[job.ID].v4 == nil {
-		t.Fatal("editing a saved rule changed the active measurement")
-	}
-	p := defaultMobility()
-	p.ModeSource = v4ModeSource
-	if w := callManagement(t, m, "POST", "mobility", p); w.Code != 400 {
-		t.Fatal("same-mode family switch bypassed RRM guard", w.Code, w.Body.String())
-	}
-	if roamingPolicy(m.config) != mobility.V6Policy {
-		t.Fatal("failed switch mutated controller policy")
-	}
-}
-
-func TestHighPerformanceNetworkRejectsIncompatibleRRMVersionsAndPowerOnly(t *testing.T) {
+func TestHighPerformanceNetworkRejectsPowerOnlyRRM(t *testing.T) {
 	m, _ := testController(t)
 	m.config = highPerformanceTestConfig()
 	r := v4RRMRule()
-	r.StrategyVersion = "v6"
-	if _, err := m.startRRM(r, ""); err == nil {
-		t.Fatal("V6 RRM has no original high-performance path")
-	}
-	r.StrategyVersion = "v4"
 	r.Channel = false
 	if _, err := m.startRRM(r, ""); err == nil {
 		t.Fatal("V4 pwr_rrm_start requires actual mode2")
@@ -166,7 +65,7 @@ func TestV4RRMSeparateCollectionsWireAndPowerOnlyPreservesChannelBandwidth(t *te
 	feed()
 	m.tickRRM(time.Now())
 	run := m.rrmRuns[job.ID]
-	if run == nil || run.v4 == nil || run.v4.phase != "power" || run.round != 1 || run.receivedCount != 0 || m.rrmJobs[job.ID].State != "collecting" {
+	if run == nil || run.v4.phase != "power" || run.round != 1 || run.receivedCount != 0 || m.rrmJobs[job.ID].State != "collecting" {
 		t.Fatal("channel results must begin a fresh power collection")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
@@ -330,7 +229,7 @@ func TestV4RRMThreeRadioGroupsAndSecondPowerRoundDiscoverNewNeighbors(t *testing
 		t.Fatal(err)
 	}
 	run.beginPass(r, time.Now())
-	if len(nodes) != 2 || run.multi5G || run.requests[0].channel != 36 || run.requests[1].channel != 149 {
+	if len(nodes) != 2 || run.requests[0].channel != 36 || run.requests[1].channel != 149 {
 		t.Fatal("V4 must not use V6's two-pass same-channel scheme", run.requests)
 	}
 	if !run.v4.graphs[1].APs[0].Forbidden[2] || !run.v4.graphs[1].APs[0].Forbidden[3] {

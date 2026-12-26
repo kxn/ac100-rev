@@ -91,7 +91,19 @@ func TestAPOverlayPreservesEveryFieldAndOwnership(t *testing.T) {
 			fillResourceValue(reflect.ValueOf(&over).Elem().Field(i), n)
 			beforeBase, beforeOver := jsonValue(base), jsonValue(over)
 			got := mergeOptions(base, over)
-			if !reflect.DeepEqual(jsonValue(got), jsonValue(jsonOverlayReference(base, over))) {
+			want := jsonOverlayReference(base, over)
+			// The modeled LED and native LED source are mutually exclusive
+			// representations; setting either one retires the other.
+			if over.LED != nil {
+				want.NativeLEDValue = nil
+			}
+			if over.NativeLEDValue != nil {
+				want.LED = nil
+			}
+			if over.LEDSchedule != nil || over.LEDTimer != nil {
+				want.LEDSchedule, want.LEDTimer = over.LEDSchedule, over.LEDTimer
+			}
+			if !reflect.DeepEqual(jsonValue(got), jsonValue(want)) {
 				t.Fatalf("overlay changed field %s", reflect.TypeFor[APOptions]().Field(i).Name)
 			}
 			mutateResourceValue(reflect.ValueOf(&got).Elem())

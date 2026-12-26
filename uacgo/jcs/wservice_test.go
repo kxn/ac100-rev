@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"path/filepath"
 	"testing"
-	"time"
 
 	_ "modernc.org/sqlite"
 	"uacgo/store"
@@ -30,7 +29,7 @@ func TestWserviceHandlers(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 
 	call := func(method string, params any) string {
 		t.Helper()
@@ -102,7 +101,7 @@ func TestWserviceRdBind(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 
 	setResp, err := Call(path, "set", "wservice", "rd_bind.set", map[string]any{
 		"radio_id": 1, "serv_id": []int64{10, 20}, "vlan_id": []int64{100, 200}})

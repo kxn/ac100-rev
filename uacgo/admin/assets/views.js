@@ -346,7 +346,7 @@ function renderRadios() {
 
 function renderBandNavigation() {
   const b = data.config.band_navigation || {
-    enabled: false,
+    enabled: true,
     threshold_5g: 20,
     difference: 4,
     max_failures: 10,

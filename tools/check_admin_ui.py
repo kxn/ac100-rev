@@ -843,14 +843,11 @@ with sync_playwright() as p:
         page.locator('#roaming-default-form [name="2g_rssi_trigger"]').fill("-77")
         page.locator('#roaming-default-form [data-editor-tab="roam-5g"]').click()
         page.locator('#roaming-default-form [name="5g_rssi_trigger"]').fill("-81")
-        page.locator('#roaming-default-form [name="mode_source"]').select_option(
-            "tl-ac100-v4-1.4.3"
-        )
         old_balance = copy.deepcopy(mobility.get("balance", []))
         result = submit("#roaming-default-form")
         assert result["body"]["default_roaming"]["2g"]["rssi_trigger"] == -77
         assert result["body"]["default_roaming"]["5g"]["rssi_trigger"] == -81
-        assert result["body"]["mode_source"] == "tl-ac100-v4-1.4.3"
+        assert result["body"]["mode_source"] == "tl-ac100-v4-1.4.4"
         assert result["body"]["balance"] == old_balance
         assert not page.locator('[name="roam_sensitivity"]').count()
 
@@ -880,7 +877,6 @@ with sync_playwright() as p:
 
         visit("rrm")
         expand("#rrm-primary-form")
-        page.locator('#rrm-primary-form [name="strategy_version"]').select_option("v4")
         page.locator('#rrm-primary-form [name="rrm_2g_channels"]').fill("1,6,11")
         page.locator('#rrm-primary-form [name="rrm_5g_channels"]').fill("36,44")
         page.locator('#rrm-primary-form [name="rrm_common_max_power_dbm"]').fill("28")
@@ -893,7 +889,6 @@ with sync_playwright() as p:
         result = submit("#rrm-primary-form")
         assert result["path"] == "rrm/rules"
         rule = result["body"][-1]
-        assert rule["strategy_version"] == "v4"
         assert rule["enabled"] and rule["schedule"]["enabled"]
         assert rule["schedule"]["dates"] == [
             {"start": "2026-12-01", "end": "2026-12-31"}

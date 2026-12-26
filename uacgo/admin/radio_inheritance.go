@@ -166,13 +166,6 @@ func effectiveRadioConfigBase(cfg Config, ap cweng.APStatus) Config {
 	for _, r := range inheritedRadioSettings(inherited, ap.ID) {
 		byID[r.Radio] = mergeRadio(byID[r.Radio], r)
 	}
-	if !usesV4Modes(cfg) {
-		for _, c := range ap.Capabilities {
-			if r, ok := byID[c.RadioID]; ok {
-				byID[c.RadioID] = normalizeLinkageRadio(r, c, cfg, ap)
-			}
-		}
-	}
 	for _, r := range cfg.Radios {
 		if r.AP == ap.ID {
 			byID[r.Radio] = mergeRadio(byID[r.Radio], r)

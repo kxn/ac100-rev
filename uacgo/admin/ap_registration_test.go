@@ -4,8 +4,10 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 	"uacgo/capwap"
 	"uacgo/cweng"
 )
@@ -151,5 +153,36 @@ func TestGeneratedAPNameDoesNotUseWebRenameLimit(t *testing.T) {
 	w := callManagement(t, m, "POST", "aps/ap/settings", APProfile{Name: strings.Repeat("B", 51)})
 	if w.Code != 400 {
 		t.Fatal("generated-name allowance weakened Web rename", w.Code)
+	}
+}
+
+func TestJoinVapInfoParentResolvesFromStationAPAndInventory(t *testing.T) {
+	m, e := testController(t)
+	parent := &cweng.APEntry{MAC: "02:00:00:00:00:20", ModelID: 123}
+	if err := m.UpsertAP(parent, func(first bool) error { return m.registerAPJoin(parent.OfflineStatus(), first) }); err != nil {
+		t.Fatal(err)
+	}
+	station := [6]byte{2, 0, 0, 0, 0, 0x99}
+	m.clients.StationEvent(cweng.ClientEvent{MAC: station, APID: parent.MAC, Kind: "associate", State: "connected", Seen: time.Now()})
+	if e.ResolveVapParent == nil {
+		t.Fatal("engine has no 0x8c parent resolver")
+	}
+	if got := e.ResolveVapParent(station); got != parent.MAC {
+		t.Fatal("0x8c station lookup did not resolve parent AP", got)
+	}
+	childMAC := "02:00:00:00:00:21"
+	child := &cweng.APEntry{MAC: childMAC, ModelID: 123, VapParent: e.ResolveVapParent(station)}
+	if err := m.UpsertAP(child, func(first bool) error { return m.registerAPJoin(child.OfflineStatus(), first) }); err != nil {
+		t.Fatal(err)
+	}
+	if row := m.identities[childMAC]; row.VapParent != parent.MAC {
+		t.Fatal("Join 0x8c parent was not persisted", row.VapParent)
+	}
+	restored, err := New(e, cweng.NewClientTable(), filepath.Dir(m.path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := restored.known[childMAC]; got.MeshPAP != parent.MAC || !got.MeshPAPKnown {
+		t.Fatal("restart lost 0x8c parent", got.MeshPAP, got.MeshPAPKnown)
 	}
 }

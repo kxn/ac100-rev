@@ -107,10 +107,6 @@ func (m *Manager) deleteServiceHTTP(w http.ResponseWriter, r *http.Request) {
 func (m *Manager) finishDeletions() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if err := m.prepareKnownWLANUnbindsLocked(m.config); err != nil {
-		m.event("wlan.unbind_persist_failed", "error", err.Error())
-		return
-	}
 	next := m.config
 	next.Services = []Service{}
 	removed := []string{}

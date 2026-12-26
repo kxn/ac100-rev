@@ -23,11 +23,8 @@ func TestV4BalanceStrategyCallbackChangesAndResendsRoamingParameters(t *testing.
 		family string
 		on     bool
 		want   byte
-	}{{"v4", false, 2}, {"v4", true, 1}, {"v4", false, 2}, {"v6", true, 2}} {
+	}{{"v4", false, 2}, {"v4", true, 1}, {"v4", false, 2}} {
 		p.ModeSource = v4ModeSource
-		if tc.family == "v6" {
-			p.ModeSource = ""
-		}
 		p.Balance = []BalanceRule{{ID: "b", Name: "b", Enabled: tc.on, Clients: 1, Difference: 1, MaxFailures: 1, RSSI: -75}}
 		m.applyMobility(context.Background(), ap, m.config)
 		checksumReceiptBarrier(t, m, ap)
@@ -42,12 +39,7 @@ func TestV4BalanceStrategyCallbackChangesAndResendsRoamingParameters(t *testing.
 		}
 		last = len(f.packets)
 		f.mu.Unlock()
-		if tc.family == "v6" {
-			// The last V4 state already sent2; V6's balance-on keeps2.
-			if len(strategies) != 0 {
-				t.Fatal("V6 unnecessarily changed the57 strategy", strategies)
-			}
-		} else if len(strategies) != 1 || strategies[0] != tc.want {
+		if len(strategies) != 1 || strategies[0] != tc.want {
 			t.Fatal("V4 callback/update did not re-send57", tc, strategies)
 		}
 	}
@@ -69,7 +61,7 @@ func v4RoamingFixture(t *testing.T) (*Manager, cweng.APStatus, cweng.APStatus, [
 	return m, source, target, mac, time.Now()
 }
 
-func TestV4PolicyKeepsLegacySelectionAfterAutomaticDemotion(t *testing.T) {
+func TestV4SelectionSurvivesAutomaticModeChanges(t *testing.T) {
 	m, source, target, mac, now := v4RoamingFixture(t)
 	report := capwap.PrivRoamingTrigger{Radio: 1, Stations: []capwap.RoamTriggerStation{{MAC: mac, WLAN: 1, RSSI: -60}}}
 	for _, mode := range []int{0, 1, 2} {
@@ -82,11 +74,6 @@ func TestV4PolicyKeepsLegacySelectionAfterAutomaticDemotion(t *testing.T) {
 		if got[0].APs[candidate.APIndex] != apMAC(target) || candidate.Radio != 2 {
 			t.Fatal(got)
 		}
-	}
-	m.config.Mobility.ModeSource = ""
-	got := m.calculateRoamingLocked(source, report, now)
-	if len(got) != 1 || len(got[0].Stations[0].Candidates) != 0 {
-		t.Fatal("V6 must not inherit V4 selection of unknown rates at strong current RSSI", got)
 	}
 }
 
@@ -131,7 +118,7 @@ func TestV4PseudoAssociationRunsSharedBalanceRejectionCounter(t *testing.T) {
 }
 
 func TestV4BSTMRetainsTriggerRSSIInsteadOfV6MeasuredCurrentBaseline(t *testing.T) {
-	m, source, target, mac, now := v4RoamingFixture(t)
+	m, source, _, mac, now := v4RoamingFixture(t)
 	currentBSSID, targetBSSID := [6]byte{2, 10, 1}, [6]byte{2, 10, 5}
 	source.RadioStatistics = []cweng.RadioStatistics{{APRadioStatistics: capwap.APRadioStatistics{Radio: 1}}}
 	m.known[source.ID] = source
@@ -140,39 +127,25 @@ func TestV4BSTMRetainsTriggerRSSIInsteadOfV6MeasuredCurrentBaseline(t *testing.T
 	if got := m.calculateRoamingLocked(source, report, now); len(got) != 0 {
 		t.Fatal("V4 must retain triggerRSSI -50, rejecting the corrected -70 neighbor", got)
 	}
-	m.config.Mobility.ModeSource = ""
-	got := m.calculateRoamingLocked(source, report, now)
-	if len(got) != 1 || len(got[0].Stations[0].Candidates) != 1 || got[0].APs[got[0].Stations[0].Candidates[0].APIndex] != apMAC(target) {
-		t.Fatal("V6 must use the first matching self measurement", got)
+}
+
+func TestAssociationResultCodesUseV4Codes(t *testing.T) {
+	m, _, target, mac, now := v4RoamingFixture(t)
+	low := highPerformanceTestAP("02:00:00:00:00:03", 2)
+	m.known[low.ID] = low
+	m.config.Mobility.Balance = []BalanceRule{{ID: "b", Enabled: true, Clients: 1, Difference: 1, MaxFailures: 1, RSSI: -75}}
+	m.balance.Probe(mobility.MAC(mac), low.ID, now)
+	m.clients.StationEvent(cweng.ClientEvent{MAC: [6]byte{2, 9}, APID: target.ID, Connection: target.ConnectedAt, RadioID: 1, WLANID: 1, Kind: "associate", Seen: now})
+	if code := m.checkAssociation(target.ID, 2, 1, mac, nil, nil); code != 0x25 {
+		t.Fatalf("balance result %x, want%x", code, 0x25)
+	}
+	m.config.Services[0].Enabled = false
+	if code := m.checkAssociation(target.ID, 2, 1, mac, nil, nil); code != 0x25 {
+		t.Fatalf("service result %x, want%x", code, 0x25)
 	}
 }
 
-func TestAssociationResultCodesFollowFirmwarePolicyFamily(t *testing.T) {
-	for _, family := range []string{"v4", "v6"} {
-		t.Run(family, func(t *testing.T) {
-			m, _, target, mac, now := v4RoamingFixture(t)
-			unavailable, rejected := uint32(0x25), uint32(0x25)
-			if family == "v6" {
-				m.config.Mobility.ModeSource = ""
-				unavailable, rejected = 0x26, 0x27
-			}
-			low := highPerformanceTestAP("02:00:00:00:00:03", 2)
-			m.known[low.ID] = low
-			m.config.Mobility.Balance = []BalanceRule{{ID: "b", Enabled: true, Clients: 1, Difference: 1, MaxFailures: 1, RSSI: -75}}
-			m.balance.Probe(mobility.MAC(mac), low.ID, now)
-			m.clients.StationEvent(cweng.ClientEvent{MAC: [6]byte{2, 9}, APID: target.ID, Connection: target.ConnectedAt, RadioID: 1, WLANID: 1, Kind: "associate", Seen: now})
-			if code := m.checkAssociation(target.ID, 2, 1, mac, nil, nil); code != rejected {
-				t.Fatalf("balance result %x, want%x", code, rejected)
-			}
-			m.config.Services[0].Enabled = false
-			if code := m.checkAssociation(target.ID, 2, 1, mac, nil, nil); code != unavailable {
-				t.Fatalf("service result %x, want%x", code, unavailable)
-			}
-		})
-	}
-}
-
-func TestV4AndV6BalanceUseTheirOwnMLOCountingSemantics(t *testing.T) {
+func TestV4BalanceCountsBothMLOPeerRows(t *testing.T) {
 	m, _, target, _, now := v4RoamingFixture(t)
 	low := highPerformanceTestAP("02:00:00:00:00:03", 2)
 	m.known[low.ID] = low
@@ -182,9 +155,5 @@ func TestV4AndV6BalanceUseTheirOwnMLOCountingSemantics(t *testing.T) {
 	m.balance.Probe(mobility.MAC(joining), low.ID, now)
 	if m.balanceAdmission(target.ID, joining, now) {
 		t.Fatal("V4 callback counts root and peer DB rows, reaching2")
-	}
-	m.config.Mobility.ModeSource = ""
-	if !m.balanceAdmission(target.ID, joining, now) {
-		t.Fatal("V6 callback skips peer rows, leaving1")
 	}
 }

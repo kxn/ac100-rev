@@ -103,24 +103,6 @@ func TestMeshRetainedRFYieldsToExplicitEditAndRejoinsDualMode(t *testing.T) {
 	}
 }
 
-func TestMeshModeWriterPersistsRetainedRadioState(t *testing.T) {
-	m, _ := testController(t)
-	old, child := meshStateFixture()
-	m.config.Mesh, m.config.Radios = old.Mesh, old.Radios
-	m.known = old.meshInventory
-	before := meshStateRadio(t, m.snapshot(), child, 1)
-	w := callManagement(t, m, "POST", "mesh", map[string]any{
-		"enabled": true, "auto_add": true, "ssid": "Backhaul", "backhaul_mode": 1,
-	})
-	if w.Code != 202 {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	after := meshStateRadio(t, m.snapshot(), child, 1)
-	if *before.Channel != *after.Channel || *before.PowerLevel != *after.PowerLevel || len(m.config.MeshRadioState) != 2 {
-		t.Fatal("real configuration writer lost native child database state", before, after, m.config.MeshRadioState)
-	}
-}
-
 func TestMeshV4RFCallbackDoesNotCopyOtherFrequencyBands(t *testing.T) {
 	parent, child := meshRadioPeer("cap", 3), meshRadioPeer("re", 3)
 	child.MeshParent = parent.ID

@@ -20,24 +20,15 @@ type RRMBand struct {
 }
 type RRMRule struct {
 	PolicyTarget
-	StrategyVersion string           `json:"strategy_version,omitempty"`
-	ID              string           `json:"id"`
-	Name            string           `json:"name"`
-	Enabled         bool             `json:"enabled"`
-	Frequency       int              `json:"frequency"`
-	Channel         bool             `json:"optimize_channel"`
-	Power           bool             `json:"optimize_power"`
-	Band2G          RRMBand          `json:"2g"`
-	Band5G          RRMBand          `json:"5g"`
-	Schedule        *ServiceSchedule `json:"schedule,omitempty"`
-}
-
-func (r RRMRule) usesV4() bool { return r.StrategyVersion == "v4" }
-func (r RRMRule) strategyVersion() string {
-	if r.usesV4() {
-		return "v4"
-	}
-	return "v6"
+	ID        string           `json:"id"`
+	Name      string           `json:"name"`
+	Enabled   bool             `json:"enabled"`
+	Frequency int              `json:"frequency"`
+	Channel   bool             `json:"optimize_channel"`
+	Power     bool             `json:"optimize_power"`
+	Band2G    RRMBand          `json:"2g"`
+	Band5G    RRMBand          `json:"5g"`
+	Schedule  *ServiceSchedule `json:"schedule,omitempty"`
 }
 
 func v4SecondaryChannels(b RRMBand) []int {
@@ -56,7 +47,7 @@ func v4SecondaryChannels(b RRMBand) []int {
 func defaultRRMRule() RRMRule {
 	// V6 optimize/ac editDialog model in common.cdfcec...js. This is an
 	// editor draft: 5 GHz channels must be selected before it can be saved.
-	return RRMRule{StrategyVersion: "v4", Band2G: RRMBand{Bandwidth: 0, Channels: []int{1, 6, 11}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}, Band5G: RRMBand{Bandwidth: 1, Channels: []int{36, 40, 44, 48}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}}
+	return RRMRule{Band2G: RRMBand{Bandwidth: 0, Channels: []int{1, 6, 11}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}, Band5G: RRMBand{Bandwidth: 1, Channels: []int{36, 40, 44, 48}, PowerThreshold: -65, MinPower: 10, MaxPower: 50}}
 }
 func validateRRMRules(rows []RRMRule, cfg Config) error {
 	if len(rows) > controllercfg.Effective(cfg.Resources).MaxPolicyRules {
@@ -68,9 +59,6 @@ func validateRRMRules(rows []RRMRule, cfg Config) error {
 		groups[g.ID] = true
 	}
 	for _, r := range rows {
-		if r.StrategyVersion != "" && r.StrategyVersion != "v4" && r.StrategyVersion != "v6" {
-			return fmt.Errorf("无线优化策略版本必须为V4或V6")
-		}
 		if r.ID == "" || ids[r.ID] || r.Name == "" || !validLabel(r.Name, 64) || names[r.Name] || r.Frequency < 0 || r.Frequency > 2 {
 			return fmt.Errorf("优化规则无效或重复")
 		}
@@ -94,7 +82,7 @@ func validateRRMRules(rows []RRMRule, cfg Config) error {
 			if len(b.Channels) == 0 || len(b.Channels) > 16 {
 				return fmt.Errorf("优化候选信道为 1–16 项")
 			}
-			if r.usesV4() && len(b.Channels) > 4 {
+			if len(b.Channels) > 4 {
 				return fmt.Errorf("V4 DCA每个频段使用1–4个候选信道")
 			}
 			seen := map[int]bool{}
@@ -105,20 +93,18 @@ func validateRRMRules(rows []RRMRule, cfg Config) error {
 				seen[c] = true
 			}
 		}
-		if r.usesV4() {
-			if r.Band2G.MinPower != r.Band5G.MinPower || r.Band2G.MaxPower != r.Band5G.MaxPower || r.Band2G.PowerThreshold != r.Band5G.PowerThreshold {
-				return fmt.Errorf("V4 TPC各频段共用功率范围和邻居信号目标")
+		if r.Band2G.MinPower != r.Band5G.MinPower || r.Band2G.MaxPower != r.Band5G.MaxPower || r.Band2G.PowerThreshold != r.Band5G.PowerThreshold {
+			return fmt.Errorf("V4 TPC各频段共用功率范围和邻居信号目标")
+		}
+		seen := map[int]bool{}
+		for _, ch := range v4SecondaryChannels(r.Band5G) {
+			if !hasInt([]int{149, 153, 157, 161}, ch) || seen[ch] {
+				return fmt.Errorf("V4第二5GHz候选信道无效或重复")
 			}
-			seen := map[int]bool{}
-			for _, ch := range v4SecondaryChannels(r.Band5G) {
-				if !hasInt([]int{149, 153, 157, 161}, ch) || seen[ch] {
-					return fmt.Errorf("V4第二5GHz候选信道无效或重复")
-				}
-				seen[ch] = true
-			}
-			if len(seen) > 4 {
-				return fmt.Errorf("V4第二5GHz候选信道最多4项")
-			}
+			seen[ch] = true
+		}
+		if len(seen) > 4 {
+			return fmt.Errorf("V4第二5GHz候选信道最多4项")
 		}
 	}
 	return nil
@@ -150,13 +136,13 @@ func rrmNodes(rule RRMRule, aps []cweng.APStatus, cfg Config, since time.Time) (
 		if !ap.ConfigurationActive() || !rule.matches(ap.ID, cfg) {
 			continue
 		}
-		if rule.usesV4() && roamingRole(ap) > 3 {
+		if roamingRole(ap) > 3 {
 			continue
 		} // foreach mask0xf0000
-		if rule.usesV4() && roamingRole(ap) > 0 && ap.Mesh != nil && len(ap.Mesh.Nodes) > 0 {
+		if roamingRole(ap) > 0 && ap.Mesh != nil && len(ap.Mesh.Nodes) > 0 {
 			continue
 		}
-		if rule.usesV4() {
+		{
 			two, five := 0, 0
 			for _, c := range ap.Capabilities {
 				if c.Band == "2.4 GHz" {
@@ -201,9 +187,6 @@ func rrmNodes(rule RRMRule, aps []cweng.APStatus, cfg Config, since time.Time) (
 					n.CurrentChannel = int(r.Channel)
 					n.CurrentPower = int(r.Power)
 				}
-			}
-			if !rule.usesV4() && len(rrmAllowed(c, b)) == 0 {
-				continue
 			}
 			nodes = append(nodes, n)
 		}
@@ -265,10 +248,6 @@ func planRRM(rule RRMRule, aps []cweng.APStatus, cfg Config, since time.Time) ([
 			run.received[i] = true
 		}
 	}
-	if run.v4 != nil {
-		run.finishV4Pass(rule)
-	} else if _, err = run.calculate(rule, true); err != nil {
-		return nil, err
-	}
+	run.finishV4Pass(rule)
 	return run.changes(rule, cfg)
 }
