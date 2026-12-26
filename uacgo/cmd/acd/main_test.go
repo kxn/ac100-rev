@@ -120,10 +120,15 @@ func TestStandaloneIgnoresLegacyWirelessDatabase(t *testing.T) {
 		p.Control.SeqNum = seq
 		buffer := make([]byte, 65536)
 		deadline := time.Now().Add(4 * time.Second)
+		parts, e := capwap.FragmentPacket(p.Assemble(), uint16(seq), 1200)
+		if e != nil {
+			t.Fatal(e)
+		}
 		for time.Now().Before(deadline) {
-			_, e = conn.WriteToUDP(p.Assemble(), peer)
-			if e != nil {
-				t.Fatal(e)
+			for _, part := range parts {
+				if _, e = conn.WriteToUDP(part, peer); e != nil {
+					t.Fatal(e)
+				}
 			}
 			conn.SetReadDeadline(time.Now().Add(100 * time.Millisecond))
 			n, _, e := conn.ReadFromUDP(buffer)

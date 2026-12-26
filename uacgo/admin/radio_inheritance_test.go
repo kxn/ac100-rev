@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"testing"
+	"time"
 	"uacgo/cweng"
 )
 
@@ -18,16 +19,22 @@ func TestInheritedRadioAndAPOverrideReachUDPSimulator(t *testing.T) {
 		t.Fatal(r)
 	}
 	m.reconcileAP(context.Background(), ap, cfg)
-	f.mu.Lock()
+	deadline := time.Now().Add(2 * time.Second)
 	found := false
-	for _, p := range f.packets {
-		for _, e := range p.Elements {
-			if e.Type == 0x404 && e.Value[2] == 6 {
-				found = true
+	for time.Now().Before(deadline) && !found {
+		f.mu.Lock()
+		for _, p := range f.packets {
+			for _, e := range p.Elements {
+				if e.Type == 0x404 && len(e.Value) > 2 && e.Value[2] == 6 {
+					found = true
+				}
 			}
 		}
+		f.mu.Unlock()
+		if !found {
+			time.Sleep(5 * time.Millisecond)
+		}
 	}
-	f.mu.Unlock()
 	if !found {
 		t.Fatal("inherited radio was not sent", m.status, ap.Model, ap.HardwareVersion)
 	}

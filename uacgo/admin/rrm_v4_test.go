@@ -65,35 +65,8 @@ func TestV4RRMSeparateCollectionsWireAndPowerOnlyPreservesChannelBandwidth(t *te
 	feed()
 	m.tickRRM(time.Now())
 	run := m.rrmRuns[job.ID]
-	keys := []string{}
-	for k := range m.rrmRuns {
-		keys = append(keys, k)
-	}
-	t.Logf("debug job=%q common=%v high=%q mode=%d v4=%v keys=%v state=%q", job.ID, job.CommonChannel, m.highPerformance.State, actualMobilityMode(m.config), run != nil, keys, m.rrmJobs[job.ID].State)
-	if run == nil || run.v4 == nil || run.v4.phase != "power" || run.round != 1 || run.receivedCount != 0 || m.rrmJobs[job.ID].State != "collecting" {
-		var phase string
-		var v4nil bool
-		if run != nil && run.v4 != nil {
-			phase = run.v4.phase
-		} else {
-			v4nil = true
-		}
-		t.Fatalf("channel results must begin a fresh power collection: run=%v v4nil=%v phase=%q round=%d recv=%d state=%q req=%d", run != nil, v4nil, phase, func() int {
-			if run == nil {
-				return -1
-			}
-			return run.round
-		}(), func() int {
-			if run == nil {
-				return -1
-			}
-			return run.receivedCount
-		}(), m.rrmJobs[job.ID].State, func() int {
-			if run == nil {
-				return -1
-			}
-			return len(run.requests)
-		}())
+	if run == nil || run.v4.phase != "power" || run.round != 1 || run.receivedCount != 0 || m.rrmJobs[job.ID].State != "collecting" {
+		t.Fatal("channel results must begin a fresh power collection")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()

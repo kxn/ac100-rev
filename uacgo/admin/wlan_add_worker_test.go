@@ -88,6 +88,9 @@ func TestWLANCapability63DisableUsesADDEnableFlagButUnbindUsesDELETE(t *testing.
 	m.mu.Lock()
 	m.known[ap.ID] = ap
 	m.config = cfg
+	// This entrypoint isolates the per-service listener from the enter-RUN
+	// master multicast replay.
+	m.wlanPacketStateLocked(ap).MulticastMaster = false
 	m.mu.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()

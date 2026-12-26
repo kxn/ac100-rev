@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"path/filepath"
 	"testing"
-	"time"
 
 	_ "modernc.org/sqlite"
 	"uacgo/store"
@@ -30,7 +29,7 @@ func TestApmngrHandlers(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 
 	call := func(method, module, kw string, params any) string {
 		t.Helper()

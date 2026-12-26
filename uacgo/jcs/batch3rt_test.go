@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -27,7 +26,7 @@ func TestRuntimeHandlers(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 
 	call := func(module, kw, method string, params any) string {
 		t.Helper()

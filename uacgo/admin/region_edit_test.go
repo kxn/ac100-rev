@@ -284,6 +284,7 @@ func regionDisabledMeshFixture(t *testing.T) (*Manager, *deferredAP, *deferredAP
 	parent = frequencyRoleAP(1, parent, "")
 	parent.MultiLinkSet, parent.MultiLink = true, 1
 	child = frequencyRoleAP(4, child, parent.ID)
+	child.MeshPAPKnown = false
 	child.MultiLinkSet, child.MultiLink = true, 1
 	child.Capabilities = append([]cweng.RadioCapability(nil), parent.Capabilities...)
 	child.Radios = 1

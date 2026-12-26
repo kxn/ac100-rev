@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 // Row rendering must match the vendor byte layout proven from
@@ -100,7 +99,7 @@ func TestWportalBackupHandler(t *testing.T) {
 	up := make(chan string)
 	go func() { up <- "up"; _ = s.Serve(path) }()
 	<-up
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 	defer s.Close()
 
 	resp, err := Call(path, "get", "wportal_backup", "get", nil)

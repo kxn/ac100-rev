@@ -182,12 +182,14 @@ func (m *Manager) persistConfigCommitLocked(next Config, source managementWrite,
 			}
 		}
 	}
-	// Logical DB unbinds do not wait for a recipient, packet ACK or marker.
-	// Config is already durable; a failed ledger write is retried by workers
-	// and startup using that config, retaining the old transport ownership.
-	if err := m.prepareKnownWLANUnbindsLocked(next); err != nil {
-		m.event("wlan.unbind_persist_failed", "error", err.Error())
-		m.wakeConfiguration()
+	// Deletion is the one config publication that must release logical slots
+	// immediately: native checksum capture and the deletion queue depend on it.
+	// Live radio/binding edits retain their reservations until reconciliation.
+	if source != managementRestore {
+		if err := m.prepareKnownDeletedWLANUnbindsLocked(next); err != nil {
+			m.event("wlan.unbind_persist_failed", "error", err.Error())
+			m.wakeConfiguration()
+		}
 	}
 	if source == managementRestore {
 		m.checksumSources = nil

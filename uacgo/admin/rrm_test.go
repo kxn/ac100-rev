@@ -10,11 +10,13 @@ import (
 func rrmPair(t *testing.T) (*Manager, *cweng.Engine, *deferredAP, cweng.APStatus, cweng.APStatus) {
 	t.Helper()
 	m, e := testController(t)
+	m.mu.Lock()
 	if m.config.Mobility == nil {
 		p := defaultMobility()
 		m.config.Mobility = &p
 	}
 	m.config.Mobility.ModeSource, m.config.Mobility.NetworkMode, m.config.Mobility.CurrentMode = v4ModeSource, 2, 2
+	m.mu.Unlock()
 	f, a := newDeferredAP(t, e)
 	_, b := newDeferredAP(t, e)
 	for _, ap := range []*cweng.APStatus{&a, &b} {
@@ -27,7 +29,9 @@ func rrmPair(t *testing.T) (*Manager, *cweng.Engine, *deferredAP, cweng.APStatus
 	bm, _ := parseMAC6(b.ID)
 	a.RRMReports = []cweng.RRMReport{{Radio: 1, ReceivedAt: time.Now(), Neighbors: []capwap.RrmNeigh{{MAC: bm, Samples: []capwap.RrmRSSI{{Radio: 1, Power: 24, RSSI: -45}}}}}}
 	b.RRMReports = []cweng.RRMReport{{Radio: 1, ReceivedAt: time.Now(), Neighbors: []capwap.RrmNeigh{{MAC: am, Samples: []capwap.RrmRSSI{{Radio: 1, Power: 24, RSSI: -45}}}}}}
+	m.mu.Lock()
 	m.known = map[string]cweng.APStatus{a.ID: a, b.ID: b}
+	m.mu.Unlock()
 	return m, e, f, a, b
 }
 func TestRRMMeasuredGraphSeparatesChannelsAndBoundsPower(t *testing.T) {
@@ -48,6 +52,8 @@ func TestRRMMeasuredGraphSeparatesChannelsAndBoundsPower(t *testing.T) {
 	}
 }
 func settleRRMTargets(m *Manager) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	for _, ap := range m.known {
 		m.settled[ap.ID] = configurationKey(effectiveRadioConfig(m.config, ap), ap.ConnectedAt)
 	}

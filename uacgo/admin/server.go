@@ -475,6 +475,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 	engine.RegisterMeshControl(m.meshConfigure, m.meshAuthorize)
 	engine.RegisterWserviceHandlers(nil)
 	defaults := mergeOptions(standaloneAPDefaults(), m.config.APDefaults)
+	v4Normalized := normalizePersistedV4Config(&m.config)
 	automaticInitialized := m.initializeAutomaticMode()
 	defaultsChanged := configurationKey(defaults, time.Time{}) != configurationKey(m.config.APDefaults, time.Time{})
 	m.config.APDefaults = defaults
@@ -506,7 +507,7 @@ func New(engine *cweng.Engine, clients *cweng.ClientTable, dataDir string) (*Man
 			return nil, err
 		}
 	}
-	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || namesMigrated || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
+	if radioRestored || wlanRestored || resourcesMissing || defaultsChanged || namesMigrated || v4Normalized || automaticInitialized || meshStoredSwitchesChanged || len(removedInventory) != 0 {
 		if err := atomicJSON(m.path, m.config); err != nil {
 			return nil, err
 		}
@@ -786,7 +787,9 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	checksumConfig := cfg
 	cfg = effectiveRadioConfig(cfg, ap)
 	navigation := cfg.BandNavigation
-	m.applyBandNavigation(ctx, ap, navigation)
+	if navigation != nil && navigation.Enabled {
+		m.applyBandNavigation(ctx, ap, navigation)
+	}
 	m.applyStorm(ctx, ap, cfg)
 	m.applyBalance(ctx, ap, cfg)
 	if _, _, current := m.masterPolicyContext(ctx, ap); !current {
@@ -909,6 +912,13 @@ func (m *Manager) reconcileAP(ctx context.Context, ap cweng.APStatus, cfg Config
 	m.mu.Lock()
 	m.drainWLANPacketStateLocked(ap)
 	m.mu.Unlock()
+	// AP dms wss_steer_start (5100HC 0x206620, 3006GC 0x1d0b54) only defers
+	// startup when bs_enable == 1 && wifi_enable == 0. Sending bs_enable == 0
+	// after E(1024) ADD_WLAN ensures wifi_enable == 1 so wlan_bs_enable(ifname, 1)
+	// runs on active VAPs while still disabling cross-band steering.
+	if navigation != nil && !navigation.Enabled {
+		m.applyBandNavigation(ctx, ap, navigation)
+	}
 	m.applyMulticastGroups(ctx, ap, checksumConfig)
 	m.syncWorkingChannels(ctx)
 	m.applyReporting(ctx, ap, cfg)
@@ -1121,6 +1131,13 @@ func (m *Manager) saveService(s Service) (Service, error) {
 	m.refreshServiceWLANsLocked(&next, previous, s.ID)
 	if err := m.persistConfigLocked(next, managementUser); err != nil {
 		return s, err
+	}
+	// A committed service refresh releases the old-plan reservations now that
+	// the new binding policy is durable. Radio-only edits keep their slots
+	// until the reconciliation/DELETE batch.
+	if err := m.prepareKnownWLANUnbindsLocked(m.config); err != nil {
+		m.event("wlan.unbind_persist_failed", "error", err.Error())
+		m.wakeConfiguration()
 	}
 	for _, saved := range m.config.Services {
 		if saved.ID == s.ID {

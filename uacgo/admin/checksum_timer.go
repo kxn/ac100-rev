@@ -383,7 +383,7 @@ func (m *Manager) finishChecksumResult(delivery *checksumDelivery, err error) {
 		// A newer native producer can own a timer with identical metadata/bytes.
 		// Receipt identity, not digest equality, decides which completion owns it.
 		timer := m.checksumTimers[p.AP.ID]
-		if timer == nil || timer.Last == nil || timer.Last.Receipt != receipt || timer.Pending != nil {
+		if timer == nil || timer.Last == nil || timer.Last.Receipt != receipt {
 			return
 		}
 		p = timer.Last

@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -35,7 +34,7 @@ func TestSensorTestCaseList(t *testing.T) {
 	serving := make(chan string)
 	go func() { serving <- "up"; _ = s.Serve(path) }()
 	<-serving
-	time.Sleep(50 * time.Millisecond)
+	waitJCS(t, path)
 
 	resp, err := Call(path, "get", "sensor_test_case_list", "get", nil)
 	if err != nil {

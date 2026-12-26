@@ -140,12 +140,23 @@ func (m *Manager) stageCurrentWLAN(ctx context.Context, ap cweng.APStatus, sid s
 // m.mu held. A logical unbind precedes the native event callback/transport.
 // Keep Owned as a durable tombstone: the AP can still have the old cache/VAP.
 func (m *Manager) prepareWLANUnbindsLocked(ap cweng.APStatus, cfg Config) error {
+	return m.prepareWLANUnbindsFilteredLocked(ap, cfg, false)
+}
+
+func (m *Manager) prepareDeletedWLANUnbindsLocked(ap cweng.APStatus, cfg Config) error {
+	return m.prepareWLANUnbindsFilteredLocked(ap, cfg, true)
+}
+
+func (m *Manager) prepareWLANUnbindsFilteredLocked(ap cweng.APStatus, cfg Config, deletedOnly bool) error {
 	var removals []struct {
 		service     string
 		radio, slot uint8
 	}
 	for sid, radios := range m.assignments[ap.ID] {
 		service, exists := serviceByID(cfg, sid)
+		if deletedOnly && exists && !service.Deleting {
+			continue
+		}
 		selected := selectedServiceRadios(service, ap)
 		for radio, slot := range radios {
 			if len(ap.Capabilities) == 0 && service.AutoBindFrequencies != nil {
@@ -192,6 +203,22 @@ func (m *Manager) prepareKnownWLANUnbindsLocked(cfg Config) error {
 			ap.ID = id
 		}
 		if err := m.prepareWLANUnbindsLocked(ap, cfg); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Configuration publication releases only rows whose service is gone or
+// deleting. Live binding/radio edits retain their physical slots until the
+// reconciliation or DELETE/ADD batch reaches them.
+func (m *Manager) prepareKnownDeletedWLANUnbindsLocked(cfg Config) error {
+	for id := range m.assignments {
+		ap, known := m.known[id]
+		if !known {
+			ap.ID = id
+		}
+		if err := m.prepareDeletedWLANUnbindsLocked(ap, cfg); err != nil {
 			return err
 		}
 	}

@@ -2,6 +2,9 @@ package admin
 
 import (
 	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
@@ -153,5 +156,105 @@ func TestV4DefaultsMatchGoldenBandNavigationAndSilence(t *testing.T) {
 	}
 	if got := effectiveRoamSilence(m.config.Mobility); got != (RoamSilence{Count: 1, Seconds: 60}) {
 		t.Fatal("V4 high-performance silence is not the golden 1/60", got)
+	}
+}
+
+func TestNewNormalizesAndPersistsLegacyV6AndBandNavigationConfig(t *testing.T) {
+	dir := t.TempDir()
+	raw := `{
+  "band_navigation": {
+    "enabled": false,
+    "threshold_5g": 20,
+    "difference": 4,
+    "max_failures": 10
+  },
+  "mobility": {
+    "mode_source": "tl-ac100-v6-1.0.3",
+    "network_mode": 2,
+    "high_performance_silence": {"count": 3, "seconds": 30},
+    "silence": {"count": 3, "seconds": 30},
+    "balance": [],
+    "roaming": [],
+    "default_roaming": {
+      "11k": true,
+      "11v": true,
+      "11r": true,
+      "2g": {"threshold_type": 3, "rssi_trigger": -75, "rssi_kick": false, "rssi_kick_threshold": -80, "rate_trigger": 20, "rate_kick": false, "rate_kick_threshold": 10},
+      "5g": {"threshold_type": 3, "rssi_trigger": -60, "rssi_kick": false, "rssi_kick_threshold": -85, "rate_trigger": 20, "rate_kick": false, "rate_kick_threshold": 10},
+      "check_interval": 1,
+      "difference": 5,
+      "blacklist_time": 2,
+      "high_performance_rssi": -60,
+      "statistics": true,
+      "statistics_interval": 30
+    }
+  }
+}`
+	path := filepath.Join(dir, "controller.json")
+	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+		t.Fatal(err)
+	}
+	e, err := cweng.NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	m, err := New(e, cweng.NewClientTable(), dir)
+	if err != nil {
+		t.Fatalf("New rejected legacy persisted config: %v", err)
+	}
+	if m.config.Mobility == nil || m.config.Mobility.ModeSource != v4ModeSource {
+		t.Fatalf("ModeSource not normalized: %+v", m.config.Mobility)
+	}
+	if m.config.BandNavigation == nil || !m.config.BandNavigation.Enabled {
+		t.Fatalf("legacy band navigation not migrated: %+v", m.config.BandNavigation)
+	}
+	if m.config.Mobility.HighPerformanceSilence == nil || *m.config.Mobility.HighPerformanceSilence != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatalf("legacy high-performance silence not migrated: %+v", m.config.Mobility.HighPerformanceSilence)
+	}
+	savedBytes, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved Config
+	if err := json.Unmarshal(savedBytes, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Mobility == nil || saved.Mobility.ModeSource != v4ModeSource {
+		t.Fatalf("normalized ModeSource not persisted: %+v", saved.Mobility)
+	}
+	if saved.BandNavigation == nil || !saved.BandNavigation.Enabled {
+		t.Fatalf("migrated BandNavigation not persisted: %+v", saved.BandNavigation)
+	}
+	if saved.Mobility.HighPerformanceSilence == nil || *saved.Mobility.HighPerformanceSilence != (RoamSilence{Count: 1, Seconds: 60}) {
+		t.Fatalf("migrated HighPerformanceSilence not persisted: %+v", saved.Mobility.HighPerformanceSilence)
+	}
+}
+
+func TestEnsureRuntimeV4DefaultsPersistsNewDefaults(t *testing.T) {
+	dir := t.TempDir()
+	e, err := cweng.NewEngine(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	m, err := New(e, cweng.NewClientTable(), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.EnsureRuntimeV4Defaults()
+	savedBytes, err := os.ReadFile(filepath.Join(dir, "controller.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved Config
+	if err := json.Unmarshal(savedBytes, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.BandNavigation == nil || !saved.BandNavigation.Enabled || saved.BandNavigation.Threshold5G != 20 || saved.BandNavigation.Difference != 4 || saved.BandNavigation.MaxFailures != 10 {
+		t.Fatalf("default BandNavigation not persisted: %+v", saved.BandNavigation)
+	}
+	if saved.Mobility == nil || saved.Mobility.ModeSource != v4ModeSource {
+		t.Fatalf("default Mobility not persisted: %+v", saved.Mobility)
 	}
 }

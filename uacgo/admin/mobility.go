@@ -463,40 +463,96 @@ func policyTargetsOverlap(a, b PolicyTarget, cfg Config) bool {
 	return false
 }
 
-// EnsureRuntimeV4Defaults fills sections that older controller.json files do
-// not contain. Kept out of New so unit tests can still construct the V6
-// compatibility model explicitly.
-func (m *Manager) EnsureRuntimeV4Defaults() {
-	if m.config.Mobility == nil {
-		v := defaultMobility()
-		m.config.Mobility = &v
-	} else {
-		v := *m.config.Mobility
-		v.ModeSource = v4ModeSource
+// normalizePersistedV4Config normalizes already-present legacy V4/V6 mobility
+// and band-navigation fields without populating nil sections.
+func normalizePersistedV4Config(cfg *Config) bool {
+	changed := false
+	if cfg.Mobility != nil {
+		v := *cfg.Mobility
+		mobilityChanged := false
+		switch v.ModeSource {
+		case "", "tl-ac100-v6-1.0.3", "tl-ac100-v4-1.4.3":
+			v.ModeSource = v4ModeSource
+			mobilityChanged = true
+		}
 		if v.NetworkMode < 0 || v.NetworkMode > 2 {
 			v.NetworkMode, v.CurrentMode = 1, 1
+			mobilityChanged = true
 		}
 		if v.CurrentMode < 0 || v.CurrentMode > 2 {
 			v.CurrentMode = 1
+			mobilityChanged = true
 		}
+		if v.HighPerformanceSilence != nil && *v.HighPerformanceSilence == (RoamSilence{Count: 3, Seconds: 30}) {
+			s := RoamSilence{Count: 1, Seconds: 60}
+			v.HighPerformanceSilence = &s
+			mobilityChanged = true
+		}
+		if mobilityChanged {
+			cfg.Mobility = &v
+			changed = true
+		}
+	}
+	if cfg.BandNavigation != nil && !cfg.BandNavigation.Enabled && cfg.BandNavigation.Threshold5G == 20 && cfg.BandNavigation.Difference == 4 && cfg.BandNavigation.MaxFailures == 10 {
+		b := *cfg.BandNavigation
+		b.Enabled = true
+		cfg.BandNavigation = &b
+		changed = true
+	}
+	return changed
+}
+
+// EnsureRuntimeV4Defaults fills sections that older controller.json files do
+// not contain and persists any normalization or newly populated defaults.
+func (m *Manager) EnsureRuntimeV4Defaults() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	changed := normalizePersistedV4Config(&m.config)
+	if m.config.Mobility == nil {
+		v := defaultMobility()
 		m.config.Mobility = &v
+		changed = true
+	} else {
+		v := *m.config.Mobility
+		mobilityChanged := false
+		if v.ModeSource != v4ModeSource {
+			v.ModeSource = v4ModeSource
+			mobilityChanged = true
+		}
+		if v.NetworkMode < 0 || v.NetworkMode > 2 {
+			v.NetworkMode, v.CurrentMode = 1, 1
+			mobilityChanged = true
+		}
+		if v.CurrentMode < 0 || v.CurrentMode > 2 {
+			v.CurrentMode = 1
+			mobilityChanged = true
+		}
+		if mobilityChanged {
+			m.config.Mobility = &v
+			changed = true
+		}
 	}
 	if m.config.BandNavigation == nil {
-		// 1.4.4 golden capture sends 0x3a = 01 14 04 0a. The AP does not treat
-		// the enable byte as a standalone 5G-preference switch: its dms
-		// wss_steer_config_load reads the same four bytes, stores the enable
-		// byte into WSS config +260, and takes the reset path when it is zero.
+		// Original TL-AC100 V4 1.4.4 UCI apmng_band_navigation.settings.enable
+		// defaults to 'on' (V(0x3a) = 01 14 04 0a). AP dms wss_steer_start
+		// (5100HC 0x206620, 3006GC 0x1d0b54) checks
+		// `if (bs_enable == 1 && wifi_enable == 0) return -1`; sending
+		// bs_enable == 0 before E(1024) causes WSS to start prematurely with
+		// 0 BSSes and latch g_wss_started = 1 without calling
+		// wlan_bs_enable(ifname, 1).
 		m.config.BandNavigation = &BandNavigation{Enabled: true, Threshold5G: 20, Difference: 4, MaxFailures: 10}
-	} else if m.config.BandNavigation.Enabled == false && m.config.BandNavigation.Threshold5G == 20 && m.config.BandNavigation.Difference == 4 && m.config.BandNavigation.MaxFailures == 10 {
-		// Older Go controllers wrote this disabled/20/4/10 tuple as their
-		// global default. Migrate that exact legacy default to the original
-		// 1.4.4 enabled state; an explicit non-default policy is preserved.
-		m.config.BandNavigation.Enabled = true
+		changed = true
 	}
-	if m.config.Mobility != nil {
-		oldHighPerformanceSilence := m.config.Mobility.HighPerformanceSilence != nil && *m.config.Mobility.HighPerformanceSilence == (RoamSilence{Count: 3, Seconds: 30})
-		if m.config.Mobility.HighPerformanceSilence == nil || oldHighPerformanceSilence {
-			m.config.Mobility.HighPerformanceSilence = &RoamSilence{Count: 1, Seconds: 60}
+	if m.config.Mobility != nil && m.config.Mobility.HighPerformanceSilence == nil {
+		v := *m.config.Mobility
+		s := RoamSilence{Count: 1, Seconds: 60}
+		v.HighPerformanceSilence = &s
+		m.config.Mobility = &v
+		changed = true
+	}
+	if changed && m.path != "" {
+		if err := atomicJSON(m.path, m.config); err != nil {
+			m.event("configuration.defaults_persist_failed", "error", err.Error())
 		}
 	}
 }

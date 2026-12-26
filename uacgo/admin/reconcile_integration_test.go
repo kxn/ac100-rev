@@ -494,13 +494,17 @@ func TestBasicRadioReenableRecreatesVAP(t *testing.T) {
 	defer cancel()
 	s := Service{ID: "office", SSID: "Office", Security: "open", Enabled: true, Radios: []uint8{1, 2}}
 	cfg := Config{Services: []Service{s}}
+	m.mu.Lock()
 	m.config = cfg
+	m.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
 	off, on := false, true
 	cfg.Radios = []RadioSetting{{AP: ap.ID, Radio: 2, Enabled: &off}}
 	cfg.Version++
+	m.mu.Lock()
 	m.config = cfg
+	m.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
 	f.mu.Lock()
@@ -511,7 +515,9 @@ func TestBasicRadioReenableRecreatesVAP(t *testing.T) {
 	}
 	cfg.Radios = []RadioSetting{{AP: ap.ID, Radio: 2, Enabled: &on}}
 	cfg.Version++
+	m.mu.Lock()
 	m.config = cfg
+	m.mu.Unlock()
 	m.reconcileAP(ctx, ap, cfg)
 	expireChecksumTimers(t, m)
 	f.mu.Lock()
